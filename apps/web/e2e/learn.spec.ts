@@ -237,3 +237,28 @@ for (const lang of ["en", "he"]) {
     expect(apart).toBe(true);
   });
 }
+
+test.describe("on a phone held sideways (640 × 360)", () => {
+  test.use({ viewport: { width: 640, height: 360 } });
+
+  test("PHASE3-AUDIT N2: the lesson panel has room to be read, between the top bar and the bottom bar", async ({ page }) => {
+    await page.goto("/learn/03-seeing?lang=en#guess");
+    await waiting(page);
+    const p = (await page.getByTestId("learn").boundingBox())!;
+    expect(p.height).toBeGreaterThanOrEqual(110);
+    const bottom = (await page.locator(".bottom").boundingBox())!;
+    const clock = (await page.locator(".bottom .clock").boundingBox())!;
+    expect(p.y + p.height).toBeLessThanOrEqual(Math.max(bottom.y, clock.y) + 1);
+  });
+});
+
+test("PHASE3-AUDIT N3: names on the sky do not draw across the top bar", async ({ page }) => {
+  await page.goto("/learn/03-seeing?lang=en#stations");
+  await waiting(page);
+  const bar = (await page.locator(".topbar").boundingBox())!;
+  // The names layer is clipped at the bar's foot: a point inside the bar is never inside the visible names.
+  const clip = await page.locator(".labels").evaluate((el) => getComputedStyle(el).clipPath);
+  expect(clip).toMatch(/inset\(/);
+  const top = parseFloat(clip.match(/inset\(([\d.]+)px/)![1]!);
+  expect(top).toBeGreaterThanOrEqual(bar.height - 1);
+});

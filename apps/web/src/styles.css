@@ -57,7 +57,8 @@ select option { background: #111; }
 .settings label { color: var(--muted); font-size: 0.85rem; }
 .help { margin: 0; color: var(--muted); font-size: 0.75rem; }
 
-.labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+/* Names stop at the top bar, so none draws across its buttons (PHASE3-AUDIT N3). */
+.labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; clip-path: inset(var(--topbar-h, 0px) 0 0 0); }
 .label {
   /* Placed by a transform in screen pixels from the top-left corner, so physical left/top on purpose. */
   position: absolute; left: 0; top: 0;
@@ -101,7 +102,8 @@ select option { background: #111; }
 
 @media (max-width: 640px) {
   /* Below the top bar however many rows it wraps to (--topbar-h is measured by TopBar; PHASE3-AUDIT R1). */
-  .calc { inset-block-start: calc(var(--topbar-h, 5rem) + 0.4rem); max-block-size: calc(100% - 21rem); }
+  /* And above the bottom bar, measured the same way, so a phone held sideways still reads a lesson (PHASE3-AUDIT N2). */
+  .calc { inset-block-start: calc(var(--topbar-h, 5rem) + 0.4rem); max-block-size: calc(100% - var(--topbar-h, 5rem) - var(--bottom-h, 16rem) - 0.8rem); }
   /* On a phone the Calculator needs the room; flying between bodies is an Explore task. */
   .mode-calculator .focus { display: none; }
   .topbar { flex-wrap: wrap; }

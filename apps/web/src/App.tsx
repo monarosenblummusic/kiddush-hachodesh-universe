@@ -10,6 +10,7 @@ import { Hud } from "./ui/Hud.tsx";
 import { GlobeInset } from "./ui/GlobeInset.tsx";
 import { FlyStick } from "./ui/FlyStick.tsx";
 import { TopBar } from "./ui/TopBar.tsx";
+import { useHeightVar } from "./ui/measure.ts";
 import { useCalculator, useUi, useWorldView } from "./state/stores.ts";
 import { CalculatorPanel } from "./modes/calculator/CalculatorPanel.tsx";
 import { LearnPanel } from "./modes/learn/LearnPanel.tsx";
@@ -90,6 +91,7 @@ export function App() {
   const mode = useUi((s) => s.mode);
   useUrlMirror();
   useLearnAddress();
+  const bottom = useHeightVar<HTMLDivElement>("--bottom-h");
   return (
     <div className={`app mode-${mode}`}>
       <Canvas
@@ -111,7 +113,7 @@ export function App() {
       <TopBar />
       {mode === "calculator" && <CalculatorPanel />}
       {mode === "learn" && <LearnPanel />}
-      <div className="bottom">
+      <div className="bottom" ref={bottom}>
         <FocusBar />
         <ClockPanel />
         <p className="help">{t("help.controls")}</p>

@@ -118,6 +118,14 @@ The re-audit's recommendations, taken in a follow-up pull request, each with a t
 | Smaller: the verdict under the stations needed a scroll on a 1280 × 800 desktop | It is scrolled into view when it appears | `e2e`: the verdict is wholly in view |
 | Smaller: O4, the panel covered the Moon in Lesson 3's first step on a desktop | That step looks at azimuth 300°, so the Moon (291°) stands left of the panel | `e2e` O4 |
 
+Fable's review of that follow-up (pull request 8, merged to `main` as `7dfc5ed`; second addendum in `docs/audits/PHASE3-AUDIT.md`) gave GO and left three notes. They are fixed on the U2 branch, each with a test:
+
+| Item | Fix | Test |
+|---|---|---|
+| **N1** Lesson 3's first step cleared the Moon in English but put it under the panel in Hebrew on a desktop, where the panel sits on the other side; the test was English only | The step looks at azimuth 291°, alt 16°: the Moon stands centred and below the panel, whichever side the panel is on | `e2e` N1, in English and in Hebrew: the Moon's box and the panel's do not meet |
+| **N2** on a 640 × 360 phone held sideways the lesson panel was 45 px tall | The bottom bar measures its own height too (`--bottom-h`); on a phone the panel fills the room between the two bars (167 px there) | `e2e` N2 at 640 × 360: at least 110 px, and it ends above the clock |
+| **N3** names on the sky drew across the top bar ("Saturn" over the Learn button) | The names layer is clipped at the foot of the top bar | `e2e` N3 |
+
 Open items, carried:
 - The owner may glance at the four Hebrew strings written for "along the Sun's road" (`guess.say`, `shallow.say`, `latitude.say`, `overlay.season.title`).
 - Not checked by either audit: NAO Technical Note 69's own pages, performance on a real phone, and the picture on a real graphics card.
