@@ -130,6 +130,21 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
 
+  packages/physics:
+    dependencies:
+      '@khu/time':
+        specifier: workspace:*
+        version: link:../time
+
+  packages/sky:
+    dependencies:
+      '@khu/frames':
+        specifier: workspace:*
+        version: link:../frames
+      '@khu/time':
+        specifier: workspace:*
+        version: link:../time
+
   packages/time: {}
 
 packages:
