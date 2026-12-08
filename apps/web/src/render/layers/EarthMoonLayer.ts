@@ -99,6 +99,8 @@ export class EarthMoonLayer {
   private readonly markerCol = new Float32Array([0.29, 0.53, 0.83, 0, 0.78, 0.78, 0.78, 0]);
   /** From the ground: a soft point of light on the Moon, so the young crescent can be found (Illustration, with the ×3 tag). */
   private readonly glow: Points;
+  /** A little light on the night sides in space; none from the ground, where the dark side must not outshine the sky (PHASE3-AUDIT S4). */
+  private readonly ambient = new AmbientLight(0xffffff, 0.05);
   private orbitJd = Number.NaN;
   private orbitRefreshMs = 0;
   labels: LabelPoint[] = [];
@@ -135,7 +137,7 @@ export class EarthMoonLayer {
     this.glow.frustumCulled = false;
     this.glow.renderOrder = 11;
     this.scene.add(this.glow);
-    this.scene.add(this.earth, this.moon, this.orbit, this.jerusalem, this.markers, this.sun, this.sun.target, new AmbientLight(0xffffff, 0.05));
+    this.scene.add(this.earth, this.moon, this.orbit, this.jerusalem, this.markers, this.sun, this.sun.target, this.ambient);
   }
 
   private refreshOrbit(jd: number): void {
@@ -188,9 +190,7 @@ export class EarthMoonLayer {
     this.glow.visible = onEarth && moonFactor > 1;
     // A young crescent is lit almost edge-on; from the ground the sunlight is turned up so its sliver shows (Illustration).
     this.sun.intensity = onEarth ? 9 : 2.4;
-    const gpos = this.glow.geometry.getAttribute("position") as BufferAttribute;
-    (gpos.array as Float32Array).set([m.x, m.y, m.z]);
-    gpos.needsUpdate = true;
+    this.ambient.intensity = onEarth ? 0 : 0.05;
     this.moon.lookAt(e); // the near side faces the Earth
     this.orbit.position.copy(e);
 
@@ -209,6 +209,17 @@ export class EarthMoonLayer {
     const toSun = normalize(tree.relative(pos.bodies.get("Earth")!, pos.bodies.get("Sun")!, jd, "EARTH"));
     toThree(toSun, this.sun.position);
     this.sun.target.position.set(0, 0, 0);
+
+    // The finding aid sits on the lit limb, the side toward the Sun as seen, so it reads as the crescent and not
+    // as the middle of a full disc (PHASE3-AUDIT S4).
+    const view = m.clone().normalize();
+    const across = this.sun.position.clone().normalize();
+    across.addScaledVector(view, -across.dot(view));
+    if (across.lengthSq() > 1e-12) across.normalize();
+    const limb = m.clone().addScaledVector(across, BODY_RADIUS_KM.Moon * moonFactor * 0.85);
+    const gpos = this.glow.geometry.getAttribute("position") as BufferAttribute;
+    (gpos.array as Float32Array).set([limb.x, limb.y, limb.z]);
+    gpos.needsUpdate = true;
 
     for (const mesh of [this.earth, this.moon]) {
       const mat = mesh.material as MeshStandardMaterial;
