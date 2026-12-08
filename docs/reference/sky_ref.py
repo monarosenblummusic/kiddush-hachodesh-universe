@@ -778,8 +778,13 @@ def moon_position_km(el, jd):
             (sw * si) * x + (cw * si) * y)
 
 # ---------------------------------------------------------------- 11. cycles: months, years, leap rules
-def synodic_period(p_inner, p_outer):
-    """Time between alignments of two prograde cycles, e.g. sidereal month and year."""
+def synodic_period(p_inner, p_outer, retrograde=False):
+    """Time between alignments of two cycles, e.g. sidereal month and year.
+
+    retrograde=True when the two turn in opposite senses (a moon whose orbit is tilted
+    more than 90 degrees to its planet's path round the Sun): the rates then add."""
+    if retrograde:
+        return 1.0 / (1.0 / p_inner + 1.0 / p_outer)
     return 1.0 / abs(1.0 / p_inner - 1.0 / p_outer)
 
 def convergents(x, count):

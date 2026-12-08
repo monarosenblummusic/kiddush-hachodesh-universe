@@ -493,12 +493,22 @@ periodic term would fix it; that is left for U2 (section 15).
 For "a calendar anywhere" (JOURNEYS section 5).
 
 ```
-synodic period = 1 / | 1/P_inner − 1/P_outer |
+synodic period = 1 / | 1/P_inner − 1/P_outer |        both turn the same way
+synodic period = 1 / ( 1/P_inner + 1/P_outer )        they turn opposite ways
 convergents(x) = the continued-fraction approximations h/k of x
 ```
 
 For a moon with sidereal period P_m around a planet with year Y, the month by phases is
-`synodic_period(P_m, Y)`. The best leap cycles are the convergents of (year ÷ month).
+`synodic_period(P_m, Y)`. Y is the planet's sidereal year. A moon whose orbit is tilted
+more than 90° to the plane of the planets (section 10: Titania and the other moons of
+Uranus, Triton, Charon, Phoebe) circles against its planet's motion round the Sun. For it
+the second form applies, and the month by phases is shorter than the trip round the planet.
+The tilt in the table is measured from the ecliptic, not from the planet's own orbit; for
+these moons the difference cannot change which side of 90° they are on. The retrograde
+form has no vector of its own in `sky-vectors.json`; its checks are the entries
+`CA-Uranus-Titania`, `CA-Neptune-Triton` and `CA-Pluto-Charon` of `journeys-numbers.json`.
+The best leap cycles are the convergents of (year ÷ month), where this year is the year of
+the seasons (the tropical year) when the body table has one.
 Earth: 29.530589 days; 12, 25/2, 37/3, 99/8, 136/11, **235/19**, 4131/334 (CYC-01, CYC-02).
 `packages/physics` already owns the continued-fraction code (ARCHITECTURE 7.5);
 `packages/sky` calls it and does not copy it.
