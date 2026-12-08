@@ -3,8 +3,8 @@
  * (ARCHITECTURE 7.3). All times are Julian Dates in UT. Vectors are in the
  * J2000 ecliptic (x toward the J2000 equinox, z toward the ecliptic pole).
  *
- * Not here yet: crescent() and the Yallop test. They wait for Phase 3 and for
- * the constants to be checked against NAO Technical Note 69 (STATUS.md).
+ * crescent() carries Yallop's q-test. Its constants were checked against
+ * NAO Technical Note 69 itself on 8 December 2026 (STATUS.md, Phase 3).
  */
 import * as A from "astronomy-engine";
 import {
@@ -197,4 +197,188 @@ export function realFrameTree(site: Site): FrameTree {
       rotationToParent: (jd) => topoRotation(jd, site),
     },
   ]);
+}
+
+/* ---------- refraction and the young crescent (ARCHITECTURE 5.6, 7.3) ---------- */
+
+/**
+ * How much the air lifts a body whose airless altitude is `altDeg`, in degrees.
+ * It is the correction horizontal() applies ("normal" refraction in astronomy-engine),
+ * so a picture lifted by it agrees with the numbers (ARCHITECTURE 5.6).
+ */
+export function refraction(altDeg: number): number {
+  return A.Refraction("normal", altDeg);
+}
+
+/** Yallop's bands (NAO Technical Note 69, Table 5). */
+export type YallopBand = "A" | "B" | "C" | "D" | "E" | "F";
+
+export type CrescentReport = {
+  /** The sunset the report is for (JD, UT). */
+  sunset: number;
+  /** The moonset nearest that sunset (JD, UT), or null if there is none within a day. */
+  moonset: number | null;
+  /** Moonset minus sunset, minutes. Negative when the Moon set first. */
+  lagMin: number | null;
+  /** Hours since the last true new moon, at sunset. */
+  ageH: number;
+  /** The Moon's apparent ecliptic longitude minus the Sun's, at sunset, degrees (−180..180). STORYBOARDS' "from the Sun". */
+  deltaLonDeg: number;
+  /** The angle between the Moon and the Sun on the sky, from the site, airless, at sunset, degrees. */
+  elongationDeg: number;
+  /** The same angle from the Earth's centre, degrees (Yallop's ARCL, at sunset). */
+  arclDeg: number;
+  /** The Moon's altitude at sunset, from the site, with refraction, degrees. */
+  moonAltDeg: number;
+  /** The Moon's azimuth at sunset (from north, through east), degrees. */
+  moonAzDeg: number;
+  /** The Sun's azimuth at sunset, degrees. */
+  sunAzDeg: number;
+  /** Yallop's best time, sunset plus 4/9 of the lag (JD, UT); null when the Moon sets first. */
+  bestTime: number | null;
+  /** At the best time: the Moon's geocentric airless altitude minus the Sun's, degrees. */
+  arcvDeg: number | null;
+  /** At the best time: the Sun's azimuth minus the Moon's, degrees. */
+  dazDeg: number | null;
+  /** At the best time: the crescent's topocentric width W′, arcminutes. */
+  widthArcmin: number | null;
+  /** At the best time: Yallop's q. */
+  q: number | null;
+  band: YallopBand | null;
+  /**
+   * Which way the bright edge faces, at sunset: the Sun's direction from the Moon on the
+   * sky, from straight down, positive toward the right as you face the Moon. At 0 the
+   * horns point straight up.
+   */
+  brightLimbDeg: number;
+};
+
+/** Equation 6.1's limit: the arc of vision at which q = 0, for a width W′ in arcminutes. */
+export function yallopArcv(widthArcmin: number): number {
+  const W = widthArcmin;
+  return 11.8371 - 6.3226 * W + 0.7319 * W ** 2 - 0.1018 * W ** 3;
+}
+
+/** q = (ARCV − (11.8371 − 6.3226 W′ + 0.7319 W′² − 0.1018 W′³)) / 10 (equation 6.1). */
+export function yallopQ(arcvDeg: number, widthArcmin: number): number {
+  return (arcvDeg - yallopArcv(widthArcmin)) / 10;
+}
+
+/** The band for a value of q (Table 5). A limit value belongs to the band below it. */
+export function yallopBand(q: number): YallopBand {
+  if (q > 0.216) return "A";
+  if (q > -0.014) return "B";
+  if (q > -0.16) return "C";
+  if (q > -0.232) return "D";
+  if (q > -0.293) return "E";
+  return "F";
+}
+
+const EARTH_EQ_RADIUS_KM = 6378.137;
+
+/** A body's airless altitude and azimuth as seen from the Earth's centre, along the site's vertical. */
+function geocentricHorizontal(body: A.Body, t: A.AstroTime, site: Site): { alt: number; az: number } {
+  const eqd = A.RotateVector(A.Rotation_EQJ_EQD(t), A.GeoVector(body, t, true));
+  const sph = A.EquatorFromVector(eqd);
+  const h = A.Horizon(t, observer(site), sph.ra, sph.dec);
+  return { alt: h.altitude, az: h.azimuth };
+}
+
+function nearestMoonset(ss: number, site: Site): number | null {
+  const after = A.SearchRiseSet(A.Body.Moon, observer(site), -1, time(ss), 1);
+  const before = A.SearchRiseSet(A.Body.Moon, observer(site), -1, time(ss), -1);
+  const a = after ? jdOf(after) : null;
+  const b = before ? jdOf(before) : null;
+  if (a === null) return b;
+  if (b === null) return a;
+  return a - ss <= ss - b ? a : b;
+}
+
+/** The last true new moon at or before jd. */
+export function previousNewMoon(jd: number): number {
+  let t = nextNewMoon(jd - 31);
+  for (;;) {
+    const n = nextNewMoon(t + 1);
+    if (n > jd) return t;
+    t = n;
+  }
+}
+
+const unitHorizon = (h: { alt: number; az: number }): Vec3 =>
+  vec3(Math.cos(h.alt * DEG) * Math.sin(h.az * DEG), Math.cos(h.alt * DEG) * Math.cos(h.az * DEG), Math.sin(h.alt * DEG));
+const dot3 = (a: Vec3, b: Vec3) => a.x * b.x + a.y * b.y + a.z * b.z;
+
+/**
+ * The bright edge's direction for a Moon and a Sun given in altitude and azimuth:
+ * the Sun's direction from the Moon on the sky, from straight down, positive to the right.
+ */
+export function brightLimbAngle(moon: { alt: number; az: number }, sun: { alt: number; az: number }): number {
+  const m = unitHorizon(moon);
+  const s = unitHorizon(sun);
+  const k = m.z; // up · m
+  const down = vec3(k * m.x, k * m.y, k * m.z - 1); // −(up − k m)
+  const right = vec3(m.y, -m.x, 0); // m × up
+  const ks = dot3(s, m);
+  const toSun = vec3(s.x - ks * m.x, s.y - ks * m.y, s.z - ks * m.z);
+  return Math.atan2(dot3(toSun, right), dot3(toSun, down)) / DEG;
+}
+
+/**
+ * The crescent on the evening that begins at the first sunset after `from` (JD, UT),
+ * seen from `site`. At sunset: the Moon's place, age and lag. At Yallop's best time:
+ * his q and band (NAO Technical Note 69, equations 4.1, 3.8–3.10 and 6.1, Table 5).
+ */
+export function crescent(from: number, site: Site): CrescentReport {
+  const ss = sunset(from, site);
+  if (ss === null) throw new Error("no sunset within two days");
+  const tss = time(ss);
+  const ms = nearestMoonset(ss, site);
+  const moon = horizontal("Moon", ss, site);
+  const sun = horizontal("Sun", ss, site);
+  const topo = (b: A.Body) => {
+    const e = A.Equator(b, tss, observer(site), true, true);
+    return A.VectorFromSphere(new A.Spherical(e.dec, e.ra * 15, 1), tss);
+  };
+  const dl = eclipticOfDate("Moon", ss).lon - eclipticOfDate("Sun", ss).lon;
+
+  let bestTime: number | null = null;
+  let arcvDeg: number | null = null;
+  let dazDeg: number | null = null;
+  let widthArcmin: number | null = null;
+  let q: number | null = null;
+  let band: YallopBand | null = null;
+  if (ms !== null && ms > ss) {
+    bestTime = ss + (4 / 9) * (ms - ss);
+    const tb = time(bestTime);
+    const gm = geocentricHorizontal(A.Body.Moon, tb, site);
+    const gs = geocentricHorizontal(A.Body.Sun, tb, site);
+    arcvDeg = gm.alt - gs.alt;
+    dazDeg = ((gs.az - gm.az + 540) % 360) - 180;
+    const arcl = A.AngleFromSun(A.Body.Moon, tb);
+    const parallax = Math.asin(EARTH_EQ_RADIUS_KM / (A.GeoMoon(tb).Length() * KM_PER_AU)); // radians
+    const sd = 0.27245 * (parallax / DEG) * 60; // arcminutes (3.8)
+    const sdTopo = sd * (1 + Math.sin(gm.alt * DEG) * Math.sin(parallax)); // (3.9)
+    widthArcmin = sdTopo * (1 - Math.cos(arcl * DEG)); // (3.10)
+    q = yallopQ(arcvDeg, widthArcmin);
+    band = yallopBand(q);
+  }
+  return {
+    sunset: ss,
+    moonset: ms,
+    lagMin: ms === null ? null : (ms - ss) * 1440,
+    ageH: (ss - previousNewMoon(ss)) * 24,
+    deltaLonDeg: ((dl + 540) % 360) - 180,
+    elongationDeg: A.AngleBetween(topo(A.Body.Moon), topo(A.Body.Sun)),
+    arclDeg: A.AngleFromSun(A.Body.Moon, tss),
+    moonAltDeg: moon.alt,
+    moonAzDeg: moon.az,
+    sunAzDeg: sun.az,
+    bestTime,
+    arcvDeg,
+    dazDeg,
+    widthArcmin,
+    q,
+    band,
+    brightLimbDeg: brightLimbAngle(moon, sun),
+  };
 }
