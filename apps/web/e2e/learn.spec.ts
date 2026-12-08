@@ -1,0 +1,128 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Phase 3 (ARCHITECTURE 7.6, 12.3): the lesson player. "Lesson 1 can be completed by taps alone."
+
+const step = (page: Page) => page.getByTestId("learn").getAttribute("data-step");
+
+/** Wait until the step has landed and waits for the learner. */
+async function waiting(page: Page) {
+  await expect(page.getByTestId("learn")).toHaveAttribute("data-phase", "waiting", { timeout: 20_000 });
+}
+
+/** Do whatever this step asks, with taps only: a choice, a button pressed as often as it asks, or its tap alternative. */
+async function doStep(page: Page) {
+  const choices = page.locator("[data-testid^=lesson-choice-]");
+  if (await choices.count()) {
+    await choices.first().click();
+    await expect(page.getByTestId("lesson-reveal")).toBeVisible();
+  }
+  const press = page.getByTestId("lesson-press");
+  if (await press.count()) {
+    const id = await step(page);
+    while ((await step(page)) === id && (await press.count()) && (await press.isEnabled())) await press.click();
+    return;
+  }
+  const alt = page.getByTestId("lesson-alt");
+  if (await alt.count()) {
+    const id = await step(page);
+    await alt.click();
+    await expect(page.getByTestId("learn")).not.toHaveAttribute("data-step", id!, { timeout: 20_000 });
+    return;
+  }
+  await page.getByTestId("lesson-next").click();
+}
+
+test("Lesson 1 can be completed by taps alone", async ({ page }) => {
+  await page.goto("/learn?lang=en");
+  await page.getByTestId("lesson-open-01-month").click();
+  const seen: string[] = [];
+  for (let i = 0; i < 12 && !(await page.getByTestId("lesson-done").count()); i++) {
+    await waiting(page);
+    const id = (await step(page))!;
+    if (!seen.includes(id)) seen.push(id);
+    await expect(page).toHaveURL(new RegExp(`/learn/01-month(\\?lang=en)?#${id}$`));
+    await doStep(page);
+    await page.waitForFunction(
+      (prev) => {
+        const el = document.querySelector("[data-testid=learn]");
+        return !el || el.getAttribute("data-step") !== prev || document.querySelector("[data-testid=lesson-done]") !== null;
+      },
+      id,
+      { timeout: 20_000 },
+    );
+  }
+  await expect(page.getByTestId("lesson-done")).toBeVisible();
+  expect(seen).toEqual(["evenings", "half", "flags", "sidereal", "synodic", "daily", "chalakim"]);
+  await expect(page.getByTestId("lesson-following")).toContainText("The molad");
+});
+
+test("a link opens a lesson at its step, with that step's overlays and the scene of the steps before it", async ({ page }) => {
+  await page.goto("/learn/02-molad?lang=en#gaps");
+  await waiting(page);
+  expect(await step(page)).toBe("gaps");
+  await expect(page.getByTestId("overlay-gap-chart")).toBeVisible();
+  await expect(page.getByTestId("gap-extremes")).toHaveText("Up to 15.5 hours before, and up to 12.1 hours after");
+  // The oval of the step before is hidden again, so its Illustration tag is gone.
+  await expect(page.getByTestId("overlay-orbit-oval")).toHaveCount(0);
+  await expect(page.getByTestId("honesty-tag")).not.toContainText("Illustration");
+  // Back enters the step before, with its own overlay and its own tag.
+  await page.getByTestId("lesson-back").click();
+  await waiting(page);
+  await expect(page.getByTestId("overlay-orbit-oval")).toBeVisible();
+  await expect(page.getByTestId("honesty-tag")).toContainText("Illustration");
+  await expect(page).toHaveURL(/#oval$/);
+});
+
+test("a step's time cue sets the clock: the molad of Tishrei 5787 reads 7-2-1063 on the chalakim clock", async ({ page }) => {
+  await page.goto("/learn/02-molad?lang=en#hour");
+  await waiting(page);
+  await expect(page.getByTestId("clock-sign")).toHaveText("7-2-1063");
+  await page.getByTestId("lesson-next").click();
+  await waiting(page);
+  await page.getByTestId("lesson-choice-a").click();
+  await expect(page.getByTestId("lesson-reveal")).toContainText("1-15-776");
+});
+
+test("the Rambam's nine stations light up one at a time, ending in his verdict", async ({ page }) => {
+  await page.goto("/learn/03-seeing?lang=en#stations");
+  await waiting(page);
+  await expect(page.locator("[data-testid^=station-]")).toHaveCount(0);
+  for (let i = 1; i <= 9; i++) {
+    await page.getByTestId("lesson-press").click();
+    if (i < 9) await expect(page.getByTestId(`station-${i}`)).toBeVisible();
+  }
+  await waiting(page);
+  expect(await step(page)).toBe("rules");
+  await page.getByTestId("lesson-back").click();
+  await waiting(page);
+  await expect(page.getByTestId("station-1")).toHaveCount(0);
+});
+
+test("in Hebrew the lesson reads right to left, in Hebrew", async ({ page }) => {
+  await page.goto("/learn/03-seeing?lang=he#guess");
+  await waiting(page);
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByTestId("lesson-title")).toHaveText("ראיית הלבנה");
+  await expect(page.getByTestId("lesson-say")).toContainText("איזו לבנה תיראה?");
+});
+
+test("the Prologue's last step opens the menu of modes, and leaving Learn mode leaves /learn", async ({ page }) => {
+  await page.goto("/learn/00-prologue?lang=en#home");
+  await waiting(page);
+  await page.getByTestId("lesson-next").click();
+  await expect(page.getByTestId("lesson-done")).toBeVisible();
+  await page.getByTestId("mode-explore").click();
+  await expect(page.getByTestId("learn")).toHaveCount(0);
+  await expect(page).toHaveURL(/^http:\/\/localhost:4173\/\?mode=explore/);
+});
+
+test("the last step of Lesson 3 opens the Calculator on that evening", async ({ page }) => {
+  await page.goto("/learn/03-seeing?lang=en#compare");
+  await waiting(page);
+  await page.getByTestId("lesson-next").click();
+  await waiting(page);
+  await page.getByTestId("lesson-press").click();
+  await expect(page.getByTestId("calculator")).toBeVisible();
+  await expect(page).toHaveURL(/mode=calculator/);
+  await expect(page).toHaveURL(/hd=5788-1-30/);
+});
