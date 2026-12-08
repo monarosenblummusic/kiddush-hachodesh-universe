@@ -4,7 +4,7 @@
  */
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useWorldView } from "../state/stores.ts";
+import { useUi, useWorldView } from "../state/stores.ts";
 import { stick } from "../world/flyInput.ts";
 import { world } from "../world/world.ts";
 
@@ -12,7 +12,9 @@ const R = 44;
 
 export function FlyStick() {
   const { t } = useTranslation();
-  const flying = useWorldView((s) => s.link?.ctl === "fly");
+  const flyLink = useWorldView((s) => s.link?.ctl === "fly");
+  const explore = useUi((s) => s.mode === "explore");
+  const flying = flyLink && explore;
   const [knob, setKnob] = useState({ x: 0, y: 0 });
   const origin = useRef<{ x: number; y: number } | null>(null);
   if (!flying) return null;

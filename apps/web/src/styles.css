@@ -228,3 +228,8 @@ select option { background: #111; }
 
 /* The echo of light-time (JOURNEYS 4.4): under the body's name, or at its ghost. */
 .label-echo { margin-block-start: 1.15em; font-size: 0.72rem; color: #9fd3ff; white-space: nowrap; }
+
+@media (max-width: 640px) {
+  /* Under the phone's taller top bar. */
+  .globe-inset, .fly-stick { inset-block-start: 9.5rem; }
+}

@@ -81,7 +81,7 @@ Every new user-facing string of U2, with its English. None is approved yet. No e
 
 | Key | Hebrew | English |
 |---|---|---|
-| `settings.lightTime` | כפי שהייתם רואים (לאור לוקח זמן) | As you would see it (light takes time) |
+| `settings.lightTime` | כפי שהייתם רואים | As you would see it |
 | `echo.label` | {{name}} עכשיו · נראה באיחור של {{gap}} | {{name}} now · seen {{gap}} late |
 
 ## Step 5: light-time (the echo under a name)

@@ -18,7 +18,7 @@ export const lesson = {
       id: "guess",
       say: "guess.say",
       time: { civil: SPRING, at: "sunset", rate: 0, playing: false },
-      observer: STAND({ az: 300, alt: 8 }), // the Moon (az 291) left of centre, clear of the panel (PHASE3-AUDIT O4)
+      observer: STAND({ az: 291, alt: 16 }), // the Moon (az 291) centred and below the panel, whichever side it is on (PHASE3-AUDIT O4, N1)
       show: ["two-evenings"],
       act: {
         kind: "choose",

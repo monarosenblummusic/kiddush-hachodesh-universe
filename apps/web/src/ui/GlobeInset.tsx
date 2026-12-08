@@ -5,7 +5,7 @@
  */
 import { useTranslation } from "react-i18next";
 import { isBodyId, sunBodyFixed, sunriseLongitude, type BodyId } from "@khu/ephemeris";
-import { useWorldView } from "../state/stores.ts";
+import { useUi, useWorldView } from "../state/stores.ts";
 import { world } from "../world/world.ts";
 import { globeProject, globeTerminator, globeUnproject, standElsewhere, toggleSunrise } from "../world/globe.ts";
 
@@ -32,7 +32,9 @@ export function GlobeInset() {
   const link = useWorldView((s) => s.link);
   const focus = useWorldView((s) => s.focus);
   const jd = useWorldView((s) => s.jd);
-  if (!link || link.ctl !== "stand" || !link.site || !focus || !isBodyId(focus)) return null;
+  // Explore only: a lesson or the Calculator places the eye itself, and its panel needs the room.
+  const explore = useUi((s) => s.mode === "explore");
+  if (!explore || !link || link.ctl !== "stand" || !link.site || !focus || !isBodyId(focus)) return null;
   const body: BodyId = focus;
   const a = world.observer.anchor;
   const following = a.kind === "site" && a.follow === "sunrise";

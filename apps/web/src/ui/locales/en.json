@@ -107,7 +107,7 @@
   "settings": {
     "trueScale": "True scale",
     "reduceMotion": "Reduce motion",
-    "lightTime": "As you would see it (light takes time)"
+    "lightTime": "As you would see it"
   },
   "help": {
     "controls": "Drag to look around. Scroll or pinch to zoom."
