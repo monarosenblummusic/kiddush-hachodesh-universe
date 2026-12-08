@@ -1,0 +1,127 @@
+import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
+import { civilFromJd, formatCivilDate, jdFromDate } from "@khu/time";
+import { RATES, clampJd, setRate } from "../world/clock.ts";
+import { world } from "../world/world.ts";
+import { useSettings, useWorldView } from "../state/stores.ts";
+import { formatDateInput, parseDateInput } from "./dateInput.ts";
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+function changeClock(f: (c: typeof world.clock) => typeof world.clock) {
+  world.clock = f(world.clock);
+  world.invalidate();
+}
+
+export function ClockPanel() {
+  const { t } = useTranslation();
+  const { jd, rate, playing } = useWorldView();
+  const settings = useSettings();
+  const [text, setText] = useState<string | null>(null);
+  const [bad, setBad] = useState(false);
+
+  const c = civilFromJd(jd);
+  const rateIndex = RATES.reduce((best, r, i) => (Math.abs(Math.log(r.daysPerSecond / Math.abs(rate))) < Math.abs(Math.log(RATES[best]!.daysPerSecond / Math.abs(rate))) ? i : best), 0);
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const v = parseDateInput(text ?? formatDateInput(jd));
+    if (v === null) {
+      setBad(true);
+      return;
+    }
+    setBad(false);
+    setText(null);
+    changeClock((k) => ({ ...k, jd: clampJd(v) }));
+  };
+
+  return (
+    <section className="clock" aria-label={t("clock.speed")}>
+      <div className="readout" data-testid="clock-readout">
+        <span className="date" data-testid="clock-date">
+          {formatCivilDate({ ...c, calendar: "gregorian" })}
+        </span>{" "}
+        <span className="time">
+          {pad2(c.hour)}:{pad2(c.minute)}:{pad2(Math.floor(c.second))} {t("clock.ut")}
+        </span>{" "}
+        <span className="cal">{t(c.calendar === "julian" ? "clock.julian" : "clock.gregorian")}</span>{" "}
+        <span className="jd">
+          {t("clock.jd")} {jd.toFixed(5)}
+        </span>
+        {rate < 0 && <span className="backwards"> · {t("clock.backwards")}</span>}
+      </div>
+      <div className="row">
+        <button
+          type="button"
+          data-testid="clock-direction"
+          aria-pressed={rate < 0}
+          onClick={() => changeClock((k) => ({ ...k, rate: -k.rate }))}
+        >
+          {rate < 0 ? t("clock.forward") : t("clock.reverse")}
+        </button>
+        <button type="button" data-testid="clock-play" onClick={() => changeClock((k) => ({ ...k, playing: !k.playing }))}>
+          {playing ? t("clock.pause") : t("clock.play")}
+        </button>
+        <button type="button" data-testid="clock-now" onClick={() => changeClock((k) => ({ ...k, jd: jdFromDate(new Date()) }))}>
+          {t("clock.now")}
+        </button>
+        <label className="speed">
+          <span>{t("clock.speed")}</span>
+          <select
+            data-testid="clock-speed"
+            value={RATES[rateIndex]!.id}
+            onChange={(e) => {
+              const r = RATES.find((x) => x.id === e.target.value)!;
+              changeClock((k) => setRate(k, r.daysPerSecond));
+            }}
+          >
+            {RATES.map((r) => (
+              <option key={r.id} value={r.id}>
+                {t(`rate.${r.id}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <form className="row" onSubmit={submit}>
+        <label className="dateinput">
+          <span>{t("clock.date")}</span>
+          <input
+            data-testid="clock-input"
+            dir="ltr"
+            inputMode="numeric"
+            title={t("clock.dateHint")}
+            aria-invalid={bad}
+            value={text ?? formatDateInput(jd)}
+            onChange={(e) => {
+              setText(e.target.value);
+              setBad(false);
+            }}
+            onBlur={() => {
+              // Leaving the field unchanged lets it follow the running clock again.
+              if (text === formatDateInput(jd)) setText(null);
+            }}
+          />
+        </label>
+        <button type="submit" data-testid="clock-go">
+          {t("clock.go")}
+        </button>
+        {bad && (
+          <span role="alert" className="error">
+            {t("clock.badDate")}
+          </span>
+        )}
+      </form>
+      <div className="row settings">
+        <label>
+          <input type="checkbox" checked={settings.trueScale} onChange={(e) => { settings.set({ trueScale: e.target.checked }); world.invalidate(); }} />{" "}
+          {t("settings.trueScale")}
+        </label>
+        <label>
+          <input type="checkbox" checked={settings.reduceMotion} onChange={(e) => settings.set({ reduceMotion: e.target.checked })} />{" "}
+          {t("settings.reduceMotion")}
+        </label>
+      </div>
+    </section>
+  );
+}

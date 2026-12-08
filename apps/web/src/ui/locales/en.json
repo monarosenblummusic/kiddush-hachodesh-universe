@@ -1,0 +1,68 @@
+{
+  "app": {
+    "title": "Kiddush HaChodesh Universe",
+    "loading": "Loading the sky…",
+    "noWebgl": "This browser cannot draw 3D graphics (WebGL 2 is needed)."
+  },
+  "lang": {
+    "switch": "עברית",
+    "switchLabel": "Switch language to Hebrew"
+  },
+  "clock": {
+    "play": "Play",
+    "pause": "Pause",
+    "reverse": "Run backwards",
+    "forward": "Run forwards",
+    "now": "Now",
+    "speed": "Speed",
+    "date": "Date (UT)",
+    "go": "Go",
+    "dateHint": "YYYY-MM-DD HH:MM, Universal Time. Before 15 October 1582 the Julian calendar is used. Year 0 is 1 BCE.",
+    "badDate": "That date could not be read.",
+    "ut": "UT",
+    "jd": "JD",
+    "julian": "Julian calendar",
+    "gregorian": "Gregorian calendar",
+    "backwards": "running backwards"
+  },
+  "rate": {
+    "realtime": "Real time",
+    "minute": "1 minute per second",
+    "hour": "1 hour per second",
+    "day": "1 day per second",
+    "week": "1 week per second",
+    "month": "1 month per second",
+    "year": "1 year per second",
+    "century": "1 century per second"
+  },
+  "body": {
+    "Sun": "Sun",
+    "Mercury": "Mercury",
+    "Venus": "Venus",
+    "Earth": "Earth",
+    "Moon": "Moon",
+    "Mars": "Mars",
+    "Jupiter": "Jupiter",
+    "Saturn": "Saturn",
+    "Uranus": "Uranus",
+    "Neptune": "Neptune",
+    "Jerusalem": "Jerusalem"
+  },
+  "focus": {
+    "label": "Fly to"
+  },
+  "tag": {
+    "real": "Real data",
+    "approximate": "Real data, approximate",
+    "illustration": "Illustration",
+    "enlarged": "Planets ×{{factor}}",
+    "trueSize": "True scale"
+  },
+  "settings": {
+    "trueScale": "True scale",
+    "reduceMotion": "Reduce motion"
+  },
+  "help": {
+    "controls": "Drag to look around. Scroll or pinch to zoom."
+  }
+}
