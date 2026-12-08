@@ -32,6 +32,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@khu/calendar':
+        specifier: workspace:*
+        version: link:../../packages/calendar
       '@khu/ephemeris':
         specifier: workspace:*
         version: link:../../packages/ephemeris

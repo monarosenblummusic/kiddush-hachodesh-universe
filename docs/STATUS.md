@@ -1,10 +1,10 @@
 # STATUS
 
-Last updated: 8 December 2026
+Last updated: 8 December 2026 (Phase 2)
 
 ## Where things stand
 
-**Phase 1 (Foundation) is built on branch `phase-1` (PR #1) and waiting at its gate.** Fable's audit verdict was **PASS WITH FINDINGS**. Audit finding M1 (lint holes) and M5 (this file) are fixed on `phase-1`. M2–M4 are carried as flags below, as decided by the owner. The Phase 0 documents still wait for the owner's approval (below). Phase 1 was built against them as written.
+**Phase 2 (Calendar core) is built on branch `phase-2` and waiting at its gate.** Phase 1 was merged to `main` (PR #1). `packages/calendar` passes every golden vector and the @hebcal/core cross-check for years 1–6000. The Calculator shows each step of the spec. Next is the Fable audit of the Phase 2 pull request. M2–M4 from the Phase 1 audit are still open and untouched, as the owner decided (see Flags). The Phase 0 documents still wait for the owner's approval (below). Phase 2 was built against them as written.
 
 | Document | State |
 |---|---|
@@ -15,11 +15,43 @@ Last updated: 8 December 2026
 
 ## Next step
 
-1. ~~Fable audits the Phase 1 pull request.~~ Done: PASS WITH FINDINGS. M1 and M5 fixed on `phase-1`.
-2. Owner reviews the updated preview and merges PR #1. That also brings the production domain to life (see "Live link").
-3. Then Phase 2, Calendar core, on branch `phase-2`. M2–M4 stay flagged until the owner schedules them.
+1. Fable audits the Phase 2 pull request against SPEC-RAMBAM and ARCHITECTURE.
+2. Owner reviews the Vercel preview of `phase-2` and merges.
+3. Then Phase 3, Moon and sky, on branch `phase-3`. M2–M4 stay flagged until the owner schedules them.
 
-## Phase 1 gate (ARCHITECTURE 12)
+## Phase 2 gate (ARCHITECTURE 12)
+
+| Hand-over item | State | Where |
+|---|---|---|
+| `calendar` passes every vector | Done. Every value of all five lists in `rambam-vectors.json` (21 calendar, 14 dates, 19 tekufot, 12 mean positions, 16 visibility with every step), plus the identities I1–I9 and the Rambam's own figures of SPEC 8.7 | `packages/calendar/src/vectors.test.ts`, `calendar.test.ts` |
+| Cross-check | Done. Rosh Hashanah, leap years, year lengths and every month length agree with `@hebcal/core` 6.17.1 for years 1–6000, with zero mismatches. The molad of Tishrei agrees for years 2–6000 | `packages/calendar/src/crosscheck.test.ts` |
+| Calculator shows each step of the spec | Done. Hebrew or civil date in. Out: the date and its evening, the month's molad, the year's structure (Rosh Hashanah, dechiyot, type, every month with its first day and molad), the tekufot of Shmuel and Rav Ada, tal u'matar, Birkat HaChamah, and all 34 values of SPEC 4.10 with their chapter and halacha. Hebrew and English. The sky is pinned to 20 minutes after sunset in Jerusalem that evening. Views are links (`mode=calculator&hd=4938-2-2`) | `apps/web/src/modes/calculator/` |
+| E2E: Calculator shows 11°11′ for 2 Iyar 4938 | Done, on desktop and phone | `apps/web/e2e/app.spec.ts` |
+| Fable audit clean | Waiting | |
+
+### Checks, as run on 8 Dec 2026 (Phase 2)
+
+- `pnpm lint`: clean. `packages/calendar` is under `khu/calendar-integers`: every division sits inside `Math.floor`, no float literals.
+- `pnpm typecheck` (TypeScript 7.0.2): clean in all five workspaces.
+- `pnpm test`: 357 tests in 15 files pass (224 before Phase 2). `packages/calendar` has 118 of them, and `apps/web` gained 15 (calculator model, formats, URL).
+- `pnpm e2e`: 25 pass, 1 skipped (wheel zoom on the phone). Three new tests cover the Calculator: 2 Iyar 4938 by typing (arc 11°11′, first longitude 11°27′, "will be seen", the sky pinned to that evening), a Hebrew link with the year's structure, and a civil date.
+- `pnpm build`: the JS bundle is 1.37 MB, 392 kB gzipped (was 1.3 MB and 377 kB). Splitting it is still Phase 7 work.
+
+### Notes from Phase 2 (no spec conflict, recorded for the audit)
+
+- **Field names.** `rambam-vectors.json` was written by `rambam_ref.py`, and seven of its field names differ from SPEC 4.10: `seasonAdj`, `meanAnom`, `circuitFrac`, `long4Adj`, `geoAdj`, `apogeeThirds`, `sunCourseThirds` and `n`. The code uses the spec's names (`seasonalAdj`, `meanCourse`, `circuitFraction`, `adj4`, `geo`, `apogee`, `sunCourse`, `N`). The vector test maps names only. No value is touched.
+- **Units the spec leaves open.** SPEC 4.10 puts `apogee` in thirds but does not give a unit for `sunCourse`. Mean sun minus apogee is not a whole number of seconds, so `sunCourse` is in thirds too, as in the JSON. Fractions are `{ num, den }`. The result also carries the rounded forms that later steps use (`sunCourseDeg`, `trueSunMin`, `nodeMin`, …) and `fourthFraction`, which 4.10 does not list.
+- **Stopped evenings.** When the procedure stops (`MOON_BEHIND_SUN`, `ELONGATION_TOO_LARGE`), values after the stop are left out, not zeroed. B16 still reports `dblElong`, as in the JSON.
+- **D8 in the Calculator.** It shows the quick-rule verdict whenever the quick rule applies, as SPEC 4.9 says, and shows the full calculation beside it. SPEC 9 item 4 (which verdict to show in the two conflict cases) is still the reviewer's.
+- **Civil dates before 1582 are Julian in the app** (ARCHITECTURE 3). SPEC 8.3 and 8.6 print proleptic Gregorian dates. So 2 Iyar 4938 appears as 21 April 1178 (Julian), and its evening as 20 April. These are the same days.
+- **Hebcal's molad** cannot be built for year 1, because BaHaRaD falls on Hebcal's day 0. So the molad cross-check starts at year 2. Year 1's molad is golden vector A1. Rosh Hashanah and month lengths are cross-checked from year 1.
+- **`JDN_OF_EDAY_0` lives in both `time` and `calendar`.** `calendar` may import only types from `time` (ARCHITECTURE 2).
+- **Halacha numbers** in the Calculator follow SPEC's Sefaria division. Where the spec cites a chapter only, the Calculator does too (chapter 17 throughout, chapter 13 for the true sun).
+- **Tal u'matar and Birkat HaChamah** follow SPEC 3.3. The Calculator says these rules come from the Gemara and are waiting for the reviewer.
+- **On a phone**, Calculator mode hides the "Fly to" bar to make room for the panel.
+- **Not in Phase 2:** the Rambam's positions drawn on the real sky and the bridge test (Phase 3, ARCHITECTURE 8 and 12).
+
+## Phase 1 gate (ARCHITECTURE 12): merged
 
 | Hand-over item | State | Where |
 |---|---|---|
@@ -53,7 +85,7 @@ A Vercel project now exists and is connected to this repo (set up by the owner, 
 - **Team:** "Hersh Mittelman's projects"
 - **Dashboard:** https://vercel.com/hersh-mittelman-s-projects/kiddush-hachodesh-universe
 - **Phase-1 preview** for f55df25: Ready at https://kiddush-hachodesh-universe-g26lbi85u-hersh-mittelman-s-projects.vercel.app. PR #1 checks were 6/6, Vercel included. Each new push to `phase-1` gets its own preview.
-- **Production** (`main`): the deployment is Ready, but https://kiddush-hachodesh-universe.vercel.app returns 404 until PR #1 merges, because `main` holds only docs. `vercel.json` sets the install command, the build command and `apps/web/dist`.
+- **Production** (`main`): PR #1 has merged, so `main` now holds the app. Production (https://kiddush-hachodesh-universe.vercel.app) was not re-checked during Phase 2. `vercel.json` sets the install command, the build command and `apps/web/dist`. Pushes to `phase-2` get their own previews.
 
 ## To verify before coding the affected part
 
@@ -127,14 +159,17 @@ No golden-vector expected value was changed. The earlier claim here that "no cod
 
 ### Open, carried as found (owner: do not fix now)
 
+Phase 2 changed none of the code named below and did not need to. M2–M4 stay open.
+
 - **M2: bodies vanish beyond the far plane when zoomed in.** `apps/web/src/world/camera.ts:43` sets far = near × 100,000. At `apps/web/src/render/layers/SolarLayer.ts:94-97`, turning depth testing off does not stop far-plane clipping. The Sun vanishes at Mars focus, and Saturn, Uranus and Neptune are clipped at Mercury distance. This contradicts the note under "Notes from Phase 1" that farther bodies still show as markers.
 - **M3: `flyTo` during a flight jumps back to the old body.** `apps/web/src/world/world.ts:110` and `:88-90`.
 - **M4: the React store is updated every frame while paused.** `apps/web/src/render/Sky.tsx:99`. ARCHITECTURE 3 says at most 10 times a second.
 
-Any new mismatch between code and a spec goes here, with file and line, before any fix.
+Any new mismatch between code and a spec goes here, with file and line, before any fix. Phase 2 found none. No expected value in `rambam-vectors.json` was changed, and every one passed the first time it was run against the implementation.
 
 ## Log
 
 - 7 Dec 2026: PLAN, SPEC-RAMBAM, reference code and vectors committed. ARCHITECTURE, STORYBOARDS, this file and an updated CLAUDE.md written.
 - 8 Dec 2026: Phase 1 built on `phase-1`, tests first: time, frames, ephemeris, lint boundaries, then apps/web with layers 2–3, clock controls, fly-to, labels, Hebrew/English and URL views. The TypeScript 7 check is resolved (above). Stopped at the Phase 1 gate.
 - 8 Dec 2026: Fable's Phase 1 audit returned PASS WITH FINDINGS, with every reported check reproduced. Per the owner: M1 fixed (lint boundaries rebuilt as `tools/eslint-plugin-khu.js`, 89 lint tests) and M5 fixed (this file: live link and flags). M2–M4 carried as flags. Owner set up the Vercel project. Stopped again at the Phase 1 gate; Phase 2 not started, PR #1 not merged.
+- 8 Dec 2026: Phase 2 built on `phase-2`, tests first: golden vectors, identities and the Hebcal cross-check were committed before `packages/calendar`. The Calculator's tests (model, formats, URL, end to end) were committed before its code. All checks pass. Stopped at the Phase 2 gate for the Fable audit.

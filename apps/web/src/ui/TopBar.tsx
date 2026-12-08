@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useUi, useWorldView } from "../state/stores.ts";
+import { MODES } from "../url.ts";
 import { setLanguage } from "./i18n.ts";
 
 export function TopBar() {
@@ -8,10 +9,19 @@ export function TopBar() {
   const setLang = useUi((s) => s.setLang);
   const quality = useWorldView((s) => s.quality);
   const factor = useWorldView((s) => s.enlargement);
+  const mode = useUi((s) => s.mode);
+  const setMode = useUi((s) => s.setMode);
   const next = lang === "he" ? "en" : "he";
   return (
     <header className="topbar">
       <h1 className="title">{t("app.title")}</h1>
+      <nav className="modes" aria-label={t("mode.label")}>
+        {MODES.map((m) => (
+          <button key={m} type="button" data-testid={`mode-${m}`} aria-pressed={mode === m} onClick={() => setMode(m)}>
+            {t(`mode.${m}`)}
+          </button>
+        ))}
+      </nav>
       <div className="tags">
         <span className="tag" data-testid="quality-tag">
           {t(`tag.${quality}`)}

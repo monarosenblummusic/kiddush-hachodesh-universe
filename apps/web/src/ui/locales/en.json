@@ -64,5 +64,174 @@
   },
   "help": {
     "controls": "Drag to look around. Scroll or pinch to zoom."
+  },
+  "mode": {
+    "label": "Mode",
+    "explore": "Explore",
+    "calculator": "Calculator"
+  },
+  "calc": {
+    "day": "Day",
+    "monthLabel": "Month",
+    "calculate": "Calculate",
+    "civil": "Or a civil date",
+    "civilHint": "YYYY-MM-DD. Before 15 October 1582 the Julian calendar is used. The Hebrew date is the one whose daytime falls on this date.",
+    "badHebrew": "That Hebrew date does not exist.",
+    "julian": "(Julian)",
+    "beginsEvening": "Begins on the evening of {{date}}",
+    "daytime": "daytime {{date}}",
+    "src": "Rambam {{ref}}",
+    "north": "north",
+    "south": "south",
+    "inSign": "{{pos}} of {{sign}}",
+    "month": {
+      "1": "Nisan",
+      "2": "Iyar",
+      "3": "Sivan",
+      "4": "Tammuz",
+      "5": "Av",
+      "6": "Elul",
+      "7": "Tishrei",
+      "8": "Cheshvan",
+      "9": "Kislev",
+      "10": "Tevet",
+      "11": "Shevat",
+      "12": "Adar",
+      "12leap": "Adar I",
+      "13": "Adar II"
+    },
+    "weekday": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Shabbat"
+    },
+    "sign": {
+      "0": "Aries (Taleh)",
+      "1": "Taurus (Shor)",
+      "2": "Gemini (Teomim)",
+      "3": "Cancer (Sartan)",
+      "4": "Leo (Aryeh)",
+      "5": "Virgo (Betulah)",
+      "6": "Libra (Moznayim)",
+      "7": "Scorpio (Akrav)",
+      "8": "Sagittarius (Keshet)",
+      "9": "Capricorn (Gedi)",
+      "10": "Aquarius (Deli)",
+      "11": "Pisces (Dagim)"
+    },
+    "molad": {
+      "title": "Molad",
+      "of": "Molad of {{month}}",
+      "reading": "{{weekday}}, {{hours}} hours and {{chalakim}} chalakim from nightfall",
+      "civil": "On the real timeline: {{time}}, reading calendar time as Jerusalem mean solar time.",
+      "meridian": "Which meridian the molad refers to is a discussed question. The time above is a display convention."
+    },
+    "year": {
+      "label": "Year",
+      "title": "The year {{year}}",
+      "summary": "{{length}} days: {{leap}}, {{type}}.",
+      "leap": "a leap year (13 months)",
+      "regular": "a regular year (12 months)",
+      "rh": "Rosh Hashanah falls on {{weekday}}, {{date}}.",
+      "noDechiyah": "No postponement was needed.",
+      "dechiyot": "Postponed by: {{rules}}."
+    },
+    "yearType": {
+      "chaser": "chaserah (lacking: Cheshvan and Kislev 29 days)",
+      "kesidran": "kesidrah (in order: Cheshvan 29, Kislev 30)",
+      "shalem": "shleimah (complete: Cheshvan and Kislev 30 days)"
+    },
+    "dechiyah": {
+      "ZAKEN": "molad zaken (molad at noon or later)",
+      "GATRAD": "GaTRaD",
+      "BETUTAKPAT": "BeTU TaKPaT",
+      "ADU": "lo ADU Rosh (not Sunday, Wednesday or Friday)"
+    },
+    "table": {
+      "month": "Month",
+      "firstDay": "First day",
+      "days": "Days",
+      "molad": "Molad",
+      "tekufah": "Tekufah",
+      "step": "Step",
+      "value": "Value",
+      "source": "Rambam"
+    },
+    "tekufot": {
+      "title": "Tekufot of the year",
+      "shmuel": "Shmuel (ch. 9)",
+      "ada": "Rav Ada (ch. 10)",
+      "q0": "Tishrei",
+      "q1": "Tevet",
+      "q2": "Nisan",
+      "q3": "Tammuz",
+      "talUmatar": "Outside the Land of Israel, tal u'matar is first requested at Maariv on the evening of {{date}} (60th day of Tekufat Tishrei).",
+      "birkat": "Birkat HaChamah this year: the morning of {{date}}.",
+      "note": "Times are weekday-hours-chalakim from nightfall; \"r\" is regaim (76 to a chelek). The tal u'matar and Birkat HaChamah rules come from the Gemara, not these chapters, and await the reviewer."
+    },
+    "vis": {
+      "title": "Could the new crescent be seen? (chapters 11–17)",
+      "beforeEpoch": "The Rambam's tables start at 3 Nisan 4938. This calculation is not defined for earlier evenings.",
+      "note": "\"Will be seen\" is the verdict of the Rambam's model for clear weather around Jerusalem. It is not a modern prediction. Angles are degrees°minutes′seconds″; the apogee also shows thirds‴."
+    },
+    "verdict": {
+      "VISIBLE": "It will be seen",
+      "NOT_VISIBLE": "It will not be seen",
+      "NOT_APPLICABLE": "The calculation does not apply"
+    },
+    "stage": {
+      "QUICK_RULE": "the quick rule",
+      "ARC": "the arc of vision",
+      "LIMITS": "the limits of vision",
+      "MOON_BEHIND_SUN": "Moon behind the Sun",
+      "ELONGATION_TOO_LARGE": "elongation too large"
+    },
+    "stageText": {
+      "QUICK_RULE": "decided by the quick rule on the first longitude (chapter 17).",
+      "ARC": "decided by the arc of vision alone (chapter 17).",
+      "LIMITS": "decided by the limits of vision (kitzei hare'iyah), arc and first longitude together (chapter 17).",
+      "MOON_BEHIND_SUN": "the mean Moon is not yet past the Sun, so this is not an evening of sighting.",
+      "ELONGATION_TOO_LARGE": "the Moon is too far from the Sun for a first crescent; the Rambam's tables do not reach this far (15:2)."
+    },
+    "step": {
+      "N": "Days since the epoch (N)",
+      "meanSun": "Mean Sun",
+      "apogee": "Sun's apogee (govah)",
+      "sunCourse": "Sun's course (maslul)",
+      "sunEq": "Sun's correction",
+      "trueSun": "True Sun",
+      "meanMoonSunset": "Mean Moon at nightfall",
+      "seasonalAdj": "Adjustment for the season",
+      "meanMoon": "Mean Moon at the time of sighting",
+      "meanCourse": "Mean course of the Moon",
+      "elong": "Elongation (merchak)",
+      "dblElong": "Double elongation",
+      "courseAdd": "Added to the course",
+      "correctCourse": "Corrected course (maslul hanachon)",
+      "moonEq": "Moon's correction",
+      "trueMoon": "True Moon",
+      "meanNode": "Mean motion of the head",
+      "node": "Head (rosh)",
+      "latCourse": "Latitude course",
+      "lat1": "First latitude",
+      "long1": "First longitude (orech rishon)",
+      "moonSign": "Sign the Moon is in",
+      "long2": "Second longitude",
+      "lat2": "Second latitude",
+      "circuitFraction": "Share for the Moon's circuit",
+      "circuit": "Moon's circuit (ma'gal hayareach)",
+      "long3": "Third longitude",
+      "fourthFraction": "Share for the sign",
+      "adj4": "Correction to the fourth longitude",
+      "long4": "Fourth longitude",
+      "geo": "Share of the land's latitude (menat govah hamedinah)",
+      "arc": "Arc of vision (keshet hare'iyah)",
+      "stage": "Decided by",
+      "verdict": "Result"
+    }
   }
 }

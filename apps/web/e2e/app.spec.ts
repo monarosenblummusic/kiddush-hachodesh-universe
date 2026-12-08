@@ -129,7 +129,8 @@ test("the Calculator shows 11°11′ for 2 Iyar 4938 (ARCHITECTURE 12)", async (
   await expect(page).toHaveURL(/mode=calculator/);
   await expect(page).toHaveURL(/hd=4938-2-2/);
   // The sky is pinned to that evening, about 20 minutes after sunset in Jerusalem (ARCHITECTURE 6.4, 8).
-  await expect(page.getByTestId("clock-date")).toHaveText("1178-04-27");
+  // 20 April 1178 in the Julian calendar the clock uses before 1582 (27 April proleptic Gregorian, SPEC 8.6).
+  await expect(page.getByTestId("clock-date")).toHaveText("1178-04-20");
 });
 
 test("the Calculator opens from a link, in Hebrew, with the year's structure", async ({ page }) => {

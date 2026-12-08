@@ -67,7 +67,9 @@ describe("calculator model", () => {
   });
 
   it("a civil date gives the Hebrew date of its daytime", () => {
-    expect(hebrewFromCivil({ year: 1178, month: 4, day: 28 })).toEqual({ y: 4938, m: 2, d: 2 });
+    // Before 15 October 1582 civil dates are Julian (ARCHITECTURE 3). 2 Iyar 4938 is 28 April 1178 proleptic
+    // Gregorian (SPEC 8.3 D2), which is 21 April 1178 Julian.
+    expect(hebrewFromCivil({ year: 1178, month: 4, day: 21 })).toEqual({ y: 4938, m: 2, d: 2 });
     expect(hebrewFromCivil({ year: 2026, month: 9, day: 12 })).toEqual({ y: 5787, m: 7, d: 1 });
     expect(hebrewFromCivil({ year: 2026, month: 12, day: 9 })).toEqual({ y: 5787, m: 9, d: 29 });
   });
@@ -77,7 +79,7 @@ describe("calculator model", () => {
   });
 
   it("searches for the evening's sunset from the morning of the civil day before", () => {
-    // 2 Iyar 4938 begins on the evening of 27 April 1178 (Julian), JDN 2151432.
+    // 2 Iyar 4938 begins on the evening of JDN 2151432 (20 April 1178 Julian, 27 April proleptic Gregorian).
     expect(eveningSearchStartJd(1803436)).toBe(2151432 - 0.25);
   });
 });
