@@ -37,3 +37,14 @@ test("in Hebrew the HUD reads right to left with its numbers left to right", asy
   await expect(page.getByTestId("hud-where")).toContainText("מצדק");
   expect(await page.getByTestId("hud").evaluate((el) => getComputedStyle(el).direction)).toBe("rtl");
 });
+
+test("distances can be read in miles, and the choice is kept", async ({ page }) => {
+  await page.goto(`/?${J}&focus=Jupiter&dist=1.2e9&lang=en`);
+  await expect.poll(() => plain(page, "hud-where")).toBe("1.2 million km from Jupiter");
+  await page.getByTestId("units-switch").click();
+  await expect.poll(() => plain(page, "hud-where")).toBe("745,600 mi from Jupiter");
+  await page.reload();
+  await expect.poll(() => plain(page, "hud-where")).toBe("745,600 mi from Jupiter");
+  await page.getByTestId("units-switch").click();
+  await expect.poll(() => plain(page, "hud-where")).toBe("1.2 million km from Jupiter");
+});
