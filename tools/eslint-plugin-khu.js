@@ -18,10 +18,13 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const ARROWS = {
   time: [],
   frames: ["time"],
-  ephemeris: ["time", "frames"],
+  ephemeris: ["time", "frames", "sky"],
   calendar: ["time"], // types only, see below
   physics: ["time"],
   lessons: ["time"],
+  // U1 (ARCHITECTURE 2): the rows for packages that arrive in U2 and U3.
+  sky: ["time", "frames"],
+  catalog: ["time", "frames", "sky"],
 };
 
 const DRAWING = /^(three|three-.+|react|react-dom|react-.+|preact|scheduler|@react-three\/.+|@types\/(three|react|react-dom))$/;
