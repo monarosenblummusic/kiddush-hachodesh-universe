@@ -119,3 +119,45 @@ describe("parity of flights: the end state is identical (ARCHITECTURE 12.3 rule 
     });
   }
 });
+
+/** The suite's cases answered by the old rig alone, to record parity-golden.json before the rig is removed. */
+export function rigAnswers() {
+  const rigView = (jd: number, nowMs: number) => {
+    const v = oldView(jd, nowMs);
+    return { position: v.position, q: v.q, rig: v.rig };
+  };
+  useSettings.setState({ observer: "rig" });
+  const views = [];
+  for (const body of BODIES) {
+    const distances = [minDistance(body), DEFAULT_DISTANCE[body], 1e12].map((d) => clampDistance(d, minDistance(body)));
+    for (const d of distances)
+      for (const jd of DATES) {
+        world.rig = { focus: body, distanceMeters: d, azimuth: -1.2, elevation: 0.35, flight: null };
+        const steps = [rigView(jd, 0)];
+        for (const i of INPUTS) {
+          if (i.kind === "drag") rotate(i.dx, i.dy);
+          else zoomBy(i.steps);
+          steps.push(rigView(jd, 0));
+        }
+        views.push({ body, d, jd, steps });
+      }
+  }
+  const flights = [];
+  for (const [from, to] of [
+    ["Earth", "Moon"],
+    ["Moon", "Earth"],
+    ["Earth", "Sun"],
+    ["Sun", "Neptune"],
+    ["Mars", "Jupiter"],
+    ["Venus", "Mercury"],
+  ] as const) {
+    const jd = DATES[1]!;
+    world.rig = { focus: from, distanceMeters: DEFAULT_DISTANCE[from], azimuth: -1.2, elevation: 0.35, flight: null };
+    writeClock({ jd }, "panel");
+    flyTo(to, false, 1000);
+    rigView(jd, 2000);
+    rotate(40, 10);
+    flights.push({ from, to, end: rigView(jd, 8000) });
+  }
+  return { recordedFrom: "old rig (world.ts cameraPosition and flyTo, controls.ts rotate and zoomBy), 8 December 2026", views, flights };
+}
