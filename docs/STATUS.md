@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 8 December 2026 (U1 at its gate on branch `u1`; pull request "U1: Observer core")
+Last updated: 8 December 2026 (U1 at its gate on branch `u1`; pull request 4, "U1: Observer core")
 
 ## Design: universe upgrade — 8 December 2026
 
@@ -201,6 +201,8 @@ Units in the menu (km, AU's number, minutes, hours) come from the browser's `Int
 
 ## Where things stand
 
+**U1 (Observer core) is at its gate: pull request 4, branch `u1`.** See "U1 gate" above. Phases 1 and 2 and the design (pull request 3) are merged to `main`. What follows in this section and the next is the Phase 2 record, kept as it was.
+
 **Phase 2 (Calendar core) is built on branch `phase-2` and waiting at its gate.** Phase 1 was merged to `main` (PR #1). `packages/calendar` passes every golden vector and the @hebcal/core cross-check for years 1–6000. The Calculator shows each step of the spec. Fable's Phase 2 audit returned **PASS WITH FINDINGS**. It found no wrong number in `packages/calendar` and reproduced every vector independently. Per the owner, findings F1–F3 are fixed on `phase-2`, each with regression tests, and F4–F9 are carried as flags (see Flags). M2–M4 from the Phase 1 audit are still open and untouched, as the owner decided. The Phase 0 documents still wait for the owner's approval (below). Phase 2 was built against them as written.
 
 | Document | State |
@@ -211,6 +213,10 @@ Units in the menu (km, AU's number, minutes, hours) come from the browser's `Int
 | docs/STORYBOARDS.md v1.0 | Draft. Awaiting halachic review (its section 5) |
 
 ## Next step
+
+- **Now:** the Fable audit reads pull request 4 (U1). Then the old rig is removed in its own commit (rule 7), the owner reviews the "For Hebrew review" list and the flags U1-A1, U1-A9 and U1-A10, and merges. Then Phase 3 (ARCHITECTURE 12.5).
+
+The Phase 2 list, as it was:
 
 1. ~~Fable audits the Phase 2 pull request.~~ Done: PASS WITH FINDINGS. F1–F3 fixed on `phase-2`. F4–F9 flagged.
 2. Owner reviews the updated preview of `phase-2` and merges PR #2.
