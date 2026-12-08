@@ -105,6 +105,12 @@ export function starLimit(luminance: number, telescopeGainMag = 0): number {
 export const luminanceForLimit = (limitMag: number): number => L_DARK * 10 ** ((DARK_LIMIT_MAG - limitMag) / 2.5);
 
 /** One step of adaptation in real seconds, in magnitudes: quick towards brighter, slower towards darker. */
+/**
+ * The longest step the eye takes in one frame. A slow device draws few frames, and the eye must still settle in real
+ * seconds; only a long pause (a hidden tab) is cut short.
+ */
+export const ADAPT_MAX_DT_S = 1;
+
 export function stepAdaptation(current: number, target: number, dtS: number): number {
   if (!(current > 0)) return target;
   const tau = target > current ? TAU_BRIGHTEN_S : TAU_DARKEN_S;

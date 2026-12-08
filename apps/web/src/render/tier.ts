@@ -13,13 +13,17 @@ export const TIERS: Record<Tier, { halfFloat: boolean; multisampling: number; bl
 
 /**
  * Auto: no half-float target means low (shaders write to the 8-bit canvas); a touch screen means mid (a phone);
- * otherwise high (a laptop). A choice the device cannot honour falls back to low.
+ * a software renderer (no GPU) means low; otherwise high (a laptop). A choice the device cannot honour falls back to low.
  */
-export function chooseTier(o: { choice: TierChoice; halfFloat: boolean; touch: boolean; memoryGb?: number }): Tier {
+export function chooseTier(o: { choice: TierChoice; halfFloat: boolean; touch: boolean; memoryGb?: number; software?: boolean }): Tier {
   if (!o.halfFloat) return "low";
   if (o.choice !== "auto") return o.choice;
   if (o.memoryGb !== undefined && o.memoryGb <= 2) return "low";
+  if (o.software) return "low";
   return o.touch ? "mid" : "high";
 }
 
 export const isTierChoice = (s: string | null | undefined): s is TierChoice => s === "auto" || s === "low" || s === "mid" || s === "high";
+
+/** Whether WebGL is drawn on the CPU (SwiftShader, llvmpipe, Windows' basic driver), from the renderer's name. */
+export const isSoftwareRenderer = (name: string): boolean => /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);

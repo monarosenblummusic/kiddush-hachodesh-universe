@@ -31,10 +31,10 @@ import { OverlayLayer } from "./layers/OverlayLayer.ts";
 import { useLesson, useUi } from "../state/stores.ts";
 import { tapped } from "../modes/learn/runtime.ts";
 import { liftEcliptic, moonGroundFactor, starLimitMag } from "../world/sky.ts";
-import { adaptation, settled, starLimit, stepAdaptation } from "./exposure.ts";
+import { ADAPT_MAX_DT_S, adaptation, settled, starLimit, stepAdaptation } from "./exposure.ts";
 import { eyeScene } from "./eye.ts";
 import { Hdr, canHalfFloat } from "./hdr.ts";
-import { TIERS, chooseTier, type Tier } from "./tier.ts";
+import { TIERS, chooseTier, isSoftwareRenderer, type Tier } from "./tier.ts";
 import { placeLabels, placeThreadMarker } from "./labels.ts";
 import { threadHome } from "../world/hud.ts";
 import { EDGE_PX, threadLine, threadMarker, threadShown } from "../world/thread.ts";
@@ -108,6 +108,12 @@ function publishEye() {
   if (e.limitMag !== eye.limitMag || e.adapting !== eye.adapting || e.by.kind !== by.kind || e.by.id !== by.id || e.by.day !== by.day) e.set({ limitMag: eye.limitMag, adapting: eye.adapting, by });
 }
 
+/** The GPU's name as WebGL reports it ("" where it will not say). */
+function rendererName(ctx: WebGLRenderingContext | WebGL2RenderingContext): string {
+  const info = ctx.getExtension("WEBGL_debug_renderer_info");
+  return String(ctx.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : ctx.RENDERER) ?? "");
+}
+
 export function Sky() {
   const { gl, invalidate } = useThree();
   const setDpr = useThree((st) => st.setDpr);
@@ -119,6 +125,7 @@ export function Sky() {
       halfFloat: canHalfFloat(gl),
       touch: typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches,
       ...(nav?.deviceMemory !== undefined ? { memoryGb: nav.deviceMemory } : {}),
+      software: isSoftwareRenderer(rendererName(gl.getContext())),
     });
     useTier.getState().setInUse(tier);
     gl.domElement.dataset.tier = tier;
@@ -245,7 +252,7 @@ export function Sky() {
     } else {
       const sceneNow = eyeScene({ eye: camera, jd, look, fovDeg: fov, aspect: width / height, heightPx: height, standingOn: standingOn && isBodyId(standingOn) ? standingOn : null, enuToEcliptic });
       const target = adaptation(sceneNow, useEye.getState().shade);
-      eye.luminance = stepAdaptation(eye.luminance, target.luminance, Math.min(dt, 0.1));
+      eye.luminance = stepAdaptation(eye.luminance, target.luminance, Math.min(dt, ADAPT_MAX_DT_S));
       eye.adapting = !settled(eye.luminance, target.luminance);
       eye.by = { kind: target.by.kind, ...(target.by.id ? { id: target.by.id } : {}), ...(target.by.kind === "sky" ? { day: (sceneNow.sunAltDeg ?? -90) > 0 } : {}) };
       // Rounded, so the stars are rebuilt as the eye moves but not on every tiny step.
