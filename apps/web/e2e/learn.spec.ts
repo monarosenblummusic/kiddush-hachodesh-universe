@@ -223,3 +223,17 @@ test("the Rambam's verdict under the stations is scrolled into view when it appe
   for (let i = 0; i < 9; i++) await page.getByTestId("lesson-press").click();
   await expect(page.getByTestId("stations-verdict")).toBeInViewport({ ratio: 1 });
 });
+
+for (const lang of ["en", "he"]) {
+  test(`PHASE3-AUDIT N1: on a desktop the panel does not cover the Moon in Lesson 3's first step (${lang})`, async ({ page, isMobile }) => {
+    test.skip(isMobile, "on a phone the panel takes the lower part of the screen");
+    await page.goto(`/learn/03-seeing?lang=${lang}#guess`);
+    await waiting(page);
+    const moon = page.locator('[data-label="Moon"]');
+    await expect(moon).toBeVisible();
+    const m = (await moon.boundingBox())!;
+    const p = (await page.getByTestId("learn").boundingBox())!;
+    const apart = m.x + m.width < p.x || m.x > p.x + p.width || m.y > p.y + p.height || m.y + m.height < p.y;
+    expect(apart).toBe(true);
+  });
+}
