@@ -7,7 +7,7 @@ import { useEffect, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera } from "three";
 import type { Position, Vec3 } from "@khu/frames";
-import { depthRange, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
+import { MAX_PASSES, depthBands, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
 import { advance, dataQuality } from "../world/clock.ts";
 import { cameraDistanceTo, cameraPosition, frameManager, observerWorld, world } from "../world/world.ts";
 import { observerAnchorId, observerPose, settle, viewDistance } from "../world/observer.ts";
@@ -93,29 +93,40 @@ export function Sky() {
     });
     const earthItems = layers.earth.update({ jd, camera, weight, pixelsPerRadian, standingOnEarth });
 
-    for (const [layer, items] of [
-      [layers.solar, solarItems],
-      [layers.earth, earthItems],
-    ] as const) {
-      const cam = layer.camera;
-      const { near, far } = depthRange(items);
-      cam.quaternion.copy(aim.quaternion);
-      cam.position.set(0, 0, 0);
-      cam.fov = fov;
-      cam.aspect = width / height;
-      cam.near = near;
-      cam.far = far;
-      cam.updateProjectionMatrix();
-      cam.updateMatrixWorld();
-    }
-
+    // Depth bands (ARCHITECTURE 4.3): each layer splits when its contents span more than 100,000 : 1.
+    // Layers far to near, each layer's bands far to near, the depth buffer cleared between passes.
+    const earthBands = layers.earth.scene.visible ? depthBands(earthItems) : [];
+    const solarBands = depthBands(solarItems, Math.max(1, MAX_PASSES - earthBands.length));
     gl.autoClear = false;
     gl.setClearColor(0x000000, 1);
     gl.clear(true, true, true);
-    gl.render(layers.solar.scene, layers.solar.camera);
-    if (layers.earth.scene.visible) {
-      gl.clearDepth();
-      gl.render(layers.earth.scene, layers.earth.camera);
+    let passes = 0;
+    for (const [layer, items, bands] of [
+      [layers.solar, solarItems, solarBands],
+      [layers.earth, earthItems, earthBands],
+    ] as const) {
+      const shown = items.map((it) => it.object?.visible === true);
+      for (const band of bands) {
+        const cam = layer.camera;
+        cam.quaternion.copy(aim.quaternion);
+        cam.position.set(0, 0, 0);
+        cam.fov = fov;
+        cam.aspect = width / height;
+        cam.near = band.near;
+        cam.far = band.far;
+        cam.updateProjectionMatrix();
+        cam.updateMatrixWorld();
+        // Only this band's bodies; what has no depth item of its own (orbits, markers, lights) is in every pass.
+        items.forEach((it, i) => {
+          if (it.object) it.object.visible = shown[i]! && band.items.includes(i);
+        });
+        if (passes > 0) gl.clearDepth();
+        gl.render(layer.scene, cam);
+        passes++;
+      }
+      items.forEach((it, i) => {
+        if (it.object) it.object.visible = shown[i]!;
+      });
     }
 
     if (now - state.lastLabelMs > 33) {

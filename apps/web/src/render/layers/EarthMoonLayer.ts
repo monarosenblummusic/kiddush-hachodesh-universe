@@ -22,7 +22,7 @@ import {
 } from "three";
 import { length, normalize, type Position } from "@khu/frames";
 import { BODY_RADIUS_KM, JERUSALEM, moonGeocentric } from "@khu/ephemeris";
-import type { DepthItem } from "../../world/camera.ts";
+import type { LayerItem } from "../../world/camera.ts";
 import { positionsAt, tree } from "../../world/world.ts";
 import { quatToThree, toThree } from "../toThree.ts";
 import type { LabelPoint } from "../labels.ts";
@@ -130,7 +130,7 @@ export class EarthMoonLayer {
     this.orbitRefreshMs = now;
   }
 
-  update(ctx: EarthMoonCtx): DepthItem[] {
+  update(ctx: EarthMoonCtx): LayerItem[] {
     const { jd, camera, weight } = ctx;
     this.labels = [];
     const visible = weight > 0.001;
@@ -194,8 +194,8 @@ export class EarthMoonLayer {
 
     if (onEarth) this.markerCol[3] = 0;
     return [
-      ...(onEarth ? [] : [{ distance: length(earthRel), radius: BODY_RADIUS_KM.Earth }]),
-      { distance: length(moonRel), radius: BODY_RADIUS_KM.Moon },
+      ...(onEarth ? [] : [{ distance: length(earthRel), radius: BODY_RADIUS_KM.Earth, object: this.earth }]),
+      { distance: length(moonRel), radius: BODY_RADIUS_KM.Moon, object: this.moon },
       { distance: length(earthRel), radius: 4.1e5 }, // keep the whole orbit line in range
     ];
   }
