@@ -47,7 +47,8 @@ export const ObserverCueSchema = z.discriminatedUnion("ctl", [
   z
     .object({
       ctl: z.literal("stand"),
-      body: z.literal("Earth").optional(),
+      /** The world stood on (U2: any world with ground or cloud tops); the Earth when left out. */
+      body: z.string().min(1).optional(),
       site: z.union([z.literal("jerusalem"), z.object({ lat: finite.min(-90).max(90), lon: finite.min(-180).max(180) }).strict()]),
       /** A direction, or a body to face. */
       look: z.union([look, z.object({ body: z.string().min(1) }).strict()]).optional(),
@@ -103,6 +104,8 @@ const scalar = z.union([z.number(), z.string(), z.boolean()]);
 export const AssertionSchema = z
   .object({
     fn: z.string().regex(new RegExp(`^(${CHECK_NAMESPACES.join("|")})\\.[A-Za-z][A-Za-z0-9]*$`)),
+    /** A Journey's number: the id of its entry in docs/reference/journeys-numbers.json (JOURNEYS 0.2). */
+    id: z.string().regex(/^[A-Za-z0-9-]+$/).optional(),
     args: z.array(scalar).default([]),
     path: z.string().regex(/^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*$/).optional(),
     equals: scalar.optional(),
@@ -140,7 +143,8 @@ export const StepSchema = z
 
 export const LessonSchema = z
   .object({
-    id: z.string().regex(/^\d\d-[a-z0-9-]+$/),
+    /** "NN-slug" for a lesson, "jN-slug" for a Journey. */
+    id: z.string().regex(/^(\d\d|j\d)-[a-z0-9-]+$/),
     number: z.number().int().min(0),
     titleKey: key,
     minutes: finite.positive(),

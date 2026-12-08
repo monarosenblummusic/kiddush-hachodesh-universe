@@ -11,7 +11,7 @@ import { calendarLab, type LeapCycle } from "@khu/physics";
  * `tropD` the year of the seasons (NSSDC gives none for Pluto, so its year round the stars stands in), `yearD` the
  * year round the stars, `dayH` the solar day, sunrise to sunrise. The Earth: STORYBOARDS Lesson 10 and vector CYC-01.
  */
-const NSSDC = {
+export const NSSDC = {
   Mercury: { tropD: 87.968, yearD: 87.969, dayH: 4222.6 },
   Venus: { tropD: 224.695, yearD: 224.701, dayH: 2802.0 },
   Earth: { tropD: 365.2422, yearD: 365.256363, dayH: 24.0 },

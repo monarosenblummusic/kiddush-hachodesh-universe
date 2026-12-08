@@ -6,7 +6,8 @@
   "main": "lessons/index.ts",
   "types": "lessons/index.ts",
   "exports": {
-    ".": "./lessons/index.ts"
+    ".": "./lessons/index.ts",
+    "./journeys": "./journeys/index.ts"
   },
   "scripts": {
     "typecheck": "node ../node_modules/typescript7/bin/tsc -p tsconfig.json"

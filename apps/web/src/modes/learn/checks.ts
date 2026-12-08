@@ -26,6 +26,7 @@ import { edayFromJd, formatMoladSign, jdFromChalakim, jdFromCivil } from "@khu/t
 import type { Assertion } from "@khu/lessons";
 import { formatAngle } from "../calculator/format.ts";
 import { pinTarget } from "../calculator/pin.ts";
+import { JOURNEY_CHECKS } from "./journeyChecks.ts";
 
 type Scalar = number | string | boolean;
 type Fn = (...args: Scalar[]) => unknown;
@@ -287,8 +288,11 @@ function at(value: unknown, path: string | undefined): unknown {
 
 export type CheckResult = { ok: boolean; actual: unknown; message: string };
 
+/** Every check a lesson or a Journey may call: the lessons' table and the Journeys' (journeyChecks.ts). */
+const ALL_CHECKS: Record<string, Fn> = { ...CHECKS, ...JOURNEY_CHECKS };
+
 export function runCheck(a: Assertion): CheckResult {
-  const fn = CHECKS[a.fn];
+  const fn = ALL_CHECKS[a.fn];
   if (!fn) return { ok: false, actual: undefined, message: `${a.fn} is not in the check runner` };
   let actual: unknown;
   try {

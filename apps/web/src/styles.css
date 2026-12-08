@@ -160,6 +160,7 @@ select option { background: #111; }
 /* Learn mode (ARCHITECTURE 6.4): the lesson list and the player, in the Calculator's place. */
 .learn .lesson-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.35rem; }
 .learn .lesson-list button { inline-size: 100%; min-block-size: 44px; text-align: start; padding-inline: 0.8rem; }
+.learn section > h3 { margin: 0.8rem 0 0.35rem; font-size: 1rem; }
 .learn .lesson-number { color: var(--accent); }
 .learn-head { position: relative; padding-inline-end: 7rem; }
 .learn-head h2 { margin: 0; }

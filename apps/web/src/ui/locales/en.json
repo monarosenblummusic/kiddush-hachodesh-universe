@@ -412,9 +412,12 @@
     "presses": "{{i}} of {{n}}",
     "source": "{{work}} {{ref}}",
     "work": {
-      "rambam": "Rambam, Hilchot Kiddush HaChodesh"
+      "rambam": "Rambam, Hilchot Kiddush HaChodesh",
+      "bereshit": "Bereshit (Genesis)"
     },
-    "moladConvention": "Calendar time is read as Jerusalem mean solar time."
+    "moladConvention": "Calendar time is read as Jerusalem mean solar time.",
+    "journeys": "Journeys",
+    "journeyNumber": "Journey {{n}}"
   },
   "overlay": {
     "clock": {

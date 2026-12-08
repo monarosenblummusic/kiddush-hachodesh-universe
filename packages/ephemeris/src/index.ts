@@ -385,3 +385,9 @@ export function crescent(from: number, site: Site): CrescentReport {
   };
 }
 export * from "./worlds.ts";
+
+/** The Moon's libration (astronomy-engine): where the Earth stands in the Moon's sky, as ecliptic longitude and latitude offsets, degrees. */
+export function libration(jd: number): { lonDeg: number; latDeg: number } {
+  const l = A.Libration(time(jd));
+  return { lonDeg: l.elon, latDeg: l.elat };
+}

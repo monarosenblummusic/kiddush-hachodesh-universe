@@ -412,9 +412,12 @@
     "presses": "{{i}} מתוך {{n}}",
     "source": "{{work}} {{ref}}",
     "work": {
-      "rambam": "רמב\"ם, הלכות קידוש החודש"
+      "rambam": "רמב\"ם, הלכות קידוש החודש",
+      "bereshit": "בראשית"
     },
-    "moladConvention": "זמן הלוח נקרא כזמן שמש ממוצע של ירושלים."
+    "moladConvention": "זמן הלוח נקרא כזמן שמש ממוצע של ירושלים.",
+    "journeys": "מסעות",
+    "journeyNumber": "מסע {{n}}"
   },
   "overlay": {
     "clock": {

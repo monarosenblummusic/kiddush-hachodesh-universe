@@ -224,3 +224,69 @@ Every new user-facing string of U2, with its English. None is approved yet. No e
 | Key | Hebrew | English |
 |---|---|---|
 | `hud.why.airGlow` | {{names}}: זוהר האוויר בשוליים מצויר לפי העין | {{names}}: the glow of the air at the edge is drawn by eye |
+
+## Step 10: Journeys
+
+| Key | Hebrew | English |
+|---|---|---|
+| `learn.work.bereshit` | בראשית | Bereshit (Genesis) |
+| `learn.journeys` | מסעות | Journeys |
+
+## Step 10: Journeys in the lesson list
+
+| Key | Hebrew | English |
+|---|---|---|
+| `learn.journeyNumber` | מסע {{n}} | Journey {{n}} |
+
+## Step 10: the Journeys' scripts (content/journeys/*/he.json)
+
+Written fresh from JOURNEYS 6, in both languages. Each number is checked in CI against `journeys-numbers.json`.
+
+| Key | Hebrew | English |
+|---|---|---|
+| `j1-beam: title` | רוכבים על קרן אור | Ride a beam of light |
+| `j1-beam: sunset.say` | ראש הגבעה, בשקיעה של 4 באוקטובר 2021. השמש יושבת על האופק. האם השמש באמת נמצאת היכן שאתה רואה אותה? | The hilltop, at sunset on 4 October 2021. The Sun sits on the horizon. Is the Sun really where you see it? |
+| `j1-beam: sunset.yes` | כן | Yes |
+| `j1-beam: sunset.no` | לא | No |
+| `j1-beam: sunset.reveal` | האור מהיר, והשמש רחוקה. האור שבעינך יצא מן השמש לפני 8 דקות ו־19 שניות. | Light is fast and the Sun is far. The light in your eye left the Sun 8 minutes and 19 seconds ago. |
+| `j1-beam: ride.say` | עולים אל השמש. רוכבים על קרן אחת שמכוונת אל הארץ, במהירות האור. דבר אינו נע מהר יותר. ראה כמה זמן שום דבר לא קורה. (הרכיבה היא איור: במהירות כזו המראה היה מתעקם.) | Up to the Sun. Ride one beam aimed at the Earth, at the speed of light. Nothing can travel faster. Watch how long nothing happens. (The ride is an Illustration: at that speed the view would be bent.) |
+| `j1-beam: inner.say` | הקרן חוצה את דרכו של כוכב חמה אחרי 3.07 דקות ואת דרכה של נוגה אחרי 6.06. החלל הוא בעיקר המתנה. | The beam crosses Mercury's road after 3.07 minutes and Venus's after 6.06. Space is mostly waiting. |
+| `j1-beam: arrive.say` | הגעה. הקטע האחרון, ממרחק הלבנה עד הקרקע, לוקח 1.26 שניות. רוחב הארץ כולו היה לוקח 42.6 אלפיות השנייה. עכשיו אתה השקיעה, בת 8 דקות ו־19 שניות. | Arrival. The last stretch, from the Moon's distance to the ground, takes 1.26 seconds. The Earth's whole width would take 42.6 thousandths of a second. You are the sunset now, 8 minutes and 19 seconds old. |
+| `j1-beam: race.say` | שוב ליד השמש. שמונה קרניים ממתינות, אחת לכל כוכב לכת. כמה זמן עד שהאחרונה תגיע? | Back at the Sun, eight beams wait, one aimed at each planet. How long until the last one lands? |
+| `j1-beam: race.min` | 8 דקות | 8 minutes |
+| `j1-beam: race.hours` | 4 שעות | 4 hours |
+| `j1-beam: race.days` | 4 ימים | 4 days |
+| `j1-beam: race.reveal` | מאדים אחרי 13.58 דקות, צדק 41.69, שבתאי 82.65, אורנוס 164.13. הקרן האחרונה מגיעה לנפטון אחרי 248.86 דקות: 4 שעות ו־9 דקות. | Mars after 13.58 minutes, Jupiter 41.69, Saturn 82.65, Uranus 164.13. The last beam reaches Neptune after 248.86 minutes: 4 hours and 9 minutes. |
+| `j1-beam: echo.say` | שוב בבית. הפעל את "כפי שהיית רואה" שמתחת לשעון: לכל גוף יש הד. הלבנה שאתה רואה היא בת 1.26 שניות. כל השאר ותיקים יותר. להביט זה תמיד להביט לאחור. | Home again. Turn on "As you would see it" under the clock: each body gets its echo. The Moon you see is 1.26 seconds old. Everything else is older. Looking is always looking back. |
+| `j1-beam: voyager.say` | החוצה לאורך החוט אל וויאג'ר 1, ב־8 בדצמבר 2026: 24.03 שעות־אור מן הבית. הדבר הרחוק ביותר שבני אדם עשו נמצא במרחק יום של אור, ויום־אור הוא 173.14 יחידות אסטרונומיות. | Out along the Thread to Voyager 1, on 8 December 2026: 24.03 light-hours from home. The farthest thing people have made is one day of light away, and one light-day is 173.14 AU. |
+| `j1-beam: home.say` | חזרה במורד החוט אל ראש הגבעה, 20 דקות אחרי השקיעה. העדים סיפרו לבית הדין מה ראו. מה שראו היה כבר בן רגע. הלוח נבנה על הראייה. | Back down the Thread to the hilltop, 20 minutes after sunset. The witnesses told the court what they saw. What they saw was already a moment old. The calendar was built on seeing. |
+| `j2-molad-moon: title` | המולד במבט מהלבנה | The molad seen from the Moon |
+| `j2-molad-moon: rosh.say` | ראש הגבעה, הערב שבו מתחיל א' בתשרי ה'תשפ"ז, 20 דקות אחרי השקיעה. ראש השנה לפי הלוח הקבוע. הלבנה רחוקה 7.09° מן השמש ומוארת 0.38%. האם תמצא אותה? לפי חשבון הרמב"ם הלילה לא תיראה. | The hilltop, the evening that begins 1 Tishrei 5787, 20 minutes after sunset. It is Rosh Hashanah by the fixed calendar. The Moon is 7.09° from the Sun and 0.38% lit. Can you find it? By the Rambam's reckoning it cannot be seen tonight. |
+| `j2-molad-moon: turn.say` | עולים לאורך החוט אל הלבנה שלא יכולת לראות, ועומדים עליה. השעון נע אל המולד: 11 בספטמבר 2026, 18:38 UT. הסתובב והבט אל הגבעה. איך תיראה הארץ? | Up the Thread to the Moon you could not see, and stand on it. The clock moves to the molad: 11 September 2026, 18:38 UT. Turn around and look at the hill. What will the Earth look like? |
+| `j2-molad-moon: turn.thin` | חרמש דק | A thin crescent |
+| `j2-molad-moon: turn.half` | מוארת למחצה | Half lit |
+| `j2-molad-moon: turn.full` | מלאה | Full |
+| `j2-molad-moon: turn.reveal` | מלאה. כשהלבנה חדשה בשבילנו, הארץ מלאה בשביל הלבנה. | Full. When the Moon is new for us, the Earth is full for the Moon. |
+| `j2-molad-moon: whole.say` | הארץ מוארת 99.47% ורוחבה 1.927°, פי 3.67 מרוחב הלבנה בשמינו. הגבעה רואה את הלבנה מוארת 0.53%, במרחק 8.36° מן השמש. השניים תמיד משלימים זה את זה לשלם: 100%. | The Earth is 99.47% lit and 1.927° wide, 3.67 times the Moon's width in our sky. The hill sees the Moon 0.53% lit, 8.36° from the Sun. The two always add up to a whole: 100%. |
+| `j2-molad-moon: light.say` | אור הארץ על הקרקע כאן: 15.31 לוקס; הארץ המלאה מאירה בבהירות ‎−16.95. תחת לבנה מלאה בבית: 0.31 לוקס. הארץ המלאה בהירה פי 48.8. מן הגבעה, זה הזוהר האפור שבתוך החרמש. | Earthlight on the ground here: 15.31 lux; the full Earth shines at magnitude −16.95. Under a full Moon at home: 0.31 lux. The full Earth is 48.8 times as bright. From the hill, this is the grey glow inside the crescent. |
+| `j2-molad-moon: month.say` | הזמן רץ. על הלבנה היום הוא החודש. הארץ אינה זורחת ואינה שוקעת; היא רק מתנדנדת, כ־8° מזרחה ומערבה וכ־7° צפונה ודרומה במשך שנה, ומראה את מופעיה. | Time runs. On the Moon the day is the month. The Earth never rises and never sets; it only rocks, about 8° east and west and about 7° north and south over a year, and shows its phases. |
+| `j2-molad-moon: early.say` | חזרה אל המולד האמיתי של אותו חודש: 11 בספטמבר 2026, 03:27 UT, 15.18 שעות לפני המולד. הארץ מוארת 99.98%. המולד הוא הפגישה הממוצעת של השמש והלבנה; החודש הזה השמים הקדימו ב־15 שעות. | Back to that month's true new Moon: 11 September 2026, 03:27 UT, 15.18 hours before the molad. The Earth is 99.98% lit. The molad is the average meeting of Sun and Moon; this month the sky ran 15 hours early. |
+| `j2-molad-moon: eclipses.say` | 14 במרץ 2025: מכאן הארץ, שרדיוסה 0.91°, מסתירה את כל השמש, שרדיוסה 0.267°. ליקוי לבנה הוא ליקוי חמה, במבט מהלבנה. ב־8 באפריל 2024 חצה את הארץ כתם כהה ברוחב 193 ק"מ בערך, ‎1.9′ במבט מכאן. | 14 March 2025: the Earth, 0.91° in radius, hides the whole Sun, 0.267°. An eclipse of the Moon is an eclipse of the Sun seen from the Moon. On 8 April 2024 a dark spot about 193 km wide crossed the Earth, 1.9′ from here. |
+| `j2-molad-moon: seen.say` | במורד החוט אל ראש הגבעה, בערב שלמחרת: הלבנה רחוקה 19.43° מן השמש ומוארת 2.86%, ולפי חשבון הרמב"ם תיראה. בערב שלו, ב' באייר ד'תתקל"ח, הייתה מוארת 1.09%, והארץ שמעליה 98.91%. | Down the Thread to the hilltop, the next evening: the Moon is 19.43° from the Sun and 2.86% lit, and by the Rambam's reckoning it will be seen. On his own evening, 2 Iyar 4938, it was 1.09% lit, the Earth above it 98.91%. |
+| `j3-grand-tour: title` | מסע בין כוכבי הלכת | Grand tour of the planets |
+| `j3-grand-tour: widths.say` | ראש הגבעה, ביום המולד של תשרי ה'תשפ"ז. מדוד את השמש בסרגל: 0.531°. אחר כך את הלבנה: 0.525°. כאן השמש והלבנה ברוחב אחד. זכור זאת. עכשיו נראה מה מקבלים עולמות אחרים. | The hilltop, the day of the molad of Tishrei 5787. Measure the Sun with the ruler: 0.531°. Then the Moon: 0.525°. Here the Sun and the Moon are the same width. Remember that. Now let us see what other worlds get. |
+| `j3-grand-tour: mercury.say` | עמוד על כוכב חמה. רוחב השמש ‎82.6′. מה ארוך יותר כאן, יום או שנה? | Stand on Mercury. The Sun is 82.6′ wide. Which is longer here, a day or a year? |
+| `j3-grand-tour: mercury.day` | היום | The day |
+| `j3-grand-tour: mercury.year` | השנה | The year |
+| `j3-grand-tour: mercury.reveal` | השנה היא 88 ימים. היום, מזריחה לזריחה, הוא 176. כאן היום ארוך שתי שנים. | The year is 88 days. The day, from sunrise to sunrise, is 176. Here the day is two years long. |
+| `j3-grand-tour: mars.say` | עמוד על מאדים, שם רוחב השמש ‎20.98′ והשנה 1.88 משלנו. מצא את הבית בטלסקופ: הארץ והלבנה, ‎4.6′ זו מזו, במרחק 14.9 דקות־אור. במיטבה הארץ מאירה כאן בבהירות ‎−2.5. | Stand on Mars, where the Sun is 20.98′ wide and the year is 1.88 of ours. Find home with the telescope: the Earth and the Moon, 4.6′ apart, 14.9 light-minutes away. At its best the Earth shines here at magnitude −2.5. |
+| `j3-grand-tour: phobos.say` | פובוס מקיף את מאדים ב־7.65 שעות, מהר יותר משמאדים מסתובב, ולכן זורח במערב כל 11.11 שעות. דימוס לוקח 131.4. לפובוס 2,153 חודשים בשנה. איש לא היה יכול לנהל לוח לפי זה. | Phobos circles Mars in 7.65 hours, faster than Mars turns, so it rises in the west every 11.11 hours. Deimos takes 131.4. Phobos makes 2,153 months in a year. Nobody could keep a calendar by that. |
+| `j3-grand-tour: jupiter.say` | מעל קוטב צדק. רוחב השמש ‎6.14′; השנה 11.86 משלנו. איו, אירופה וגנימד צועדים זה עם זה: הקפת אירופה היא 2.007 של איו, של גנימד 2.015 של אירופה. שניים לאחד, ושוב שניים לאחד. | Above Jupiter's pole. The Sun is 6.14′ wide; the year is 11.86 of ours. Io, Europa and Ganymede keep step with each other: Europa's lap is 2.007 of Io's, Ganymede's 2.015 of Europa's. Two to one, and two to one again. |
+| `j3-grand-tour: saturn.say` | שבתאי. רוחב השמש ‎3.34′; השנה 29.45 משלנו. טיטאן נותן לשבתאי 672.98 חודשים בשנה. כמעט מספר שלם: כמעט בלי חודשי עיבור. לנו לא היה מזל כזה. | Saturn. The Sun is 3.34′ wide; the year is 29.45 of ours. Titan gives Saturn 672.98 months in a year. Almost a whole number: almost no leap months. We were not so lucky. |
+| `j3-grand-tour: uranus.say` | אורנוס שוכב על צדו: נטוי 97.77°, לעומת 23.44° של הארץ ו־25.19° של מאדים. שנתו 84.01 משלנו. הנטייה עושה את העונות; כאן הנטייה היא כמעט הכול. | Uranus lies on its side: tilted 97.77°, against the Earth's 23.44° and Mars's 25.19°. Its year is 84.01 of ours. Tilt makes the seasons; here the tilt is almost everything. |
+| `j3-grand-tour: neptune.say` | נפטון, האחרון בכוכבי הלכת. מכאן השמש היא… | Neptune, the last of the planets. From here the Sun is… |
+| `j3-grand-tour: neptune.faint` | חלשה מכדי להיראות | Too faint to see |
+| `j3-grand-tour: neptune.star` | ככוכב בהיר | Like a bright star |
+| `j3-grand-tour: neptune.moons` | מאות לבנות מלאות | Hundreds of full Moons |
+| `j3-grand-tour: neptune.reveal` | רוחב השמש ‎1.06′, והיא עדיין בהירה כמו 447 לבנות מלאות. שנת נפטון היא 164.79 משלנו. | The Sun is 1.06′ wide and still as bright as 447 full Moons. Neptune's year is 164.79 of ours. |
+| `j3-grand-tour: home.say` | הביתה, אל המולד. יום שאפשר לחיות לפיו. חודש של 29½ ימים, ארוך דיו לספור, קצר דיו לשנים עשר בשנה. שמש ולבנה ברוחב אחד: שני המאורות הגדולים. | Home, at the molad. A day you can live by. A month of 29½ days, long enough to count, short enough for twelve in a year. A Sun and a Moon the same width: the two great lights. |
