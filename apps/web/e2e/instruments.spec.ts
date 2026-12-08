@@ -10,8 +10,15 @@ async function tapBody(page: Page, id: string) {
   const t = await label.evaluate((el) => (el as HTMLElement).style.transform);
   const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(t)!;
   const box = (await page.locator(".labels").boundingBox())!;
-  await page.mouse.click(box.x + Number(m[1]), box.y + Number(m[2]));
-  await expect(page.getByTestId("tapmenu").getByRole("heading")).toHaveText(id);
+  const x = box.x + Number(m[1]);
+  const y = box.y + Number(m[2]);
+  // What the tap lands on, named in the failure message (a tap that lands on a panel is not a tap on the sky).
+  const hit = await page.evaluate(([px, py]) => {
+    const el = document.elementFromPoint(px!, py!);
+    return el ? `${el.tagName.toLowerCase()}.${String(el.className)}[${el.getAttribute("data-testid") ?? ""}]` : "nothing";
+  }, [x, y]);
+  await page.mouse.click(x, y);
+  await expect(page.getByTestId("tapmenu").getByRole("heading"), `the tap at ${Math.round(x)},${Math.round(y)} landed on ${hit}`).toHaveText(id);
 }
 
 test("at most five actions show; More shows the rest (JOURNEYS 2.4)", async ({ page }) => {
