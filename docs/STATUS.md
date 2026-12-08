@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 8 December 2026 (Phase 3 at its gate, waiting for the Fable audit; see "Phase 3 gate")
+Last updated: 8 December 2026 (Phase 3: the audit's findings fixed; see "Phase 3 audit and fixes")
 
 ## Phase 3 build plan (Moon and sky)
 
@@ -23,6 +23,35 @@ Each step is its tests in one commit, then its code in the next.
 | 9 | The Prologue and Lessons 1–3, Hebrew and English, every number a `check` | Prologue, Lessons 1–3 |
 | 10 | Version 1's `quality-tag` retired: the three assertions of `app.spec.ts` move to `honesty-tag` in a commit that does nothing else, with a one-time guard exception | U1-A9 |
 | Gate | Gate table here; pull request for the Fable audit | |
+
+## Phase 3 audit and fixes (8 December 2026)
+
+Fable's audit of pull request 7 is `docs/audits/PHASE3-AUDIT.md`: **NO-GO** as the branch stood at `7baaded`, with two blockers (B1, B2) and eight should-fix items (S1–S8). Every number the gate report claimed was reproduced, most by a second route. Both blockers and all eight should-fix items are fixed below, each as a commit of tests and then a commit of the fix. The wording question of P3-1 is left for the owner, as asked.
+
+| Finding | Fix | Tests |
+|---|---|---|
+| **B1** the last press of a counted step left it at once: station 9 and the verdict were never seen (also Lesson 1's last evening and second week) | After its last press a step waits for Next, as a choice does; the press button is then disabled (`runtime.ts` `meet()`, `press()`) | `e2e/learn.spec.ts`: the stations test now also sees station 9 and "It will be seen" before Next; a new test for Lesson 1's `half` |
+| **B2** Lesson 2's Hebrew wrote the molad as תתקס"ג (963) | Now ז' ב' תתרס"ג (1,063). Flagged for the owner in `docs/HEBREW-REVIEW-PHASE3.md` | `hebrewNumerals.test.ts` reads the letters back and compares them with the engine; it failed on the old string |
+| **S1** Lesson 3's heights were for a point seen from the Earth's centre | New check `ephemeris.moonAltitude`: a Moon at its mean distance seen from Jerusalem, parallax and refraction. Narration now 8°–10°, 5°–8°, and 6°, 10°, under 3°; the seasons are named by the halves of the quick rules (Capricorn through Gemini, Cancer through Sagittarius); the panel shows the same Moon | `checks.test.ts`: the audit's heights to a tenth of a degree, and the seen Moon 0.5°–1° below the point |
+| **S2** the Rambam's quantities were not drawn on the sky | Sky overlay `rambam-stations`: his mean and true Sun and Moon, the head, his latitude (arc) and first longitude (beaded arc), lit station by station, carried from his ecliptic of date to the sky's J2000 ecliptic. A legend in the panel. Their own tag, "The Rambam's calculation", stands beside the honesty tag and never merges with it (ARCHITECTURE 6.6) | `rambamSky.test.ts` (stages, his values to the minute, the precession shift, the gap from the real Sun and Moon); `e2e` S2 test for the tag and legend |
+| **S3** the Moon was labelled in "Can you find it?"; the Prologue did not open on a first visit | Step field `labels: "hidden"` (schema), used by the Prologue's `find` step until the hint. A bare first visit to `/` opens the Prologue once (`firstVisit.ts`, remembered in localStorage); Exit skips it | schema test; `firstVisit.test.ts`; `e2e` S3 test |
+| **S4** the young Moon's dark side was lighter than the sky | From the ground the Moon gets no ambient light (with additive blending its dark side is then the sky's colour); the 5-pixel finding aid sits on the lit limb, toward the Sun | `e2e/ground.spec.ts` S4: through the telescope, the disc's middle is no lighter than the sky beside it (it failed before: 126 against 122) |
+| **S5** no credits in the app for HYG (CC BY-SA 4.0) | A Credits page from the top bar, generated from `public/data/manifest.json`; the manifest now also lists astronomy-engine (MIT) under `libraries`. Credit lines are shown in their original words (data, not translated) | `credits.test.ts` (every source in the manifest, the MIT notice at the version built with, never Hebcal); `e2e/hud.spec.ts` S5 |
+| **S6** the molad shown on the real sky without its time convention | "Calendar time is read as Jerusalem mean solar time." under the panel wherever `molad-marker` or `gap-chart` is on | `e2e` S6 |
+| **S7** "20 April 1178" without "Julian"; "17:3–4" | "in the Julian calendar" in both languages; chapter 17 cited by chapter | `lessons.test.ts`: early civil years labelled Julian; no `17:` citation |
+| **S8** two facts without a check | The two-evenings panel reads the Rambam's verdict from `visibility()` (`calendar.verdictOf`), and Lesson 3 checks it; Lesson 2 checks 1-12-793 (`calendar.monthSignWeeksDropped`) | `checks.test.ts` S8 |
+
+Left for the owner: P3-1's wording (Fable recommends keeping 10° and 13.3° and saying "along the Sun's road"); the 23 changed or new Hebrew strings at the top of `docs/HEBREW-REVIEW-PHASE3.md`; STORYBOARDS' changed numbers in Lesson 3 (P3-2 and S1 together). Observation O4 (the panel covers the Moon in Lesson 3's first step on a 1280 × 800 screen) is not changed.
+
+### Checks after the fixes, 8 December 2026
+
+| Check | Result |
+|---|---|
+| `pnpm lint`, `pnpm typecheck` | clean |
+| `pnpm test` | 840 tests in 56 files pass |
+| `node tools/guard.js origin/main` and `origin/u1` | no test deleted or loosened; frozen paths unchanged |
+| `pnpm build` | builds |
+| `pnpm e2e` (desktop and phone) | 98 pass, 2 skipped by design |
 
 ## Phase 3 gate (ARCHITECTURE 12.5)
 
@@ -80,7 +109,7 @@ As the owner decided, version 1's `quality-tag` is gone and the computed `honest
 
 ### New Hebrew for the owner's review
 
-All new Hebrew of Phase 3 is in `docs/HEBREW-REVIEW-PHASE3.md`: 96 app strings (the Learn mode, the overlays, the ground view, the Hebrew-date jump, the honesty items) and 59 lesson strings (Prologue 9, Lesson 1 19, Lesson 2 12, Lesson 3 19), 155 in all, each with its English. None is approved yet. No existing Hebrew string was changed or removed.
+All new Hebrew of Phase 3 is in `docs/HEBREW-REVIEW-PHASE3.md`: 110 app strings and 59 lesson strings, 169 in all after the audit fixes, each with its English; the 23 changed or added after the audit are listed first. None is approved yet. No existing Hebrew string was changed or removed.
 
 ## Design: universe upgrade — 8 December 2026
 
@@ -338,7 +367,7 @@ Units in the menu (km, miles, feet, AU's number, minutes, hours) come from the b
 
 ## Next step
 
-- **Now:** Phase 3 is at its gate (see "Phase 3 gate"): its pull request waits for the Fable audit, and its 155 new Hebrew strings (`docs/HEBREW-REVIEW-PHASE3.md`) and findings P3-1 to P3-9 wait for the owner. The owner merges pull request 4 (U1); Phase 3 is then rebased onto `main`.
+- **Now:** Phase 3's audit findings (B1, B2, S1–S8) are fixed on pull request 7 (see "Phase 3 audit and fixes"). Waiting for the owner: the Hebrew in `docs/HEBREW-REVIEW-PHASE3.md` (B2 first), the wording of P3-1, and findings P3-1 to P3-9. The owner merges pull request 4 (U1); Phase 3 is then rebased onto `main`.
 - **Then:** U2, U3, U4 (ARCHITECTURE 12.5).
 
 The Phase 2 list, as it was:
@@ -542,3 +571,4 @@ Any new mismatch between code and a spec goes here, with file and line, before a
 - 8 Dec 2026: Phase 2 built on `phase-2`, tests first: golden vectors, identities and the Hebcal cross-check were committed before `packages/calendar`. The Calculator's tests (model, formats, URL, end to end) were committed before its code. All checks pass. Stopped at the Phase 2 gate for the Fable audit.
 - 8 Dec 2026: Fable's Phase 2 audit returned PASS WITH FINDINGS. The calendar engine is correct: no wrong number, and every vector reproduced. Per the owner, F1–F3 are fixed on `phase-2` with regression tests written first, and F4–F9 are carried as flags. Stopped again at the Phase 2 gate. PR #2 is not merged, and Phase 3 is not started.
 - 8 Dec 2026: Phase 3 built on `claude/project-thread-i0uyer` (on top of `u1`), tests first, in ten steps: the crescent and Yallop, the bridge test, the home star file, the gradient sky with refraction, layer 1 and Stand in Jerusalem, the Hebrew-date jump, `packages/lessons`, Learn mode, the Prologue and Lessons 1–3, and version 1's quality tag retired (U1-A9). All checks pass. Stopped at the Phase 3 gate for the Fable audit.
+- 8 Dec 2026: Fable's Phase 3 audit (`docs/audits/PHASE3-AUDIT.md`) returned NO-GO with two small blockers. B1, B2 and S1–S8 fixed on pull request 7, tests first. All checks pass.
