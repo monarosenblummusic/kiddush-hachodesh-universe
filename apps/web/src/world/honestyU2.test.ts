@@ -4,9 +4,10 @@
  */
 import { describe, expect, it } from "vitest";
 import { normalize, sub, vec3, type Position, type Vec3 } from "@khu/frames";
-import { BODY_TABLE, bodyFrameId, type BodyId } from "@khu/ephemeris";
-import { honestyItems, honestyTag } from "./hud.ts";
-import { positionsAt, tree } from "./world.ts";
+import { BODY_TABLE, bodyFrameId, sunriseLongitude, type BodyId } from "@khu/ephemeris";
+import { honestyItems, honestyTag, whereAmI } from "./hud.ts";
+import { standAt } from "./observer.ts";
+import { observerWorld as W, positionsAt, tree } from "./world.ts";
 import type { Shown } from "./pick.ts";
 
 const DEG = Math.PI / 180;
@@ -46,9 +47,13 @@ describe("a world that fills part of the view counts, wherever its centre is", (
     [400, -20],
     [100, -5],
     [0.002, 5],
-  ])("Mars from %d km up, looking %d° from level: Mars and its air glow are listed", (h, pitch) => {
+  ])("Mars from %d km up, looking %d° from level: Mars is listed; its air glow has faded (S4), so none", (h, pitch) => {
     const items = honestyItems(above("Mars", h, pitch), "real");
     expect(items.some((i) => i.id === "Mars" && i.why !== "airGlow")).toBe(true);
+    expect(items.some((i) => i.why === "airGlow")).toBe(false);
+  });
+  it("Mars from 6,000 km up, looking 60° below level: Mars and its air glow are listed, an Illustration", () => {
+    const items = honestyItems(above("Mars", 6000, -60), "real");
     expect(items.some((i) => i.id === "Mars" && i.why === "airGlow")).toBe(true);
     expect(honestyTag(items).tag).toBe("illustration");
   });
@@ -74,5 +79,17 @@ describe("eclipse shadows and planetshine are Models (ARCHITECTURE 6.6)", () => 
   it("the Moon's night side, lit by the Earth, from 10,000 km: Model, planetshine", () => {
     const s = lookingAt("Moon", 10_000, ({ sun }) => vec3(-sun.x, -sun.y, -sun.z), TOTALITY + 7);
     expect(honestyItems(s, "real").some((i) => i.id === "Moon" && i.tag === "model" && i.why === "planetshine")).toBe(true);
+  });
+});
+
+describe("U2-AUDIT S5: on the sunrise line the HUD says where you are now", () => {
+  it("following the sunrise line on Mars, the longitude is the line's, not the start's", () => {
+    const o = standAt("Mars", 0, 0, undefined, undefined, "sunrise");
+    for (const jd of [JD, JD + 0.3]) {
+      const w = whereAmI(o, W, jd, 0);
+      expect(w.key).toBe("hud.where.latLon");
+      expect(w.lonDeg).toBeCloseTo(sunriseLongitude("Mars", 0, jd), 6);
+    }
+    expect(whereAmI(o, W, JD, 0).lonDeg).not.toBeCloseTo(whereAmI(o, W, JD + 0.3, 0).lonDeg!, 0);
   });
 });

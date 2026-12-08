@@ -183,3 +183,22 @@ describe("exposure: the three scenes (ARCHITECTURE 5.5)", () => {
     void vec3;
   });
 });
+
+describe("U2-AUDIT S2: the eye and an eclipse", () => {
+  /** From 10,000 km off the Moon, on the side away from the Earth and Sun line, looking at it. */
+  function atMoon(jd: number) {
+    const moon = positionsAt(jd).bodies.get("Moon")!;
+    const toSun = normalize(tree.relative(moon, positionsAt(jd).bodies.get("Sun")!, jd, "EARTH"));
+    const side = normalize(vec3(-toSun.y, toSun.x, 0.3));
+    const k = 1000 / tree.get(moon.frame).unitMeters;
+    const eye: Position = { frame: moon.frame, x: moon.x + side.x * 1e4 * k, y: moon.y + side.y * 1e4 * k, z: moon.z + side.z * 1e4 * k };
+    return eyeScene({ eye, jd, look: normalize(vec3(-side.x, -side.y, -side.z)), fovDeg: 45, aspect: 16 / 9, heightPx: 800, standingOn: null, enuToEcliptic: null });
+  }
+  it("the Moon in the Earth's umbra (ECL-01) gives the eye almost none of its sunlit light", () => {
+    const TOTALITY = 2460748.7916;
+    const dark = atMoon(TOTALITY).sources.find((x) => x.id === "Moon");
+    const lit = atMoon(TOTALITY + 0.25).sources.find((x) => x.id === "Moon")!;
+    expect(dark === undefined || dark.lux < lit.lux * 0.01).toBe(true);
+    expect(adaptation(atMoon(TOTALITY)).by.id).not.toBe("Moon");
+  });
+});

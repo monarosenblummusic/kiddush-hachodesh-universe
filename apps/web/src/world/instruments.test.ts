@@ -9,7 +9,7 @@ import { add, dot, length, normalize, scale, sub, vec3 } from "@khu/frames";
 import { orbitAt, observerPose, settle, stepObserver } from "./observer.ts";
 import { observerWorld as W, positionsAt, tree } from "./world.ts";
 import { applyAction } from "./menu.ts";
-import { bodyCard, coneLines, measure, rideAngles, telescopeGain, trail } from "./instruments.ts";
+import { TRAIL_DAYS, TRAIL_POINTS, bodyCard, coneLines, measure, rideAngles, telescopeGain, trail, trailSpanDays } from "./instruments.ts";
 
 const AU_KM = 149_597_870.7;
 const jd = 2461383.5; // 8 December 2026
@@ -115,5 +115,25 @@ describe("the telescope (ARCHITECTURE 5.5)", () => {
     expect(telescopeGain(60)).toBe(0);
     expect(telescopeGain(4.5)).toBeCloseTo(5, 12);
     expect(telescopeGain(0.45)).toBeCloseTo(10, 12);
+  });
+});
+
+describe("U2-AUDIT S3: a fast moon's trail is two laps, smooth", () => {
+  it("Io about Jupiter spans two of its laps, each step a few degrees of its orbit", () => {
+    const span = trailSpanDays("Io", "Jupiter");
+    expect(span).toBeGreaterThan(3.4);
+    expect(span).toBeLessThan(3.7);
+    const t = trail("Io", "Jupiter", 2461383.5, span, TRAIL_POINTS);
+    for (let i = 1; i < t.length; i++) {
+      const a = t[i - 1]!;
+      const b = t[i]!;
+      const cos = (a.x * b.x + a.y * b.y + a.z * b.z) / (Math.hypot(a.x, a.y, a.z) * Math.hypot(b.x, b.y, b.z));
+      expect(Math.acos(Math.min(1, cos)) * (180 / Math.PI)).toBeLessThan(5);
+    }
+  });
+  it("the Moon about the Earth spans two months; a planet, or a moon seen from elsewhere, a year", () => {
+    expect(trailSpanDays("Moon", "Earth")).toBeCloseTo(2 * 27.321661, 3);
+    expect(trailSpanDays("Mars", "Sun")).toBe(TRAIL_DAYS);
+    expect(trailSpanDays("Io", "Earth")).toBe(TRAIL_DAYS);
   });
 });

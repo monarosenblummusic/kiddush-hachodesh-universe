@@ -10,7 +10,7 @@ import { orbitAt, observerPose, settle, standAt } from "./observer.ts";
 import { observerWorld as W, tree } from "./world.ts";
 import { HOME_RADIUS_M, threadHome, whereAmI } from "./hud.ts";
 import { menuFor } from "./menu.ts";
-import { EDGE_PX, homeTimes, takeMeHome, threadLine, threadMarker } from "./thread.ts";
+import { EDGE_PX, homeTimes, takeMeHome, threadDrawn, threadLine, threadMarker } from "./thread.ts";
 import type { Shown } from "./pick.ts";
 
 const MIN = 60;
@@ -108,5 +108,16 @@ describe("Take me home (JOURNEYS 2.2)", () => {
   it("the Thread's menu offers Take me home and What time is it at home?, and nothing else (JOURNEYS 2.3)", () => {
     expect(menuFor({ kind: "thread" }, "explore", "orbit").map((a) => a.id)).toEqual(["takeHome", "homeTime"]);
     expect(menuFor({ kind: "thread" }, "explore", "fly").every((a) => a.state === "offered")).toBe(true);
+  });
+});
+
+describe("U2-AUDIT S1: the Thread in the Journeys", () => {
+  it("is drawn in Explore and in a Journey; not in the Calculator, not in a lesson (which draws its own)", () => {
+    expect(threadDrawn("explore", null)).toBe(true);
+    expect(threadDrawn("calculator", null)).toBe(false);
+    expect(threadDrawn("learn", "01-month")).toBe(false);
+    expect(threadDrawn("learn", "00-prologue")).toBe(false);
+    expect(threadDrawn("learn", "j2-molad-moon")).toBe(true);
+    expect(threadDrawn("learn", null)).toBe(false);
   });
 });

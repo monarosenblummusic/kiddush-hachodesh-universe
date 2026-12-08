@@ -103,3 +103,20 @@ for (const lang of ["en", "he"] as const) {
     });
   }
 }
+
+test("U2-AUDIT S1: a Journey draws the gold Thread home; a lesson does not", async ({ page }) => {
+  await page.goto("/journey/j2-molad-moon?lang=en#turn");
+  await waiting(page);
+  await expect(page.getByTestId("thread-end")).toBeVisible();
+  await page.goto("/learn/01-month?lang=en#evenings");
+  await waiting(page);
+  await expect(page.getByTestId("thread-end")).toBeHidden();
+});
+
+test("U2-AUDIT S6: Journey 1's ride, beats 2 to 4, is tagged Illustration by the engine (JOURNEYS 6)", async ({ page }) => {
+  for (const beat of ["ride", "inner", "arrive"]) {
+    await page.goto(`/journey/j1-beam?lang=en#${beat}`);
+    await waiting(page);
+    await expect(page.getByTestId("honesty-tag"), beat).toContainText("Illustration");
+  }
+});
