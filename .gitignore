@@ -6,3 +6,4 @@ test-results/
 .vercel/
 *.tsbuildinfo
 .DS_Store
+data/build/.cache/

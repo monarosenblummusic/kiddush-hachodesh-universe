@@ -1,0 +1,21 @@
+{
+  "files": [
+    {
+      "path": "stars/home.bin",
+      "description": "Stars of magnitude 6.5 or brighter seen from the Sun, brightest first (format in data/build/stars-lib.ts)",
+      "bytes": 285456,
+      "sha256": "ca74da665c6d668f4613bd42397863001480263498b337fd481ae834905ef33f",
+      "count": 8920,
+      "unknownDistance": 206,
+      "source": {
+        "name": "HYG database",
+        "version": "4.1",
+        "url": "https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv",
+        "sha256": "d9f69fd86bbf90a4e4d52b4c5c53eacfa6dfc0bfdef85bfd94f095e0bebe4ebd",
+        "licence": "CC BY-SA 4.0",
+        "credit": "HYG database by David Nash (astronexus.com), CC BY-SA 4.0. The processed star files are shared under the same licence."
+      },
+      "builtBy": "data/build/home-stars.ts"
+    }
+  ]
+}
