@@ -45,6 +45,8 @@ Carried in: the gold Thread drawn in the sky (U1 left it to U2's instruments), t
 - **U2-A12: Fly has keys and a touch stick, not yet a gamepad.** ARCHITECTURE 4.4 names "keys, a touch stick or a gamepad". The gamepad is left for later: it needs no new engine, and nothing in U2's Journeys asks for it. Keys work wherever the focus is, except in a text field.
 - **Sources read for the body table (8 December 2026):** moon radii from JPL SSD "Planetary Satellite Physical Parameters"; moon albedos from the NSSDC satellite fact sheets (Iapetus's "0.05 / 0.5" has no single value, so its brightness stays Illustration; this answers part of SPEC-SKY 15 item 10 and ARCHITECTURE 14 question 8); Ceres, Vesta and Halley from the JPL Small-Body Database; Voyager 1 from JPL Horizons. `data/build/solar-bodies.ts` fetches the last two.
 
+Phase 3 was merged to main after Fable's re-audit (see "Re-audit and merge"); main was merged into this branch on 8 December.
+
 ## Phase 3 build plan (Moon and sky)
 
 Started 8 December 2026, on top of branch `u1` (pull request 4 is not merged yet; this work is rebased onto `main` once it is). Thread sessions push only their own branch, so Phase 3 lives on `claude/project-thread-i0uyer` and its pull request stands in for `phase-3`. The owner approved all U1 Hebrew strings and said to continue with Phase 3 as planned. No time box is set for Phase 3 in PLAN or ARCHITECTURE.
@@ -101,6 +103,25 @@ New Hebrew wording from the P3-1 decision, written as Fable recommended (the les
 | `03-seeing` `shallow.say` | כשהלבנה מסרטן עד קשת, הדרך שוכבת נמוך לאורך האופק. אותן 12° לאורך הדרך נותנות רק 5° עד 8° גובה. אותו מרחק מן השמש, גובה שונה מאוד. | With the Moon in Cancer through Sagittarius, the road lies low along the horizon. The same 12° along the road gives only 5° to 8° of height. Same distance from the Sun, very different height. |
 | `03-seeing` `latitude.say` | מסלול הלבנה עצמו נוטה 5° מגלגל המזלות. כשהלבנה מסרטן עד קשת, לבנה 12° לאורך הדרך גבוהה בממוצע 6°; 5° צפונה מן הדרך, 10°; 5° דרומה, פחות מ־3°. זהו הרוחב. | The Moon's own path tilts 5° to the ecliptic. With the Moon in Cancer through Sagittarius, a Moon 12° along the road stands 6° high on average; 5° north of the road, 10°; 5° south, under 3°. This is the latitude, the rochav. |
 | `overlay.season.title` | לבנה 12° לאורך דרך השמש | A Moon 12° along the Sun's road |
+
+### Re-audit and merge (8 December 2026)
+
+Fable re-audited the fixes at `eea8212` (addendum in `docs/audits/PHASE3-AUDIT.md`): **GO for the merge to `main`**. Under the owner's standing instruction of 19:32 UTC (take all of Fable's recommendations, including on merges), pull request 7 was merged into `main` once CI was green (`8ab79cf`). Phase 3 is done.
+
+The re-audit's recommendations, taken in a follow-up pull request, each with a test first:
+
+| Item | Fix | Test |
+|---|---|---|
+| **R1** on a phone the lesson panel covered the language and units switches, Credits and the honesty tag (must be fixed before the public is invited) | The top bar measures its own height (`--topbar-h`); on a phone the panel starts below it however many rows it wraps to | `e2e` R1: each of the four controls is the element under its own centre, on desktop and phone |
+| **R2** the Prologue asked "Can you find it?" while the Moon was still named | The first step hides the sky's names too | `e2e` R2 |
+| **R3** STATUS said both "approved" and "none is approved yet" | Corrected above; the four strings written after the approval (P3-1 wording) are listed under "Owner decisions" | |
+| Smaller: the verdict under the stations needed a scroll on a 1280 × 800 desktop | It is scrolled into view when it appears | `e2e`: the verdict is wholly in view |
+| Smaller: O4, the panel covered the Moon in Lesson 3's first step on a desktop | That step looks at azimuth 300°, so the Moon (291°) stands left of the panel | `e2e` O4 |
+
+Open items, carried:
+- The owner may glance at the four Hebrew strings written for "along the Sun's road" (`guess.say`, `shallow.say`, `latitude.say`, `overlay.season.title`).
+- Not checked by either audit: NAO Technical Note 69's own pages, performance on a real phone, and the picture on a real graphics card.
+- Next: U2 (ARCHITECTURE 12.5).
 
 ### Checks after the fixes, 8 December 2026
 
@@ -168,7 +189,7 @@ As the owner decided, version 1's `quality-tag` is gone and the computed `honest
 
 ### New Hebrew for the owner's review
 
-All new Hebrew of Phase 3 is in `docs/HEBREW-REVIEW-PHASE3.md`: 110 app strings and 59 lesson strings, 169 in all after the audit fixes, each with its English; the 23 changed or added after the audit are listed first. None is approved yet. No existing Hebrew string was changed or removed.
+All new Hebrew of Phase 3 is in `docs/HEBREW-REVIEW-PHASE3.md`: 110 app strings and 59 lesson strings, 169 in all after the audit fixes, each with its English; the 23 changed or added after the audit are listed first. All were approved by the owner on 8 December 2026 at 19:15 UTC; the four strings rewritten afterwards for "along the Sun's road" are listed under "Owner decisions" for the owner to glance at (PHASE3-AUDIT R3). No existing Hebrew string was changed or removed.
 
 ## Design: universe upgrade — 8 December 2026
 
@@ -426,7 +447,7 @@ Units in the menu (km, miles, feet, AU's number, minutes, hours) come from the b
 
 ## Next step
 
-- **Now:** U1 (pull request 4) is merged to `main` (8 December 2026). Phase 3's audit findings are fixed and the owner's decisions of 8 December 19:15 UTC applied (see "Owner decisions" under "Phase 3 audit and fixes"); pull request 7 now targets `main` and waits for the owner's merge.
+- **Now:** U1 and Phase 3 are merged to `main` (8 December 2026). The re-audit's recommendations R1, R2, R3 and its two smaller notes are fixed in a follow-up pull request. Next is U2.
 - **Then:** U2, U3, U4 (ARCHITECTURE 12.5).
 
 The Phase 2 list, as it was:
@@ -632,3 +653,4 @@ Any new mismatch between code and a spec goes here, with file and line, before a
 - 8 Dec 2026: Phase 3 built on `claude/project-thread-i0uyer` (on top of `u1`), tests first, in ten steps: the crescent and Yallop, the bridge test, the home star file, the gradient sky with refraction, layer 1 and Stand in Jerusalem, the Hebrew-date jump, `packages/lessons`, Learn mode, the Prologue and Lessons 1–3, and version 1's quality tag retired (U1-A9). All checks pass. Stopped at the Phase 3 gate for the Fable audit.
 - 8 Dec 2026: Fable's Phase 3 audit (`docs/audits/PHASE3-AUDIT.md`) returned NO-GO with two small blockers. B1, B2 and S1–S8 fixed on pull request 7, tests first. All checks pass.
 - 8 Dec 2026: the owner approved the PR 4 merge and all Phase 3 Hebrew, chose "along the Sun's road" (P3-1) and accepted Lesson 3's heights as seen from Jerusalem. Applied on pull request 7.
+- 8 Dec 2026: Fable's re-audit of pull request 7 returned GO; merged to `main` under the owner's standing instruction. R1, R2, R3 and two smaller notes fixed in a follow-up pull request.

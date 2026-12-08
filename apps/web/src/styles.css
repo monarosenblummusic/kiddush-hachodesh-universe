@@ -100,7 +100,8 @@ select option { background: #111; }
 .verdict-NOT_VISIBLE { color: #ff8a80; }
 
 @media (max-width: 640px) {
-  .calc { inset-block-start: 5.5rem; max-block-size: calc(100% - 21rem); }
+  /* Below the top bar however many rows it wraps to (--topbar-h is measured by TopBar; PHASE3-AUDIT R1). */
+  .calc { inset-block-start: calc(var(--topbar-h, 5rem) + 0.4rem); max-block-size: calc(100% - 21rem); }
   /* On a phone the Calculator needs the room; flying between bodies is an Explore task. */
   .mode-calculator .focus { display: none; }
   .topbar { flex-wrap: wrap; }
