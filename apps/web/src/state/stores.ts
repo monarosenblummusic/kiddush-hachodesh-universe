@@ -135,3 +135,39 @@ export type Instruments = {
   set: (p: Partial<Omit<Instruments, "set">>) => void;
 };
 export const useInstruments = create<Instruments>((set) => ({ ruler: null, trails: [], cones: false, card: null, calendar: null, set: (p) => set(p) }));
+
+/**
+ * The eye (ARCHITECTURE 5.5): what it is set for and the faintest star shown, published at most 10 times a second
+ * by the frame loop; and "Shade your eyes", which the frame loop reads.
+ */
+export type EyeSetBy = { kind: "dark" | "sky" | "ground" | "source"; id?: string; day?: boolean };
+export type Eye = { by: EyeSetBy; limitMag: number; adapting: boolean; shade: boolean; set: (p: Partial<Omit<Eye, "set">>) => void };
+export const useEye = create<Eye>((set) => ({ by: { kind: "dark" }, limitMag: 6.5, adapting: false, shade: false, set: (p) => set(p) }));
+
+/**
+ * The picture tier (ARCHITECTURE 5.4, 11): the user's choice (stored as "khu.tier"), and the tier in use, which the
+ * frame loop sets once it knows what the device can draw.
+ */
+export type TierName = "low" | "mid" | "high";
+export type TierPick = TierName | "auto";
+const storedTier = (): TierPick => {
+  try {
+    const s = typeof localStorage === "undefined" ? null : localStorage.getItem("khu.tier");
+    return s === "low" || s === "mid" || s === "high" ? s : "auto";
+  } catch {
+    return "auto";
+  }
+};
+export const useTier = create<{ choice: TierPick; inUse: TierName | null; setChoice: (c: TierPick) => void; setInUse: (t: TierName) => void }>((set) => ({
+  choice: storedTier(),
+  inUse: null,
+  setChoice: (choice) => {
+    try {
+      localStorage.setItem("khu.tier", choice);
+    } catch {
+      // private mode: the choice lasts for this page only
+    }
+    set({ choice });
+  },
+  setInUse: (inUse) => set({ inUse }),
+}));

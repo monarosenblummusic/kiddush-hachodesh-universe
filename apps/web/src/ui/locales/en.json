@@ -108,7 +108,16 @@
     "trueScale": "True scale",
     "reduceMotion": "Reduce motion",
     "lightTime": "As you would see it",
-    "cones": "Shadow cones"
+    "cones": "Shadow cones",
+    "tier": "Picture:",
+    "tierAutoIs": "Auto ({{tier}})",
+    "tierName": {
+      "auto": "Auto",
+      "low": "Simple",
+      "mid": "Medium",
+      "high": "Full"
+    },
+    "tierReload": "Reload the page to use it."
   },
   "help": {
     "controls": "Drag to look around. Scroll or pinch to zoom."
@@ -362,7 +371,8 @@
       "plainGround": "{{names}}: the ground is drawn as a plain sphere of the world's mean radius",
       "cloudTops": "{{names}}: no one can stand on a giant; the eye floats at the cloud tops",
       "tidalTurn": "{{names}}: this moon is turned to keep one face to its planet, as most large moons do; no measured model is used",
-      "fasterThanLight": "{{names}}: faster than light, so this is a camera move, not a journey anything could make"
+      "fasterThanLight": "{{names}}: faster than light, so this is a camera move, not a journey anything could make",
+      "adapting": "your eyes adjusting: real eyes take many minutes in the dark; here it takes seconds"
     },
     "millionMi": "{{n}} million mi",
     "speed": "Speed: {{v}} c",
@@ -596,5 +606,18 @@
       "Venus": "Fewer than two days in a year.",
       "Moon": "The Moon's day is our month: {{day}} Earth days from sunrise to sunrise. A year holds {{perYear}} of them. So a calendar kept on the Moon by days has exactly our problem, and exactly our answer: 235 days in 19 years."
     }
+  },
+  "eye": {
+    "set": "Your eyes are set for: {{what}}. Stars fainter than magnitude {{mag}} are hidden.",
+    "dark": "Your eyes are set for a dark sky: stars to magnitude {{mag}}.",
+    "what": {
+      "sky": "twilight",
+      "daySky": "daylight",
+      "ground": "sunlit ground",
+      "Sun": "the Sun",
+      "body": "the light of {{name}}"
+    },
+    "shade": "Shade your eyes",
+    "unshade": "Lower your hand"
   }
 }

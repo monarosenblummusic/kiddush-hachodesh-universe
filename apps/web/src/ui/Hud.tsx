@@ -4,9 +4,10 @@
  */
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { useInstruments, useLesson, useSettings, useTap, useUi, useWorldView } from "../state/stores.ts";
+import { useEye, useInstruments, useLesson, useSettings, useTap, useUi, useWorldView, type EyeSetBy } from "../state/stores.ts";
 import { hasCalendar } from "../world/calendarHere.ts";
 import type { Where } from "../world/hud.ts";
+import { world } from "../world/world.ts";
 import { formatDistance, formatLightTime, type Units } from "./format.ts";
 
 /** A distance as the HUD writes it: metres, km, millions of km, AU. Numbers stay left to right. */
@@ -50,6 +51,36 @@ function openThread(e: React.MouseEvent<HTMLButtonElement>) {
   useTap.getState().open({ target: { kind: "thread" }, distanceM: h?.distanceM ?? 0, x: r.left + r.width / 2, y: r.bottom });
 }
 
+/** What the eye is set for, in words (ARCHITECTURE 5.5). */
+export function eyeWhat(by: EyeSetBy, t: TFunction): string {
+  if (by.kind === "sky") return t(by.day ? "eye.what.daySky" : "eye.what.sky");
+  if (by.kind === "ground") return t("eye.what.ground");
+  if (by.id === "Sun") return t("eye.what.Sun");
+  return t("eye.what.body", { name: t(`body.${by.id}`) });
+}
+
+/** "Your eyes are set for: sunlit ground. Stars fainter than magnitude 1 are hidden.", with Shade your eyes. */
+function EyeLine({ lang }: { lang: string }) {
+  const { t } = useTranslation();
+  const { by, limitMag, shade } = useEye();
+  const mag = iso(new Intl.NumberFormat(lang === "he" ? "he-IL" : "en-US", { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(limitMag));
+  // Shading helps only against a source; against the sky or the ground a hand does nothing.
+  const canShade = shade || by.kind === "source";
+  return (
+    <p className="hud-eye" data-testid="hud-eye" data-limit={limitMag.toFixed(2)} data-by={by.id ?? by.kind}>
+      {by.kind === "dark" ? t("eye.dark", { mag }) : t("eye.set", { what: eyeWhat(by, t), mag })}
+      {canShade && (
+        <>
+          {" "}
+          <button type="button" className="hud-home-open" data-testid="eye-shade" aria-pressed={shade} onClick={() => { useEye.getState().set({ shade: !shade }); world.invalidate(); }}>
+            {t(shade ? "eye.unshade" : "eye.shade")}
+          </button>
+        </>
+      )}
+    </p>
+  );
+}
+
 export function Hud() {
   const { t, i18n } = useTranslation();
   const hud = useWorldView((s) => s.hud);
@@ -75,6 +106,7 @@ export function Hud() {
           </button>
         </p>
       )}
+      {exploring && <EyeLine lang={lang} />}
       {hud.home && (
         <p className="hud-home" data-testid="hud-home">
           {hud.home.atHome ? (

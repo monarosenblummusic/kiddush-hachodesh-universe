@@ -20,7 +20,7 @@ import { speedInC, stepFly } from "../world/fly.ts";
 import { flyActive, flyInputFor } from "../world/flyInput.ts";
 import { orbitSpan } from "../world/solar.ts";
 import { Publisher, worldViewAt } from "../state/publisher.ts";
-import { useInstruments, useSettings, useTap, useWorldView } from "../state/stores.ts";
+import { useEye, useInstruments, useSettings, useTap, useTier, useWorldView, type EyeSetBy } from "../state/stores.ts";
 import { FINGER_PX, MOUSE_PX, shown, tapTarget } from "../world/pick.ts";
 import { attachControls } from "./controls.ts";
 import { EarthMoonLayer } from "./layers/EarthMoonLayer.ts";
@@ -31,6 +31,10 @@ import { OverlayLayer } from "./layers/OverlayLayer.ts";
 import { useLesson, useUi } from "../state/stores.ts";
 import { tapped } from "../modes/learn/runtime.ts";
 import { liftEcliptic, moonGroundFactor, starLimitMag } from "../world/sky.ts";
+import { adaptation, settled, starLimit, stepAdaptation } from "./exposure.ts";
+import { eyeScene } from "./eye.ts";
+import { Hdr, canHalfFloat } from "./hdr.ts";
+import { TIERS, chooseTier, type Tier } from "./tier.ts";
 import { placeLabels, placeThreadMarker } from "./labels.ts";
 import { threadHome } from "../world/hud.ts";
 import { EDGE_PX, threadLine, threadMarker, threadShown } from "../world/thread.ts";
@@ -95,8 +99,36 @@ function instrumentsAt(camera: Position, jd: number, o: Observer): { trails: Vec
   return { trails, ruler, cones };
 }
 
+/** The eye's state, held by the frame loop (ARCHITECTURE 6.1: world state is plain objects, not React). */
+const eye = { luminance: 0, adapting: false, limitMag: 6.5, by: { kind: "dark" } as EyeSetBy };
+/** What the HUD shows of the eye; the store changes only when something it shows changes. */
+function publishEye() {
+  const e = useEye.getState();
+  const by = eye.by;
+  if (e.limitMag !== eye.limitMag || e.adapting !== eye.adapting || e.by.kind !== by.kind || e.by.id !== by.id || e.by.day !== by.day) e.set({ limitMag: eye.limitMag, adapting: eye.adapting, by });
+}
+
 export function Sky() {
   const { gl, invalidate } = useThree();
+  const setDpr = useThree((st) => st.setDpr);
+  // The picture tier (ARCHITECTURE 5.4, 11): chosen once the renderer exists; the user's choice wins where it can.
+  const hdr = useMemo(() => {
+    const nav = typeof navigator === "undefined" ? undefined : (navigator as Navigator & { deviceMemory?: number });
+    const tier = chooseTier({
+      choice: useTier.getState().choice,
+      halfFloat: canHalfFloat(gl),
+      touch: typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches,
+      ...(nav?.deviceMemory !== undefined ? { memoryGb: nav.deviceMemory } : {}),
+    });
+    useTier.getState().setInUse(tier);
+    gl.domElement.dataset.tier = tier;
+    return tier === "low" ? null : new Hdr(gl, tier);
+  }, [gl]);
+  useEffect(() => {
+    const tier = (gl.domElement.dataset.tier ?? "high") as Tier;
+    if (typeof window !== "undefined") setDpr(Math.min(window.devicePixelRatio || 1, TIERS[tier].pixelRatioCap));
+    return () => hdr?.dispose();
+  }, [gl, hdr, setDpr]);
   const layers = useMemo(
     () => ({ solar: new SolarLayer(), earth: new EarthMoonLayer(), stars: new StarsLayer(() => world.invalidate()), ground: new GroundLayer(), overlays: new OverlayLayer() }),
     [],
@@ -203,8 +235,24 @@ export function Sky() {
       sunAltDeg = world ? null : layers.ground.sunAltDeg;
     }
     const observerPc = tree.toFrame(camera, "LOCAL", jd);
-    // The telescope (ARCHITECTURE 5.5): a narrower view shows fainter stars, 5·log10(N) magnitudes for N times narrower.
-    layers.stars.update({ observerPc, limitMag: starLimitMag(sunAltDeg) + telescopeGain(fov), enuToEcliptic, jd });
+    // The eye (ARCHITECTURE 5.5): adaptation computed from what is in view, followed in real seconds. The Calculator
+    // keeps Phase 3's twilight limit exactly (its sky is locked, ARCHITECTURE 3.1). The telescope adds 5·log10(N).
+    let limitMag: number;
+    const uiMode = useUi.getState().mode;
+    if (uiMode === "calculator") {
+      limitMag = starLimitMag(sunAltDeg) + telescopeGain(fov);
+      eye.luminance = 0;
+    } else {
+      const sceneNow = eyeScene({ eye: camera, jd, look, fovDeg: fov, aspect: width / height, heightPx: height, standingOn: standingOn && isBodyId(standingOn) ? standingOn : null, enuToEcliptic });
+      const target = adaptation(sceneNow, useEye.getState().shade);
+      eye.luminance = stepAdaptation(eye.luminance, target.luminance, Math.min(dt, 0.1));
+      eye.adapting = !settled(eye.luminance, target.luminance);
+      eye.by = { kind: target.by.kind, ...(target.by.id ? { id: target.by.id } : {}), ...(target.by.kind === "sky" ? { day: (sceneNow.sunAltDeg ?? -90) > 0 } : {}) };
+      // Rounded, so the stars are rebuilt as the eye moves but not on every tiny step.
+      limitMag = Math.round(starLimit(eye.luminance, telescopeGain(fov)) * 20) / 20;
+    }
+    eye.limitMag = limitMag;
+    layers.stars.update({ observerPc, limitMag, enuToEcliptic, jd });
 
     // The lesson's overlays (ARCHITECTURE 6.3): only in Learn mode.
     const lesson = useLesson.getState();
@@ -240,6 +288,7 @@ export function Sky() {
       starsShown: layers.stars.shown > 0,
       overlays: overlaysOn,
       ...(o.controller.kind === "fly" ? { speedC: speedInC(speedMS) } : {}),
+      ...(eye.adapting ? { adapting: true } : {}),
     };
 
     const solarItems = layers.solar.update({
@@ -266,6 +315,8 @@ export function Sky() {
     // Orbit lines have no depth item: the bands also cover the depths they span (audit S1).
     const solarBands = coverSpan(depthBands(alongSight(solarItems, forward), solarBudget), orbitSpan(camera, jd, forward), solarBudget);
     gl.autoClear = false;
+    // Mid and high tiers: every pass draws into the half-float scene buffer (ARCHITECTURE 5.4).
+    hdr?.begin(gl);
     gl.setClearColor(0x000000, 1);
     gl.clear(true, true, true);
     let passes = 0;
@@ -316,6 +367,8 @@ export function Sky() {
     }
     // The overlays last, over everything: they are annotations, not things in the world.
     if (layers.overlays.shown > 0) background(layers.overlays.scene, layers.overlays.camera);
+    // Bloom and the tone curve, onto the canvas.
+    hdr?.end(gl, dt);
 
     if (now - state.lastLabelMs > 33) {
       state.lastLabelMs = now;
@@ -339,11 +392,12 @@ export function Sky() {
       placeLabels([...bodies, ...compass], layers.solar.camera, width, height);
       threadShown.marker = threadShown.dir && shown.current ? threadMarker(shown.current, threadShown.dir, freeSky()) : null;
       placeThreadMarker(threadShown.marker);
+      publishEye();
     }
     const flying = world.observer.controller.kind === "flight" || (world.observer.controller.kind === "fly" && flyActive());
     const moving = world.clock.playing || flying || now - state.pokedMs < MOTION_MS;
     publisher.frame(now, worldViewAt(now, weight < 1 ? planetFactor : 1), moving);
-    if (world.clock.playing || flying || layers.solar.busy || publisher.pending) invalidate();
+    if (world.clock.playing || flying || layers.solar.busy || publisher.pending || eye.adapting) invalidate();
   }, 1);
 
   return null;

@@ -180,3 +180,35 @@ Every new user-facing string of U2, with its English. None is approved yet. No e
 | `cal.lesson.Mercury` | היום ארוך שתי שנים. | The day is two years long. |
 | `cal.lesson.Venus` | פחות משני ימים בשנה. | Fewer than two days in a year. |
 | `cal.lesson.Moon` | היום של הירח הוא החודש שלנו: {{day}} ימי ארץ מזריחה לזריחה. בשנה יש {{perYear}} כאלה. לכן ללוח שנמנה על הירח בימים יש בדיוק את הבעיה שלנו, ובדיוק את התשובה שלנו: 235 ימים ב־19 שנים. | The Moon's day is our month: {{day}} Earth days from sunrise to sunrise. A year holds {{perYear}} of them. So a calendar kept on the Moon by days has exactly our problem, and exactly our answer: 235 days in 19 years. |
+
+## Step 8: the eye (ARCHITECTURE 5.5)
+
+| Key | Hebrew | English |
+|---|---|---|
+| `eye.set` | עיניך מכוונות ל{{what}}. כוכבים חלשים מבהירות {{mag}} מוסתרים. | Your eyes are set for: {{what}}. Stars fainter than magnitude {{mag}} are hidden. |
+| `eye.dark` | עיניך מכוונות לשמים חשוכים: כוכבים עד בהירות {{mag}}. | Your eyes are set for a dark sky: stars to magnitude {{mag}}. |
+| `eye.what.sky` | דמדומים | twilight |
+| `eye.what.daySky` | אור יום | daylight |
+| `eye.what.ground` | קרקע מוארת בשמש | sunlit ground |
+| `eye.what.Sun` | השמש | the Sun |
+| `eye.what.body` | האור של {{name}} | the light of {{name}} |
+| `eye.shade` | סוכך על עיניך | Shade your eyes |
+| `eye.unshade` | הורד את היד | Lower your hand |
+
+## Step 8: the eye's tag
+
+| Key | Hebrew | English |
+|---|---|---|
+| `hud.why.adapting` | הסתגלות העיניים: עיניים אמיתיות צריכות דקות רבות בחושך; כאן זה לוקח שניות | your eyes adjusting: real eyes take many minutes in the dark; here it takes seconds |
+
+## Step 8: picture tier
+
+| Key | Hebrew | English |
+|---|---|---|
+| `settings.tier` | תמונה: | Picture: |
+| `settings.tierAutoIs` | אוטו׳ ({{tier}}) | Auto ({{tier}}) |
+| `settings.tierName.auto` | אוטו׳ | Auto |
+| `settings.tierName.low` | פשוטה | Simple |
+| `settings.tierName.mid` | בינונית | Medium |
+| `settings.tierName.high` | מלאה | Full |
+| `settings.tierReload` | טען את הדף מחדש כדי להשתמש בה. | Reload the page to use it. |

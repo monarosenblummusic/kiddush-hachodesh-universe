@@ -149,6 +149,8 @@ export type Shown = {
   speedC?: number;
   /** The lesson's overlays on screen (ARCHITECTURE 6.3). */
   overlays?: readonly string[];
+  /** The eye is still adjusting (ARCHITECTURE 5.5): its speed is compressed, an Illustration. */
+  adapting?: boolean;
 };
 export const shown: { current: Shown | null } = { current: null };
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { type Credit, loadCredits } from "./credits.ts";
+import { TierSelect } from "./TierSelect.tsx";
 import { useHeightVar } from "./measure.ts";
 import { useTranslation } from "react-i18next";
 import { HonestyTagButton, RambamTag } from "./Hud.tsx";
@@ -111,6 +112,10 @@ function Credits({ onClose }: { onClose: () => void }) {
           </li>
         ))}
       </ul>
+      {/* The picture tier lives here, out of the way: most people never change it (ARCHITECTURE 11). */}
+      <p className="settings">
+        <TierSelect />
+      </p>
     </div>
   );
 }
