@@ -186,3 +186,40 @@ test("PHASE3-AUDIT S2: the stations light up on the sky, tagged as the Rambam's 
   await expect(page.getByTestId("honesty-tag")).not.toContainText("Rambam");
   await expect(page.getByTestId("stations-legend")).toBeVisible();
 });
+
+test("PHASE3-AUDIT R1: in a lesson the top bar stays reachable: language, units, credits and the honesty tag", async ({ page }) => {
+  await page.goto("/learn/00-prologue?lang=en#hilltop");
+  await waiting(page);
+  for (const id of ["lang-switch", "units-switch", "credits-open", "honesty-tag"]) {
+    const el = page.getByTestId(id);
+    await expect(el).toBeVisible();
+    const box = (await el.boundingBox())!;
+    // Whatever is at the middle of the control is the control itself, not the lesson panel over it.
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.closest("[data-testid]")?.getAttribute("data-testid"), [box.x + box.width / 2, box.y + box.height / 2]);
+    expect(hit, id).toBe(id);
+  }
+});
+
+test("PHASE3-AUDIT R2: the Prologue's first step, which asks the question, names nothing on the sky either", async ({ page }) => {
+  await page.goto("/learn/00-prologue?lang=en#hilltop");
+  await waiting(page);
+  await expect(page.locator('[data-label="Moon"]')).toBeHidden();
+});
+
+test("PHASE3-AUDIT O4: on a desktop the panel does not cover the Moon in Lesson 3's first step", async ({ page, isMobile }) => {
+  test.skip(isMobile, "on a phone the panel takes the lower part of the screen");
+  await page.goto("/learn/03-seeing?lang=en#guess");
+  await waiting(page);
+  const moon = page.locator('[data-label="Moon"]');
+  await expect(moon).toBeVisible();
+  const m = (await moon.boundingBox())!;
+  const panel = (await page.getByTestId("learn").boundingBox())!;
+  expect(m.x + m.width).toBeLessThan(panel.x);
+});
+
+test("the Rambam's verdict under the stations is scrolled into view when it appears", async ({ page }) => {
+  await page.goto("/learn/03-seeing?lang=en#stations");
+  await waiting(page);
+  for (let i = 0; i < 9; i++) await page.getByTestId("lesson-press").click();
+  await expect(page.getByTestId("stations-verdict")).toBeInViewport({ ratio: 1 });
+});
