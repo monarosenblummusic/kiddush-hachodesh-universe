@@ -53,7 +53,8 @@ export type WorldView = {
   jd: number;
   rate: number;
   playing: boolean;
-  focus: FocusId;
+  /** The body the observer is at or flying to; null at a free point. */
+  focus: FocusId | null;
   distanceMeters: number;
   quality: DataQuality;
   enlargement: number;

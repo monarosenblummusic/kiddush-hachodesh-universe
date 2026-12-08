@@ -56,7 +56,8 @@ export function worldViewAt(nowMs: number, useObserver: boolean, enlargement: nu
     jd: world.clock.jd,
     rate: world.clock.rate,
     playing: world.clock.playing,
-    focus: useObserver ? ((observerAnchorId(world.observer) ?? "Earth") as FocusId) : rig.flight ? rig.flight.to : rig.focus,
+    // A free point is no body: nothing in the "Fly to" bar is pressed (audit S3).
+    focus: useObserver ? ((observerAnchorId(world.observer) ?? null) as FocusId | null) : rig.flight ? rig.flight.to : rig.focus,
     distanceMeters: useObserver ? viewDistance(world.observer, nowMs) : rig.distanceMeters,
     quality: dataQuality(world.clock.jd),
     enlargement,

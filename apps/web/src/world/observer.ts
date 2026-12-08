@@ -116,6 +116,18 @@ export function standAt(body: ObjectId, latDeg: number, lonDeg: number, look: { 
   };
 }
 
+/** Orbit at zero distance from a free point, looking the way the angles say (where "Fly here" ends). */
+export function atPoint(position: Position, azimuth: number, elevation: number, fovDeg = FOV_DEG): Observer {
+  return {
+    anchor: { kind: "point", position },
+    offsetM: vec3(0, 0, 0),
+    orientation: orientationOf(scale(cameraOffset({ distanceMeters: 1, azimuth, elevation }), -1), NORTH),
+    fovDeg,
+    lightTime: "now",
+    controller: { kind: "orbit", distanceMeters: 0, azimuth, elevation },
+  };
+}
+
 /** ARCHITECTURE 6.5 rule 1: a version 1 view becomes Orbit at `focus`, `dist`, azimuth −1.2, elevation 0.35, 45°. */
 export function observerFromV1(view: View, hasDist: boolean): Observer {
   const focus = view.focus as FocusId;
@@ -131,7 +143,9 @@ export function observerFromV1(view: View, hasDist: boolean): Observer {
 export function observerFromView(view: View, hasDist: boolean): Observer {
   if (view.v !== 2) return observerFromV1(view, hasDist);
   let o: Observer;
-  if (view.ctl === "stand" && view.site && view.focus === "Earth") {
+  if (view.point && (view.ctl ?? "orbit") === "orbit") {
+    o = atPoint(view.point, view.az ?? -1.2, view.el ?? 0.35, view.fov ?? FOV_DEG);
+  } else if (view.ctl === "stand" && view.site && view.focus === "Earth") {
     const look = view.look ? { lookAzDeg: view.look.az, lookAltDeg: view.look.alt } : DEFAULT_LOOK;
     o = standAt("Earth", view.site.lat, view.site.lon, look, view.fov ?? FOV_DEG);
   } else {
@@ -151,6 +165,10 @@ export function linkFields(o: Observer): ViewV2 {
   if (t.lightTime === "seen") extra.lt = true;
   if (c.kind === "stand" && t.anchor.kind === "site") {
     return { v: 2, ctl: "stand", site: { lat: t.anchor.latDeg, lon: t.anchor.lonDeg }, look: { az: c.lookAzDeg, alt: c.lookAltDeg }, ...extra };
+  }
+  if (c.kind === "orbit" && t.anchor.kind === "point") {
+    const { frame, x, y, z } = t.anchor.position;
+    return { v: 2, ctl: "orbit", point: { frame, x, y, z }, az: c.azimuth, el: c.elevation, ...extra };
   }
   if (c.kind === "orbit") return { v: 2, ctl: "orbit", az: c.azimuth, el: c.elevation, ...extra };
   return { v: 2, ...extra };
