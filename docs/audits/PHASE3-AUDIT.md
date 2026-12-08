@@ -172,3 +172,61 @@ The Hebrew is the owner's. The lesson already has "דרך השמש" for the Sun'
 - NAO Technical Note 69 itself: I compared the constants with the published values, not with the paper's pages.
 - The true new Moon minus the molad over 5780–5789 (Lesson 2), the sidereal and synodic means, and the nightly steps of Lesson 1: taken from the branch's own checks, which pass.
 - Performance on a real phone, and the look of the sky on a real graphics card: the pictures here are from software rendering.
+
+---
+
+# Addendum — re-audit after the fixes
+
+Auditor: Claude Fable 5.2 · 8 December 2026, about 19:45 UTC
+Read: branch `claude/project-thread-i0uyer` at `eea8212` (the fixes, the owner's decisions, and `main` with U1 merged in), against the audit above at `7baaded`. Pull request 7 now targets `main` at `8e0ad89`.
+
+This addendum changes no code, no test and no Hebrew string.
+
+## Does the plan call for a second Fable review here? Yes.
+
+- ARCHITECTURE 12.5 lists what Phase 3 hands over and ends the list with "**Fable audit clean**; first public release". The first audit was NO-GO, so the audit was not clean. Only a second reading of the fixes can make it so.
+- ARCHITECTURE 12.2: "The Fable audit reviews the pull request against the specs. The owner merges." The pull request changed by 28 commits after the audit.
+- The precedent is the owner's own workflow for U1: Opus builds, Fable audits, Opus fixes, the owner reviews, merge. Nothing in CLAUDE.md, PLAN or the migration rules (12.3) asks for more than this one re-reading.
+
+## Verdict: GO for the merge to `main`
+
+Both blockers are fixed and tested. All eight should-fix items are done. The audit is clean in the sense of 12.5. Three small points remain; R1 should be settled before the app is announced to the public, and none of them needs to hold the merge.
+
+## What I re-ran
+
+| Check | Result |
+|---|---|
+| `pnpm lint`, `pnpm typecheck` | Clean |
+| `pnpm test` | 56 files, 842 passed (817 at the audit) |
+| `node tools/guard.js origin/main` | 41 test files on `main`, 63 on the branch; no test deleted or loosened; frozen paths unchanged |
+| `pnpm e2e`, desktop and phone | 98 passed, 2 skipped (86 at the audit) |
+| CI on the head commit | `check`, `guard`, `e2e` and the Vercel preview all succeeded |
+| `packages/calendar`, SPEC-RAMBAM, the reference files | No difference from the audit's commit |
+
+## The findings, one by one
+
+| Finding | Now | How I checked |
+|---|---|---|
+| **B1** last press left the step | Fixed. After the ninth press the lesson stays on the stations; station 9 reads "The limits of sighting: arc 11°11′ and first longitude 11°27′" and the verdict reads "It will be seen" (Hebrew: "ייראה"). The button is disabled and Next moves on. Lesson 1 keeps its sixth evening and its second week the same way. | In the built app, English and Hebrew, waiting 1.5 seconds after the last press. The e2e test now looks for station 9 and the verdict. |
+| **B2** תתקס"ג | Fixed: ז' ב' תתרס"ג (400 + 400 + 200 + 60 + 3 = 1,063). A new test reads Hebrew-letter numbers back and compares them with the engine. | Read the string; STATUS records the owner's approval of it. |
+| **S1** heights without parallax | Fixed. The narration says 8° to 10°, 5° to 8°, and 6°, 10°, under 3°, "seen from here", and names the halves by the Moon's signs, not by a season. These are my table's values (8.2 to 10.2; 5.2 to 8.1; 6.3, 10.0, 2.7). The panel reads 5.2° on 22 September 2027. | Read `moonSeenAltitude`; compared with my own figures from the first audit. |
+| **S2** the Rambam's marks on the sky | Built. Mean and true Sun, mean and true Moon, the head, the latitude arc and the first-longitude arc light up with the stations, on the ecliptic, with a legend. A separate tag "The Rambam's calculation" stands beside the honesty tag and is not merged into it. His longitudes of date are carried to the drawn ecliptic by the precession of that year. | Looked at the picture for 1178: his Moon sits about 2° from the drawn Moon, which is what his 0.7° lead in longitude and the 0.9° of parallax should give. |
+| **S3** the Prologue | Fixed. A bare first visit to `/` opens the Prologue once; a second visit, or a first visit through a link with a view in it, opens Explore. In the "find" step no body is named. | In the built app. See R2. |
+| **S4** the pale disc | Fixed. At true size the Moon of 25 April 2028 is a clean thin crescent on the side of the Sun, and its dark side is the colour of the sky. | Picture at a 2° field of view. |
+| **S5** credits | Fixed. A "Credits" button opens a page read from the manifest: HYG 4.1 under CC BY-SA 4.0 with its share-alike sentence, and astronomy-engine under MIT. | In the built app. |
+| **S6** the molad's convention | Fixed. "Calendar time is read as Jerusalem mean solar time." stands under the molad's Moon and under the gap chart. | e2e test, and read. |
+| **S7** labels | Fixed. "20 April 1178 in the Julian calendar"; the quick rules cite chapter 17. | In the built app. |
+| **S8** two unchecked facts | Fixed. The "Seen?" row reads the Rambam's verdict from `visibility()`; `1-12-793` has its check. | Read; the panel shows Yes and No as before. |
+| **P3-1** wording | Done as the owner decided: "10° from the Sun along the Sun's road … 13.3° along the road". STORYBOARDS now says "longitude from the Sun". | Read. |
+
+## Recommendations (none blocks the merge)
+
+- **R1. On a phone, the lesson panel covers the language switch, the units switch, Credits and the honesty tag.** On a Pixel 7 none of the four can be pressed while a lesson is open. I missed this in the first audit, and the first-visit Prologue now makes it matter: a Hebrew reader who arrives on a phone is put into the Prologue and cannot reach "עברית" without leaving the lesson. The honesty tag is also meant to be on screen always. Fix before the public is invited.
+- **R2. The Prologue asks "Can you find it?" one step early.** The question is in the first step's narration, where the sky still names the Moon. The names go away only in the second step. Either hide the names in the first step too, or the owner may prefer to leave it.
+- **R3. STATUS disagrees with itself about the Hebrew.** "All Phase 3 Hebrew is approved" stands beside an older paragraph, "None is approved yet". The four strings rewritten for "along the Sun's road" (לאורך דרך השמש) were written after the approval of 19:15 UTC; the owner should glance at those four.
+
+Two smaller things, for whenever the files are next touched: on a 1280 × 800 desktop the verdict line under the stations sits at the bottom edge of the panel and needs a scroll to read whole; and observation O4 of the first audit (the panel covers the Moon in Lesson 3's first step) is unchanged, as STATUS says.
+
+## Not checked
+
+Still the same as in the first audit: NAO Technical Note 69's own pages, performance on a real phone, and the picture on a real graphics card.
