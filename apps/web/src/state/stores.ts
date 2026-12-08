@@ -1,12 +1,22 @@
 /** Zustand stores for React (ARCHITECTURE 6.1). The render loop never waits on these. */
 import { create } from "zustand";
 import type { DataQuality } from "../world/clock.ts";
-import type { FocusId, Lang, Mode } from "../url.ts";
+import type { FocusId, HebrewDate, Lang, Mode } from "../url.ts";
 
-export const useUi = create<{ mode: Mode; lang: Lang; setLang: (l: Lang) => void }>((set) => ({
+export const useUi = create<{ mode: Mode; lang: Lang; setLang: (l: Lang) => void; setMode: (m: Mode) => void }>((set) => ({
   mode: "explore",
   lang: "en",
   setLang: (lang) => set({ lang }),
+  setMode: (mode) => set({ mode }),
+}));
+
+/** The Calculator's date: the Hebrew date whose evening is calculated. */
+export type PinState = "pinned" | "outOfRange" | "noSunset" | null;
+export const useCalculator = create<{ hdate: HebrewDate | null; pin: PinState; setDate: (d: HebrewDate) => void; setPin: (p: PinState) => void }>((set) => ({
+  hdate: null,
+  pin: null,
+  setDate: (hdate) => set({ hdate }),
+  setPin: (pin) => set({ pin }),
 }));
 
 export const useSettings = create<{

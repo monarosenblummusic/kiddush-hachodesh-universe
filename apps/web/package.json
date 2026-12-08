@@ -11,6 +11,7 @@
     "e2e": "playwright test --trace off"
   },
   "dependencies": {
+    "@khu/calendar": "workspace:*",
     "@khu/ephemeris": "workspace:*",
     "@khu/frames": "workspace:*",
     "@khu/time": "workspace:*",

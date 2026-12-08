@@ -1,5 +1,6 @@
 /** Mode, date, focus, distance and language mirrored to the address bar (ARCHITECTURE 6.1). */
 import { z } from "zod";
+import { hebrewToEday } from "@khu/calendar";
 import { BODIES } from "@khu/ephemeris";
 import { jdFromDate } from "@khu/time";
 import { JD_MAX, JD_MIN } from "./world/clock.ts";
@@ -9,10 +10,26 @@ export const FOCI = BODIES;
 export type FocusId = (typeof FOCI)[number];
 export const LANGS = ["he", "en"] as const;
 export type Lang = (typeof LANGS)[number];
-export const MODES = ["explore"] as const;
+export const MODES = ["explore", "calculator"] as const;
 export type Mode = (typeof MODES)[number];
 
-export type View = { mode: Mode; jd: number; focus: FocusId; distanceMeters: number; lang: Lang };
+export type HebrewDate = { y: number; m: number; d: number };
+/** `hdate` is the Calculator's date: the Hebrew date whose evening is calculated. */
+export type View = { mode: Mode; jd: number; focus: FocusId; distanceMeters: number; lang: Lang; hdate?: HebrewDate };
+
+/** "4938-2-2" → { y: 4938, m: 2, d: 2 }, or undefined if no such Hebrew date exists. */
+export function parseHebrewDate(raw: string | null): HebrewDate | undefined {
+  if (raw === null) return undefined;
+  const m = /^(\d{1,4})-(\d{1,2})-(\d{1,2})$/.exec(raw);
+  if (!m) return undefined;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  try {
+    hebrewToEday(y, mo, d);
+    return { y, m: mo, d };
+  } catch {
+    return undefined;
+  }
+}
 
 const fields = {
   mode: z.enum(MODES),
@@ -44,6 +61,7 @@ export function parseView(search: string, defaults: View): View {
     focus: pick(fields.focus, p.get("focus"), defaults.focus),
     distanceMeters: pick(fields.dist, p.get("dist"), defaults.distanceMeters),
     lang: pick(fields.lang, p.get("lang"), defaults.lang),
+    hdate: parseHebrewDate(p.get("hd")) ?? defaults.hdate,
   };
 }
 
@@ -55,5 +73,6 @@ export function serializeView(v: View): string {
     dist: String(v.distanceMeters),
     lang: v.lang,
   });
+  if (v.hdate) p.set("hd", `${v.hdate.y}-${v.hdate.m}-${v.hdate.d}`);
   return `?${p.toString()}`;
 }
