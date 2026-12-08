@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { HonestyTagButton } from "./Hud.tsx";
 import { useUi, useWorldView } from "../state/stores.ts";
 import { MODES } from "../url.ts";
 import { setLanguage } from "./i18n.ts";
@@ -12,6 +14,7 @@ export function TopBar() {
   const mode = useUi((s) => s.mode);
   const setMode = useUi((s) => s.setMode);
   const next = lang === "he" ? "en" : "he";
+  const [tagOpen, setTagOpen] = useState(false);
   return (
     <header className="topbar">
       <h1 className="title">{t("app.title")}</h1>
@@ -23,6 +26,7 @@ export function TopBar() {
         ))}
       </nav>
       <div className="tags">
+        <HonestyTagButton open={tagOpen} onToggle={() => setTagOpen(!tagOpen)} />
         <span className="tag" data-testid="quality-tag">
           {t(`tag.${quality}`)}
         </span>

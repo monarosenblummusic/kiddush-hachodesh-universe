@@ -123,3 +123,25 @@ select option { background: #111; }
 @media (max-width: 640px) {
   .tapmenu { inset-inline: 0; inset-block-end: 0; inline-size: auto; border-radius: 14px 14px 0 0; }
 }
+
+/* The HUD (JOURNEYS 3.1): where you are and the way home, under the top bar at the start edge. */
+.hud {
+  position: absolute; inset-block-start: 3.2rem; inset-inline-start: 0.9rem; pointer-events: none;
+  font-size: 0.9rem; text-shadow: 0 0 3px #000, 0 0 6px #000;
+}
+.hud p { margin: 0.1rem 0; }
+.hud-home { color: #e8c66a; }
+.honesty { position: relative; }
+.honesty-list {
+  position: absolute; inset-block-start: 2rem; inset-inline-start: 0; z-index: 6; min-inline-size: 18rem;
+  margin: 0; padding: 0.5rem 0.7rem; list-style: none; font-size: 0.85rem;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; backdrop-filter: blur(6px);
+}
+.honesty-list li { margin: 0.15rem 0; }
+@media (max-width: 640px) {
+  .hud { inset-block-start: 5.5rem; font-size: 0.82rem; }
+}
+@media (max-width: 640px) {
+  /* On a phone the Calculator's panel takes that place. */
+  .mode-calculator .hud { display: none; }
+}

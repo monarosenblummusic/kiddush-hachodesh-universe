@@ -57,7 +57,8 @@
     "approximate": "נתונים אמיתיים, בקירוב",
     "illustration": "המחשה",
     "enlarged": "כוכבי הלכת ×{{factor}}",
-    "trueSize": "קנה מידה אמיתי"
+    "trueSize": "קנה מידה אמיתי",
+    "model": "מודל"
   },
   "settings": {
     "trueScale": "קנה מידה אמיתי",
@@ -263,5 +264,28 @@
     },
     "au": "{{n}} יח״א",
     "light": "זמן האור"
+  },
+  "hud": {
+    "label": "איפה אתם",
+    "millionKm": "{{n}} מיליון ק״מ",
+    "atHome": "בבית",
+    "home": "הביתה: {{distance}} · אור {{light}}",
+    "north": "{{v}}° צפון",
+    "south": "{{v}}° דרום",
+    "east": "{{v}}° מזרח",
+    "west": "{{v}}° מערב",
+    "nothing": "אין דבר על המסך",
+    "tagList": "מה קובע את התג",
+    "where": {
+      "site": "על {{world}}, {{site}}",
+      "latLon": "על {{world}}, {{lat}} {{lon}}",
+      "above": "{{distance}} מעל {{world}}",
+      "from": "במרחק {{distance}} מ{{world}}",
+      "fromSun": "במרחק {{distance}} מהשמש"
+    },
+    "why": {
+      "enlarged": "{{names}}, מצוירים גדולים מכפי שהם",
+      "ephemeris": "{{names}}, במקומם לפי לוח המיקומים (אפמריס)"
+    }
   }
 }

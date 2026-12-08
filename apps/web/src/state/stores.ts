@@ -1,6 +1,7 @@
 /** Zustand stores for React (ARCHITECTURE 6.1). The render loop never waits on these. */
 import { create } from "zustand";
 import type { MenuTarget } from "../world/menu.ts";
+import type { HonestyTag, Hud } from "../world/hud.ts";
 import type { DataQuality } from "../world/clock.ts";
 import { observerSwitch, type ObserverSwitch } from "../world/observer.ts";
 import type { FocusId, HebrewDate, Lang, Mode, ViewV2 } from "../url.ts";
@@ -58,7 +59,11 @@ export type WorldView = {
   enlargement: number;
   /** The observer's version 2 link fields (ARCHITECTURE 6.5); null while the old rig runs. */
   link: ViewV2 | null;
+  /** The HUD's values (ARCHITECTURE 6.6), once a frame has been drawn. */
+  hud?: HudView;
 };
+
+export type HudView = Hud & { tag: HonestyTag };
 
 export const useWorldView = create<WorldView & { publish: (v: WorldView) => void }>((set) => ({
   jd: 0,

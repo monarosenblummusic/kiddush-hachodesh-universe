@@ -57,7 +57,8 @@
     "approximate": "Real data, approximate",
     "illustration": "Illustration",
     "enlarged": "Planets ×{{factor}}",
-    "trueSize": "True scale"
+    "trueSize": "True scale",
+    "model": "Model"
   },
   "settings": {
     "trueScale": "True scale",
@@ -263,5 +264,28 @@
     },
     "au": "{{n}} AU",
     "light": "light takes"
+  },
+  "hud": {
+    "label": "Where you are",
+    "millionKm": "{{n}} million km",
+    "atHome": "Home",
+    "home": "Home: {{distance}} · light {{light}}",
+    "north": "{{v}}° N",
+    "south": "{{v}}° S",
+    "east": "{{v}}° E",
+    "west": "{{v}}° W",
+    "nothing": "Nothing on screen",
+    "tagList": "What sets the tag",
+    "where": {
+      "site": "On {{world}}, {{site}}",
+      "latLon": "On {{world}}, {{lat}} {{lon}}",
+      "above": "{{distance}} above {{world}}",
+      "from": "{{distance}} from {{world}}",
+      "fromSun": "{{distance}} from the Sun"
+    },
+    "why": {
+      "enlarged": "{{names}}, drawn larger than life",
+      "ephemeris": "{{names}}, placed by the ephemeris"
+    }
   }
 }
