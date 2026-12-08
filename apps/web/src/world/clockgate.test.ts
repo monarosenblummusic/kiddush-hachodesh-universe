@@ -82,3 +82,30 @@ describe("lockClock (the Calculator)", () => {
     expect(world.clock.playing).toBe(false);
   });
 });
+
+describe("S5: the lock holds by construction (audit U1-AUDIT S5)", () => {
+  it("bindClock runs once: a second call is refused and the lock stays", async () => {
+    const { bindClock } = await import("./clock.ts");
+    lockClock("calculator", 2461000.5);
+    expect(() => bindClock(world)).toThrow();
+    expect(() => bindClock({ clock: world.clock })).toThrow();
+    expect(clockLock()).toBe("calculator");
+    expect(writeClock({ jd: 1 }, "panel")).toBe(false);
+    expect(world.clock.jd).toBe(2461000.5);
+  });
+
+  it("the clock object cannot be changed in place: not through an alias, not with Object.assign", () => {
+    lockClock("calculator", 2461000.5);
+    expect(Object.isFrozen(world.clock)).toBe(true);
+    const c = world.clock as { jd: number; playing: boolean };
+    expect(() => {
+      c.jd = 1;
+    }).toThrow(TypeError);
+    expect(() => Object.assign(world.clock, { jd: 2, playing: true })).toThrow(TypeError);
+    expect(world.clock.jd).toBe(2461000.5);
+    expect(world.clock.playing).toBe(false);
+    unlockClock("calculator");
+    writeClock({ jd: 2461001.5 }, "panel");
+    expect(Object.isFrozen(world.clock)).toBe(true);
+  });
+});
