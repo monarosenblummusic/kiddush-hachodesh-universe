@@ -53,10 +53,14 @@ type LockOwner = "calculator";
 let holder: { clock: Clock } | null = null;
 let lockOwner: LockOwner | null = null;
 
-/** world.ts hands its world over once; from then on only this gate assigns its clock. */
+/**
+ * world.ts hands its world over once; from then on only this gate assigns its clock. A second call is refused,
+ * so nothing can reset the lock by binding again (audit S5).
+ */
 export function bindClock(world: { clock: Clock }): void {
+  if (holder) throw new Error("the clock is already bound to a world");
   holder = world;
-  lockOwner = null;
+  holder.clock = Object.freeze({ ...world.clock });
 }
 
 function bound(): { clock: Clock } {
@@ -68,14 +72,15 @@ function bound(): { clock: Clock } {
 export function writeClock(patch: Partial<Clock>, by: Writer): boolean {
   const h = bound();
   if (lockOwner !== null && by !== lockOwner) return false;
-  h.clock = { ...h.clock, ...patch };
+  // Each clock object is frozen, so it cannot be changed in place through an alias (audit S5).
+  h.clock = Object.freeze({ ...h.clock, ...patch });
   return true;
 }
 
 /** Set jd, stop play, and refuse every other writer until unlockClock. Time is locked; place is free. */
 export function lockClock(owner: LockOwner, jd: number): void {
   const h = bound();
-  h.clock = { ...h.clock, jd, playing: false };
+  h.clock = Object.freeze({ ...h.clock, jd, playing: false });
   lockOwner = owner;
 }
 
