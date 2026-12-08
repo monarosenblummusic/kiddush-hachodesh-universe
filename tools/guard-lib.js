@@ -176,22 +176,22 @@ export const REPLACED_U2 = [
     file: "menu.test.ts",
     test: "menuFor (JOURNEYS 2.3) › in Stand, Look from here leads; in Orbit, Fly to leads (JOURNEYS 2.4)",
     from: `expect(show(body("Earth"), "explore", "stand")).toBe("lookFrom flyTo orbit");`,
-    to: `expect(show(body("Earth"), "explore", "stand")).toBe("lookFrom flyTo orbit landHere rideAlong measure trail card");`,
-    why: "Owner decision U2-A9 (8 Dec 2026): U1 pinned what it had not built; U2 items 3 and 9 add Land here, Ride along, Measure, Trail and Card (at most five show, the rest under More, JOURNEYS 2.4)",
+    to: `expect(show(body("Earth"), "explore", "stand")).toBe("lookFrom flyTo orbit landHere rideAlong measure trail card months");`,
+    why: "Owner decision U2-A9 (8 Dec 2026): U1 pinned what it had not built; U2 items 3 and 9 add Land here, Ride along, Measure, Trail and Card, and item 10 Months and years here (at most five show, the rest under More, JOURNEYS 2.4)",
   },
   {
     file: "menu.test.ts",
     test: "menuFor (JOURNEYS 2.3) › in Stand, Look from here leads; in Orbit, Fly to leads (JOURNEYS 2.4)",
     from: `expect(show(body("Earth"), "explore", "orbit")).toBe("flyTo orbit lookFrom");`,
-    to: `expect(show(body("Earth"), "explore", "orbit")).toBe("flyTo orbit lookFrom landHere rideAlong measure trail card");`,
-    why: "Owner decision U2-A9 (8 Dec 2026): U1 pinned what it had not built; U2 items 3 and 9 add Land here, Ride along, Measure, Trail and Card (at most five show, the rest under More, JOURNEYS 2.4)",
+    to: `expect(show(body("Earth"), "explore", "orbit")).toBe("flyTo orbit lookFrom landHere rideAlong measure trail card months");`,
+    why: "Owner decision U2-A9 (8 Dec 2026): U1 pinned what it had not built; U2 items 3 and 9 add Land here, Ride along, Measure, Trail and Card, and item 10 Months and years here (at most five show, the rest under More, JOURNEYS 2.4)",
   },
   {
     file: "tapmenu.spec.ts",
     test: "the tap menu › a tap on the Earth offers Fly to, Orbit and Look from here; Esc closes it",
     from: `await expect(menu.getByRole("button")).toHaveText(["×", "Fly to", "Orbit", "Look from here"]);`,
     to: `await expect(menu.getByRole("button")).toHaveText(["×", "Fly to", "Orbit", "Look from here", "Land here", "Ride along", "More"]);`,
-    why: "Owner decision U2-A9 (8 Dec 2026): U1 pinned what it had not built; U2 items 3 and 9 add Land here, Ride along, Measure, Trail and Card (at most five show, the rest under More, JOURNEYS 2.4)",
+    why: "Owner decision U2-A9 (8 Dec 2026): U1 pinned what it had not built; U2 items 3 and 9 add Land here, Ride along, Measure, Trail and Card, and item 10 Months and years here (at most five show, the rest under More, JOURNEYS 2.4)",
   },
 ];
 

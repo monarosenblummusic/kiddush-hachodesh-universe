@@ -22,15 +22,15 @@ describe("menuFor (JOURNEYS 2.3)", () => {
   // U2 rows (owner decision U2-A9, 8 December 2026): Land here and Float at the cloud tops arrive in U2 item 3,
   // Ride along, Measure, Trail and Card in item 9.
   const rows: Row[] = [
-    [body("Earth"), "flyTo orbit lookFrom landHere rideAlong measure trail card"],
-    [body("Mercury"), "flyTo orbit lookFrom landHere rideAlong measure trail card"],
-    [body("Venus"), "flyTo orbit lookFrom landHere rideAlong measure trail card"],
-    [body("Moon"), "flyTo orbit lookFrom landHere rideAlong measure trail card"],
-    [body("Mars"), "flyTo orbit lookFrom landHere rideAlong measure trail card"],
-    [body("Jupiter"), "flyTo orbit floatClouds landHere?menu.why.noGround rideAlong measure trail card"],
-    [body("Saturn"), "flyTo orbit floatClouds landHere?menu.why.noGround rideAlong measure trail card"],
-    [body("Uranus"), "flyTo orbit floatClouds landHere?menu.why.noGround rideAlong measure trail card"],
-    [body("Neptune"), "flyTo orbit floatClouds landHere?menu.why.noGround rideAlong measure trail card"],
+    [body("Earth"), "flyTo orbit lookFrom landHere rideAlong measure trail card months"],
+    [body("Mercury"), "flyTo orbit lookFrom landHere rideAlong measure trail card months"],
+    [body("Venus"), "flyTo orbit lookFrom landHere rideAlong measure trail card months"],
+    [body("Moon"), "flyTo orbit lookFrom landHere rideAlong measure trail card months"],
+    [body("Mars"), "flyTo orbit lookFrom landHere rideAlong measure trail card months"],
+    [body("Jupiter"), "flyTo orbit floatClouds landHere?menu.why.noGround rideAlong measure trail card months"],
+    [body("Saturn"), "flyTo orbit floatClouds landHere?menu.why.noGround rideAlong measure trail card months"],
+    [body("Uranus"), "flyTo orbit floatClouds landHere?menu.why.noGround rideAlong measure trail card months"],
+    [body("Neptune"), "flyTo orbit floatClouds landHere?menu.why.noGround rideAlong measure trail card months"],
     [body("Sun"), "flyTo orbit lookFrom?menu.why.sunNoGround landHere?menu.why.sunNoGround measure trail card"],
     [point, "flyHere"],
     [body("Ceres"), "flyTo orbit rideAlong measure trail card"],
@@ -41,8 +41,8 @@ describe("menuFor (JOURNEYS 2.3)", () => {
   }
 
   it("in Stand, Look from here leads; in Orbit, Fly to leads (JOURNEYS 2.4)", () => {
-    expect(show(body("Earth"), "explore", "stand")).toBe("lookFrom flyTo orbit landHere rideAlong measure trail card");
-    expect(show(body("Earth"), "explore", "orbit")).toBe("flyTo orbit lookFrom landHere rideAlong measure trail card");
+    expect(show(body("Earth"), "explore", "stand")).toBe("lookFrom flyTo orbit landHere rideAlong measure trail card months");
+    expect(show(body("Earth"), "explore", "orbit")).toBe("flyTo orbit lookFrom landHere rideAlong measure trail card months");
   });
 
   it("the Calculator offers the same actions: time is locked, place is free (JOURNEYS 2.7)", () => {

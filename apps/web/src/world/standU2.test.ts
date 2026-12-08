@@ -116,15 +116,15 @@ describe("the tap menu on other worlds (JOURNEYS 2.3)", () => {
       .map((a) => (a.state === "offered" ? a.id : `${a.id}?${a.reason}`))
       .join(" ");
   const rows: [string, string][] = [
-    ["Earth", "flyTo orbit lookFrom landHere rideAlong measure trail card"],
-    ["Mercury", "flyTo orbit lookFrom landHere rideAlong measure trail card"],
-    ["Moon", "flyTo orbit lookFrom landHere rideAlong measure trail card"],
-    ["Mars", "flyTo orbit lookFrom landHere rideAlong measure trail card"],
-    ["Pluto", "flyTo orbit lookFrom landHere rideAlong measure trail card"],
-    ["Titan", "flyTo orbit lookFrom landHere rideAlong measure trail card"],
-    ["Phobos", "flyTo orbit lookFrom landHere rideAlong measure trail card"],
-    ["Jupiter", "flyTo orbit floatClouds landHere?menu.why.noGround rideAlong measure trail card"],
-    ["Neptune", "flyTo orbit floatClouds landHere?menu.why.noGround rideAlong measure trail card"],
+    ["Earth", "flyTo orbit lookFrom landHere rideAlong measure trail card months"],
+    ["Mercury", "flyTo orbit lookFrom landHere rideAlong measure trail card months"],
+    ["Moon", "flyTo orbit lookFrom landHere rideAlong measure trail card months"],
+    ["Mars", "flyTo orbit lookFrom landHere rideAlong measure trail card months"],
+    ["Pluto", "flyTo orbit lookFrom landHere rideAlong measure trail card months"],
+    ["Titan", "flyTo orbit lookFrom landHere rideAlong measure trail card months"],
+    ["Phobos", "flyTo orbit lookFrom landHere rideAlong measure trail card months"],
+    ["Jupiter", "flyTo orbit floatClouds landHere?menu.why.noGround rideAlong measure trail card months"],
+    ["Neptune", "flyTo orbit floatClouds landHere?menu.why.noGround rideAlong measure trail card months"],
     ["Sun", "flyTo orbit lookFrom?menu.why.sunNoGround landHere?menu.why.sunNoGround measure trail card"],
     ["Ceres", "flyTo orbit rideAlong measure trail card"],
     ["Halley", "flyTo orbit rideAlong measure trail card"],
@@ -133,7 +133,7 @@ describe("the tap menu on other worlds (JOURNEYS 2.3)", () => {
   for (const [id, want] of rows) it(`${id}: ${want}`, () => expect(show(body(id))).toBe(want));
 
   it("in Stand, Look from here leads", () => {
-    expect(show(body("Mars"), "stand")).toBe("lookFrom flyTo orbit landHere rideAlong measure trail card");
+    expect(show(body("Mars"), "stand")).toBe("lookFrom flyTo orbit landHere rideAlong measure trail card months");
   });
 
   const here = orbitAt("Earth", { distanceMeters: 1.6e9, azimuth: -1.2, elevation: 0.35 });

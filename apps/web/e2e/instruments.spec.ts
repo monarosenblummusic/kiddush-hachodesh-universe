@@ -20,7 +20,7 @@ test("at most five actions show; More shows the rest (JOURNEYS 2.4)", async ({ p
   const actions = page.getByTestId("tapmenu").locator(".actions button");
   await expect(actions).toHaveCount(6);
   await page.getByTestId("action-more").click();
-  await expect(actions).toHaveText(["Fly to", "Orbit", "Look from here", "Land here", "Ride along", "Measure from here", "Trail", "Card"]);
+  await expect(actions).toHaveText(["Fly to", "Orbit", "Look from here", "Land here", "Ride along", "Measure from here", "Trail", "Card", "Months and years here"]);
 });
 
 test("the card gives the facts of the thing, each with its tag", async ({ page }) => {
