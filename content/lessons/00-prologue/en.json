@@ -1,0 +1,11 @@
+{
+  "title": "The Witness",
+  "hilltop.say": "A hilltop near Jerusalem, on the evening after the 29th of Nisan. The Sun has just set. If the new Moon is seen tonight, tomorrow is Rosh Chodesh. Can you find it?",
+  "find.say": "Look west, low over the place where the Sun went down. Tap the Moon when you find it.",
+  "find.hint": "A little to the right of the brightest glow, about a hand's width up.",
+  "find.alt": "Show me",
+  "rise.say": "You saw it. Remember exactly where. Beit Din will ask.",
+  "ball.say": "The sliver you saw is this: the Moon, less than a day past the Sun. Only a thin edge of its lit half faces us.",
+  "out.say": "Everything out here keeps time. The months of the Torah follow this one small Moon.",
+  "home.say": "The Rambam's reckoning agrees tonight: first longitude 10°36′, arc of vision 13°19′. The Moon will be seen. Where would you like to go next?"
+}

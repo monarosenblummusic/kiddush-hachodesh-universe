@@ -13,7 +13,7 @@ export const FOCI = BODIES;
 export type FocusId = (typeof FOCI)[number];
 export const LANGS = ["he", "en"] as const;
 export type Lang = (typeof LANGS)[number];
-export const MODES = ["explore", "calculator"] as const;
+export const MODES = ["explore", "learn", "calculator"] as const;
 export type Mode = (typeof MODES)[number];
 
 export type HebrewDate = { y: number; m: number; d: number };

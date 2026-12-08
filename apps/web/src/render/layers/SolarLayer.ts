@@ -21,7 +21,7 @@ import {
   SphereGeometry,
   Vector3,
 } from "three";
-import { sub, toLayer, type Position } from "@khu/frames";
+import { sub, toLayer, type Position, type Vec3 } from "@khu/frames";
 import { ORBITAL_PERIOD_DAYS, PLANETS, bodyPosition, type Body } from "@khu/ephemeris";
 import type { LayerItem } from "../../world/camera.ts";
 import { MIN_ALPHA, SOLAR_BODIES, solarPlacements } from "../../world/solar.ts";
@@ -52,6 +52,10 @@ export type SolarCtx = {
   planetFactor: number;
   sunFactor: number;
   pixelsPerRadian: number;
+  /** From the ground: refraction lifts each body as horizontal() does (ARCHITECTURE 5.6). Ecliptic-axis vectors. */
+  lift?: (v: Vec3) => Vec3;
+  /** Standing on a world: the real sky has no orbit lines. */
+  standing?: boolean;
 };
 
 type Orbit = { line: LineLoop; jd0: number };
@@ -143,10 +147,14 @@ export class SolarLayer {
 
     const sunRel = toThree(toLayer(tree, positionsAt(jd).bodies.get("Sun")!, camera, "SOLAR", jd));
     this.light.position.copy(sunRel);
-    for (const o of this.orbits.values()) o.line.position.copy(sunRel);
+    for (const o of this.orbits.values()) {
+      o.line.position.copy(sunRel);
+      o.line.visible = ctx.standing !== true;
+    }
 
     const placed = solarPlacements(camera, jd, { planetFactor: ctx.planetFactor, sunFactor: ctx.sunFactor, earthMoonWeight: ctx.earthMoonWeight });
-    placed.forEach(({ id: b, rel, radius, distance: dist, alpha }, i) => {
+    placed.forEach(({ id: b, rel: trueRel, radius, distance: dist, alpha }, i) => {
+      const rel = ctx.lift ? ctx.lift(trueRel) : trueRel;
       const mesh = this.meshes.get(b)!;
       const v = toThree(new Float32Array([rel.x, rel.y, rel.z]));
       mesh.position.copy(v);

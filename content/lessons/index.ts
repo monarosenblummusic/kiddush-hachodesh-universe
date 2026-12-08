@@ -1,0 +1,23 @@
+/** Every lesson, in order (ARCHITECTURE 13: content/lessons/NN-slug/lesson.ts, he.json, en.json). */
+import type { LessonInput } from "@khu/lessons";
+import { lesson as prologue } from "./00-prologue/lesson.ts";
+import prologueHe from "./00-prologue/he.json" with { type: "json" };
+import prologueEn from "./00-prologue/en.json" with { type: "json" };
+import { lesson as month } from "./01-month/lesson.ts";
+import monthHe from "./01-month/he.json" with { type: "json" };
+import monthEn from "./01-month/en.json" with { type: "json" };
+import { lesson as molad } from "./02-molad/lesson.ts";
+import moladHe from "./02-molad/he.json" with { type: "json" };
+import moladEn from "./02-molad/en.json" with { type: "json" };
+import { lesson as seeing } from "./03-seeing/lesson.ts";
+import seeingHe from "./03-seeing/he.json" with { type: "json" };
+import seeingEn from "./03-seeing/en.json" with { type: "json" };
+
+export type LessonFile = { lesson: LessonInput; he: Record<string, string>; en: Record<string, string> };
+
+export const LESSONS: readonly LessonFile[] = [
+  { lesson: prologue, he: prologueHe, en: prologueEn },
+  { lesson: month, he: monthHe, en: monthEn },
+  { lesson: molad, he: moladHe, en: moladEn },
+  { lesson: seeing, he: seeingHe, en: seeingEn },
+];

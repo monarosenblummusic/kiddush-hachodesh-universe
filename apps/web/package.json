@@ -12,8 +12,10 @@
   },
   "dependencies": {
     "@khu/calendar": "workspace:*",
+    "@khu/content": "workspace:*",
     "@khu/ephemeris": "workspace:*",
     "@khu/frames": "workspace:*",
+    "@khu/lessons": "workspace:*",
     "@khu/time": "workspace:*",
     "@react-three/fiber": "9.8.2",
     "i18next": "27.2.11",

@@ -16,6 +16,28 @@ import ts from "typescript";
 
 export const FROZEN = ["packages/calendar/", "docs/SPEC-RAMBAM.md", "docs/reference/rambam_ref.py", "docs/reference/rambam-vectors.json"];
 
+/**
+ * Expect lines that may be replaced, once, by exactly the line named: an owner's recorded decision, never a
+ * convenience. Each names its file (by name), its test, the old line, the new line and the decision.
+ * @type {readonly { file: string, test: string, from: string, to: string, why: string }[]}
+ */
+export const REPLACED = [
+  {
+    file: "app.spec.ts",
+    test: "labels data far from today as approximate",
+    from: `await expect(page.getByTestId("quality-tag")).toHaveText("Real data");`,
+    to: `await expect(page.getByTestId("honesty-tag")).toHaveText(/^\\W*Real data$/);`,
+    why: "Owner decision A9 (8 Dec 2026): retire the version 1 quality tag by the Phase 3 gate; the computed honesty tag says the same",
+  },
+  {
+    file: "app.spec.ts",
+    test: "labels data far from today as approximate",
+    from: `await expect(page.getByTestId("quality-tag")).toHaveText("Real data, approximate");`,
+    to: `await expect(page.getByTestId("honesty-tag")).toHaveText(/^\\W*Real data, approximate$/);`,
+    why: "Owner decision A9 (8 Dec 2026): retire the version 1 quality tag by the Phase 3 gate; the computed honesty tag says the same",
+  },
+];
+
 /** Files the guard reads as tests. */
 export const isTestFile = (/** @type {string} */ p) => /\.(test|spec)\.[cm]?[jt]sx?$/.test(p);
 
@@ -149,7 +171,7 @@ const base = (/** @type {string} */ p) => p.slice(p.lastIndexOf("/") + 1);
  * @param {{ path: string, source: string }[]} mainFiles
  * @param {{ path: string, source: string }[]} branchFiles
  */
-export function compareSuites(mainFiles, branchFiles) {
+export function compareSuites(mainFiles, branchFiles, replaced = REPLACED) {
   const violations = [];
   const main = mainFiles.map((f) => ({ path: f.path, ...extractTests(f.path, f.source) }));
   const branch = branchFiles.map((f) => ({ path: f.path, ...extractTests(f.path, f.source) }));
@@ -176,7 +198,11 @@ export function compareSuites(mainFiles, branchFiles) {
       });
       const cand = pool.splice(bestI, 1)[0];
       if (!cand) continue;
-      for (const e of missing(t.expects, cand.expects)) violations.push(`${f.path}: test "${t.title}" lost or changed: ${e}`);
+      for (const e of missing(t.expects, cand.expects)) {
+        const r = replaced.find((x) => x.file === base(f.path) && x.test === t.title && x.from === e);
+        if (r && cand.expects.includes(r.to)) continue;
+        violations.push(`${f.path}: test "${t.title}" lost or changed: ${e}`);
+      }
       if (!(t.modifier && LOOSE.has(t.modifier)) && cand.modifier && LOOSE.has(cand.modifier))
         violations.push(`${f.path}: test "${t.title}" became .${cand.modifier}`);
       if (cand.innerSkips > t.innerSkips) violations.push(`${f.path}: test "${t.title}" gained a skip inside it`);

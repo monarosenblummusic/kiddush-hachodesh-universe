@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 /**
  * ARCHITECTURE 12.3, migration rules 1 and 2: the CI guard.
  * Rule 1: no test is deleted or loosened. Every test title on `main` must still exist,
@@ -5,7 +6,7 @@
  * Rule 2: the calendar is frozen.
  */
 import { describe, expect, it } from "vitest";
-import { FROZEN, compareSuites, extractTests, frozenViolations } from "../../tools/guard-lib.js";
+import { FROZEN, REPLACED, compareSuites, extractTests, frozenViolations } from "../../tools/guard-lib.js";
 
 type File = { path: string; source: string };
 
@@ -166,5 +167,42 @@ describe.each([1, 2])("table %i", (n) => {
     const { readFileSync } = await import("node:fs");
     const config = readFileSync(new URL("../../apps/web/playwright.config.ts", import.meta.url), "utf8");
     expect(config).toMatch(/forbidOnly:\s*!!process\.env\.CI/);
+  });
+});
+
+describe("a recorded replacement (owner decision A9, 8 December 2026)", () => {
+  const E2E: File[] = [
+    {
+      path: "apps/web/e2e/app.spec.ts",
+      source: `import { expect, test } from "@playwright/test";
+test("labels", async ({ page }) => {
+  await expect(page.getByTestId("old-tag")).toHaveText("Real data");
+});
+`,
+    },
+  ];
+  const R = [{ file: "app.spec.ts", test: "labels", from: `await expect(page.getByTestId("old-tag")).toHaveText("Real data");`, to: `await expect(page.getByTestId("new-tag")).toHaveText(/^\\W*Real data$/);`, why: "A9" }];
+  const moved = withSource(E2E, E2E[0]!.path, (s) => s.replace(`page.getByTestId("old-tag")).toHaveText("Real data")`, `page.getByTestId("new-tag")).toHaveText(/^\\W*Real data$/)`));
+
+  it("accepts an expect line moved to its recorded replacement, and nothing else", () => {
+    expect(compareSuites(E2E, moved, R)).toEqual([]);
+    // Without the record, the same move is a violation.
+    expect(compareSuites(E2E, moved, []).length).toBe(1);
+    // A different new line is not the recorded one.
+    const other = withSource(E2E, E2E[0]!.path, (s) => s.replace(`toHaveText("Real data")`, `toBeVisible()`).replace("old-tag", "new-tag"));
+    expect(compareSuites(E2E, other, R).length).toBe(1);
+    // Dropping the line, with the record present, is still a violation.
+    const dropped = withSource(E2E, E2E[0]!.path, (s) => s.replace(/ {2}await expect.*\n/, ""));
+    expect(compareSuites(E2E, dropped, R).length).toBe(1);
+  });
+
+  it("the recorded replacements are the two lines of the old quality tag, each giving its reason", () => {
+    expect(REPLACED.map((r) => r.from)).toEqual([
+      `await expect(page.getByTestId("quality-tag")).toHaveText("Real data");`,
+      `await expect(page.getByTestId("quality-tag")).toHaveText("Real data, approximate");`,
+    ]);
+    for (const r of REPLACED) expect(r.why).toMatch(/A9/);
+    const spec = readFileSync(new URL("../../apps/web/e2e/app.spec.ts", import.meta.url), "utf8");
+    for (const r of REPLACED) expect(spec).toContain(r.to);
   });
 });

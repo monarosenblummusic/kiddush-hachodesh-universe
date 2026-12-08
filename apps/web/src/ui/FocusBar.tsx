@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { FOCI } from "../url.ts";
 import { observerWorld, world } from "../world/world.ts";
-import { flyToBody } from "../world/observer.ts";
+import { DEFAULT_LOOK, flyToBody, standAt, startFlight } from "../world/observer.ts";
+import { JERUSALEM } from "@khu/ephemeris";
 import { useSettings, useWorldView } from "../state/stores.ts";
 
 export function FocusBar() {
@@ -25,6 +26,19 @@ export function FocusBar() {
           {t(`body.${id}`)}
         </button>
       ))}
+      <button
+        type="button"
+        data-testid="stand-jerusalem"
+        onClick={() => {
+          // Layer 1's ground view: stand on the hilltop, facing west just above the horizon (ARCHITECTURE 12.5, Phase 3).
+          const { reduceMotion } = useSettings.getState();
+          const target = standAt("Earth", JERUSALEM.lat, JERUSALEM.lon, DEFAULT_LOOK);
+          world.observer = startFlight(world.observer, target, observerWorld, world.clock.jd, performance.now(), reduceMotion);
+          world.invalidate();
+        }}
+      >
+        {t("focus.standJerusalem")}
+      </button>
     </nav>
   );
 }

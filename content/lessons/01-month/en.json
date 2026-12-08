@@ -1,0 +1,21 @@
+{
+  "title": "The month is the Moon",
+  "evenings.say": "Each evening at the same time, the Moon stands farther east and grows fuller. This month it steps between 13° and 14½° a night. Step through the evenings.",
+  "evenings.button": "Next evening",
+  "half.say": "Half the Moon is always lit by the Sun. From the Earth we see more or less of that lit half. That is all a phase is. Move the Moon on a week at a time.",
+  "half.button": "One week on",
+  "flags.say": "New Moon: the Moon sits on the line from the Earth to the Sun. Plant two flags, one toward a far star and one toward the Sun. Each is a way to say the Moon came back.",
+  "flags.button": "Plant the flags",
+  "sidereal.say": "Let the days run. Stop the clock when the Moon is back at the star flag. Then look: is it new Moon?",
+  "sidereal.hint": "Watch the Moon reach the white star flag, then press pause.",
+  "sidereal.alt": "Stop it for me",
+  "synodic.say": "In those 27⅓ days the Earth went about 26° around the Sun, and the Sun flag turned with it. The Moon needs about 2.2 days more to catch the Sun's line: 29.53 days.",
+  "synodic.hint": "Let the clock run until the Moon is back on the line to the Sun, then pause.",
+  "synodic.alt": "Take it to new Moon",
+  "daily.say": "The Rambam gives the daily motions: the Moon 13°10′35″, the Sun 59′8″. So each day the Moon gains 12°11′27″ on the Sun. How many days to gain a whole circle?",
+  "daily.a": "About 27⅓ days",
+  "daily.b": "About 29½ days",
+  "daily.c": "About 30½ days",
+  "daily.reveal": "360° divided by 12°11′27″ is 29.53 days: about 29½, just as the sky showed.",
+  "chalakim.say": "From one meeting of the Moon and the Sun to the next: 29 days, 12 hours and 793 chalakim. Twenty-nine and a half, and a bit. That bit builds the whole calendar."
+}

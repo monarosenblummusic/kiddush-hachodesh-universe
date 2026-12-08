@@ -1,0 +1,21 @@
+{
+  "title": "Seeing the crescent",
+  "guess.say": "Two evenings. 25 April 2028: the Moon is 20½ hours old, 10° from the Sun along the Sun's road. 30 October 2027: 25 hours old, 13.3° along the road. Which Moon will be seen?",
+  "guess.spring": "25 April 2028",
+  "guess.autumn": "30 October 2027",
+  "guess.reveal": "Most people choose the older, wider Moon of October. But the younger Moon of April is the one that is seen.",
+  "spring.say": "25 April: at sunset the Moon stands 9.2° high and sets 52 minutes after the Sun. There is time for the sky to darken around it.",
+  "autumn.say": "30 October: older and farther from the Sun, yet only 2.8° high at sunset. It sets 19 minutes after the Sun, still inside the bright glow.",
+  "steep.say": "The gold line is the ecliptic, the Sun's road; the Moon keeps near it. With the Moon in Capricorn through Gemini, the road rises steeply from the western horizon. A Moon 12° along it from the Sun stands 8° to 10° high, seen from here.",
+  "shallow.say": "With the Moon in Cancer through Sagittarius, the road lies low along the horizon. The same 12° along the road gives only 5° to 8° of height. Same distance from the Sun, very different height.",
+  "latitude.say": "The Moon's own path tilts 5° to the ecliptic. With the Moon in Cancer through Sagittarius, a Moon 12° along the road stands 6° high on average; 5° north of the road, 10°; 5° south, under 3°. This is the latitude, the rochav.",
+  "stations.say": "The Rambam's own example: the evening that begins 2 Iyar 4938, 20 April 1178 in the Julian calendar. Follow his calculation station by station.",
+  "stations.button": "Next station",
+  "rules.say": "The quick rules: with the Moon in Capricorn through Gemini, a first longitude up to 9° is never seen and over 15° always is. In Cancer through Sagittarius the window is 10° to 24°. Which window belongs to the steep road?",
+  "rules.narrow": "9° to 15°",
+  "rules.wide": "10° to 24°",
+  "rules.reveal": "9° to 15°. Where the road is steep, a smaller distance from the Sun already lifts the Moon clear of the glow.",
+  "compare.say": "His Sun stands about half a degree ahead of the modern Sun. His Moon is within a degree on most evenings. He says himself that he simplified where it does not change the answer.",
+  "people.say": "The calculation told Beit Din what to expect. But the month was not sanctified by arithmetic. It was sanctified by people who saw. Try any evening in the Calculator.",
+  "people.button": "Open the Calculator"
+}
