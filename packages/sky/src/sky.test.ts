@@ -84,8 +84,9 @@ describe("light-time (SPEC-SKY 6)", () => {
 });
 
 describe("the Sun and phase", () => {
-  it("phase angle is 0 for a body opposite the Sun and 90 at quadrature", () => {
-    expect(phaseAngleDeg([1, 0, 0], [0, 0, 0], [2, 0, 0])).toBeCloseTo(0, 9);
+  it("phase angle is 0 seen from the Sun's side, 180 from behind, 90 at quadrature", () => {
+    expect(phaseAngleDeg([1, 0, 0], [0, 0, 0], [0.5, 0, 0])).toBeCloseTo(0, 9);
+    expect(phaseAngleDeg([1, 0, 0], [0, 0, 0], [2, 0, 0])).toBeCloseTo(180, 9);
     expect(phaseAngleDeg([1, 0, 0], [0, 0, 0], [1, 1, 0])).toBeCloseTo(90, 9);
   });
   it("at 100 AU the Sun is magnitude −16.74 (ARCHITECTURE 5.5)", () => expect(sunMagnitude(100)).toBeCloseTo(-16.742, 3));
