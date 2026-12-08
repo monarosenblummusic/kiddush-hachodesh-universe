@@ -118,6 +118,12 @@ describe("the honesty tag (ARCHITECTURE 6.6, JOURNEYS 3.5)", () => {
     expect(trueScale.list).toHaveLength(1);
     expect(trueScale.list[0]!.ids).toEqual(expect.arrayContaining(["Sun", "Earth", "Jupiter"]));
   });
+  it("while the eye is still adjusting, the tag says Illustration for it (ARCHITECTURE 5.5)", () => {
+    const t = honestyTag(honestyItems(frame({ adapting: true }), "real"));
+    expect(t.tag).toBe("illustration");
+    expect(t.list.some((g) => g.why === "adapting")).toBe(true);
+    expect(honestyTag(honestyItems(frame({}), "real")).list.some((g) => g.why === "adapting")).toBe(false);
+  });
   it("far from today the bodies are Real data, approximate", () => {
     expect(honestyTag(honestyItems(frame({ jd: 2151494.5 }), "approximate")).tag).toBe("approximate");
   });
