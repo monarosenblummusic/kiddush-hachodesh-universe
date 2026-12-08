@@ -114,3 +114,57 @@ describe("rule 2: the calendar is frozen", () => {
     expect(frozenViolations(["packages/calendarx/a.ts"])).toEqual([]);
   });
 });
+
+describe("S4: the ways round the guard are closed (audit U1-AUDIT S4)", () => {
+  it("fails when describe.skip is put round an existing test", () => {
+    const skipped = withSource(BASE, BASE[0]!.path, (s) => s.replace('describe("adding"', 'describe.skip("adding"'));
+    expect(compareSuites(BASE, skipped).join("\n")).toContain("adds two numbers");
+  });
+
+  it("fails when a Playwright test.describe.skip or test.fixme is put round an existing test", () => {
+    const wrapped = withSource(BASE, BASE[1]!.path, (s) => s.replace('test("opens"', 'test.describe.skip("page", () => { test("opens"') + "});\n");
+    const main = withSource(BASE, BASE[1]!.path, (s) => s.replace('test("opens"', 'test.describe("page", () => { test("opens"') + "});\n");
+    expect(compareSuites(main, wrapped).join("\n")).toContain("page › opens");
+    const fixme = withSource(BASE, BASE[1]!.path, (s) => s.replace('test("opens"', 'test.fixme("opens"'));
+    expect(compareSuites(BASE, fixme).join("\n")).toContain("opens");
+  });
+
+  it("reads Playwright's test.describe titles into the chain", () => {
+    const src = `test.describe("menu", () => { test("opens", async () => { await expect(1).toBe(1); }); });`;
+    expect(extractTests("e2e/x.spec.ts", src).tests.map((t) => t.title)).toEqual(["menu › opens"]);
+  });
+
+  it("refuses .only anywhere on the branch: it, test, describe and test.describe", () => {
+    for (const only of ['it.only("adds two numbers"', 'describe.only("adding"']) {
+      const s = withSource(BASE, BASE[0]!.path, (x) => x.replace(only.replace(".only", ""), only));
+      expect(compareSuites(BASE, s).join("\n"), only).toContain(".only");
+    }
+    const t = withSource(BASE, BASE[1]!.path, (x) => x.replace('test("opens"', 'test.only("opens"'));
+    expect(compareSuites(BASE, t).join("\n")).toContain(".only");
+    const d = withSource(BASE, BASE[1]!.path, (x) => x + 'test.describe.only("more", () => { test("new", async () => {}); });\n');
+    expect(compareSuites(BASE, d).join("\n")).toContain(".only");
+  });
+
+  it("tracks tests made with it.each and describe.each by title", () => {
+    const src = `import { describe, expect, it } from "vitest";
+describe.each([1, 2])("table %i", (n) => {
+  it.each([3, 4])("row %i", (m) => {
+    expect(n + m).toBeGreaterThan(0);
+  });
+});
+`;
+    const files = [{ path: "a/each.test.ts", source: src }];
+    expect(extractTests(files[0]!.path, src).tests.map((t) => t.title)).toEqual(["table %i › row %i"]);
+    expect(extractTests(files[0]!.path, src).tests[0]!.expects).toEqual(["expect(n + m).toBeGreaterThan(0);"]);
+    const gone = [{ ...files[0]!, source: src.replace('"row %i"', '"line %i"') }];
+    expect(compareSuites(files, gone).join("\n")).toContain("row %i");
+    const skipped = [{ ...files[0]!, source: src.replace("it.each", "it.skip.each") }];
+    expect(compareSuites(files, skipped).join("\n")).toContain("row %i");
+  });
+
+  it("Playwright refuses test.only in CI (forbidOnly)", async () => {
+    const { readFileSync } = await import("node:fs");
+    const config = readFileSync(new URL("../../apps/web/playwright.config.ts", import.meta.url), "utf8");
+    expect(config).toMatch(/forbidOnly:\s*!!process\.env\.CI/);
+  });
+});
