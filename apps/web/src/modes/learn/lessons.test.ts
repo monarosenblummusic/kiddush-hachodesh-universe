@@ -43,9 +43,10 @@ describe("PHASE3-AUDIT S7: citations and dates", () => {
 
   it("a civil year before 1582 in the narration is labelled Julian, in both languages (ARCHITECTURE 3)", () => {
     for (const f of LESSONS) {
+      // A year stands alone: "1178", not part of a molad sign such as 7-2-1063.
       for (const [lang, text, word] of [["en", f.en, /Julian/], ["he", f.he, /יוליאני/]] as const) {
         for (const [k, v] of Object.entries(text as Record<string, string>)) {
-          const early = [...v.matchAll(/\b(1[0-5]\d\d)\b/g)].some((m) => Number(m[1]) < 1582 && Number(m[1]) > 999);
+          const early = [...v.matchAll(/(?<![-\d,])(1[0-5]\d\d)(?![-\d,])/g)].some((m) => Number(m[1]) < 1582 && Number(m[1]) > 999);
           if (early) expect(v, `${f.lesson.id} ${lang} ${k}`).toMatch(word);
         }
       }

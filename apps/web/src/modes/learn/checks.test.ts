@@ -49,14 +49,16 @@ describe("PHASE3-AUDIT S1: a Moon seen from Jerusalem, not a point seen from the
   const seen = (half: string, lat: number, path: string) => run({ fn: "ephemeris.moonAltitude", args: [half, 12, lat, 2028], path, near: 0, tol: 1e9 }).actual as number;
   const point = (half: string, lat: number, path: string) => run({ fn: "ephemeris.eclipticAltitude", args: [half, 12, lat, 2028], path, near: 0, tol: 1e9 }).actual as number;
 
+  // The audit's figures, each to within a tenth of a degree (its method and ours differ in the second decimal).
+  const about = (x: number, want: number) => expect(Math.abs(x - want), `${x} against ${want}`).toBeLessThan(0.1);
   it("gives the audit's heights, a Moon at its mean distance with refraction (to a tenth of a degree)", () => {
-    expect(seen("spring", 0, "min")).toBeCloseTo(8.2, 1);
-    expect(seen("spring", 0, "max")).toBeCloseTo(10.2, 1);
-    expect(seen("autumn", 0, "min")).toBeCloseTo(5.2, 1);
-    expect(seen("autumn", 0, "max")).toBeCloseTo(8.1, 1);
-    expect(seen("autumn", 0, "mean")).toBeCloseTo(6.3, 1);
-    expect(seen("autumn", 5, "mean")).toBeCloseTo(10.0, 1);
-    expect(seen("autumn", -5, "mean")).toBeCloseTo(2.7, 1);
+    about(seen("spring", 0, "min"), 8.2);
+    about(seen("spring", 0, "max"), 10.2);
+    about(seen("autumn", 0, "min"), 5.2);
+    about(seen("autumn", 0, "max"), 8.1);
+    about(seen("autumn", 0, "mean"), 6.3);
+    about(seen("autumn", 5, "mean"), 10.0);
+    about(seen("autumn", -5, "mean"), 2.7);
   });
 
   it("stands lower than the point by the parallax, less what the air gives back", () => {
