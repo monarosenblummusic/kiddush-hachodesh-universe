@@ -28,8 +28,8 @@ export function menuFor(t: MenuTarget, mode: Mode, controller: "orbit" | "stand"
   // The Calculator: time is locked, place is free. None of U1's actions runs the clock, so nothing changes.
   void mode;
   if (t.kind === "thread") return [{ id: "takeHome", state: "offered" }, { id: "homeTime", state: "offered" }];
-  // A point: Fly here. JOURNEYS 2.5 adds Measure from here; it waits on the owner (U2-A16).
-  if (t.kind === "point") return [{ id: "flyHere", state: "offered" }];
+  // A point: Fly here, and Measure from here (JOURNEYS 2.5; U2-A16, approved on Fable's recommendation).
+  if (t.kind === "point") return [{ id: "flyHere", state: "offered" }, { id: "measure", state: "offered" }];
   const items: MenuItem[] = [
     { id: "flyTo", state: "offered" },
     { id: "orbit", state: "offered" },
