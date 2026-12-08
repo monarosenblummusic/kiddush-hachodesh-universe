@@ -65,7 +65,9 @@ Session 1 (8 December 2026). Steps done are listed with their commits; see `git 
 - Step 9 done: the clock gate in `world/clock.ts` (`writeClock`, `lockClock`, `unlockClock`, `clockLock`, `bindClock`), lint rule `khu/clock-gate`, property test in `world/clockgate.test.ts`. `CalculatorPanel.tsx` changed only in `pinClock` and one unmount effect that unlocks.
 - Step 10 done: URL v2 in `url.ts`, `observerFromView` and `linkFields` in `observer.ts`; `url.v2.test.ts` checks every golden link through the Observer; `e2e/v2.spec.ts` has the M2 picture test (verified to fail without depth bands and pass with them, both switches).
 - Checks after step 10: lint, typecheck, 512 unit tests, guard: pass. End to end: rig 38 passed, 2 skipped; observer 38 passed, 2 skipped (the skips are desktop-only tests on the phone project).
-- Next: step 11 (picking and the tap menu), 12 (HUD), 13 (ARROWS rows), then the gate.
+- Step 11 done: `world/pick.ts` (`pick`, `earthSurface`, `screenRay`, `tapTarget`; pure apart from reading the last frame), `world/menu.ts` (`menuFor`, `applyAction`), `ui/TapMenu.tsx`, `ui/format.ts`; tap detection in `render/controls.ts` (under 8 px and 600 ms). Orbit at zero distance now takes its view from the angles (only distance 0 changes, so parity holds). Tests: `world/pick.test.ts`, `world/menu.test.ts`, `render/tap.test.ts` (the ray agrees with three.js unprojecting), `ui/format.test.ts`, `e2e/tapmenu.spec.ts`.
+- Checks after step 11: lint, typecheck, 561 unit tests, guard: pass. End to end: rig 40 passed, 12 skipped; observer 48 passed, 4 skipped (the tap menu tests run with the Observer only, flag U1-A7).
+- Next: step 12 (HUD), 13 (ARROWS rows), then the gate.
 - For a fresh session: the switch is the build variable `VITE_KHU_OBSERVER` (`rig` | `observer`) and, in a browser, `localStorage["khu.observer"]`; `<html data-observer>` shows which runs. Local e2e: `VITE_KHU_OBSERVER=<v> PW_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm e2e`. `node tools/guard.js origin/main` is the CI guard.
 
 ## U1 flags (ARCHITECTURE against the code and the numbers)
@@ -76,6 +78,30 @@ Session 1 (8 December 2026). Steps done are listed with their commits; see `git 
 - **U1-A4: what a version 2 link opens that U1 cannot show yet.** `ctl=stand` without `site`, Stand on a world other than the Earth, and `ctl=fly` open as Orbit at `focus` (with `az`, `el`, `fov`). `pos` and `q` are parsed and kept. `dy` and `ov` are parsed; nothing uses them until deep time and overlays exist. The old rig honours `az` and `el` from a version 2 link (in `main.tsx`), so the M2 picture test runs under both switches.
 - **U1-A5: the Calculator's pin when there is no evening to pin.** ARCHITECTURE 3.1 says `lockClock("calculator", pin.jd)`. For an out-of-range date there is no `pin.jd`; the clock is locked where it is (`world.clock.jd`), which is what version 1 did (it stopped the clock and left `jd`). F3's second test passes unedited.
 - **U1-A6: standing on the Earth, the ground is black until Phase 3.** Layer 2 does not draw the globe while you stand (ARCHITECTURE 4.3); layer 1, the ground, is Phase 3.
+- **U1-A7: the tap menu in U1.** (a) Its actions move the Observer, so with the switch on `"rig"` a tap opens nothing; the old rig keeps its focus bar. (b) JOURNEYS 2.3 and 2.5 offer "Look from here" for a point in empty space, but JOURNEYS 2.2 (`docs/JOURNEYS.md:92`) says "U1 for Earth sites, U2 elsewhere". Taken: a point offers only "Fly here" in U1, which ends at the point (Orbit at zero distance), the place "Look from here" would put you. (c) The ghost marker, drop-line and depth slider of JOURNEYS 2.5 are not built; ARCHITECTURE 12.5 does not list them for U1.
+
+## For Hebrew review
+
+New or changed Hebrew strings in U1, for the owner to review. Key, Hebrew, English.
+
+| Key | Hebrew | English |
+|---|---|---|
+| `menu.title` | מה לעשות כאן | What to do here |
+| `menu.close` | סגירה | Close |
+| `menu.point` | נקודה בחלל | Point in space |
+| `menu.au` | {{n}} יח״א | {{n}} AU |
+| `menu.light` | זמן האור | light takes |
+| `menu.action.flyTo` | טוס לשם | Fly to |
+| `menu.action.flyHere` | טוס לכאן | Fly here |
+| `menu.action.orbit` | הקף | Orbit |
+| `menu.action.lookFrom` | הבט מכאן | Look from here |
+| `menu.kind.star` | כוכב | star |
+| `menu.kind.planet` | כוכב לכת | planet |
+| `menu.kind.moon` | ירח | moon |
+| `menu.kind.point` | נקודה בחלל | point in space |
+| `menu.why.sunNoGround` | לשמש אין קרקע. נסו את „הקף”. | The Sun has no ground. Try Orbit. |
+
+Units in the menu (km, AU's number, minutes, hours) come from the browser's `Intl.NumberFormat` in Hebrew, not from these files.
 
 ## Where things stand
 
