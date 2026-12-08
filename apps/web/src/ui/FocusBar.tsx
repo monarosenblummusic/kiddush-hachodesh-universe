@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { FOCI } from "../url.ts";
-import { flyTo, observerWorld, world } from "../world/world.ts";
+import { observerWorld, world } from "../world/world.ts";
 import { flyToBody } from "../world/observer.ts";
 import { useSettings, useWorldView } from "../state/stores.ts";
 
@@ -17,11 +17,9 @@ export function FocusBar() {
           data-testid={`focus-${id}`}
           aria-pressed={focus === id}
           onClick={() => {
-            const { reduceMotion, observer } = useSettings.getState();
-            if (observer === "observer") {
-              world.observer = flyToBody(world.observer, id, observerWorld, world.clock.jd, performance.now(), reduceMotion);
-              world.invalidate();
-            } else flyTo(id, reduceMotion);
+            const { reduceMotion } = useSettings.getState();
+            world.observer = flyToBody(world.observer, id, observerWorld, world.clock.jd, performance.now(), reduceMotion);
+            world.invalidate();
           }}
         >
           {t(`body.${id}`)}

@@ -2,7 +2,6 @@ import { expect, test, type Page } from "@playwright/test";
 
 // JOURNEYS 2 and ARCHITECTURE 4.9: a tap opens the menu for what is under it. U1 builds Fly to, Orbit and
 // Look from here (Earth sites), and Fly here for a point in empty space.
-const OBSERVER = process.env.VITE_KHU_OBSERVER !== "rig"; // the default since the U1 gate
 const J = "jd=2461383.5";
 
 /** Where a body's label is anchored: the body's place on screen, in page pixels. */
@@ -16,8 +15,6 @@ async function screenOf(page: Page, id: string): Promise<{ x: number; y: number 
 }
 
 test.describe("the tap menu", () => {
-  test.skip(!OBSERVER, "the menu moves the Observer, so it opens only with the switch on observer (STATUS U1-A7)");
-
   test("a tap on the Earth offers Fly to, Orbit and Look from here; Esc closes it", async ({ page }) => {
     await page.goto(`/?${J}&focus=Earth&dist=2.5e7&lang=en`);
     const p = await screenOf(page, "Earth");
@@ -103,13 +100,4 @@ test.describe("the tap menu", () => {
     await expect(page.getByTestId("action-flyTo")).toHaveText("טוס לשם");
     expect(await page.getByTestId("tapmenu").evaluate((el) => getComputedStyle(el).direction)).toBe("rtl");
   });
-});
-
-test("with the old rig a tap opens no menu", async ({ page }) => {
-  test.skip(OBSERVER, "the rig only");
-  await page.goto(`/?${J}&focus=Earth&dist=2.5e7&lang=en`);
-  const p = await screenOf(page, "Earth");
-  await page.mouse.click(p.x, p.y);
-  await page.waitForTimeout(300);
-  await expect(page.getByTestId("tapmenu")).toHaveCount(0);
 });

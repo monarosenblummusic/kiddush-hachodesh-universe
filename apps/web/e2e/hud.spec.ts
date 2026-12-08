@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// ARCHITECTURE 6.6 and JOURNEYS 3: where you are, the thread home and the computed honesty tag, with both switch values.
+// ARCHITECTURE 6.6 and JOURNEYS 3: where you are, the thread home and the computed honesty tag.
 const J = "jd=2461383.5";
 /** The text as read, without the invisible marks that keep numbers left to right inside Hebrew. */
 const plain = (page: Page, id: string) => page.getByTestId(id).evaluate((el) => (el.textContent ?? "").replace(/[\u2066-\u2069]/g, ""));

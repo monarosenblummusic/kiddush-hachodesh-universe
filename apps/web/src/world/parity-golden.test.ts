@@ -1,11 +1,11 @@
 /**
  * ARCHITECTURE 12.3 rule 7: "After removal, parity is tested against the golden file." The parity suite's
- * cases (parity.test.ts: ten bodies × three distances × three dates, the default angles and seven drags and
+ * cases (ten bodies × three distances × three dates, the default angles and seven drags and
  * zooms; six flights with a drag in mid-flight) were answered by the old rig and saved to parity-golden.json
- * before the rig was removed (run with KHU_RECORD_PARITY=1 to record; never re-record to make a test pass).
+ * before the rig was removed, in the commit before its removal. It is never re-recorded.
  * The Observer must give exactly those answers, bit for bit.
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PerspectiveCamera } from "three";
 import { BODIES } from "@khu/ephemeris";
@@ -34,21 +34,19 @@ const FLIGHTS: [string, string][] = [
   ["Venus", "Mercury"],
 ];
 
-export type ParityAnswer = { position: { frame: string; x: number; y: number; z: number }; q: number[]; rig: { focus: string; d: number; az: number; el: number } | null };
-export type ParityGolden = { recordedFrom: string; views: { body: string; d: number; jd: number; steps: ParityAnswer[] }[]; flights: { from: string; to: string; end: ParityAnswer }[] };
+type ParityAnswer = { position: { frame: string; x: number; y: number; z: number }; q: number[]; rig: { focus: string; d: number; az: number; el: number } | null };
+type ParityGolden = { recordedFrom: string; views: { body: string; d: number; jd: number; steps: ParityAnswer[] }[]; flights: { from: string; to: string; end: ParityAnswer }[] };
 
 const cam = new PerspectiveCamera();
-export const quat = (look: Parameters<typeof setAim>[1], up: Parameters<typeof setAim>[2]) => {
+const quat = (look: Parameters<typeof setAim>[1], up: Parameters<typeof setAim>[2]) => {
   setAim(cam, look, up);
   return [cam.quaternion.x, cam.quaternion.y, cam.quaternion.z, cam.quaternion.w];
 };
 
-/** JSON has no −0: it is written as the string "-0" and read back as −0, so the comparison stays bit-exact. */
-const encode = (_: string, v: unknown) => (Object.is(v, -0) ? "-0" : v);
+/** JSON has no −0: it was written as the string "-0" and is read back as −0, so the comparison stays bit-exact. */
 const decode = (_: string, v: unknown) => (v === "-0" ? -0 : v);
 
-export const distancesOf = (body: (typeof BODIES)[number]) => [minDistance(body), DEFAULT_DISTANCE[body], 1e12].map((d) => clampDistance(d, minDistance(body)));
-export { BODIES, DATES, FLIGHTS, INPUTS };
+const distancesOf = (body: (typeof BODIES)[number]) => [minDistance(body), DEFAULT_DISTANCE[body], 1e12].map((d) => clampDistance(d, minDistance(body)));
 
 function observerView(jd: number, nowMs: number): ParityAnswer {
   world.observer = settle(world.observer, nowMs);
@@ -87,12 +85,6 @@ function observerAnswers(): ParityGolden {
     flights.push({ from, to, end: observerView(jd, 8000) });
   }
   return { recordedFrom: "", views, flights };
-}
-
-if (process.env.KHU_RECORD_PARITY === "1") {
-  if (existsSync(FILE)) throw new Error("parity-golden.json exists; it is recorded once, from the old rig");
-  const { rigAnswers } = await import("./parity.test.ts");
-  writeFileSync(FILE, JSON.stringify(rigAnswers(), encode, 1) + "\n");
 }
 
 const golden = JSON.parse(readFileSync(FILE, "utf8"), decode) as ParityGolden;

@@ -72,16 +72,6 @@ const MAX_FOV_DEG = 90;
 const DEG = Math.PI / 180;
 const NORTH: Vec3 = vec3(0, 0, 1);
 
-/**
- * `settings.observer` (ARCHITECTURE 12.3 rule 3): a stored choice wins, then the build's, then "observer", the
- * default since the U1 gate. The old rig stays selectable until the gate audit has read the branch (rule 7).
- */
-export type ObserverSwitch = "rig" | "observer";
-export function observerSwitch(fromBuild: string | undefined, stored: string | null): ObserverSwitch {
-  for (const v of [stored, fromBuild]) if (v === "rig" || v === "observer") return v;
-  return "observer";
-}
-
 /** Camera axes to ecliptic, looking along `forward` with `up` as near the top of the view as it can be. */
 export function orientationOf(forward: Vec3, up: Vec3): Quaternion {
   const f = normalize(forward);

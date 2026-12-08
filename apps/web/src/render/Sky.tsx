@@ -9,7 +9,7 @@ import { PerspectiveCamera } from "three";
 import { normalize, type Position, type Vec3 } from "@khu/frames";
 import { MAX_PASSES, alongSight, coverSpan, depthBands, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
 import { advance, writeClock } from "../world/clock.ts";
-import { cameraDistanceTo, cameraPosition, frameManager, observerWorld, world } from "../world/world.ts";
+import { cameraDistanceTo, frameManager, observerWorld, world } from "../world/world.ts";
 import { observerPose, settle, viewDistance } from "../world/observer.ts";
 import { observerFrames } from "../world/frames.ts";
 import { orbitSpan } from "../world/solar.ts";
@@ -20,9 +20,8 @@ import { attachControls } from "./controls.ts";
 import { EarthMoonLayer } from "./layers/EarthMoonLayer.ts";
 import { SolarLayer } from "./layers/SolarLayer.ts";
 import { placeLabels } from "./labels.ts";
-import { rigLook, setAim } from "./aim.ts";
+import { setAim } from "./aim.ts";
 
-const FOV = 45;
 /** How long after an input or interface poke the view counts as moving. */
 const MOTION_MS = 150;
 
@@ -41,11 +40,10 @@ export function Sky() {
       invalidate();
     };
     // A tap opens the menu for what is under it (JOURNEYS 2); a tap while it is open closes it.
-    // The menu's actions move the Observer, so it opens only with the switch on "observer" (STATUS flag U1-A7).
     const onTap = (x: number, y: number, finger: boolean) => {
       const tap = useTap.getState();
       if (tap.tap) return tap.close();
-      if (useSettings.getState().observer !== "observer" || !shown.current) return;
+      if (!shown.current) return;
       tap.open({ ...tapTarget(shown.current, x, y, finger ? FINGER_PX : MOUSE_PX), x, y });
     };
     const detach = attachControls(gl.domElement, onTap);
@@ -62,37 +60,23 @@ export function Sky() {
     // The loop advances time only through the gate; while the Calculator holds the clock it is refused.
     if (world.clock.playing) writeClock(advance(world.clock, dt), "loop");
     const { jd } = world.clock;
-    const rig = world.rig;
     const settings = useSettings.getState();
-    const useObserver = settings.observer === "observer";
 
-    // The eye: the old rig, or the Observer (ARCHITECTURE 12.3 rule 3). Both feed the same layers.
-    let camera: Position;
-    let look: Vec3;
-    let up: Vec3 | null = null; // null: ecliptic north
-    let fov = FOV;
-    let distanceMeters: number;
-    let standingOnEarth = false;
-    if (useObserver) {
-      world.observer = settle(world.observer, now);
-      const o = world.observer;
-      const pose = observerPose(o, observerWorld, jd, now);
-      camera = pose.position;
-      look = pose.aim;
-      up = pose.up;
-      fov = o.fovDeg;
-      distanceMeters = viewDistance(o, now);
-      standingOnEarth = o.controller.kind === "stand" && o.anchor.kind === "site" && o.anchor.body === "Earth";
-      // The observer holds every frame its anchor and its flight use (ARCHITECTURE 4.7; audit B1).
-      frameManager.retain("observer", observerFrames(o), now);
-      if (now - state.lastSweepMs > 1000) {
-        state.lastSweepMs = now;
-        frameManager.sweep(now);
-      }
-    } else {
-      camera = cameraPosition(jd, now);
-      look = rigLook(rig);
-      distanceMeters = rig.distanceMeters;
+    // The eye: the Observer (ARCHITECTURE 4.4).
+    world.observer = settle(world.observer, now);
+    const o = world.observer;
+    const pose = observerPose(o, observerWorld, jd, now);
+    const camera: Position = pose.position;
+    const look: Vec3 = pose.aim;
+    const up: Vec3 = pose.up;
+    const fov = o.fovDeg;
+    const distanceMeters = viewDistance(o, now);
+    const standingOnEarth = o.controller.kind === "stand" && o.anchor.kind === "site" && o.anchor.body === "Earth";
+    // The observer holds every frame its anchor and its flight use (ARCHITECTURE 4.7; audit B1).
+    frameManager.retain("observer", observerFrames(o), now);
+    if (now - state.lastSweepMs > 1000) {
+      state.lastSweepMs = now;
+      frameManager.sweep(now);
     }
 
     // Orientation: look along `look` (back at the focus, for Orbit), ecliptic north up.
@@ -165,9 +149,9 @@ export function Sky() {
       // Earth–Moon labels first so they win over the Solar layer's duplicates.
       placeLabels([...layers.earth.labels, ...layers.solar.labels], layers.solar.camera, width, height);
     }
-    const flying = useObserver ? world.observer.controller.kind === "flight" : rig.flight !== null;
+    const flying = world.observer.controller.kind === "flight";
     const moving = world.clock.playing || flying || now - state.pokedMs < MOTION_MS;
-    publisher.frame(now, worldViewAt(now, useObserver, weight < 1 ? planetFactor : 1), moving);
+    publisher.frame(now, worldViewAt(now, weight < 1 ? planetFactor : 1), moving);
     if (world.clock.playing || flying || layers.solar.busy || publisher.pending) invalidate();
   }, 1);
 

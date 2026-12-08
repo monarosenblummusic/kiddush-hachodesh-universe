@@ -1,18 +1,10 @@
 /**
- * Version 1 links and what the old rig made of them (ARCHITECTURE 6.5, 12.3 rule 7).
- * Used only by tests: `url.v1-golden.test.ts` records and checks `url.v1-golden.json`, and the
- * parity suite compares the Observer with it. Nothing in the app imports this file.
+ * Version 1 links and the shape of what the old rig made of them (ARCHITECTURE 6.5, 12.3 rule 7).
+ * The old rig's answers were recorded once in `url.v1-golden.json` (commit 7c1411d) and the rig is gone; the
+ * Observer is tested against that file for good (`url.v2.test.ts`). Nothing in the app imports this file.
  */
-import { PerspectiveCamera } from "three";
-import { hebrewToEday } from "@khu/calendar";
-import { civilFromJd } from "@khu/time";
-import { scale, type Position } from "@khu/frames";
-import { DEFAULT_VIEW, parseView, type View } from "../url.ts";
-import { cameraOffset, clampDistance } from "../world/camera.ts";
-import { DEFAULT_DISTANCE, cameraPosition, minDistance, world } from "../world/world.ts";
-import { toThree } from "../render/toThree.ts";
-import { hebrewFromCivil } from "../modes/calculator/model.ts";
-import { pinTarget } from "../modes/calculator/pin.ts";
+import type { Position } from "@khu/frames";
+import type { View } from "../url.ts";
 
 /** The clock a link opens on when it has no `jd` (fixed, so the golden file does not depend on today). */
 export const DEFAULT_JD = 2461000.5;
@@ -56,41 +48,3 @@ export type V1Answer = {
   quaternion: [number, number, number, number];
 };
 
-const aim = new PerspectiveCamera();
-
-/** What the old rig shows for a link: main.tsx, then the Calculator's pin, then Sky.tsx's first frame. */
-export function oldRigAnswer(link: string): V1Answer {
-  const view = parseView(link, { ...DEFAULT_VIEW, jd: DEFAULT_JD, lang: "en" });
-  // main.tsx
-  let jd = view.jd;
-  const hasDist = new URLSearchParams(link).has("dist");
-  const rig = {
-    focus: view.focus,
-    distanceMeters: clampDistance(hasDist ? view.distanceMeters : DEFAULT_DISTANCE[view.focus], minDistance(view.focus)),
-    azimuth: -1.2,
-    elevation: 0.35,
-  };
-  // CalculatorPanel: today's Hebrew date if the link has none, then the pin.
-  if (view.mode === "calculator") {
-    const h = view.hdate ?? hebrewFromCivil(civilFromJd(jd));
-    const p = pinTarget(hebrewToEday(h.y, h.m, h.d));
-    if (p.kind === "pinned") jd = p.jd;
-  }
-  // Sky.tsx, first frame.
-  const saved = world.rig;
-  world.rig = { ...rig, flight: null };
-  try {
-    const position = cameraPosition(jd, 0);
-    aim.position.set(0, 0, 0);
-    aim.up.set(0, 1, 0);
-    aim.lookAt(toThree(scale(cameraOffset(world.rig), -1)).normalize());
-    const q = aim.quaternion;
-    // JSON has no undefined and no −0; keep the answer to what JSON can hold exactly.
-    const { hdate, ...rest } = view;
-    const quaternion: V1Answer["quaternion"] = [q.x, q.y, q.z, q.w];
-    if ([position.x, position.y, position.z, ...quaternion].some((v) => Object.is(v, -0))) throw new Error(`−0 in the answer for ${link}`);
-    return { link, view: hdate ? { ...rest, hdate } : rest, jd, rig, position: { ...position }, quaternion };
-  } finally {
-    world.rig = saved;
-  }
-}
