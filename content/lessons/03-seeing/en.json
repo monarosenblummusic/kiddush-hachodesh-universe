@@ -9,7 +9,7 @@
   "steep.say": "The gold line is the ecliptic, the Sun's road; the Moon keeps near it. With the Moon in Capricorn through Gemini, the road rises steeply from the western horizon. A Moon 12° along it from the Sun stands 8° to 10° high, seen from here.",
   "shallow.say": "With the Moon in Cancer through Sagittarius, the road lies low along the horizon. The same 12° from the Sun gives only 5° to 8° of height. Same distance from the Sun, very different height.",
   "latitude.say": "The Moon's own path tilts 5° to the ecliptic. With the Moon in Cancer through Sagittarius, a Moon 12° from the Sun stands 6° high on average; 5° north of the road, 10°; 5° south, under 3°. This is the latitude, the rochav.",
-  "stations.say": "The Rambam's own example: the evening that begins 2 Iyar 4938, 20 April 1178. Follow his calculation station by station.",
+  "stations.say": "The Rambam's own example: the evening that begins 2 Iyar 4938, 20 April 1178 in the Julian calendar. Follow his calculation station by station.",
   "stations.button": "Next station",
   "rules.say": "The quick rules: with the Moon in Capricorn through Gemini, a first longitude up to 9° is never seen and over 15° always is. In Cancer through Sagittarius the window is 10° to 24°. Which window belongs to the steep road?",
   "rules.narrow": "9° to 15°",

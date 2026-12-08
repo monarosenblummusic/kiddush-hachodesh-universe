@@ -135,7 +135,7 @@ export const lesson = {
     {
       id: "rules",
       say: "rules.say",
-      sources: [{ work: "rambam", ref: "17:3–4" }],
+      sources: [{ work: "rambam", ref: "17" }],
       hide: ["stations"],
       show: ["quick-rules"],
       act: {
