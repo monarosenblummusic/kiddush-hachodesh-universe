@@ -48,3 +48,15 @@ test("distances can be read in miles, and the choice is kept", async ({ page }) 
   await page.getByTestId("units-switch").click();
   await expect.poll(() => plain(page, "hud-where")).toBe("1.2 million km from Jupiter");
 });
+
+test("PHASE3-AUDIT S5: the credits page names the star catalogue and its licence", async ({ page }) => {
+  await page.goto("/?lang=en");
+  await page.getByTestId("credits-open").click();
+  const dialog = page.getByTestId("credits");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("HYG database");
+  await expect(dialog).toContainText("CC BY-SA 4.0");
+  await expect(dialog).toContainText("astronomy-engine");
+  await page.getByTestId("credits-close").click();
+  await expect(dialog).toBeHidden();
+});
