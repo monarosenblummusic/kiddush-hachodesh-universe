@@ -45,13 +45,16 @@ test.describe("the tap menu", () => {
     const p = await screenOf(page, "Sun");
     await page.mouse.click(p.x, p.y);
     await expect(page.getByTestId("tapmenu").getByRole("heading")).toHaveText("Sun");
-    await page.getByTestId("action-lookFrom").click();
+    const greyed = page.getByTestId("action-lookFrom");
+    await expect(greyed).toHaveAttribute("aria-disabled", "true");
+    // Greyed, not dead: pressing it says why (JOURNEYS 2.3). Playwright waits for aria-disabled to clear unless forced.
+    await greyed.click({ force: true });
     await expect(page.getByRole("status")).toHaveText("The Sun has no ground. Try Orbit.");
     await expect(page.getByTestId("tapmenu")).toBeVisible();
   });
 
   test("a tap on empty space offers Fly here, and goes there", async ({ page }) => {
-    await page.goto(`/?${J}&focus=Earth&dist=2.5e7&lang=en`);
+    await page.goto(`/?${J}&focus=Earth&dist=1e8&lang=en`);
     await screenOf(page, "Earth");
     const box = (await page.getByTestId("sky").boundingBox())!;
     await page.mouse.click(box.x + box.width * 0.85, box.y + box.height * 0.6);
