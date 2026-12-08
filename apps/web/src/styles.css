@@ -281,6 +281,8 @@ select option { background: #111; }
 .rung-name {
   position: absolute; inset-inline-end: 1.6rem; inset-block-start: 0; white-space: nowrap; font-size: 0.72rem; color: var(--muted);
   text-shadow: 0 0 3px #000, 0 0 6px #000; opacity: 0; transition: opacity 0.15s;
+  /* A name reaches out over the sky; a tap there is a tap on the sky, not on the ladder (it hid the Earth on a phone). */
+  pointer-events: none;
 }
 .rung:hover .rung-name, .rung:focus-visible .rung-name, .rung-near .rung-name { opacity: 1; }
 .rung:disabled .rung-name { font-style: italic; }
