@@ -53,3 +53,16 @@ describe("PHASE3-AUDIT S7: citations and dates", () => {
     }
   });
 });
+
+describe("Owner decision P3-1 (8 December 2026): a distance from the Sun is said along the Sun's road", () => {
+  it("no number is put plainly 'from the Sun' in the English narration; it is measured along the road", () => {
+    for (const f of LESSONS)
+      for (const [k, v] of Object.entries(f.en as Record<string, string>)) expect(v, `${f.lesson.id} ${k}`).not.toMatch(/\d+(\.\d+)?° from the Sun/);
+  });
+
+  it("Lesson 3's two evenings say it in both languages", () => {
+    const l = LESSONS.find((f) => f.lesson.id === "03-seeing")!;
+    expect((l.en as Record<string, string>)["guess.say"]).toMatch(/along the Sun's road/);
+    expect((l.he as Record<string, string>)["guess.say"]).toMatch(/לאורך דרך השמש/);
+  });
+});
