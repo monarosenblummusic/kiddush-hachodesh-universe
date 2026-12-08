@@ -37,7 +37,8 @@ export type Anchor =
   | { kind: "point"; position: Position }
   | { kind: "path"; id: string };
 
-export type OrbitController = { kind: "orbit" } & Orbit;
+/** `ride`: Ride along (JOURNEYS 2.2): the loop keeps the eye behind the body, looking where it goes; a drag ends it. */
+export type OrbitController = { kind: "orbit"; ride?: true } & Orbit;
 export type StandController = { kind: "stand"; lookAzDeg: number; lookAltDeg: number };
 /** Fly (ARCHITECTURE 4.4): the throttle, −1 to 1, plus the observer's own orientation. The anchor is a free point. */
 export type FlyController = { kind: "fly"; throttle: number };
@@ -344,15 +345,22 @@ export function settle(o: Observer, nowMs: number): Observer {
 
 export type Input = { kind: "drag"; dx: number; dy: number } | { kind: "zoom"; steps: number };
 
-function withOrbit(o: Observer, orbit: Orbit): Observer {
+function withOrbit(o: Observer, orbit: Orbit, ride?: true): Observer {
   const offsetM = cameraOffset(orbit);
   return {
     ...o,
     offsetM,
     // At zero distance (a point you flew to) the angles turn the view itself.
     orientation: orientationOf(scale(length(offsetM) > 0 ? offsetM : cameraOffset({ ...orbit, distanceMeters: 1 }), -1), NORTH),
-    controller: { kind: "orbit", distanceMeters: orbit.distanceMeters, azimuth: orbit.azimuth, elevation: orbit.elevation },
+    controller: { kind: "orbit", distanceMeters: orbit.distanceMeters, azimuth: orbit.azimuth, elevation: orbit.elevation, ...(ride ? { ride } : {}) },
   };
+}
+
+/** Ride along: the loop turns the orbit each frame to keep the eye behind the body (JOURNEYS 2.2). */
+export function rideTo(o: Observer, angles: { azimuth: number; elevation: number }): Observer {
+  const c = o.controller;
+  if (c.kind !== "orbit" || !c.ride) return o;
+  return withOrbit(o, { ...c, ...angles }, true);
 }
 
 const anchorMin = (a: Anchor) => (a.kind === "body" && a.id in DEFAULT_DISTANCE ? minDistance(a.id as BodyId) : undefined);
@@ -374,7 +382,7 @@ export function stepObserver(o: Observer, input: Input, w: ObserverWorld): Obser
     if (input.kind === "drag") {
       return withOrbit(o, { ...c, azimuth: c.azimuth - input.dx * 0.005, elevation: Math.max(-MAX_EL, Math.min(MAX_EL, c.elevation + input.dy * 0.005)) });
     }
-    return withOrbit(o, { ...c, distanceMeters: zoom(c.distanceMeters, input.steps, anchorMin(o.anchor)) });
+    return withOrbit(o, { ...c, distanceMeters: zoom(c.distanceMeters, input.steps, anchorMin(o.anchor)) }, c.ride);
   }
   if (c.kind === "stand") {
     if (input.kind === "drag") {

@@ -5,13 +5,14 @@
  */
 import { length, scale, type Vec3 } from "@khu/frames";
 import { clampDistance } from "./camera.ts";
-import { minDistance } from "./bodies.ts";
-import { DEFAULT_LOOK, atHome, flyToBody, observerPose, orbitAt, orientationOf, standAt, startFlight, type Observer, type ObserverWorld } from "./observer.ts";
+import { DEFAULT_DISTANCE, minDistance } from "./bodies.ts";
+import { DEFAULT_LOOK, atHome, flyToBody, observerPose, orbitAt, orientationOf, standAt, startFlight, type Observer, type ObserverWorld, type OrbitController } from "./observer.ts";
 import { groundKind, isBodyId, rotationSource, surfaceLatLon, type BodyId } from "@khu/ephemeris";
 import type { Mode } from "../url.ts";
 import { takeMeHome } from "./thread.ts";
+import { rideAngles } from "./instruments.ts";
 
-export const ACTIONS = ["flyTo", "flyHere", "orbit", "lookFrom", "floatClouds", "landHere", "takeHome", "homeTime"] as const;
+export const ACTIONS = ["flyTo", "flyHere", "orbit", "lookFrom", "floatClouds", "landHere", "takeHome", "homeTime", "rideAlong", "measure", "trail", "card"] as const;
 export type ActionId = (typeof ACTIONS)[number];
 
 export type MenuTarget =
@@ -26,6 +27,7 @@ export function menuFor(t: MenuTarget, mode: Mode, controller: "orbit" | "stand"
   // The Calculator: time is locked, place is free. None of U1's actions runs the clock, so nothing changes.
   void mode;
   if (t.kind === "thread") return [{ id: "takeHome", state: "offered" }, { id: "homeTime", state: "offered" }];
+  // A point: Fly here. JOURNEYS 2.5 adds Measure from here; it waits on the owner (U2-A16).
   if (t.kind === "point") return [{ id: "flyHere", state: "offered" }];
   const items: MenuItem[] = [
     { id: "flyTo", state: "offered" },
@@ -40,6 +42,9 @@ export function menuFor(t: MenuTarget, mode: Mode, controller: "orbit" | "stand"
     items.push({ id: "floatClouds", state: "offered" }, { id: "landHere", state: "greyed", reason: "menu.why.noGround" });
   }
   // A small body or a spacecraft, and a world nothing models the turning of: neither (JOURNEYS 2.3).
+  // Then the instruments (U2 item 9): everything that moves can be ridden; the Sun cannot.
+  if (t.id !== "Sun") items.push({ id: "rideAlong", state: "offered" });
+  items.push({ id: "measure", state: "offered" }, { id: "trail", state: "offered" }, { id: "card", state: "offered" });
   if (controller === "stand") {
     const i = items.findIndex((a) => a.id === "lookFrom" || a.id === "floatClouds");
     if (i > 0) items.unshift(...items.splice(i, 1));
@@ -90,8 +95,16 @@ export function applyAction(a: ActionId, t: MenuTarget, current: Observer, w: Ob
       const at = t.surface ?? facing();
       return startFlight(current, standAt(id, at.latDeg, at.lonDeg, DEFAULT_LOOK, current.fovDeg), w, jd, nowMs, reduceMotion);
     }
+    case "rideAlong": {
+      if (!isBodyId(id)) return current;
+      const target = orbitAt(id, { distanceMeters: clampDistance(DEFAULT_DISTANCE[id], minDistance(id)), ...rideAngles(id, jd) }, current.fovDeg);
+      return startFlight(current, { ...target, lightTime: current.lightTime, controller: { ...(target.controller as OrbitController), ride: true } }, w, jd, nowMs, reduceMotion);
+    }
     case "takeHome":
     case "homeTime":
-      return current; // the Thread's own actions, above
+    case "measure":
+    case "trail":
+    case "card":
+      return current; // the Thread's own actions, above; the instruments draw and show, and move nothing
   }
 }

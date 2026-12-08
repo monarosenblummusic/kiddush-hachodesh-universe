@@ -6,21 +6,21 @@
 import { useEffect, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera, type Scene } from "three";
-import { normalize, quatConjugate, quatRotate, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
-import { BODY_TABLE, isBodyId } from "@khu/ephemeris";
+import { add, normalize, quatConjugate, quatRotate, scale, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
+import { BODY_TABLE, isBodyId, type BodyId } from "@khu/ephemeris";
 import { toThree } from "./toThree.ts";
 import { MAX_PASSES, alongSight, coverSpan, depthBands, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
 import { advance, writeClock } from "../world/clock.ts";
 import { cameraDistanceTo, drawn, drawnPositionsAt, frameManager, observerWorld, tree, world } from "../world/world.ts";
 import i18n from "i18next";
 import { echoText, seenFrom } from "../world/lightTime.ts"; // also installs "as you would see it" (world.ts's seenHook)
-import { observerAnchorId, observerPose, settle, viewDistance } from "../world/observer.ts";
+import { observerAnchorId, observerPose, rideTo, settle, viewDistance, type Observer } from "../world/observer.ts";
 import { observerFrames } from "../world/frames.ts";
 import { speedInC, stepFly } from "../world/fly.ts";
 import { flyActive, flyInputFor } from "../world/flyInput.ts";
 import { orbitSpan } from "../world/solar.ts";
 import { Publisher, worldViewAt } from "../state/publisher.ts";
-import { useSettings, useTap, useWorldView } from "../state/stores.ts";
+import { useInstruments, useSettings, useTap, useWorldView } from "../state/stores.ts";
 import { FINGER_PX, MOUSE_PX, shown, tapTarget } from "../world/pick.ts";
 import { attachControls } from "./controls.ts";
 import { EarthMoonLayer } from "./layers/EarthMoonLayer.ts";
@@ -34,6 +34,8 @@ import { liftEcliptic, moonGroundFactor, starLimitMag } from "../world/sky.ts";
 import { placeLabels, placeThreadMarker } from "./labels.ts";
 import { threadHome } from "../world/hud.ts";
 import { EDGE_PX, threadLine, threadMarker, threadShown } from "../world/thread.ts";
+import { TRAIL_DAYS, TRAIL_POINTS, coneLines, rideAngles, rulerPosition, telescopeGain, trail } from "../world/instruments.ts";
+import { MAX_TRAILS } from "./layers/OverlayLayer.ts";
 import { setAim } from "./aim.ts";
 
 /** How long after an input or interface poke the view counts as moving. */
@@ -46,6 +48,51 @@ function freeSky() {
   const ladder = EDGE_PX;
   const rtl = root.dir === "rtl";
   return { top: px("--topbar-h", 50) + 48, bottom: px("--bottom-h", 120) + 16, left: rtl ? ladder : 24, right: rtl ? 24 : ladder };
+}
+
+const jd0 = () => world.clock.jd;
+const NO_INSTRUMENTS = { trails: [], ruler: null, cones: [] };
+const trailCache = new Map<string, Vec3[]>();
+
+/** The instruments to draw (ARCHITECTURE 6.3), camera-relative km. Trails are recomputed at most once an hour of clock. */
+function instrumentsAt(camera: Position, jd: number, o: Observer): { trails: Vec3[][]; ruler: [Vec3, Vec3] | null; cones: [Vec3, Vec3][] } {
+  const ins = useInstruments.getState();
+  const rel = (p: Position) => tree.relative(camera, p, jd, "EARTH");
+  const pos = drawnPositionsAt(jd);
+  const anchorId = observerAnchorId(o);
+  const anchor: BodyId = anchorId && isBodyId(anchorId) ? anchorId : "Earth";
+  const auKm = tree.get("SOLAR").unitMeters / tree.get("EARTH").unitMeters;
+  const trails = ins.trails.filter(isBodyId).filter((id) => id !== anchor).slice(0, MAX_TRAILS).map((id) => {
+    const key = `${id}|${anchor}|${Math.round(jd * 24)}`;
+    let t = trailCache.get(key);
+    if (!t) {
+      if (trailCache.size > 64) trailCache.clear();
+      t = trail(id, anchor, jd, TRAIL_DAYS, TRAIL_POINTS);
+      trailCache.set(key, t);
+    }
+    // Drawn about the anchor where it is now: the path as seen from the anchor.
+    const base = rel(pos.bodies.get(anchor)!);
+    const mid = t[(t.length - 1) / 2]!;
+    const now = rel(pos.bodies.get(id)!);
+    // Pinned so the trail passes through the body as drawn (light-time and all).
+    const shift = sub(now, add(base, scale(mid, auKm)));
+    return t.map((p) => add(add(base, scale(p, auKm)), shift));
+  });
+  let ruler: [Vec3, Vec3] | null = null;
+  if (ins.ruler?.b) {
+    const a = rulerPosition(ins.ruler.a, jd);
+    const b = rulerPosition(ins.ruler.b, jd);
+    if (a && b) ruler = [rel(a), rel(b)];
+  }
+  const cones: [Vec3, Vec3][] = [];
+  if (ins.cones) {
+    const sun = rel(pos.bodies.get("Sun")!);
+    for (const id of ["Earth", "Moon"] as const) {
+      const c = coneLines(sun, rel(pos.bodies.get(id)!), BODY_TABLE.Sun.radiusKm, BODY_TABLE[id].radiusKm);
+      cones.push(...c.umbra, ...c.penumbra);
+    }
+  }
+  return { trails, ruler, cones };
 }
 
 export function Sky() {
@@ -70,10 +117,14 @@ export function Sky() {
       const tap = useTap.getState();
       if (tap.tap) return tap.close();
       if (!shown.current) return;
-      // The Thread's end, ring or arrow, is a target of its own (JOURNEYS 2.3 "The Thread").
+      // The Thread's end is a target of its own (JOURNEYS 2.3 "The Thread"): the arrow on the edge always; the ring
+      // on home only where the tap finds no body, since home lies on the Earth and the Earth is tapped more often.
       const m = threadShown.marker;
-      if (m && Math.hypot(m.x - x, m.y - y) <= (finger ? FINGER_PX : MOUSE_PX) + 10) return tap.open({ target: { kind: "thread" }, distanceM: threadShown.distanceM, x, y });
-      const target = tapTarget(shown.current, x, y, finger ? FINGER_PX : MOUSE_PX);
+      const nearThread = m !== null && Math.hypot(m.x - x, m.y - y) <= (finger ? FINGER_PX : MOUSE_PX) + 10;
+      if (nearThread && !m.inView) return tap.open({ target: { kind: "thread" }, distanceM: threadShown.distanceM, x, y });
+      const under = tapTarget(shown.current, x, y, finger ? FINGER_PX : MOUSE_PX);
+      if (nearThread && under.target.kind === "point") return tap.open({ target: { kind: "thread" }, distanceM: threadShown.distanceM, x, y });
+      const target = under;
       // In a lesson, tapping what the step asks for is the step's goal (ARCHITECTURE 7.6), not a menu.
       if (target.target.kind === "body" && useUi.getState().mode === "learn" && tapped(target.target.id)) return;
       tap.open({ ...target, x, y });
@@ -96,6 +147,12 @@ export function Sky() {
 
     // The eye: the Observer (ARCHITECTURE 4.4).
     world.observer = settle(world.observer, now);
+    // Ride along (JOURNEYS 2.2): behind the body, looking where it goes, as the clock runs.
+    {
+      const c = world.observer.controller;
+      const id = observerAnchorId(world.observer);
+      if (c.kind === "orbit" && c.ride && id && isBodyId(id)) world.observer = rideTo(world.observer, rideAngles(id, jd0()));
+    }
     // Fly (ARCHITECTURE 4.4): the keys and stick move the eye; a long pause between frames counts as a tenth of a second.
     let speedMS = 0;
     if (world.observer.controller.kind === "fly") {
@@ -146,7 +203,8 @@ export function Sky() {
       sunAltDeg = world ? null : layers.ground.sunAltDeg;
     }
     const observerPc = tree.toFrame(camera, "LOCAL", jd);
-    layers.stars.update({ observerPc, limitMag: starLimitMag(sunAltDeg), enuToEcliptic, jd });
+    // The telescope (ARCHITECTURE 5.5): a narrower view shows fainter stars, 5·log10(N) magnitudes for N times narrower.
+    layers.stars.update({ observerPc, limitMag: starLimitMag(sunAltDeg) + telescopeGain(fov), enuToEcliptic, jd });
 
     // The lesson's overlays (ARCHITECTURE 6.3): only in Learn mode.
     const lesson = useLesson.getState();
@@ -161,6 +219,7 @@ export function Sky() {
       if (!h.atHome) threadShown.dir = tree.relative(camera, h.home, jd, "EARTH");
     }
     layers.overlays.updateHome(threadShown.dir ? threadLine(threadShown.dir, look, up) : null);
+    layers.overlays.updateInstruments(mode === "explore" ? instrumentsAt(camera, jd, world.observer) : NO_INSTRUMENTS);
 
     // What this frame shows, so that a tap can be turned into a ray without any work per frame (ARCHITECTURE 4.9).
     const factors = { earthMoonWeight: weight, planetFactor, sunFactor: sunEnlargement(planetFactor), pixelsPerRadian, focusId: observerAnchorId(world.observer) };

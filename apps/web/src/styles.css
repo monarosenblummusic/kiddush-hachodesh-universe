@@ -295,3 +295,18 @@ select option { background: #111; }
   .ladder:not(.ladder-open) .rung:not(.rung-near) { visibility: hidden; }
   .ladder:not(.ladder-open) .rung-name { opacity: 0; }
 }
+
+/* The instruments (ARCHITECTURE 6.3): above the bottom bar at the start edge, in Explore. */
+.instruments {
+  position: absolute; inset-inline-start: 0.9rem; inset-block-end: calc(var(--bottom-h, 9rem) + 0.4rem); z-index: 2;
+  display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; max-inline-size: calc(100% - 5rem);
+  font-size: 0.82rem; text-shadow: 0 0 3px #000, 0 0 6px #000;
+}
+.instruments label { color: var(--muted); }
+.ruler-reading { margin: 0; padding: 0.2rem 0.5rem; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.ruler-reading button { min-block-size: 0; padding: 0 0.4rem; }
+.card { margin: 0.5rem 0 0; font-size: 0.85rem; }
+.card > div { display: flex; justify-content: space-between; gap: 0.6rem; }
+.card dt { color: var(--muted); }
+.card dd { margin: 0; text-align: end; }
+.card-tag { color: var(--muted); font-size: 0.75rem; }

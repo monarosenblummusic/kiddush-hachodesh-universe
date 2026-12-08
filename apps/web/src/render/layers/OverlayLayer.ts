@@ -10,7 +10,7 @@
  * - rambam-stations: the Rambam's mean and true Sun and Moon, his head and latitude, and his first longitude, for
  *   the evening of 2 Iyar 4938, lit station by station (ARCHITECTURE 8 "Drawing"; tagged as his calculation).
  */
-import { BufferAttribute, BufferGeometry, Line, LineBasicMaterial, PerspectiveCamera, Points, PointsMaterial, Scene, type Object3D } from "three";
+import { BufferAttribute, BufferGeometry, Line, LineBasicMaterial, LineSegments, PerspectiveCamera, Points, PointsMaterial, Scene, type Object3D } from "three";
 import { add, dot, normalize, scale, sub, vec3, type Position, type Vec3 } from "@khu/frames";
 import { BAHARAD, MONTH } from "@khu/calendar";
 import { chalakimFromJd, jdFromChalakim } from "@khu/time";
@@ -74,6 +74,30 @@ function line(color: number, n: number, opacity = 1): Line {
   return l;
 }
 
+/** Pairs of points, each pair one line (the shadow cones' generators). */
+function segments(color: number, n: number, opacity = 1): LineSegments {
+  const g = new BufferGeometry();
+  g.setAttribute("position", new BufferAttribute(new Float32Array(n * 2 * 3), 3));
+  const l = new LineSegments(g, new LineBasicMaterial({ color, depthTest: false, depthWrite: false, transparent: true, opacity }));
+  l.frustumCulled = false;
+  l.renderOrder = 10;
+  return l;
+}
+
+/**
+ * Bring a drawing inside the overlay camera's far plane without changing its picture: scaling every point about
+ * the eye by one factor leaves each where it projects.
+ */
+function withinFar(pts: readonly Vec3[]): Vec3[] {
+  let far = 0;
+  for (const p of pts) far = Math.max(far, Math.hypot(p.x, p.y, p.z));
+  return far > SKY_KM ? pts.map((p) => scale(p, SKY_KM / far)) : [...pts];
+}
+
+export const MAX_TRAILS = 8;
+export const TRAIL_N = 361;
+const CONE_SEGMENTS = 48; // two bodies, 12 umbra and 12 penumbra lines each
+
 function points(color: number, size: number, n = 1): Points {
   const g = new BufferGeometry();
   g.setAttribute("position", new BufferAttribute(new Float32Array(n * 3), 3));
@@ -83,7 +107,7 @@ function points(color: number, size: number, n = 1): Points {
   return p;
 }
 
-function write(o: Line | Points, pts: readonly Vec3[]) {
+function write(o: Line | Points | LineSegments, pts: readonly Vec3[]) {
   const attr = o.geometry.getAttribute("position") as BufferAttribute;
   const a = attr.array as Float32Array;
   const v = toThree(vec3(0, 0, 0));
@@ -142,6 +166,33 @@ export class OverlayLayer {
   /** The Thread home (ARCHITECTURE 6.3 `thread-home`), not a lesson's: always on outside the Calculator and the lessons. */
   private readonly home = line(0xe8c66a, 2, 0.9);
   private homeAdded = false;
+  /** The instruments (U2 item 9): trails, the ruler and the shadow cones, camera-relative km. */
+  private readonly trailLines = Array.from({ length: MAX_TRAILS }, () => line(0x8fd3ff, TRAIL_N, 0.8));
+  private readonly ruler = line(0xffffff, 2, 0.95);
+  private readonly rulerEnds = points(0xffffff, 7, 2);
+  private readonly cones = segments(0xff8a65, CONE_SEGMENTS, 0.55);
+  private instrumentsAdded = false;
+  updateInstruments(i: { trails: Vec3[][]; ruler: [Vec3, Vec3] | null; cones: [Vec3, Vec3][] }): void {
+    if (!this.instrumentsAdded) {
+      for (const o of [...this.trailLines, this.ruler, this.rulerEnds, this.cones]) this.scene.add(o);
+      this.instrumentsAdded = true;
+    }
+    this.trailLines.forEach((l, k) => {
+      const pts = i.trails[k];
+      l.visible = pts !== undefined && pts.length > 1;
+      if (pts && l.visible) write(l, withinFar(pts));
+    });
+    this.ruler.visible = this.rulerEnds.visible = i.ruler !== null;
+    if (i.ruler) {
+      const r = withinFar(i.ruler);
+      write(this.ruler, r);
+      write(this.rulerEnds, r);
+    }
+    this.cones.visible = i.cones.length > 0;
+    if (this.cones.visible) write(this.cones, withinFar(i.cones.slice(0, CONE_SEGMENTS).flat()));
+    if (i.trails.length || i.ruler || i.cones.length) this.shown++;
+  }
+
   /** `seg`: from beside the eye to home, camera-relative km (world/thread.ts `threadLine`); null hides it. */
   updateHome(seg: { from: Vec3; to: Vec3 } | null): void {
     if (!this.homeAdded) {

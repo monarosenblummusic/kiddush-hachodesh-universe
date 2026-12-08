@@ -1,6 +1,7 @@
 /** Zustand stores for React (ARCHITECTURE 6.1). The render loop never waits on these. */
 import { create } from "zustand";
 import type { MenuTarget } from "../world/menu.ts";
+import type { Position } from "@khu/frames";
 import type { HonestyTag, Hud } from "../world/hud.ts";
 import type { DataQuality } from "../world/clock.ts";
 import type { HebrewDate, Lang, Mode, ViewV2 } from "../url.ts";
@@ -117,3 +118,18 @@ export type LessonPlay = {
 };
 export const LESSON_IDLE: LessonPlay = { id: null, phase: "idle", index: 0, overlays: [], refJd: null, presses: 0, choice: null, met: false, hint: false };
 export const useLesson = create<LessonPlay>(() => LESSON_IDLE);
+
+/**
+ * The instruments switched on in Explore (ARCHITECTURE 6.3, U2 item 9): the ruler's two ends (each a thing's name
+ * and where it is), the bodies with a trail, the shadow cones. Not in a link: an instrument is a tool, not a view.
+ */
+/** A ruler end: a body (it moves with the clock) or a fixed point in space. `name` is an i18n key. */
+export type RulerEnd = { name: string; body: string | null; point: Position | null };
+export type Instruments = {
+  ruler: { a: RulerEnd; b: RulerEnd | null } | null;
+  trails: string[];
+  cones: boolean;
+  card: string | null;
+  set: (p: Partial<Omit<Instruments, "set">>) => void;
+};
+export const useInstruments = create<Instruments>((set) => ({ ruler: null, trails: [], cones: false, card: null, set: (p) => set(p) }));

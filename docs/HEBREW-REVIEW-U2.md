@@ -118,3 +118,24 @@ Every new user-facing string of U2, with its English. None is approved yet. No e
 | `ladder.view` | גודל המבט שלכם | The size of your view |
 | `ladder.home` | כמה רחוק אתם מהבית | How far you are from home |
 | `ladder.unfold` | הצגת הסולם כולו | Show the whole ladder |
+
+## Step 6: the instruments and the rest of the tap menu
+
+| Key | Hebrew | English |
+|---|---|---|
+| `menu.action.rideAlong` | סע איתו (JOURNEYS 2.2 draft) | Ride along |
+| `menu.action.measure` | מדוד מכאן (JOURNEYS 2.2 draft) | Measure from here |
+| `menu.action.trail` | שובל | Trail |
+| `menu.action.card` | כרטיס | Card |
+| `menu.more` | עוד | More |
+| `ruler.title` | סרגל | Ruler |
+| `ruler.waiting` | מ{{a}}: הקישו על דבר שני כדי לסיים את הסרגל | From {{a}}: tap a second thing to end the ruler |
+| `ruler.reading` | {{a}} – {{b}}: {{angle}} ביניהם בשמים שלכם · {{distance}} ביניהם | {{a}} – {{b}}: {{angle}} apart on your sky · {{distance}} between them |
+| `ruler.clear` | ניקוי הסרגל | Clear the ruler |
+| `card.radius` | רדיוס | Radius |
+| `card.fromYou` | מכם | From you |
+| `card.lightFromYou` | האור שלו מגיע אליכם תוך | Its light reaches you in |
+| `card.fromHome` | מהבית | From home |
+| `card.fromSun` | מהשמש | From the Sun |
+| `trail.clear` | ניקוי השבלים | Clear the trails |
+| `settings.cones` | קונוסי הצל | Shadow cones |
