@@ -1,0 +1,667 @@
+#!/usr/bin/env python3
+"""journeys_numbers.py — every number quoted in docs/JOURNEYS.md, computed.
+
+Run from the repository root:
+
+    python3 docs/reference/journeys_numbers.py --hyg PATH/hygdata_v41.csv --write
+    python3 docs/reference/journeys_numbers.py            # re-computes and compares with the JSON
+
+It needs three things:
+  * sky_ref.py and rambam_ref.py, in this folder (the reference code of SPEC-SKY and SPEC-RAMBAM);
+  * the Python package `astronomy-engine` (pip install astronomy-engine). It is the same
+    library, by the same author, that packages/ephemeris wraps in TypeScript;
+  * for the star numbers only, the HYG v4.1 catalogue file (CC BY-SA 4.0). Without --hyg
+    those entries are taken from the JSON as they are and reported as "not re-computed".
+
+Output: docs/reference/journeys-numbers.json. Each entry is one number a Journey states:
+    { "id", "what", "value", "unit", "how", "tolerance" }
+"how" names the engine call that will become the lesson's `check` (ARCHITECTURE 7.6).
+Nobody edits a value by hand. Change the code or the inputs and run with --write.
+"""
+import csv
+import json
+import math
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import sky_ref as S          # noqa: E402
+import rambam_ref as R       # noqa: E402
+import astronomy as A        # noqa: E402
+
+OUT = os.path.join(HERE, "journeys-numbers.json")
+AU_KM = 149597870.7
+C_KM_S = 299792.458
+PC_LY = 3.085677581491367e13 / 9460730472580.8
+DEG = math.pi / 180.0
+J2000 = 2451545.0
+
+# ---------------------------------------------------------------------------------------
+# Inputs that are not computed here. Each has its source.
+# ---------------------------------------------------------------------------------------
+
+# NASA NSSDC planetary fact sheets, read 8 December 2026.
+#   year_d: sidereal orbit period, days.  trop_d: tropical orbit period, days (the year of the seasons;
+#   NSSDC gives none for Pluto, so its sidereal period stands in).  day_h: length of the solar day, hours.
+#   rot_h: sidereal rotation period, hours (negative = backwards).  tilt: obliquity to orbit, degrees.
+#   a_mkm: semi-major axis, million km.  r_km: volumetric mean radius.
+NSSDC = {
+    "Mercury": dict(trop_d=87.968, year_d=87.969,    day_h=4222.6,   rot_h=1407.6,    tilt=0.034,  a_mkm=57.909,   r_km=2439.7),
+    "Venus":   dict(trop_d=224.695, year_d=224.701,   day_h=2802.0,   rot_h=-5832.6,   tilt=177.36, a_mkm=108.210,  r_km=6051.8),
+    "Mars":    dict(trop_d=686.972, year_d=686.980,   day_h=24.6597,  rot_h=24.6229,   tilt=25.19,  a_mkm=227.956,  r_km=3389.5),
+    "Jupiter": dict(trop_d=4330.595, year_d=4332.589,  day_h=9.9259,   rot_h=9.9250,    tilt=3.13,   a_mkm=778.479,  r_km=69911.0),
+    "Saturn":  dict(trop_d=10746.94, year_d=10755.699, day_h=10.656,   rot_h=10.656,    tilt=26.73,  a_mkm=1432.041, r_km=58232.0),
+    "Uranus":  dict(trop_d=30588.74, year_d=30685.400, day_h=17.24,    rot_h=-17.24,    tilt=97.77,  a_mkm=2867.043, r_km=25362.0),
+    "Neptune": dict(trop_d=59799.9, year_d=60189.018, day_h=16.11,    rot_h=16.11,     tilt=28.32,  a_mkm=4514.953, r_km=24622.0),
+    "Pluto":   dict(trop_d=90560.0, year_d=90560.0,   day_h=153.2820, rot_h=-153.2928, tilt=119.51, a_mkm=5869.656, r_km=1188.0),
+}
+# The Earth: sidereal year and month as in sky-vectors.json CYC-01; tropical year as in STORYBOARDS Lesson 10.
+EARTH = dict(year_d=365.256363, tropical_d=365.2422, day_h=24.0, r_km=6371.0)
+R_SUN_KM = 695700.0          # as in sky-vectors.json ECL-11
+R_EARTH_EQ_KM = 6378.137
+R_MOON_KM = 1737.4
+
+# Galactic centre direction, exactly as packages/ephemeris/src/index.ts has it (Sgr A*), and the
+# Sun's distance from it, as SUN_GALACTOCENTRIC_PC there.
+GC_RA_DEG, GC_DEC_DEG = 266.40499, -28.93617
+SUN_GALACTOCENTRIC_PC = 8200.0
+
+# The molad of Tishrei 5787 in chalakim, as quoted in ARCHITECTURE 7.6; re-computed below with rambam_ref.
+MOLAD_TISHREI_5787 = 54776713303
+JER_LON_DEG = 35.2354        # ARCHITECTURE section 3
+
+ORION = ["Betelgeuse", "Rigel", "Bellatrix", "Saiph", "Alnitak", "Alnilam", "Mintaka"]
+DIPPER = ["Dubhe", "Merak", "Phecda", "Megrez", "Alioth", "Mizar", "Alkaid"]
+
+# ---------------------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------------------
+
+entries = []
+
+
+def put(id_, what, value, unit, how, tol):
+    entries.append(dict(id=id_, what=what, value=value, unit=unit, how=how, tolerance=tol))
+
+
+def t_of(jd_ut):
+    return A.Time(jd_ut - J2000)
+
+
+def jd_of(time):
+    return time.ut + J2000
+
+
+def civil(jd_ut):
+    """Gregorian from 15 October 1582, Julian before, labelled (ARCHITECTURE section 3)."""
+    if jd_ut >= 2299160.5:
+        u = t_of(jd_ut).Utc()
+        return "%04d-%02d-%02d %02d:%02d UT" % (u.year, u.month, u.day, u.hour, u.minute)
+    jdn = int(math.floor(jd_ut + 0.5))
+    y, m, d = R.jdn_to_julian(jdn)[:3]
+    minutes = int(round(((jd_ut + 0.5) - jdn) * 1440.0))
+    return "%04d-%02d-%02d %02d:%02d UT (Julian calendar)" % (y, m, d, minutes // 60, minutes % 60)
+
+
+def vec(v):
+    return (v.x, v.y, v.z)
+
+
+def moon_synodic(p_moon_d, year_d, retrograde=False):
+    """Days from one 'new moon' to the next, seen from the planet. SPEC-SKY section 11."""
+    return S.synodic_period(p_moon_d, year_d, retrograde)
+
+
+def moon_row(name):
+    return [m for m in S.MOONS if m["name"] == name][0]
+
+
+def moon_period(name):
+    """Days for the moon's mean longitude to go once round (SPEC-SKY 10.4). Always positive."""
+    for m in S.MOONS:
+        if m["name"] == name:
+            return 360.0 / abs(m["L_rate"])
+    raise KeyError(name)
+
+
+def cf_with_error(x, count, unit_d):
+    """Convergents p/q of x, with how far q*x is from p, in days."""
+    out = []
+    for p, q in S.convergents(x, count):
+        out.append([int(p), int(q), round((q * x - p) * unit_d, 4)])
+    return out
+
+
+# ---------------------------------------------------------------------------------------
+# J1  Ride a beam of light
+# ---------------------------------------------------------------------------------------
+
+def journey_1():
+    jd = 2459491.5                                  # 4 October 2021, 0h UT: the date of vectors LT-01..05
+    t = t_of(jd)
+    for body in ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"]:
+        r = A.HelioDistance(getattr(A.Body, body), t)
+        put("J1-" + body, "light-time from the Sun to %s, 4 Oct 2021" % body, round(r * AU_KM / C_KM_S / 60.0, 2),
+            "minutes", "length(ephemeris.bodyPosition(%s) - Sun) / c" % body, 0.02)
+    put("J1-AU", "light-time across exactly 1 AU", round(AU_KM / C_KM_S, 3), "seconds", "sky.lightTimeSeconds(1)", 0.001)
+    put("J1-Moon", "light-time from the Moon to the Earth, 4 Oct 2021 (vector LT-05)", 1.2616, "seconds", "sky-vectors LT-05", 0.0005)
+    put("J1-Voyager", "light-time from Voyager 1 to the Earth, 8 Dec 2026 (vector LT-04)", 24.0321, "hours", "sky-vectors LT-04", 0.001)
+    put("J1-lightday", "one light-day", round(C_KM_S * 86400.0 / AU_KM, 2), "AU", "c * 86400 s", 0.01)
+    ac = S.STARS["Rigil Kentaurus"]
+    put("J1-AlphaCen", "light-time from the Sun to Alpha Centauri (HYG v4.1 distance)", round(ac["dist_pc"] * PC_LY, 2),
+        "years", "catalog distance in parsecs * 3.2616", 0.01)
+    # how long the beam needs for one Earth diameter and for the Earth-Moon distance
+    put("J1-EarthWidth", "light-time across the Earth's diameter", round(2 * R_EARTH_EQ_KM / C_KM_S * 1000.0, 1), "milliseconds",
+        "2 * 6378.137 km / c", 0.1)
+
+
+# ---------------------------------------------------------------------------------------
+# J2  The molad seen from the Moon
+# ---------------------------------------------------------------------------------------
+
+def elong_and_geometry(jd):
+    t = t_of(jd)
+    moon = vec(A.GeoMoon(t))                         # Earth -> Moon, AU, J2000 equator
+    sun = vec(A.GeoVector(A.Body.Sun, t, False))     # Earth -> Sun, geometric
+    e = S.angle_between(moon, sun) / DEG             # the Moon's elongation = the Earth's phase angle seen from the Moon
+    d_km = S.v_norm(moon) * AU_KM
+    r_sun_moon_au = S.v_norm(S.v_sub(sun, moon))
+    # phase angle of the Moon seen from the Earth's centre: angle at the Moon between Sun and Earth
+    a_moon = S.angle_between(S.v_sub(sun, moon), S.v_scale(moon, -1.0)) / DEG
+    return e, d_km, r_sun_moon_au, a_moon, S.v_norm(sun)
+
+
+def journey_2():
+    assert R.molad(5787, 0) == MOLAD_TISHREI_5787
+    jd_molad = 347996.25 + MOLAD_TISHREI_5787 / 25920.0 - JER_LON_DEG / 360.0
+    put("J2-molad-jd", "the molad of Tishrei 5787 on the real timeline (ARCHITECTURE section 3)", round(jd_molad, 4),
+        "JD (UT)", "time.jdFromChalakim(calendar.molad(5787, 0))", 0.0001)
+    put("J2-molad-civil", "the same instant as a civil date", civil(jd_molad), "text", "time.civilFromJd", 0)
+    new = A.SearchMoonPhase(0.0, t_of(jd_molad - 3.0), 6.0)
+    jd_new = jd_of(new)
+    put("J2-true-new", "the true new Moon nearest that molad", civil(jd_new), "text", "ephemeris.nextNewMoon", 0)
+    put("J2-molad-minus-new", "molad minus true new Moon", round((jd_molad - jd_new) * 24.0, 2), "hours",
+        "time.jdFromChalakim(calendar.molad(5787,0)) - ephemeris.nextNewMoon", 0.02)
+
+    e0 = elong_and_geometry(jd_new)[0]
+    put("J2-new-elong", "the Moon's distance from the Sun's centre at the true new Moon (it passed north or south of the Sun)", round(e0, 2), "degrees",
+        "angle(Moon, Sun) at ephemeris.nextNewMoon", 0.02)
+    put("J2-new-earth-lit", "share of the Earth lit, seen from the Moon at the true new Moon", round(50.0 * (1.0 + math.cos(e0 * DEG)), 2), "percent",
+        "(1 + cos(phase angle)) / 2", 0.02)
+    obs = A.Observer(31.778, 35.2354, 750.0)
+    for hd in [(5787, 7, 1), (5787, 7, 2)]:
+        start = 347996.25 + R.heb_to_eday(*hd) - JER_LON_DEG / 360.0 - 0.25
+        ss = A.SearchRiseSet(A.Body.Sun, obs, A.Direction.Set, t_of(start), 1.0)
+        jd_e = jd_of(ss) + 20.0 / 1440.0
+        ee, _, _, aa, _ = elong_and_geometry(jd_e)
+        put("J2-eve-%d-%d-%d" % hd, "the evening that begins %d Tishrei 5787, 20 min after sunset in Jerusalem: instant, hours since the true new Moon, "
+            "Moon-Sun distance, share of the Moon lit, share of the Earth lit seen from the Moon" % hd[2],
+            [civil(jd_e), round((jd_e - jd_new) * 24.0, 1), round(ee, 2), round(50.0 * (1.0 + math.cos(aa * DEG)), 2), round(50.0 * (1.0 + math.cos(ee * DEG)), 2)],
+            "text, hours, degrees, percent, percent", "the Calculator's pin; angle(Moon, Sun); phase", [0, 0.1, 0.02, 0.02, 0.02])
+
+    def dm(arcsec):
+        return "%d° %02d′" % (abs(arcsec) // 3600, abs(arcsec) % 3600 // 60)
+    for hd in [(5787, 7, 1), (5787, 7, 2), (4938, 2, 2)]:
+        v = R.visibility(R.days_from_epoch(*hd))
+        put("J2-rambam-%d-%d-%d" % hd, "the Rambam's reckoning for the evening that begins %d-%d-%d: first longitude, arc of vision (reached only when the quick rule does not decide), verdict, deciding stage" % hd,
+            [dm(v["long1"]), dm(v["arc"]) if v["stage"] != "QUICK_RULE" else "not reached", v["verdict"], v["stage"]],
+            "degrees and minutes, degrees and minutes, text, text", "calendar.visibility (SPEC-RAMBAM; rambam_ref.visibility)", 0)
+
+    e, d_km, r_sm, a_moon, r_sun = elong_and_geometry(jd_molad)
+    k_earth = (1.0 + math.cos(e * DEG)) / 2.0
+    k_moon = (1.0 + math.cos(a_moon * DEG)) / 2.0
+    put("J2-elong", "the Moon's distance from the Sun in the sky at the molad, from the Earth's centre", round(e, 2), "degrees",
+        "angle(ephemeris Moon, ephemeris Sun) at the molad", 0.02)
+    put("J2-earth-lit", "share of the Earth's disc that is lit, seen from the Moon at the molad", round(100.0 * k_earth, 2), "percent",
+        "(1 + cos(phase angle)) / 2", 0.02)
+    put("J2-moon-lit", "share of the Moon's disc that is lit, seen from the Earth at the molad", round(100.0 * k_moon, 2), "percent",
+        "(1 + cos(phase angle)) / 2", 0.02)
+    put("J2-sum", "the two lit shares added", round(100.0 * (k_earth + k_moon), 2), "percent", "sum of the two", 0.05)
+    v_earth = S.planet_magnitude("Earth", r_sun, d_km / AU_KM, e)[0]
+    put("J2-earth-mag", "the Earth's magnitude seen from the Moon at the molad", round(v_earth, 2), "magnitude",
+        "sky.planetMagnitude('Earth', ...)", 0.02)
+    put("J2-earth-lux", "earthlight on the Moon's ground at the molad", round(S.magnitude_to_lux(v_earth), 2), "lux",
+        "sky.magnitudeToLux", 0.05)
+    put("J2-moon-lux", "full moonlight on the Earth's ground (vector BODY-04)", round(S.magnitude_to_lux(-12.717), 3), "lux",
+        "sky.magnitudeToLux(-12.717)", 0.005)
+    put("J2-ratio", "full Earth over full Moon in brightness (vector BODY-05)", 48.8, "times", "sky-vectors BODY-05", 0.1)
+    earth_diam = 2.0 * math.asin(R_EARTH_EQ_KM / d_km) / DEG
+    moon_diam = 2.0 * math.asin(R_MOON_KM / d_km) / DEG
+    sun_diam = 2.0 * math.asin(R_SUN_KM / (r_sm * AU_KM)) / DEG
+    put("J2-earth-diam", "width of the Earth in the Moon's sky at the molad", round(earth_diam, 3), "degrees", "2 asin(R/d)", 0.005)
+    put("J2-moon-diam", "width of the Moon in the Earth's sky at the same instant (from the centre)", round(moon_diam, 3), "degrees", "2 asin(R/d)", 0.005)
+    put("J2-sun-diam", "width of the Sun in the Moon's sky at the molad", round(sun_diam, 3), "degrees", "2 asin(R/d)", 0.005)
+    put("J2-width-ratio", "Earth's width over Moon's width", round(R_EARTH_EQ_KM / R_MOON_KM, 2), "times", "radius ratio", 0.01)
+    put("J2-area-ratio", "Earth's disc area over Moon's disc area", round((R_EARTH_EQ_KM / R_MOON_KM) ** 2, 1), "times", "radius ratio squared", 0.1)
+
+    # the first evening the Rambam's own example treats: 2 Iyar 4938, 20 minutes after sunset in Jerusalem
+    eday = R.heb_to_eday(4938, 2, 2)
+    start = 347996.25 + eday - JER_LON_DEG / 360.0 - 0.25          # about noon UT before that evening
+    sunset = A.SearchRiseSet(A.Body.Sun, obs, A.Direction.Set, t_of(start), 1.0)
+    jd_eve = jd_of(sunset) + 20.0 / 1440.0
+    e2, d2, _, a2, _ = elong_and_geometry(jd_eve)
+    put("J2-example-civil", "20 minutes after sunset in Jerusalem on the evening of 2 Iyar 4938", civil(jd_eve), "text",
+        "ephemeris.sunset + 20 min (the Calculator's pin)", 0)
+    put("J2-example-elong", "the Moon's distance from the Sun that evening (modern, geocentric)", round(e2, 2), "degrees",
+        "angle(Moon, Sun)", 0.02)
+    put("J2-example-moon-lit", "share of the Moon lit that evening, seen from the Earth", round(50.0 * (1.0 + math.cos(a2 * DEG)), 2), "percent",
+        "(1 + cos(phase angle)) / 2", 0.02)
+    put("J2-example-earth-lit", "share of the Earth lit that evening, seen from the Moon", round(50.0 * (1.0 + math.cos(e2 * DEG)), 2), "percent",
+        "(1 + cos(phase angle)) / 2", 0.02)
+
+    # the Earth hangs in one place: libration over a year
+    lons, lats = [], []
+    for i in range(0, 366 * 4):
+        lib = A.Libration(t_of(jd_molad + i / 4.0))
+        lons.append(lib.elon)
+        lats.append(lib.elat)
+    put("J2-libration-lon", "how far the Earth wanders east-west in the Moon's sky over the year after that molad", [round(min(lons), 2), round(max(lons), 2)],
+        "degrees", "ephemeris libration in longitude, min and max over 366 days", 0.05)
+    put("J2-libration-lat", "how far it wanders north-south", [round(min(lats), 2), round(max(lats), 2)], "degrees",
+        "ephemeris libration in latitude, min and max over 366 days", 0.05)
+
+    return jd_molad
+
+
+def journey_2_eclipses():
+    # 14 March 2025, greatest eclipse (inputs of vector ECL-01): the Earth covers the Sun, seen from the Moon
+    v = json.load(open(os.path.join(HERE, "sky-vectors.json")))
+    ecl = {x["id"]: x for x in v["eclipses"]}
+    sun, moon = ecl["ECL-01"]["input"]["sun_km"], ecl["ECL-01"]["input"]["moon_km"]
+    d_me = S.v_norm(moon)
+    d_ms = S.v_norm(S.v_sub(sun, moon))
+    earth_r = math.asin(R_EARTH_EQ_KM / d_me) / DEG
+    sun_r = math.asin(R_SUN_KM / d_ms) / DEG
+    sep = S.angle_between(S.v_scale(moon, -1.0), S.v_sub(sun, moon)) / DEG
+    put("J2-le-earth-radius", "radius of the Earth's disc from the Moon's centre, 14 Mar 2025", round(earth_r, 3), "degrees", "asin(R/d)", 0.003)
+    put("J2-le-sun-radius", "radius of the Sun's disc from there", round(sun_r, 3), "degrees", "asin(R/d)", 0.003)
+    put("J2-le-sep", "distance between their centres at greatest eclipse", round(sep, 3), "degrees", "angle(Earth, Sun) from the Moon", 0.003)
+    put("J2-le-covered", "is the whole Sun behind the Earth? (separation + Sun radius < Earth radius)", bool(sep + sun_r < earth_r), "yes/no",
+        "sky.eclipseFrom(moon, Sun, Earth).kind == 'total'", 0)
+    # 8 April 2024 (inputs of vector ECL-06): the Moon's shadow on the Earth, seen from the Moon
+    sun, moon = ecl["ECL-06"]["input"]["sun_km"], ecl["ECL-06"]["input"]["moon_km"]
+    cones = S.shadow_cones(R_SUN_KM, R_MOON_KM, S.v_norm(S.v_sub(sun, moon)))
+    umbra_len = cones[0]
+    d_me = S.v_norm(moon)
+    put("J2-se-umbra-len", "length of the Moon's dark shadow cone, 8 Apr 2024", round(umbra_len), "km", "sky.shadowCones", 50)
+    put("J2-se-moon-dist", "distance from the Moon's centre to the Earth's centre then", round(d_me), "km", "ephemeris", 50)
+    # width of the umbra where it meets the Earth's surface nearest the Moon (centre distance minus the Earth's radius; shadow axis offset ignored)
+    half = math.atan(R_MOON_KM / umbra_len)
+    width = 2.0 * (umbra_len - (d_me - R_EARTH_EQ_KM)) * math.tan(half)
+    put("J2-se-umbra-width", "width of the dark shadow where the cone reaches the Earth's near side (rough: axis offset ignored)", round(width), "km",
+        "2 (L - (d - R_earth)) tan(half angle)", 30)
+    put("J2-se-spot-angle", "that spot's width seen from the Moon", round(2.0 * math.atan(width / 2.0 / (d_me - R_EARTH_EQ_KM)) / DEG * 60.0, 1), "arcminutes",
+        "2 atan(w / 2d)", 0.5)
+
+
+# ---------------------------------------------------------------------------------------
+# J3  Grand tour of the planets
+# ---------------------------------------------------------------------------------------
+
+def journey_3():
+    full_moon_lux = S.magnitude_to_lux(-12.717)
+    for name in ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"]:
+        a_au = 1.0 if name == "Earth" else NSSDC[name]["a_mkm"] * 1e6 / AU_KM
+        mag = S.sun_magnitude(a_au)
+        diam = 2.0 * math.asin(R_SUN_KM / (a_au * AU_KM)) / DEG * 60.0
+        lux = S.magnitude_to_lux(mag)
+        put("J3-sun-" + name, "the Sun from %s at its mean distance (%.3f AU): magnitude, width, light, light in full Moons" % (name, a_au),
+            [round(mag, 2), round(diam, 2), round(lux, 1) if lux > 10 else round(lux, 2), round(lux / full_moon_lux)],
+            "magnitude, arcminutes, lux, times", "sky.sunMagnitude, 2 asin(R/d), sky.magnitudeToLux", [0.01, 0.02, 0.5, 5])
+    put("J3-earth-from-mars", "the Earth at its brightest from Mars, 30 July 2005 (vector PLA, Earth from Mars)", -2.549, "magnitude", "sky-vectors planets group", 0.01)
+
+    # Earth and Moon as a double star from Mars on the Journey's date
+    jd = 2461295.5          # 12 September 2026, 0h UT = the day of 1 Tishrei 5787
+    t = t_of(jd)
+    e = vec(A.HelioVector(A.Body.Earth, t)); m = vec(A.HelioVector(A.Body.Mars, t)); mo = vec(A.GeoMoon(t))
+    d_au = S.v_norm(S.v_sub(e, m))
+    sep = S.angle_between(S.v_sub(e, m), S.v_sub(S.v_add(e, mo), m)) / DEG * 60.0
+    put("J3-mars-earth-dist", "Mars to Earth, 12 Sep 2026", round(d_au, 3), "AU", "ephemeris", 0.002)
+    put("J3-mars-earth-moon-sep", "gap between the Earth and the Moon in Mars's sky then", round(sep, 1), "arcminutes", "angle(Earth, Moon) from Mars", 0.2)
+    put("J3-mars-lighttime", "light-time Mars to Earth then", round(d_au * AU_KM / C_KM_S / 60.0, 1), "minutes", "distance / c", 0.1)
+
+    # Phobos: a moon that rises in the west
+    p_ph = moon_period("Phobos"); p_de = moon_period("Deimos")
+    rot_d = NSSDC["Mars"]["rot_h"] / 24.0
+    put("J3-phobos-period", "Phobos, once round Mars (fitted, SPEC-SKY 10.4)", round(p_ph * 24.0, 2), "hours", "sky MOONS table", 0.01)
+    put("J3-phobos-rise", "time from one Phobos-rise to the next on Mars (it outruns the planet's spin, so it rises in the west)",
+        round(1.0 / (1.0 / p_ph - 1.0 / rot_d) * 24.0, 2), "hours", "1 / (1/P_phobos - 1/P_spin)", 0.02)
+    put("J3-deimos-rise", "time from one Deimos-rise to the next on Mars (it rises in the east, slowly)",
+        round(1.0 / (1.0 / rot_d - 1.0 / p_de) * 24.0, 1), "hours", "1 / (1/P_spin - 1/P_deimos)", 0.2)
+    for name in ["Mars", "Jupiter", "Saturn", "Uranus", "Neptune"]:
+        put("J3-year-" + name, "%s's year in Earth years" % name, round(NSSDC[name]["year_d"] / EARTH["year_d"], 2), "Earth years",
+            "NSSDC sidereal period / 365.256363", 0.01)
+    put("J3-tilt-uranus", "Uranus's tilt (NSSDC)", NSSDC["Uranus"]["tilt"], "degrees", "body table", 0.01)
+    put("J3-tilt-earth-mars", "tilt of Mars (NSSDC); the Earth's in 2000 (IAU value used by SPEC-SKY)", [NSSDC["Mars"]["tilt"], round(S.obliquity_of_date_deg(2000.0), 2)], "degrees",
+        "body table; sky.obliquityOfDate(2000)", 0.01)
+    # Jupiter's three inner large moons keep step
+    io, eu, ga = moon_period("Io"), moon_period("Europa"), moon_period("Ganymede")
+    lap = abs(360.0 / io - 3.0 * 360.0 / eu + 2.0 * 360.0 / ga)
+    put("J3-laplace", "Io, Europa, Ganymede: daily motions n1 - 3 n2 + 2 n3, size of what is left (zero means they keep perfect step); and n1 itself",
+        [round(lap, 4), round(360.0 / io, 2)], "degrees per day", "from the fitted periods", [0.002, 0.01])
+    put("J3-io-europa", "Europa's period over Io's; Ganymede's over Europa's", [round(eu / io, 4), round(ga / eu, 4)], "ratio", "fitted periods", 0.0005)
+
+
+# ---------------------------------------------------------------------------------------
+# J4  The Sun as a star          J5  Orion falls apart          (stars)
+# ---------------------------------------------------------------------------------------
+
+def star_vec(row):
+    """Heliocentric position in parsecs, J2000 equatorial axes."""
+    return S.v_scale(S.radec_to_unit(row["ra_deg"], row["dec_deg"]), row["dist_pc"])
+
+
+def constellation_of(direction):
+    ra = math.atan2(direction[1], direction[0]) / DEG % 360.0
+    dec = math.asin(direction[2] / S.v_norm(direction)) / DEG
+    c = A.Constellation(ra / 15.0, dec)
+    return c.name, round(ra / 15.0, 2), round(dec, 1)
+
+
+def journey_4():
+    m_sun = 4.83
+    for au in [1.0, 30.07, 100.0, 1000.0, 10000.0]:
+        put("J4-sun-%g" % au, "the Sun's magnitude from %g AU" % au, round(S.sun_magnitude(au), 2), "magnitude", "sky.sunMagnitude", 0.01)
+    d_sirius = 10.0 ** ((-1.44 - m_sun) / 5.0 + 1.0)
+    d_limit = 10.0 ** ((6.5 - m_sun) / 5.0 + 1.0)
+    put("J4-as-sirius", "distance at which the Sun looks as bright as Sirius does from home (magnitude -1.44)",
+        [round(d_sirius, 3), round(d_sirius * PC_LY, 2)], "parsecs, light-years", "solve sky.apparentMagnitude(4.83, d) = -1.44", 0.01)
+    put("J4-limit", "distance at which the Sun fades to magnitude 6.5, the naked-eye limit",
+        [round(d_limit, 1), round(d_limit * PC_LY, 1)], "parsecs, light-years", "solve sky.apparentMagnitude(4.83, d) = 6.5", 0.1)
+    ac = star_vec(S.STARS["Rigil Kentaurus"]); si = star_vec(S.STARS["Sirius"])
+    put("J4-sun-from-acen", "the Sun from Alpha Centauri (vector STAR-02)", 0.441, "magnitude", "sky-vectors STAR-02", 0.005)
+    put("J4-sun-in", "constellation the Sun is in, seen from Alpha Centauri; its RA (hours) and Dec (degrees) there",
+        list(constellation_of(S.v_scale(ac, -1.0))), "name, hours, degrees", "direction = -(star position); ephemeris constellation lookup", 0)
+    put("J4-sirius-from-acen", "Sirius from Alpha Centauri (vector STAR-05)", -1.22, "magnitude", "sky-vectors STAR-05", 0.005)
+    put("J4-sirius-in", "constellation Sirius is in, seen from Alpha Centauri", list(constellation_of(S.v_sub(si, ac))), "name, hours, degrees",
+        "direction = Sirius - Alpha Centauri", 0)
+    put("J4-sirius-shift", "how far Sirius has moved on the sky between home and Alpha Centauri",
+        round(S.angle_between(si, S.v_sub(si, ac)) / DEG, 1), "degrees", "angle between the two directions", 0.1)
+    be = star_vec(S.STARS["Betelgeuse"])
+    put("J4-sirius-betelgeuse", "seen from Alpha Centauri, the gap between Sirius and Betelgeuse (from home it is the first number, from there the second)",
+        [round(S.angle_between(si, be) / DEG, 1), round(S.angle_between(S.v_sub(si, ac), S.v_sub(be, ac)) / DEG, 1)], "degrees",
+        "angle between directions, from the Sun and from the star", [0.1, 0.1])
+    put("J4-sun-from-sirius", "the Sun from Sirius (vector STAR-06)", 1.936, "magnitude", "sky-vectors STAR-06", 0.005)
+    put("J4-sun-in-from-sirius", "constellation the Sun is in, seen from Sirius", list(constellation_of(S.v_scale(si, -1.0))), "name, hours, degrees",
+        "direction = -(star position)", 0)
+    ly = S.STARS["Rigil Kentaurus"]["dist_pc"] * PC_LY
+    put("J4-acen-ly", "Alpha Centauri's distance (HYG v4.1)", round(ly, 2), "light-years", "catalog", 0.01)
+    # what day it "is" at home, seen from there on 1 Tishrei 5787
+    jd_now = 2461295.5
+    jd_seen = jd_now - ly * 365.25
+    e = int(math.floor((jd_seen + JER_LON_DEG / 360.0 - 347996.25)))
+    y, mth, d = R.eday_to_heb(e)
+    put("J4-seen-date", "the day at home whose light reaches Alpha Centauri on 12 Sep 2026 (1 Tishrei 5787)",
+        [civil(jd_seen)[:10], "%d-%d-%d" % (y, mth, d)], "civil date, Hebrew year-month-day (months counted from Nisan)", "jd - distance in light-years * 365.25; calendar.edayToHebrew", 0)
+
+
+def separation(a, b):
+    return S.angle_between(a, b) / DEG
+
+
+def journey_5(hyg):
+    if hyg is None:
+        return False
+    rows = {}
+    stats = []
+    with open(hyg, newline="") as fh:
+        for r in csv.DictReader(fh):
+            if r["proper"] == "Sol":
+                continue
+            d = float(r["dist"])
+            if r["proper"] in ORION + DIPPER + ["Sirius", "Rigil Kentaurus"]:
+                rows[r["proper"]] = (float(r["x"]), float(r["y"]), float(r["z"]), d, float(r["mag"]), float(r["absmag"]))
+            if d < 100000 and float(r["mag"]) <= 6.5:
+                stats.append(d)
+    for n in ORION:
+        put("J5-dist-" + n, "%s: distance (HYG v4.1)" % n, [round(rows[n][3], 1), round(rows[n][3] * PC_LY)], "parsecs, light-years", "catalog", [0.1, 1])
+    near = min(rows[n][3] for n in ORION); far = max(rows[n][3] for n in ORION)
+    put("J5-depth", "Orion's seven bright stars: nearest, farthest, and the ratio", [round(near * PC_LY), round(far * PC_LY), round(far / near, 1)],
+        "light-years, light-years, times", "catalog", [1, 1, 0.1])
+    # step sideways from the Sun, at right angles to the direction of Orion's belt centre, and watch the figure change
+    centre = S.v_unit(tuple(sum(rows[n][i] for n in ["Alnitak", "Alnilam", "Mintaka"]) for i in range(3)))
+    side = S.v_unit(S.v_cross(centre, (0.0, 0.0, 1.0)))
+    for ly in [round(S.STARS["Rigil Kentaurus"]["dist_pc"] * PC_LY, 2), 20.0, 100.0, 500.0, 1000.0]:
+        obs = S.v_scale(side, ly / PC_LY)
+        worst = 0.0
+        shifts = {}
+        for n in ORION:
+            p = rows[n][:3]
+            s = separation(p, S.v_sub(p, obs))
+            shifts[n] = s
+        # change of shape: largest change in the angle between any two of the seven
+        for i, a in enumerate(ORION):
+            for b in ORION[i + 1:]:
+                pa, pb = rows[a][:3], rows[b][:3]
+                before = separation(pa, pb)
+                after = separation(S.v_sub(pa, obs), S.v_sub(pb, obs))
+                worst = max(worst, abs(after - before))
+        put("J5-side-%g" % ly, "step %g light-years sideways: the largest change in the angle between any two of Orion's seven stars" % ly,
+            round(worst, 1), "degrees", "sky.starPosition and angles from the new place", 0.1)
+    put("J5-orion-height", "Betelgeuse to Rigel on the sky from home", round(separation(rows["Betelgeuse"][:3], rows["Rigel"][:3]), 1), "degrees", "angle", 0.1)
+    put("J5-belt", "the belt from home: Alnitak to Mintaka", round(separation(rows["Alnitak"][:3], rows["Mintaka"][:3]), 2), "degrees", "angle", 0.02)
+    # the Dipper, by place
+    obs = S.v_scale(side, 100.0 / PC_LY)
+    worst = 0.0
+    for i, a in enumerate(DIPPER):
+        for b in DIPPER[i + 1:]:
+            pa, pb = rows[a][:3], rows[b][:3]
+            worst = max(worst, abs(separation(S.v_sub(pa, obs), S.v_sub(pb, obs)) - separation(pa, pb)))
+    put("J5-dipper-100", "the same 100 light-year step: the largest change between any two of the Big Dipper's seven stars", round(worst, 1), "degrees", "as above", 0.1)
+    for n in DIPPER:
+        put("J5-dipper-dist-" + n, "%s: distance (HYG v4.1)" % n, round(rows[n][3] * PC_LY), "light-years", "catalog", 1)
+    put("J5-dipper-time", "Dubhe to Alkaid: now, and in 100,000 years (vector MOT-04)", [25.709, 27.177], "degrees", "sky-vectors MOT-04", 0.005)
+    # J6: the bubble of naked-eye stars
+    stats.sort()
+    n = len(stats)
+    put("J6-eye-count", "stars of magnitude 6.5 or brighter with a measured distance (HYG v4.1)", n, "stars", "catalog", 0)
+    for q in (50, 90, 99):
+        dpc = stats[min(n - 1, int(n * q / 100.0))]
+        put("J6-eye-%d" % q, "%d%% of them are nearer than" % q, [round(dpc), round(dpc * PC_LY)], "parsecs, light-years", "catalog", [1, 3])
+    d90 = stats[int(n * 0.9)]
+    put("LAD-eye", "nine in ten naked-eye stars are within", [float("%.3g" % (d90 * 3.085677581491367e16)), round(math.log10(d90 * 3.085677581491367e16), 1)],
+        "metres, power of ten", "catalog", [1e17, 0.1])
+    put("J6-eye-share", "that 90% distance as a share of the way to the Galaxy's centre", round(100.0 * d90 / SUN_GALACTOCENTRIC_PC, 1), "percent",
+        "d90 / 8,200 pc", 0.1)
+    return True
+
+
+# ---------------------------------------------------------------------------------------
+# J6  Inside the Milky Way          J7  Where the galaxies hide
+# ---------------------------------------------------------------------------------------
+
+def journey_6_7():
+    put("J6-centre-ly", "the Sun to the centre of the Galaxy (the app's model value, 8,200 pc)", round(SUN_GALACTOCENTRIC_PC * PC_LY, -2), "light-years",
+        "SUN_GALACTOCENTRIC_PC * 3.2616", 100)
+    gc = S.radec_to_unit(GC_RA_DEG, GC_DEC_DEG)
+    gc_ecl = S.equ_to_ecl(gc)
+    lon, lat = S.unit_to_lonlat(gc_ecl)
+    put("J6-centre-ecl", "the Galaxy's centre in ecliptic longitude and latitude (J2000)", [round(lon, 2), round(lat, 2)], "degrees",
+        "frames: GALACTIC_CENTRE_DIR", 0.01)
+    c = A.Constellation(GC_RA_DEG / 15.0, GC_DEC_DEG)
+    put("J6-centre-in", "constellation of the Galaxy's centre", c.name, "name", "ephemeris constellation lookup", 0)
+    # the day each year the Sun stands nearest the centre's direction
+    # The Sun's longitude is measured from the equinox of the date, so carry the centre's direction to that equinox first.
+    t0 = A.Time.Make(2026, 12, 18, 12, 0, 0)
+    rot = A.Rotation_EQJ_ECT(t0)
+    v = A.RotateVector(rot, A.Vector(gc[0], gc[1], gc[2], t0))
+    lon_date = math.atan2(v.y, v.x) / DEG % 360.0
+    t = A.SearchSunLongitude(lon_date, A.Time.Make(2026, 12, 1, 0, 0, 0), 40.0)
+    jd = jd_of(t)
+    e = int(math.floor(jd + JER_LON_DEG / 360.0 - 347996.25))   # the Hebrew day runs from evening to evening
+    y, mth, d = R.eday_to_heb(e)
+    put("J6-sun-at-centre", "in 2026, the instant the Sun's longitude equals the longitude of the Galaxy's centre (equinox of the date), "
+        "that longitude, and the Hebrew day at that instant in Jerusalem",
+        [civil(jd), round(lon_date, 2), "%d-%d-%d" % (y, mth, d)], "text, degrees, Hebrew year-month-day (months counted from Nisan; the day begins at evening)",
+        "ephemeris: Sun's longitude of date = the centre's longitude of date", [0, 0.01, 0])
+    put("J6-sun-miss", "how far south of the Sun's path the centre lies", round(abs(lat), 2), "degrees", "ecliptic latitude of the centre", 0.01)
+    # the plane of the Galaxy against the plane of the planets
+    # North galactic pole (IAU 1958 definition, J2000 form): RA 192.85948, Dec +27.12825
+    ngp = S.equ_to_ecl(S.radec_to_unit(192.85948, 27.12825))
+    tilt = S.angle_between(ngp, (0.0, 0.0, 1.0)) / DEG
+    put("J7-plane-tilt", "angle between the plane of the Galaxy and the plane of the planets", round(tilt, 2), "degrees", "angle(galactic pole, ecliptic pole)", 0.02)
+    node = S.v_unit(S.v_cross((0.0, 0.0, 1.0), ngp))
+    l1 = math.atan2(node[1], node[0]) / DEG % 360.0
+    put("J7-crossings", "ecliptic longitudes where the Milky Way's mid-line crosses the Sun's path", [round(min(l1, (l1 + 180) % 360), 2), round(max(l1, (l1 + 180) % 360), 2)],
+        "degrees", "cross(ecliptic pole, galactic pole)", 0.02)
+    pole = A.Constellation(192.85948 / 15.0, 27.12825)
+    put("J7-pole-in", "constellation of the Galaxy's north pole, where the view out is clearest", pole.name, "name", "ephemeris constellation lookup", 0)
+
+
+# ---------------------------------------------------------------------------------------
+# Section 5  A calendar anywhere
+# ---------------------------------------------------------------------------------------
+
+def calendar_anywhere():
+    worlds = [
+        # world, year (d), solar day (d), moon
+        ("Earth",   EARTH["tropical_d"],          1.0,                              "Moon"),   # year of the seasons
+        ("Mars",    NSSDC["Mars"]["trop_d"],      NSSDC["Mars"]["day_h"] / 24.0,    "Phobos"),
+        ("Mars",    NSSDC["Mars"]["trop_d"],      NSSDC["Mars"]["day_h"] / 24.0,    "Deimos"),
+        ("Jupiter", NSSDC["Jupiter"]["trop_d"],   NSSDC["Jupiter"]["day_h"] / 24.0, "Io"),
+        ("Jupiter", NSSDC["Jupiter"]["trop_d"],   NSSDC["Jupiter"]["day_h"] / 24.0, "Ganymede"),
+        ("Jupiter", NSSDC["Jupiter"]["trop_d"],   NSSDC["Jupiter"]["day_h"] / 24.0, "Callisto"),
+        ("Saturn",  NSSDC["Saturn"]["trop_d"],    NSSDC["Saturn"]["day_h"] / 24.0,  "Titan"),
+        ("Uranus",  NSSDC["Uranus"]["trop_d"],    NSSDC["Uranus"]["day_h"] / 24.0,  "Titania"),
+        ("Neptune", NSSDC["Neptune"]["trop_d"],   NSSDC["Neptune"]["day_h"] / 24.0, "Triton"),
+        ("Pluto",   NSSDC["Pluto"]["trop_d"],     NSSDC["Pluto"]["day_h"] / 24.0,   "Charon"),
+    ]
+    for world, year, day, moon in worlds:
+        p = 27.321662 if moon == "Moon" else moon_period(moon)
+        # A moon whose orbit is tilted more than 90 degrees to the plane of the planets circles against
+        # its planet's motion round the Sun. Its month by phases is then shorter than its trip round the planet.
+        retro = moon_row(moon)["i_deg"] > 90.0
+        year_for_month = EARTH["year_d"] if world == "Earth" else NSSDC[world]["year_d"]     # sidereal, for the chase round the sky
+        month = moon_synodic(p, year_for_month, retro)
+        per_year = year / month
+        put("CA-%s-%s" % (world, moon), "%s with %s: year (Earth days), local day (hours), days in a year, month (Earth days), month in local days, months in a year"
+            % (world, moon),
+            [round(year, 3), round(day * 24.0, 3), round(year / day, 2), round(month, 4), round(month / day, 3), round(per_year, 3)],
+            "days, hours, days, days, local days, months", "body table; sky.synodicPeriod", [0.001, 0.001, 0.01, 0.0001, 0.001, 0.001])
+        put("CA-%s-%s-cycles" % (world, moon), "%s with %s: best leap cycles as [months, years, left over in Earth days]" % (world, moon),
+            cf_with_error(per_year, 6, month), "list", "physics.calendarLab(year, month)", 0)
+    # sun-only calendars: whole days in a year
+    for world, year, day in [("Earth", EARTH["tropical_d"], 1.0), ("Mars", NSSDC["Mars"]["trop_d"], NSSDC["Mars"]["day_h"] / 24.0)]:
+        put("CA-%s-days-cycles" % world, "%s: best leap-day cycles as [days, years, left over in Earth days]" % world,
+            cf_with_error(year / day, 6, day), "list", "physics.calendarLab(year, day)", 0)
+    # worlds where the day is the odd one
+    for world in ["Mercury", "Venus"]:
+        put("CA-%s" % world, "%s: year, solar day, days in a year" % world,
+            [NSSDC[world]["year_d"], round(NSSDC[world]["day_h"] / 24.0, 2), round(NSSDC[world]["year_d"] / (NSSDC[world]["day_h"] / 24.0), 3)],
+            "Earth days, Earth days, local days", "body table", [0.001, 0.01, 0.001])
+    # the Moon as a world
+    syn = S.synodic_period(27.321662, EARTH["year_d"])
+    put("CA-Moon", "the Moon as a world: its day (sunrise to sunrise), and days in a year", [round(syn, 6), round(EARTH["tropical_d"] / syn, 4)],
+        "Earth days, lunar days", "sky.synodicPeriod (vector CYC-01)", [1e-6, 1e-4])
+    put("CA-Earth-rambam", "the Rambam's month in days (29d 12h 793p), and 235 of them minus 19 tropical years",
+        [round(765433 / 25920.0, 6), round((235 * 765433 / 25920.0 - 19 * EARTH["tropical_d"]) * 24.0, 2)], "days, hours",
+        "calendar MONTH / 25920; 235 months - 19 years", [1e-6, 0.01])
+    put("CA-Pluto-lock", "Pluto: its spin (NSSDC) and Charon's period (fitted)", [round(abs(NSSDC["Pluto"]["rot_h"]) / 24.0, 4), round(moon_period("Charon"), 4)],
+        "Earth days", "body table; sky MOONS", 0.0005)
+    put("CA-retrograde", "tilt of the orbits of Titania, Triton and Charon to the plane of the planets (more than 90 means they circle backwards)",
+        [round(moon_row(n)["i_deg"], 1) for n in ["Titania", "Triton", "Charon"]], "degrees", "sky MOONS (fitted, SPEC-SKY 10)", 0.1)
+    put("CA-Titan-days", "Titan: one trip round Saturn", round(moon_period("Titan"), 3), "Earth days", "sky MOONS", 0.001)
+
+
+# ---------------------------------------------------------------------------------------
+# The scale ladder (JOURNEYS section 3.3)
+# ---------------------------------------------------------------------------------------
+
+def ladder():
+    def rung(id_, what, metres, how):
+        put("LAD-" + id_, what, [float("%.3g" % metres), round(math.log10(metres), 1)], "metres, power of ten", how, [0.01 * metres, 0.1])
+    rung("person", "a person's height (the eye height of Stand, 1.7 m)", 1.7, "ARCHITECTURE 4.4")
+    rung("earth", "the Earth's diameter", 2 * R_EARTH_EQ_KM * 1e3, "body table")
+    rung("moon-orbit", "the Earth to the Moon (mean, as vector BODY-04)", 385000.6e3, "sky-vectors BODY-04")
+    rung("au", "the Earth to the Sun", AU_KM * 1e3, "1 AU")
+    rung("neptune", "the Sun to Neptune (mean)", NSSDC["Neptune"]["a_mkm"] * 1e9, "body table")
+    rung("lightday", "one light-day; Voyager 1 passed it in 2026 (vector LT-04)", C_KM_S * 86400.0 * 1e3, "c * 86400 s")
+    rung("acen", "the Sun to Alpha Centauri", S.STARS["Rigil Kentaurus"]["dist_pc"] * 3.085677581491367e16, "catalog")
+    rung("centre", "the Sun to the centre of the Galaxy (model value)", SUN_GALACTOCENTRIC_PC * 3.085677581491367e16, "SUN_GALACTOCENTRIC_PC")
+
+
+def features():
+    # Feature 6, "Same motion, other eyes": Mars's backward loop of 2027 seen from the Earth
+    def lon(jd):
+        return A.Ecliptic(A.GeoVector(A.Body.Mars, t_of(jd), True)).elon
+    def helio_lon(jd):
+        v = vec(A.HelioVector(A.Body.Mars, t_of(jd)))
+        return S.unit_to_lonlat(S.equ_to_ecl(S.v_unit(v)))[0]
+    def rate(jd, f):
+        d = (f(jd + 0.5) - f(jd - 0.5) + 540.0) % 360.0 - 180.0
+        return d
+    jd0 = 2461295.5
+    turns = []
+    prev = rate(jd0, lon)
+    backward_helio = 0
+    for i in range(1, 400):
+        jd = jd0 + i
+        r = rate(jd, lon)
+        if (r < 0) != (prev < 0):
+            lo, hi = jd - 1.0, jd
+            for _ in range(30):
+                mid = (lo + hi) / 2.0
+                if (rate(mid, lon) < 0) == (prev < 0):
+                    lo = mid
+                else:
+                    hi = mid
+            turns.append(lo)
+        prev = r
+        if rate(jd, helio_lon) < 0:
+            backward_helio += 1
+    put("F6-mars-loop", "Mars seen from the Earth turns backward, then forward again (first loop after 12 Sep 2026)",
+        [civil(turns[0])[:10], civil(turns[1])[:10]], "civil dates", "trails: sign of d(longitude)/dt from ephemeris, Earth anchor", 0)
+    put("F6-mars-loop-size", "how far back it goes along the zodiac, and for how many days",
+        [round((lon(turns[0]) - lon(turns[1]) + 360.0) % 360.0, 1), round(turns[1] - turns[0])], "degrees, days", "as above", [0.1, 1])
+    put("F6-mars-helio", "days in the same 400 on which Mars moves backward seen from the Sun", backward_helio, "days", "trails, Sun anchor", 0)
+    opp = A.SearchRelativeLongitude(A.Body.Mars, 0.0, t_of(jd0))
+    put("F6-mars-opposition", "the Earth overtakes Mars (opposition) on", civil(jd_of(opp))[:10], "civil date", "ephemeris", 0)
+    # Feature 7, the star card: Sirius
+    si = S.STARS["Sirius"]
+    put("F7-sirius-card", "Sirius: distance, light-time, colour index B-V, temperature from it, magnitude from home",
+        [round(si["dist_pc"] * PC_LY, 2), round(si["dist_pc"] * PC_LY, 2), si["ci"], round(S.bv_to_temperature(si["ci"]), -1), si["mag"]],
+        "light-years, years, magnitudes, kelvin, magnitude", "catalog; sky.bvToTemperature", [0.01, 0.01, 0.001, 20, 0.01])
+    put("F7-sun-card", "the Sun on the same card: B-V and temperature (vector COL, Sun)", [0.656, 5756.6], "magnitudes, kelvin", "sky-vectors colour group", [0.001, 1])
+    put("F7-telescope", "gain in faintest star for a telescope that magnifies 10 and 100 times and fills the eye's pupil", [5.0, 10.0], "magnitudes",
+        "5 log10(N), ARCHITECTURE 5.5", 0)
+
+
+def main():
+    args = sys.argv[1:]
+    hyg = args[args.index("--hyg") + 1] if "--hyg" in args else None
+    journey_1()
+    journey_2()
+    journey_2_eclipses()
+    journey_3()
+    journey_4()
+    have_stars = journey_5(hyg)
+    journey_6_7()
+    calendar_anywhere()
+    ladder()
+    features()
+    old = json.load(open(OUT)) if os.path.exists(OUT) else None
+    if not have_stars and old:
+        kept = [e for e in old["numbers"] if e["id"].startswith("J5-") or e["id"].startswith("J6-eye") or e["id"] == "LAD-eye"]
+        entries.extend(kept)
+        print("star numbers (J5-*, J6-eye-*, LAD-eye): not re-computed, no --hyg given")
+    doc = {"meta": {"what": "Numbers quoted in docs/JOURNEYS.md. Generated by journeys_numbers.py. Do not edit by hand.",
+                    "count": len(entries)},
+           "numbers": sorted(entries, key=lambda e: e["id"])}
+    if "--write" in args:
+        with open(OUT, "w") as fh:
+            json.dump(doc, fh, indent=1, ensure_ascii=False)
+            fh.write("\n")
+        print("wrote", len(entries), "numbers")
+    else:
+        if old is None:
+            print("no JSON yet; run with --write")
+            return 1
+        same = json.dumps(old, sort_keys=True) == json.dumps(doc, sort_keys=True)
+        print(len(entries), "numbers;", "identical to the JSON" if same else "DIFFERENT from the JSON")
+        return 0 if same else 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

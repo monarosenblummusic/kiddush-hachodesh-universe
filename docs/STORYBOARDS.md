@@ -2,6 +2,8 @@
 
 Version 1.0 · 7 December 2026 · Written in Phase 0. The lesson scripts in `content/lessons/` are built from this file. The schema is in `docs/ARCHITECTURE.md` section 7.6.
 
+Version 1.1 · 8 December 2026 · Section 7 was added for the universe upgrade (`docs/UNIVERSE-PLAN.md`). Sections 1 to 6 are unchanged. The Journeys, the tap menu, the HUD and "a calendar anywhere" are in `docs/JOURNEYS.md`.
+
 Every number here was computed with the reference implementation (`docs/reference/rambam_ref.py`) or an ephemeris on 7 December 2026, unless it is a quotation of the Rambam. Each one becomes a `check` in its lesson, so CI will catch it if an engine ever disagrees.
 
 **Status: draft.** The teaching text of Lessons 2–8 needs review by someone fluent in Hilchot Kiddush HaChodesh. Section 5 lists the specific points.
@@ -269,3 +271,120 @@ Six presets ship in Phase 6. Each opens with one sentence and one thing to try. 
 - The lesson list and order are unchanged.
 - "Two models, one sky" became beat 7 of Lesson 3 and a switch in Explore, instead of an animated geocentric machine (see ARCHITECTURE section 1).
 - The six Sandbox presets are now defined.
+
+## 7. Additions for the universe upgrade
+
+Version 1.1. Nothing above is rewritten. This section adds to it. The numbers here were computed on 8 December 2026 by `docs/reference/journeys_numbers.py` and are in `docs/reference/journeys-numbers.json`; an id in square brackets names the entry. Ids such as `PRE-11` name a vector of `docs/reference/sky-vectors.json`. Each one becomes a `check`.
+
+### 7.1 What changes and what does not
+
+- The Prologue, the ten lessons, their order and their beats stay as written.
+- Seven **Journeys** are added beside the lessons. They are storyboarded in `docs/JOURNEYS.md` section 6, in the same beat tables.
+- Some lessons gain one **bridge beat**: an extra beat that steps outside the lesson's usual view and comes straight back. Section 7.3 lists them.
+- A bridge beat is shown only when the phase that builds what it needs has shipped. Until then the lesson plays as written above. No lesson waits for a universe phase.
+- A bridge beat can be skipped with one tap, like every flight.
+
+### 7.2 The devices of section 1.2, widened
+
+| Device | In the lessons (unchanged) | Added by the upgrade |
+|---|---|---|
+| **The Thread** | A gold line from the witness's eye to the Moon | Outside a lesson the same line runs from the witness's eye to **you**, wherever you are, with its length and light-time. Tap it to go home. It is one device: it ties the hilltop to what you are attending to. (JOURNEYS 3.3) |
+| **The Pull-back** | One unbroken camera move, driven by the lesson | The learner can drive it: hold the scale ladder to climb, let go to stop. (JOURNEYS 3.4) |
+| **See, do, name** | Unchanged | Unchanged |
+| **The chalakim clock** | Unchanged | Unchanged. It is not used on other worlds. |
+| **Honesty tags** | One tag per scene, set by the lesson | The tag is now **computed** from what is on screen, and the weakest thing wins. A lesson no longer sets it; a lesson **asserts** the tag it expects, and the build fails if the engine disagrees. (ARCHITECTURE 6.6) |
+
+Two devices are new.
+
+6. **Guess first.** Before a reveal, the learner taps one of two or three answers. Lesson 3, beat 1, already does this ("Predicts which one will be seen"). The Journeys do it once each.
+7. **Stand here.** Any place the camera visits, the learner may stand on and look up from. In a lesson this is offered only inside a bridge beat.
+
+### 7.3 Bridge beats
+
+Same columns as the lesson tables. The beat number says where it sits: "3a" comes after beat 3.
+
+**Lesson 1 — The month is the Moon**
+
+| Beat | Camera and time | The learner | Narration, in outline |
+|---|---|---|---|
+| 3a (U2) | The new Moon of beat 3. "Look from here" on the Moon: stand on it, facing the Earth. The example instant is the molad of Tishrei 5787. | **Guess first:** what will the Earth look like? Then drags the day and watches both discs. | Half the Earth is always lit too. When the Moon is new for us, the Earth is full for the Moon. The two always add up to a whole. |
+
+**Checks:** the Earth 99.47% lit and the Moon 0.53% lit at that instant; together 100.0% `[J2-earth-lit]` `[J2-moon-lit]` `[J2-sum]`. **Leads to:** the Journey "The molad seen from the Moon".
+
+**Lesson 2 — The molad**
+
+| Beat | Camera and time | The learner | Narration, in outline |
+|---|---|---|---|
+| 6a (U2) | The same silver and gold markers, seen from the Moon, for Tishrei 5787. Gold: the true new Moon, 11 September 2026, 03:27 UT. Silver: the molad, 18:38 UT. | Steps from gold to silver. | From here the true new Moon is when the Earth is at its fullest. This month it came 15.18 hours before the molad. |
+
+**Checks:** `[J2-true-new]` `[J2-molad-civil]` `[J2-molad-minus-new]`; the Earth 99.98% lit at the true new Moon `[J2-new-earth-lit]`. The 15.18 hours lie inside the spread that beat 6 states for 5780–5789.
+
+**Lesson 3 — Seeing the crescent**
+
+| Beat | Camera and time | The learner | Narration, in outline |
+|---|---|---|---|
+| 7a (U2) | "Same motion, other eyes". Hilltop, from 12 September 2026. Mars leaves a trail across the mazalot for 400 days. Then **Swap eyes**: the same days, seen from the Sun. | Plays the trail. Presses "Swap eyes". | From here Mars stops on 10 January 2027, runs backward 19.5° for 81 days, and goes on. From the Sun it never runs backward. The loop is ours: we overtake Mars on 19 February. |
+
+**Checks:** `[F6-mars-loop]` `[F6-mars-loop-size]` `[F6-mars-opposition]` `[F6-mars-helio]`. This is the Explore switch that section 6 calls "Two models, one sky", shown once inside the lesson.
+
+**Lesson 5 — The year of the Sun**
+
+| Beat | Camera and time | The learner | Narration, in outline |
+|---|---|---|---|
+| 4a (U2) | After the tilt slider. Stand on Mars; a year runs. The tilt read-out shows 25.19° beside the Earth's 23.44°. | Runs a Mars year with the stick and its shadow. | The real sky has run this experiment. Mars is tilted almost as we are, so it has seasons as we have. Its year is 1.88 of ours, so each season is nearly twice as long. |
+
+**Checks:** `[J3-tilt-earth-mars]` `[J3-year-Mars]`. **Leads to:** the Journey "Grand tour of the planets".
+
+**Lesson 7 — The secret of the leap year**
+
+| Beat | Camera and time | The learner | Narration, in outline |
+|---|---|---|---|
+| 5a (U2) | *Model.* The calendar designer of beat 5, with a new button: **Try another world**. It loads the year and the month of Mars with Deimos, Saturn with Titan, and the Moon as a world. | Loads each and slides the cycle length. | Mars with Deimos: 3,259 months in 6 Mars years. Saturn with Titan: 673 months in one Saturn year, almost exactly. Nineteen is not a law of nature. It is the answer for this Sun and this Moon. |
+| 5b (U2) | The designer, loaded for a watcher standing on the Moon and counting its days. | Slides to 19. | On the Moon a day lasts one of our months. A year holds 12.3683 of them. So the Moon's own calendar has our problem and our answer: 235 days in 19 years. |
+
+**Checks:** `[CA-Mars-Deimos-cycles]` `[CA-Saturn-Titan-cycles]` `[CA-Moon]` `[CA-Earth-Moon-cycles]`; the designer's answer for the Earth equals vector `CYC-02`. **Leads to:** "A calendar anywhere", JOURNEYS section 5.
+
+**Lesson 9 — Birkat HaChamah**
+
+| Beat | Camera and time | The learner | Narration, in outline |
+|---|---|---|---|
+| 5a (U2) | *Model.* The calendar designer, set to count days in years. | Steps through the best cycles. | The second step is 1,461 days in 4 years: Shmuel's year. A later step is 46,751 days in 128 years: Shmuel's count with one day taken out. That is the day in 128 years of beat 5. |
+
+**Checks:** `[CA-Earth-days-cycles]`: 1,461 in 4 leaves −0.0312 of a day; 46,751 in 128 leaves +0.0016. Note that 128 × 1,461 ÷ 4 = 46,752, one more than 46,751.
+
+**Lesson 10 — The long view**
+
+| Beat | Camera and time | The learner | Narration, in outline |
+|---|---|---|---|
+| 2a (U3) | *Model.* Hilltop at night, facing north. The deep-time dial turns. The pole of the sky draws its slow circle among the stars. The planets are hidden. | Turns the dial far back, then far forward. | The sky's pole moves. Polaris is nearest to it in 2102, at 0.46°. In 2796 BCE Thuban stood at 0.10°. Near the year 13,594 Vega comes as close as it ever does. This slow turn is why the tekufot slide against the stars. |
+| 6 (U4) | Beat 6 as written. From U4 the learner may hold the scale ladder and make the pull-back themselves, from the hilltop to the web of galaxies and back down the Thread. | Holds to climb. | Unchanged. |
+
+**Checks:** vectors `PRE-11` (Polaris, 2102, 0.4603° from the pole), `PRE-12` (Thuban, −2796, 0.0977°), `PRE-13` (Vega's greatest declination, +84.324°, in 13,594). The tag asserted for beat 2a is Model. **Leads to:** the Journeys "Orion falls apart", "Inside the Milky Way" and "Where the galaxies hide".
+
+### 7.4 The Sandbox
+
+Preset 6, "Design your own", gains one control: **Load a real world**. It fills the two sliders with the year and the month of any world in the table of JOURNEYS 5.4. Everything else in section 4 is unchanged.
+
+**Checks:** loading the Earth gives the cycles of vector `CYC-02`; loading Saturn with Titan gives 673 months in one year as the second step `[CA-Saturn-Titan-cycles]`.
+
+### 7.5 Which Journey each lesson offers at its end
+
+A lesson's last beat still hands a question to the next lesson. Beside it, one Journey is offered, once its phase has shipped.
+
+| After | The Journey offered | Why this one |
+|---|---|---|
+| Lesson 1 | The molad seen from the Moon | The lesson has just dragged the Moon round the Earth |
+| Lesson 2 | The molad seen from the Moon | The molad against the true new Moon, from the other end |
+| Lesson 3 | Ride a beam of light | The lesson is about seeing; the Journey is about what seeing is |
+| Lesson 5 | Grand tour of the planets | Other years, other tilts |
+| Lesson 6 | The Sun as a star | The year of one star |
+| Lesson 7 | "A calendar anywhere" (a panel, not a Journey) | Other answers to the same problem |
+| Lesson 10 | Orion falls apart; Inside the Milky Way; Where the galaxies hide | The long view, made longer |
+
+Lessons 4, 8 and 9 offer none. They are about the court, the fixed calendar and a blessing, and a flight would only take away from them.
+
+### 7.6 Added points for the reviewer
+
+9. **Bridge beat 5a of Lesson 7** ("Nineteen is not a law of nature"). Wording.
+10. **Bridge beat 2a of Lesson 10** ("why the tekufot slide against the stars"). Is this the right place to mention it, given the care asked for in point 7?
+11. The points of `docs/JOURNEYS.md` section 8.
