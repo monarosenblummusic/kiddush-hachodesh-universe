@@ -271,7 +271,81 @@ function rng(seed: number) {
   };
 }
 
+/** T-F7's measurement, for a radius in AU: the worst error in metres over 10,000 random pairs, and the pair count. */
+function worstTF7(limitAu: number, seed: number): { worst: number; pairs: number } {
+    const rand = rng(seed);
+    const UNITS = [1, 1000, AU_M, PC_M];
+    const LIMIT_MM = limitAu * AU_M * 1000;
+    const randMm = () => {
+      // log-uniform from 1 mm to 5,000 AU, random sign
+      const mag = Math.floor(Math.exp(rand() * Math.log(LIMIT_MM)));
+      return BigInt(rand() < 0.5 ? -mag : mag);
+    };
+    const toUnits = (mm: bigint, unitM: number) => Number(mm) / 1000 / unitM;
+    let worst = 0;
+    let pairs = 0;
+    for (let treeNo = 0; treeNo < 100; treeNo++) {
+      const frames: Frame[] = [frame("R", null, UNITS[Math.floor(rand() * 4)]!)];
+      const originMm = new Map<string, [bigint, bigint, bigint]>([["R", [0n, 0n, 0n]]]);
+      const parentOf = new Map<string, string>();
+      const unitOf = new Map<string, number>([["R", frames[0]!.unitMeters]]);
+      for (let i = 0; i < 8; i++) {
+        const id = `F${i}`;
+        const parent = frames[Math.floor(rand() * frames.length)]!.id;
+        const unit = UNITS[Math.floor(rand() * 4)]!;
+        const o: [bigint, bigint, bigint] = [randMm(), randMm(), randMm()];
+        const pu = unitOf.get(parent)!;
+        frames.push(frame(id, parent, unit, fixed(vec3(toUnits(o[0], pu), toUnits(o[1], pu), toUnits(o[2], pu)))));
+        originMm.set(id, o);
+        parentOf.set(id, parent);
+        unitOf.set(id, unit);
+      }
+      const t = new FrameTree(frames);
+      // Exact absolute position, in mm, of a point given in whole mm in frame f. The frame's origin
+      // is taken as the float the tree holds, converted back exactly, so only relative()'s own error is measured.
+      const exactOrigin = (id: string): [bigint, bigint, bigint] => {
+        const parent = parentOf.get(id);
+        if (!parent) return [0n, 0n, 0n];
+        const f = frames.find((x) => x.id === id)!;
+        const o = f.originInParent(0);
+        const up = exactOrigin(parent);
+        const pu = BigInt(Math.round(unitOf.get(parent)! * 1000)); // all units are whole mm
+        return [up[0] + exactTimes(o.x, pu), up[1] + exactTimes(o.y, pu), up[2] + exactTimes(o.z, pu)];
+      };
+      for (let k = 0; k < 100; k++) {
+        const fa = frames[Math.floor(rand() * frames.length)]!.id;
+        const fb = frames[Math.floor(rand() * frames.length)]!.id;
+        const pa: [bigint, bigint, bigint] = [randMm(), randMm(), randMm()];
+        const pb: [bigint, bigint, bigint] = [randMm(), randMm(), randMm()];
+        const ua = unitOf.get(fa)!;
+        const ub = unitOf.get(fb)!;
+        const A: Position = { frame: fa, x: toUnits(pa[0], ua), y: toUnits(pa[1], ua), z: toUnits(pa[2], ua) };
+        const B: Position = { frame: fb, x: toUnits(pb[0], ub), y: toUnits(pb[1], ub), z: toUnits(pb[2], ub) };
+        const ea = exactOrigin(fa);
+        const eb = exactOrigin(fb);
+        const qa = [A.x, A.y, A.z].map((v) => exactTimes(v, BigInt(Math.round(ua * 1000))));
+        const qb = [B.x, B.y, B.z].map((v) => exactTimes(v, BigInt(Math.round(ub * 1000))));
+        const exactM = [0, 1, 2].map((i) => Number(eb[i]! + qb[i]! - ea[i]! - qa[i]!) / 1000);
+        const got = scale(t.relative(A, B, 0, "R"), unitOf.get("R")!);
+        const err = Math.hypot(got.x - exactM[0]!, got.y - exactM[1]!, got.z - exactM[2]!);
+        worst = Math.max(worst, err);
+        pairs++;
+      }
+    }
+    return { worst, pairs };
+}
+
 describe("T-F7: relative() against exact integer arithmetic", () => {
+  // The guarantee as the owner decided it on 8 December 2026 (flag U1-A1): 1 m within 5,000 AU (the test
+  // below), 2 m within 15,000 AU (this one). The radius of ARCHITECTURE 4.8 stays 15,000 AU.
+  it("10,000 random pairs in random trees without rotation, origins in whole millimetres within 15,000 AU, agree to 2 m", () => {
+    for (const seed of [20261208, 1, 2]) {
+      const { worst, pairs } = worstTF7(15_000, seed);
+      expect(pairs).toBe(10000);
+      expect(worst).toBeLessThan(2);
+    }
+  });
+
   it("10,000 random pairs in random trees without rotation, origins in whole millimetres within 5,000 AU, agree to 1 m", () => {
     const rand = rng(20261208);
     const UNITS = [1, 1000, AU_M, PC_M];
