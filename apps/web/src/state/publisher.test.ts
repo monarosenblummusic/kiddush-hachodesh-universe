@@ -102,3 +102,15 @@ describe("M4: paused and dragging (ARCHITECTURE 12.4)", () => {
     });
   }
 });
+
+describe("S3: after Fly here no body is the focus (audit U1-AUDIT)", () => {
+  it("the Fly to bar shows nothing pressed, and the link names the point", async () => {
+    const { atPoint } = await import("../world/observer.ts");
+    world.observer = atPoint({ frame: "SOLAR", x: 1.1, y: 0.2, z: 0 }, 0.5, 0.1);
+    const v = worldViewAt(0, true, 1);
+    expect(v.focus).toBeNull();
+    expect(v.link?.point).toEqual({ frame: "SOLAR", x: 1.1, y: 0.2, z: 0 });
+    world.observer = orbitAt("Earth", { distanceMeters: 1.6e9, azimuth: -1.2, elevation: 0.35 });
+    expect(worldViewAt(0, true, 1).focus).toBe("Earth");
+  });
+});
