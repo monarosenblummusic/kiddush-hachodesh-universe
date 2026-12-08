@@ -11,6 +11,7 @@ import { MAX_PASSES, alongSight, depthBands, earthMoonWeight, enlargement, sunEn
 import { advance, writeClock } from "../world/clock.ts";
 import { cameraDistanceTo, cameraPosition, frameManager, observerWorld, world } from "../world/world.ts";
 import { observerPose, settle, viewDistance } from "../world/observer.ts";
+import { observerFrames } from "../world/frames.ts";
 import { Publisher, worldViewAt } from "../state/publisher.ts";
 import { useSettings, useTap, useWorldView } from "../state/stores.ts";
 import { FINGER_PX, MOUSE_PX, shown, tapTarget } from "../world/pick.ts";
@@ -81,6 +82,8 @@ export function Sky() {
       fov = o.fovDeg;
       distanceMeters = viewDistance(o, now);
       standingOnEarth = o.controller.kind === "stand" && o.anchor.kind === "site" && o.anchor.body === "Earth";
+      // The observer holds every frame its anchor and its flight use (ARCHITECTURE 4.7; audit B1).
+      frameManager.retain("observer", observerFrames(o), now);
       if (now - state.lastSweepMs > 1000) {
         state.lastSweepMs = now;
         frameManager.sweep(now);

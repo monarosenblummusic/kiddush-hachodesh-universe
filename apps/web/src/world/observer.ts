@@ -20,6 +20,7 @@ import {
   type Vec3,
 } from "@khu/frames";
 import { cameraOffset, clampDistance, flyDuration, zoom, type Orbit } from "./camera.ts";
+import { BODY_RADIUS_KM } from "@khu/ephemeris";
 import { DEFAULT_DISTANCE, minDistance } from "./bodies.ts";
 import type { FocusId, View, ViewV2 } from "../url.ts";
 
@@ -160,6 +161,26 @@ function enuLook(azDeg: number, altDeg: number): Vec3 {
   const az = azDeg * DEG;
   const alt = altDeg * DEG;
   return vec3(Math.sin(az) * Math.cos(alt), Math.cos(az) * Math.cos(alt), Math.sin(alt));
+}
+
+/* ---------- the home frame ---------- */
+
+/** Within this many radii of a body, a free point lives in the body's own frame (ARCHITECTURE 4.4). */
+export const HOME_RADII = 100;
+
+/**
+ * The home frame of a free point (ARCHITECTURE 4.4): the frame of the nearest thing, never a turning site frame.
+ * In U1 the only body with a frame of its own is the Earth (EARTH, ecliptic axes); everything else is SOLAR.
+ */
+export function homeFrame(p: Position, w: ObserverWorld, jd: number): FrameId {
+  const km = length(w.tree.relative(p, { frame: "EARTH", x: 0, y: 0, z: 0 }, jd, "EARTH")) * (w.tree.get("EARTH").unitMeters / 1000);
+  return km <= HOME_RADII * BODY_RADIUS_KM.Earth ? "EARTH" : "SOLAR";
+}
+
+/** A free point re-expressed in its home frame. */
+export function atHome(p: Position, w: ObserverWorld, jd: number): Position {
+  const home = homeFrame(p, w, jd);
+  return p.frame === home ? p : w.tree.toFrame(p, home, jd);
 }
 
 /* ---------- where it is ---------- */
