@@ -8,11 +8,11 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera } from "three";
 import type { Position, Vec3 } from "@khu/frames";
 import { MAX_PASSES, depthBands, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
-import { advance, dataQuality } from "../world/clock.ts";
+import { advance } from "../world/clock.ts";
 import { cameraDistanceTo, cameraPosition, frameManager, observerWorld, world } from "../world/world.ts";
-import { observerAnchorId, observerPose, settle, viewDistance } from "../world/observer.ts";
+import { observerPose, settle, viewDistance } from "../world/observer.ts";
+import { Publisher, worldViewAt } from "../state/publisher.ts";
 import { useSettings, useWorldView } from "../state/stores.ts";
-import type { FocusId } from "../url.ts";
 import { attachControls } from "./controls.ts";
 import { EarthMoonLayer } from "./layers/EarthMoonLayer.ts";
 import { SolarLayer } from "./layers/SolarLayer.ts";
@@ -20,15 +20,23 @@ import { placeLabels } from "./labels.ts";
 import { rigLook, setAim } from "./aim.ts";
 
 const FOV = 45;
+/** How long after an input or interface poke the view counts as moving. */
+const MOTION_MS = 150;
 
 export function Sky() {
   const { gl, invalidate } = useThree();
   const layers = useMemo(() => ({ solar: new SolarLayer(), earth: new EarthMoonLayer() }), []);
   const aim = useMemo(() => new PerspectiveCamera(), []);
-  const state = useMemo(() => ({ lastLabelMs: 0, lastPublishMs: 0, lastSweepMs: 0 }), []);
+  const state = useMemo(() => ({ lastLabelMs: 0, lastSweepMs: 0, pokedMs: -Infinity }), []);
+  const publisher = useMemo(() => new Publisher((v) => useWorldView.getState().publish(v), useWorldView.getState()), []);
 
   useEffect(() => {
-    world.invalidate = invalidate;
+    // Input and the interface call this: count it as motion for a moment, so a drag is published at most
+    // 10 times a second, and once more when it ends (M4).
+    world.invalidate = () => {
+      state.pokedMs = performance.now();
+      invalidate();
+    };
     const detach = attachControls(gl.domElement);
     gl.domElement.tabIndex = 0;
     invalidate();
@@ -134,20 +142,10 @@ export function Sky() {
       // Earth–Moon labels first so they win over the Solar layer's duplicates.
       placeLabels([...layers.earth.labels, ...layers.solar.labels], layers.solar.camera, width, height);
     }
-    if (now - state.lastPublishMs > 100 || !world.clock.playing) {
-      state.lastPublishMs = now;
-      useWorldView.getState().publish({
-        jd,
-        rate: world.clock.rate,
-        playing: world.clock.playing,
-        focus: useObserver ? ((observerAnchorId(world.observer) ?? "Earth") as FocusId) : rig.flight ? rig.flight.to : rig.focus,
-        distanceMeters: useObserver ? viewDistance(world.observer, now) : rig.distanceMeters,
-        quality: dataQuality(jd),
-        enlargement: weight < 1 ? planetFactor : 1,
-      });
-    }
     const flying = useObserver ? world.observer.controller.kind === "flight" : rig.flight !== null;
-    if (world.clock.playing || flying || layers.solar.busy) invalidate();
+    const moving = world.clock.playing || flying || now - state.pokedMs < MOTION_MS;
+    publisher.frame(now, worldViewAt(now, useObserver, weight < 1 ? planetFactor : 1), moving);
+    if (world.clock.playing || flying || layers.solar.busy || publisher.pending) invalidate();
   }, 1);
 
   return null;
