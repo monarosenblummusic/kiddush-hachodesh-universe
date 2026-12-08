@@ -8,6 +8,7 @@ import { Labels } from "./ui/Labels.tsx";
 import { TapMenu } from "./ui/TapMenu.tsx";
 import { Hud } from "./ui/Hud.tsx";
 import { GlobeInset } from "./ui/GlobeInset.tsx";
+import { FlyStick } from "./ui/FlyStick.tsx";
 import { TopBar } from "./ui/TopBar.tsx";
 import { useCalculator, useUi, useWorldView } from "./state/stores.ts";
 import { CalculatorPanel } from "./modes/calculator/CalculatorPanel.tsx";
@@ -106,6 +107,7 @@ export function App() {
       <TapMenu />
       <Hud />
       <GlobeInset />
+      <FlyStick />
       <TopBar />
       {mode === "calculator" && <CalculatorPanel />}
       {mode === "learn" && <LearnPanel />}

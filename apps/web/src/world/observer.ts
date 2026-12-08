@@ -9,7 +9,10 @@ import {
   dot,
   length,
   normalize,
+  quatFromAxisAngle,
   quatFromBasis,
+  quatMultiply,
+  quatNormalize,
   quatRotate,
   scale,
   vec3,
@@ -36,8 +39,10 @@ export type Anchor =
 
 export type OrbitController = { kind: "orbit" } & Orbit;
 export type StandController = { kind: "stand"; lookAzDeg: number; lookAltDeg: number };
+/** Fly (ARCHITECTURE 4.4): the throttle, −1 to 1, plus the observer's own orientation. The anchor is a free point. */
+export type FlyController = { kind: "fly"; throttle: number };
 export type FlightController = { kind: "flight"; from: Pose; fromDistanceM: number; to: Observer; startMs: number; durationS: number };
-export type Controller = OrbitController | StandController | FlightController;
+export type Controller = OrbitController | StandController | FlyController | FlightController;
 
 export type Observer = {
   readonly anchor: Anchor;
@@ -127,6 +132,18 @@ export function atPoint(position: Position, azimuth: number, elevation: number, 
   };
 }
 
+/** Fly at rest at a free point, with the orientation as a link writes it: [x, y, z, w], camera axes to ecliptic. */
+export function flyAt(position: Position, q: readonly [number, number, number, number], fovDeg = FOV_DEG): Observer {
+  return {
+    anchor: { kind: "point", position },
+    offsetM: vec3(0, 0, 0),
+    orientation: { x: q[0], y: q[1], z: q[2], w: q[3] },
+    fovDeg,
+    lightTime: "now",
+    controller: { kind: "fly", throttle: 0 },
+  };
+}
+
 /** ARCHITECTURE 6.5 rule 1: a version 1 view becomes Orbit at `focus`, `dist`, azimuth −1.2, elevation 0.35, 45°. */
 export function observerFromV1(view: View, hasDist: boolean): Observer {
   const focus = view.focus as FocusId;
@@ -136,13 +153,16 @@ export function observerFromV1(view: View, hasDist: boolean): Observer {
 
 /**
  * ARCHITECTURE 6.5: the Observer a link opens. Without v=2 it is observerFromV1, exactly. Orbit, and Stand on any
- * world that has ground or cloud tops (U2); Stand with no site, or where there is nothing to stand on, opens Orbit.
+ * world that has ground or cloud tops, and Fly with its pos and q (U2); Stand with no site, or where there is nothing
+ * to stand on, and Fly without pos and q, open Orbit.
  * In the Calculator, light time is ignored (rule 5).
  */
 export function observerFromView(view: View, hasDist: boolean): Observer {
   if (view.v !== 2) return observerFromV1(view, hasDist);
   let o: Observer;
-  if (view.point && (view.ctl ?? "orbit") === "orbit") {
+  if (view.ctl === "fly" && view.pos && view.q) {
+    o = flyAt(view.pos, view.q, view.fov ?? FOV_DEG);
+  } else if (view.point && (view.ctl ?? "orbit") === "orbit") {
     o = atPoint(view.point, view.az ?? -1.2, view.el ?? 0.35, view.fov ?? FOV_DEG);
   } else if (view.ctl === "stand" && view.site && groundKind(view.body ?? view.focus) !== null) {
     const look = view.look ? { lookAzDeg: view.look.az, lookAltDeg: view.look.alt } : DEFAULT_LOOK;
@@ -166,6 +186,11 @@ export function linkFields(o: Observer): ViewV2 {
     const b = t.anchor.body;
     const body = !(FOCI as readonly string[]).includes(b) && isBodyId(b) ? { body: b } : {};
     return { v: 2, ctl: "stand", ...body, site: { lat: t.anchor.latDeg, lon: t.anchor.lonDeg }, look: { az: c.lookAzDeg, alt: c.lookAltDeg }, ...extra };
+  }
+  if (c.kind === "fly" && t.anchor.kind === "point") {
+    const { frame, x, y, z } = t.anchor.position;
+    const q = t.orientation;
+    return { v: 2, ctl: "fly", pos: { frame, x, y, z }, q: [q.x, q.y, q.z, q.w], ...extra };
   }
   if (c.kind === "orbit" && t.anchor.kind === "point") {
     const { frame, x, y, z } = t.anchor.position;
@@ -332,6 +357,15 @@ function withOrbit(o: Observer, orbit: Orbit): Observer {
 
 const anchorMin = (a: Anchor) => (a.kind === "body" && a.id in DEFAULT_DISTANCE ? minDistance(a.id as BodyId) : undefined);
 
+/** Turn camera axes by yaw (about its up), pitch (about its right) and roll (about its forward), radians. */
+export function turnCamera(q: Quaternion, yawRad: number, pitchRad: number, rollRad: number): Quaternion {
+  let r = q;
+  if (yawRad !== 0) r = quatMultiply(r, quatFromAxisAngle(vec3(0, 1, 0), yawRad));
+  if (pitchRad !== 0) r = quatMultiply(r, quatFromAxisAngle(vec3(1, 0, 0), pitchRad));
+  if (rollRad !== 0) r = quatMultiply(r, quatFromAxisAngle(vec3(0, 0, -1), rollRad));
+  return quatNormalize(r);
+}
+
 /** One input applied by the observer's controller (ARCHITECTURE 4.4). The same arithmetic as controls.ts. */
 export function stepObserver(o: Observer, input: Input, w: ObserverWorld): Observer {
   void w;
@@ -348,6 +382,14 @@ export function stepObserver(o: Observer, input: Input, w: ObserverWorld): Obser
       const lookAzDeg = (((c.lookAzDeg - input.dx * k) % 360) + 360) % 360;
       const lookAltDeg = Math.max(-MAX_ALT_DEG, Math.min(MAX_ALT_DEG, c.lookAltDeg + input.dy * k));
       return { ...o, controller: { kind: "stand", lookAzDeg, lookAltDeg }, orientation: orientationOf(enuLook(lookAzDeg, lookAltDeg), NORTH) };
+    }
+    return { ...o, fovDeg: Math.max(MIN_FOV_DEG, Math.min(MAX_FOV_DEG, o.fovDeg * 1.15 ** input.steps)) };
+  }
+  if (c.kind === "fly") {
+    // A drag turns the view, finer through a narrow field; a zoom changes the field of view, as in Stand.
+    if (input.kind === "drag") {
+      const k = (0.1 * DEG * o.fovDeg) / FOV_DEG;
+      return { ...o, orientation: turnCamera(o.orientation, -input.dx * k, -input.dy * k, 0) };
     }
     return { ...o, fovDeg: Math.max(MIN_FOV_DEG, Math.min(MAX_FOV_DEG, o.fovDeg * 1.15 ** input.steps)) };
   }

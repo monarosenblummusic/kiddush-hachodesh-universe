@@ -74,7 +74,8 @@ export type WorldView = {
   hud?: HudView;
 };
 
-export type HudView = Hud & { tag: HonestyTag };
+/** `speedC`: in Fly, the speed in units of the speed of light (JOURNEYS 3.1); null otherwise. */
+export type HudView = Hud & { tag: HonestyTag; speedC?: number | null };
 
 export const useWorldView = create<WorldView & { publish: (v: WorldView) => void }>((set) => ({
   jd: 0,

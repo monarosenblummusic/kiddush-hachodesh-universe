@@ -145,6 +145,8 @@ export type Shown = {
   skyGradient?: boolean;
   /** Stars of the home file were drawn. */
   starsShown?: boolean;
+  /** In Fly: the speed of the last step, in units of the speed of light (ARCHITECTURE 6.6). */
+  speedC?: number;
   /** The lesson's overlays on screen (ARCHITECTURE 6.3). */
   overlays?: readonly string[];
 };

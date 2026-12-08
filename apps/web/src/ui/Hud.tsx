@@ -22,6 +22,14 @@ function angle(v: number, pos: string, neg: string, t: TFunction): string {
   return t(v >= 0 ? pos : neg, { v: iso(Math.abs(v).toFixed(2)) });
 }
 
+/** A speed in units of c: two significant figures below 1, whole numbers with separators above 10. */
+export function formatSpeedC(c: number, lang: string): string {
+  const loc = lang === "he" ? "he-IL" : "en-US";
+  if (c === 0) return "0";
+  if (c < 10) return new Intl.NumberFormat(loc, { maximumSignificantDigits: 2 }).format(c);
+  return new Intl.NumberFormat(loc, { maximumFractionDigits: 0 }).format(c);
+}
+
 export function whereText(w: Where, lang: string, t: TFunction): string {
   const world = w.world ? t(`body.${w.world}`) : "";
   const distance = w.distanceM !== undefined ? iso(hudDistance(w.distanceM, lang, t)) : "";
@@ -46,6 +54,11 @@ export function Hud() {
       <p className="hud-where" data-testid="hud-where">
         {whereText(hud.where, lang, t)}
       </p>
+      {hud.speedC !== undefined && hud.speedC !== null && (
+        <p className="hud-speed" data-testid="hud-speed">
+          {t("hud.speed", { v: iso(formatSpeedC(hud.speedC, lang)) })}
+        </p>
+      )}
       {hud.home && (
         <p className="hud-home" data-testid="hud-home">
           {hud.home.atHome

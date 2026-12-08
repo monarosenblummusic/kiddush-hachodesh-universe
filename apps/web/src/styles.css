@@ -211,3 +211,16 @@ select option { background: #111; }
 .globe-here { fill: #ff6b5a; stroke: #000; stroke-width: 1; }
 .globe-inset button { font-size: 0.78rem; }
 .globe-inset button.on { border-color: #e8c66a; color: #e8c66a; }
+
+/* The touch stick of Fly (ARCHITECTURE 4.4). */
+.fly-stick {
+  position: absolute; inset-block-start: 3.6rem; inset-inline-end: 0.9rem; z-index: 4;
+  display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
+}
+.fly-pad {
+  position: relative; border-radius: 50%; border: 1px solid var(--line); background: var(--panel);
+  display: grid; place-items: center; cursor: grab;
+}
+.fly-knob { width: 26px; height: 26px; border-radius: 50%; background: #e8c66a; opacity: 0.85; pointer-events: none; }
+.fly-keys { margin: 0; font-size: 0.72rem; max-inline-size: 11rem; text-align: center; text-shadow: 0 0 3px #000; }
+.hud-speed { color: #9fd3ff; }

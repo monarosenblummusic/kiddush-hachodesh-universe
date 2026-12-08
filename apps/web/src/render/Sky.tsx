@@ -14,6 +14,8 @@ import { advance, writeClock } from "../world/clock.ts";
 import { cameraDistanceTo, frameManager, observerWorld, positionsAt, tree, world } from "../world/world.ts";
 import { observerAnchorId, observerPose, settle, viewDistance } from "../world/observer.ts";
 import { observerFrames } from "../world/frames.ts";
+import { speedInC, stepFly } from "../world/fly.ts";
+import { flyActive, flyInputFor } from "../world/flyInput.ts";
 import { orbitSpan } from "../world/solar.ts";
 import { Publisher, worldViewAt } from "../state/publisher.ts";
 import { useSettings, useTap, useWorldView } from "../state/stores.ts";
@@ -78,6 +80,14 @@ export function Sky() {
 
     // The eye: the Observer (ARCHITECTURE 4.4).
     world.observer = settle(world.observer, now);
+    // Fly (ARCHITECTURE 4.4): the keys and stick move the eye; a long pause between frames counts as a tenth of a second.
+    let speedMS = 0;
+    if (world.observer.controller.kind === "fly") {
+      const step = Math.min(dt, 0.1);
+      const r = stepFly(world.observer, flyInputFor(step), step, observerWorld, jd);
+      world.observer = r.observer;
+      speedMS = r.speedMS;
+    }
     const o = world.observer;
     const pose = observerPose(o, observerWorld, jd, now);
     const camera: Position = pose.position;
@@ -143,6 +153,7 @@ export function Sky() {
       skyGradient: standingOnEarth,
       starsShown: layers.stars.shown > 0,
       overlays: overlaysOn,
+      ...(o.controller.kind === "fly" ? { speedC: speedInC(speedMS) } : {}),
     };
 
     const solarItems = layers.solar.update({
@@ -232,7 +243,7 @@ export function Sky() {
       }
       placeLabels([...bodies, ...compass], layers.solar.camera, width, height);
     }
-    const flying = world.observer.controller.kind === "flight";
+    const flying = world.observer.controller.kind === "flight" || (world.observer.controller.kind === "fly" && flyActive());
     const moving = world.clock.playing || flying || now - state.pokedMs < MOTION_MS;
     publisher.frame(now, worldViewAt(now, weight < 1 ? planetFactor : 1), moving);
     if (world.clock.playing || flying || layers.solar.busy || publisher.pending) invalidate();

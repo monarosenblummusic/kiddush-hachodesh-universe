@@ -86,11 +86,13 @@
     "Vesta": "Vesta",
     "Halley": "Halley's Comet",
     "Voyager1": "Voyager 1",
-    "ground": "The ground"
+    "ground": "The ground",
+    "fly": "Your flight"
   },
   "focus": {
     "label": "Fly to",
-    "standJerusalem": "Stand in Jerusalem"
+    "standJerusalem": "Stand in Jerusalem",
+    "fly": "Fly freely"
   },
   "tag": {
     "real": "Real data",
@@ -347,9 +349,11 @@
       "horizonsTable": "{{names}}: its path from JPL Horizons",
       "plainGround": "{{names}}: the ground is drawn as a plain sphere of the world's mean radius",
       "cloudTops": "{{names}}: no one can stand on a giant; the eye floats at the cloud tops",
-      "tidalTurn": "{{names}}: this moon is turned to keep one face to its planet, as most large moons do; no measured model is used"
+      "tidalTurn": "{{names}}: this moon is turned to keep one face to its planet, as most large moons do; no measured model is used",
+      "fasterThanLight": "{{names}}: faster than light, so this is a camera move, not a journey anything could make"
     },
-    "millionMi": "{{n}} million mi"
+    "millionMi": "{{n}} million mi",
+    "speed": "Speed: {{v}} c"
   },
   "units": {
     "km": "km",
@@ -489,5 +493,9 @@
     "globe": "Where you stand on {{world}}. Tap to stand somewhere else.",
     "sunrise": "Follow the sunrise line",
     "sunriseStop": "Stand still"
+  },
+  "fly": {
+    "stick": "Fly stick: push up to go ahead, down to go back, sideways to turn",
+    "keys": "Keys: W and S ahead and back, A and D turn, R and F nose up and down, Q and E roll"
   }
 }

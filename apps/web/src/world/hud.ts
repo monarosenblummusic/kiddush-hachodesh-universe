@@ -165,6 +165,8 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
       out.push({ id: "ground", tag: "illustration", why: "plainGround" });
     }
   }
+  // Fly above the speed of light: a camera move, not a trip (ARCHITECTURE 1.2 row 14).
+  if ((s.speedC ?? 0) > 1) out.push({ id: "fly", tag: "illustration", why: "fasterThanLight" });
   // The sky of the ground view is version 1's gradient (ARCHITECTURE 5.6); a star's place today is Real data (6.6).
   if (s.skyGradient) out.push({ id: "sky", tag: "illustration", why: "gradient" });
   if (s.starsShown) out.push({ id: "stars", tag: "real", why: "catalogue" });

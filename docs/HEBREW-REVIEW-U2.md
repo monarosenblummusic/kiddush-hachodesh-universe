@@ -65,3 +65,14 @@ Every new user-facing string of U2, with its English. None is approved yet. No e
 | `menu.kind.dwarf` | כוכב לכת ננסי | dwarf planet |
 | `menu.kind.small` | גוף קטן | small body |
 | `menu.kind.spacecraft` | חללית | spacecraft |
+
+## Step 4: Fly
+
+| Key | Hebrew | English |
+|---|---|---|
+| `focus.fly` | טוס חופשי | Fly freely |
+| `hud.speed` | מהירות: {{v}} c | Speed: {{v}} c |
+| `hud.why.fasterThanLight` | {{names}}: מהר מן האור, ולכן זו תנועת מצלמה ולא מסע שמשהו יכול לעשות | {{names}}: faster than light, so this is a camera move, not a journey anything could make |
+| `body.fly` | הטיסה שלכם | Your flight |
+| `fly.stick` | מוט טיסה: דחפו למעלה כדי להתקדם, למטה כדי לסגת, הצידה כדי לפנות | Fly stick: push up to go ahead, down to go back, sideways to turn |
+| `fly.keys` | מקשים: W ו-S קדימה ואחורה, A ו-D פנייה, R ו-F אף למעלה ולמטה, Q ו-E גלגול | Keys: W and S ahead and back, A and D turn, R and F nose up and down, Q and E roll |

@@ -74,5 +74,6 @@ function hudView(nowMs: number): HudView {
     // The thread is hidden in the Calculator (JOURNEYS 2.7).
     home: useUi.getState().mode === "calculator" ? null : threadHome(s.eye, jd),
     tag: honestyTag(honestyItems(s, dataQuality(jd))),
+    speedC: world.observer.controller.kind === "fly" ? (s.speedC ?? 0) : null,
   };
 }
