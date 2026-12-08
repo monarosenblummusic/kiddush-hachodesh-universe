@@ -205,3 +205,21 @@ test("PHASE3-AUDIT R2: the Prologue's first step, which asks the question, names
   await waiting(page);
   await expect(page.locator('[data-label="Moon"]')).toBeHidden();
 });
+
+test("PHASE3-AUDIT O4: on a desktop the panel does not cover the Moon in Lesson 3's first step", async ({ page, isMobile }) => {
+  test.skip(isMobile, "on a phone the panel takes the lower part of the screen");
+  await page.goto("/learn/03-seeing?lang=en#guess");
+  await waiting(page);
+  const moon = page.locator('[data-label="Moon"]');
+  await expect(moon).toBeVisible();
+  const m = (await moon.boundingBox())!;
+  const panel = (await page.getByTestId("learn").boundingBox())!;
+  expect(m.x + m.width).toBeLessThan(panel.x);
+});
+
+test("the Rambam's verdict under the stations is scrolled into view when it appears", async ({ page }) => {
+  await page.goto("/learn/03-seeing?lang=en#stations");
+  await waiting(page);
+  for (let i = 0; i < 9; i++) await page.getByTestId("lesson-press").click();
+  await expect(page.getByTestId("stations-verdict")).toBeInViewport({ ratio: 1 });
+});
