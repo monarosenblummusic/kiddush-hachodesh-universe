@@ -4,7 +4,7 @@
  */
 import { length, sub, type Position, type Vec3 } from "@khu/frames";
 import { BODY_RADIUS_KM, KM_PER_AU, PLANETS, type Body } from "@khu/ephemeris";
-import type { DepthItem } from "./camera.ts";
+import { alongSight, type DepthItem } from "./camera.ts";
 import { positionsAt, tree } from "./world.ts";
 
 export const SOLAR_BODIES: readonly Body[] = ["Sun", ...PLANETS, "Moon"];
@@ -35,8 +35,9 @@ export function solarPlacements(camera: Position, jd: number, f: SolarFactors): 
   });
 }
 
-/** The depth items of the bodies that are drawn, and which body each one is. */
-export function solarDepthItems(placed: readonly SolarPlacement[]): { items: DepthItem[]; ids: Body[] } {
+/** The depth items of the bodies that are drawn, and which body each one is; with `forward`, depth along it. */
+export function solarDepthItems(placed: readonly SolarPlacement[], forward?: Vec3): { items: DepthItem[]; ids: Body[] } {
   const shown = placed.filter((p) => p.alpha > MIN_ALPHA);
-  return { items: shown.map((p) => ({ distance: p.distance, radius: p.radius })), ids: shown.map((p) => p.id) };
+  const items = shown.map((p) => ({ distance: p.distance, radius: p.radius, rel: p.rel }));
+  return { items: (forward ? alongSight(items, forward) : items).map(({ distance, radius }) => ({ distance, radius })), ids: shown.map((p) => p.id) };
 }

@@ -6,8 +6,8 @@
 import { useEffect, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera } from "three";
-import type { Position, Vec3 } from "@khu/frames";
-import { MAX_PASSES, depthBands, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
+import { normalize, type Position, type Vec3 } from "@khu/frames";
+import { MAX_PASSES, alongSight, depthBands, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
 import { advance, writeClock } from "../world/clock.ts";
 import { cameraDistanceTo, cameraPosition, frameManager, observerWorld, world } from "../world/world.ts";
 import { observerPose, settle, viewDistance } from "../world/observer.ts";
@@ -104,8 +104,10 @@ export function Sky() {
 
     // Depth bands (ARCHITECTURE 4.3): each layer splits when its contents span more than 100,000 : 1.
     // Layers far to near, each layer's bands far to near, the depth buffer cleared between passes.
-    const earthBands = layers.earth.scene.visible ? depthBands(earthItems) : [];
-    const solarBands = depthBands(solarItems, Math.max(1, MAX_PASSES - earthBands.length));
+    // Depth is measured along the line of sight: the near and far planes are planes.
+    const forward = normalize(look);
+    const earthBands = layers.earth.scene.visible ? depthBands(alongSight(earthItems, forward)) : [];
+    const solarBands = depthBands(alongSight(solarItems, forward), Math.max(1, MAX_PASSES - earthBands.length));
     gl.autoClear = false;
     gl.setClearColor(0x000000, 1);
     gl.clear(true, true, true);

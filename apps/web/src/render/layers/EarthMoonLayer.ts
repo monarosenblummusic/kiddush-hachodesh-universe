@@ -194,9 +194,9 @@ export class EarthMoonLayer {
 
     if (onEarth) this.markerCol[3] = 0;
     return [
-      ...(onEarth ? [] : [{ distance: length(earthRel), radius: BODY_RADIUS_KM.Earth, object: this.earth }]),
-      { distance: length(moonRel), radius: BODY_RADIUS_KM.Moon, object: this.moon },
-      { distance: length(earthRel), radius: 4.1e5 }, // keep the whole orbit line in range
+      ...(onEarth ? [] : [{ distance: length(earthRel), radius: BODY_RADIUS_KM.Earth, object: this.earth, rel: earthRel }]),
+      { distance: length(moonRel), radius: BODY_RADIUS_KM.Moon, object: this.moon, rel: moonRel },
+      { distance: length(earthRel), radius: 4.1e5, rel: earthRel }, // keep the whole orbit line in range
     ];
   }
 }

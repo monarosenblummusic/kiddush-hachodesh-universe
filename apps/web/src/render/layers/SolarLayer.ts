@@ -155,7 +155,7 @@ export class SolarLayer {
       const mat = mesh.material as MeshStandardMaterial | MeshBasicMaterial;
       mat.transparent = alpha < 1;
       mat.opacity = alpha;
-      if (mesh.visible) items.push({ distance: dist, radius, object: mesh });
+      if (mesh.visible) items.push({ distance: dist, radius, object: mesh, rel });
 
       const px = (radius / Math.max(dist, 1e-30)) * ctx.pixelsPerRadian;
       const c = new Color(BODY_COLOR[b]);
