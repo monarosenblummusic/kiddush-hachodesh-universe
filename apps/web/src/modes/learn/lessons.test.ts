@@ -35,3 +35,20 @@ describe("the lessons of Phase 3", () => {
     });
   }
 });
+
+describe("PHASE3-AUDIT S7: citations and dates", () => {
+  it("chapter 17 of the Rambam is cited by chapter only, as SPEC-RAMBAM section 0 does", () => {
+    for (const f of LESSONS) for (const s of f.lesson.steps) for (const r of s.sources ?? []) if (r.work === "rambam") expect(r.ref, `${f.lesson.id}#${s.id}`).not.toMatch(/^17:/);
+  });
+
+  it("a civil year before 1582 in the narration is labelled Julian, in both languages (ARCHITECTURE 3)", () => {
+    for (const f of LESSONS) {
+      for (const [lang, text, word] of [["en", f.en, /Julian/], ["he", f.he, /יוליאני/]] as const) {
+        for (const [k, v] of Object.entries(text as Record<string, string>)) {
+          const early = [...v.matchAll(/\b(1[0-5]\d\d)\b/g)].some((m) => Number(m[1]) < 1582 && Number(m[1]) > 999);
+          if (early) expect(v, `${f.lesson.id} ${lang} ${k}`).toMatch(word);
+        }
+      }
+    }
+  });
+});
