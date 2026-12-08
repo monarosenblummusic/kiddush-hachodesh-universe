@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "typecheck": "pnpm -r --parallel typecheck",
     "lint": "eslint .",
-    "e2e": "pnpm --filter @khu/web e2e"
+    "e2e": "pnpm --filter @khu/web e2e",
+    "guard": "node tools/guard.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
