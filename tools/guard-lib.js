@@ -6,7 +6,10 @@
  * Rule 1. Every test title on main must still exist (a file may move), and no `expect` statement inside an
  *         existing test may change or disappear. Expect statements outside any test (helpers such as
  *         `close()`) are held to the same rule, per file. A test may not become skipped, and may not gain
- *         a new `test.skip(...)` / `it.skip(...)` call inside it.
+ *         a new `test.skip(...)` / `it.skip(...)` call inside it, nor be wrapped in a skipped suite
+ *         (`describe.skip`, `test.describe.skip`). `.only` is refused anywhere on the branch. Tables
+ *         (`it.each(rows)("title")`) are tracked by their title. Playwright's `test.describe` titles are
+ *         part of the chain, as Vitest's `describe` titles are.
  * Rule 2. Nothing under the frozen paths may change.
  */
 import ts from "typescript";
@@ -18,19 +21,39 @@ export const isTestFile = (/** @type {string} */ p) => /\.(test|spec)\.[cm]?[jt]
 
 const TEST_FNS = new Set(["it", "test"]);
 const SUITE_FNS = new Set(["describe"]);
-const LOOSE = new Set(["skip", "todo", "fails"]);
+/** Modifiers that stop a test from running (Vitest's and Playwright's). */
+const LOOSE = new Set(["skip", "todo", "fails", "fixme", "fail"]);
+/** Modifiers that leave a test or suite as it is. */
+const PLAIN = new Set(["concurrent", "sequential", "serial", "parallel", "each"]);
 
 /** @param {string} s */
 const squash = (s) => s.replace(/\s+/g, " ").trim();
 
 /**
- * `it("x")` → { base: "it", modifier: null }; `test.skip("x")` → { base: "test", modifier: "skip" }.
+ * `it("x")` → { kind: "test", mods: [] }; `test.describe.skip("x")` → { kind: "suite", mods: ["skip"] };
+ * `it.each(rows)("x")` → { kind: "test", mods: ["each"] }. Anything else is null.
  * @param {ts.Expression} e
- * @returns {{ base: string, modifier: string | null } | null}
+ * @returns {{ kind: "test" | "suite", base: string, mods: string[] } | null}
  */
-function callee(e) {
-  if (ts.isIdentifier(e)) return { base: e.text, modifier: null };
-  if (ts.isPropertyAccessExpression(e) && ts.isIdentifier(e.expression)) return { base: e.expression.text, modifier: e.name.text };
+function classify(e) {
+  // A table: the callee is itself a call, `it.each(rows)`.
+  if (ts.isCallExpression(e)) {
+    const inner = classify(e.expression);
+    return inner && inner.mods.includes("each") ? inner : null;
+  }
+  /** @type {string[]} */
+  const mods = [];
+  let cur = e;
+  while (ts.isPropertyAccessExpression(cur)) {
+    mods.unshift(cur.name.text);
+    cur = cur.expression;
+  }
+  if (!ts.isIdentifier(cur)) return null;
+  const base = cur.text;
+  const known = (/** @type {string[]} */ m) => m.every((x) => LOOSE.has(x) || PLAIN.has(x) || x === "only");
+  if (SUITE_FNS.has(base) && known(mods)) return { kind: "suite", base, mods };
+  if (base === "test" && mods[0] === "describe" && known(mods.slice(1))) return { kind: "suite", base, mods: mods.slice(1) };
+  if (TEST_FNS.has(base) && known(mods)) return { kind: "test", base, mods };
   return null;
 }
 
@@ -59,7 +82,7 @@ function rootsInExpect(e) {
  * @typedef {{ title: string, modifier: string | null, expects: string[], innerSkips: number }} TestEntry
  * @param {string} path
  * @param {string} source
- * @returns {{ tests: TestEntry[], fileExpects: string[] }}
+ * @returns {{ tests: TestEntry[], fileExpects: string[], onlys: string[] }}
  */
 export function extractTests(path, source) {
   const sf = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, path.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
@@ -67,24 +90,31 @@ export function extractTests(path, source) {
   const tests = [];
   /** @type {string[]} */
   const fileExpects = [];
+  /** @type {string[]} */
+  const onlys = [];
+  const looseOf = (/** @type {string[]} */ mods) => mods.find((m) => LOOSE.has(m)) ?? null;
 
-  /** @param {ts.Node} node @param {string[]} chain @param {TestEntry | null} current */
-  function visit(node, chain, current) {
+  /** @param {ts.Node} node @param {string[]} chain @param {TestEntry | null} current @param {string | null} inherited */
+  function visit(node, chain, current, inherited) {
     if (ts.isCallExpression(node)) {
-      const c = callee(node.expression);
+      const c = classify(node.expression);
       const title = titleOf(node.arguments[0], sf);
-      if (c && title !== null && SUITE_FNS.has(c.base)) {
-        for (const a of node.arguments.slice(1)) visit(a, [...chain, title], current);
-        return;
-      }
-      if (c && title !== null && TEST_FNS.has(c.base) && (c.modifier === null || LOOSE.has(c.modifier) || c.modifier === "only")) {
+      if (c && title !== null) {
+        const name = [...chain, title].join(" › ");
+        if (c.mods.includes("only")) onlys.push(name);
+        const loose = looseOf(c.mods) ?? inherited;
+        if (c.kind === "suite") {
+          for (const a of node.arguments.slice(1)) visit(a, [...chain, title], current, loose);
+          return;
+        }
         /** @type {TestEntry} */
-        const entry = { title: [...chain, title].join(" › "), modifier: c.modifier, expects: [], innerSkips: 0 };
+        const entry = { title: name, modifier: loose, expects: [], innerSkips: 0 };
         tests.push(entry);
-        for (const a of node.arguments.slice(1)) visit(a, chain, entry);
+        for (const a of node.arguments.slice(1)) visit(a, chain, entry, loose);
         return;
       }
-      if (c && current && TEST_FNS.has(c.base) && c.modifier !== null && LOOSE.has(c.modifier)) current.innerSkips++;
+      // `test.skip()` or `test.skip(condition, "why")` inside a test: no title of its own.
+      if (c && c.kind === "test" && current && looseOf(c.mods)) current.innerSkips++;
     }
     if (ts.isExpressionStatement(node) && rootsInExpect(node.expression)) {
       (current ? current.expects : fileExpects).push(squash(node.getText(sf)));
@@ -93,10 +123,10 @@ export function extractTests(path, source) {
     if (ts.isArrowFunction(node) && !ts.isBlock(node.body) && rootsInExpect(node.body)) {
       (current ? current.expects : fileExpects).push(squash(node.body.getText(sf)));
     }
-    ts.forEachChild(node, (n) => visit(n, chain, current));
+    ts.forEachChild(node, (n) => visit(n, chain, current, inherited));
   }
-  visit(sf, [], null);
-  return { tests, fileExpects };
+  visit(sf, [], null, null);
+  return { tests, fileExpects, onlys };
 }
 
 /** Multiset difference: what `need` has that `have` lacks. @param {string[]} need @param {string[]} have */
@@ -126,6 +156,8 @@ export function compareSuites(mainFiles, branchFiles) {
 
   /** @type {Map<string, TestEntry[]>} */
   const byTitle = new Map();
+  // .only silently skips every other test in its file (Playwright does not refuse it by itself).
+  for (const f of branch) for (const t of f.onlys) violations.push(`${f.path}: .only is not allowed ("${t}")`);
   for (const f of branch) for (const t of f.tests) byTitle.set(t.title, [...(byTitle.get(t.title) ?? []), t]);
 
   for (const f of main) {
