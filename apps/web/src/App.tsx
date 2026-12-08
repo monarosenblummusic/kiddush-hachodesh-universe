@@ -10,6 +10,8 @@ import { Hud } from "./ui/Hud.tsx";
 import { TopBar } from "./ui/TopBar.tsx";
 import { useCalculator, useUi, useWorldView } from "./state/stores.ts";
 import { CalculatorPanel } from "./modes/calculator/CalculatorPanel.tsx";
+import { LearnPanel } from "./modes/learn/LearnPanel.tsx";
+import { closeLesson, followHash } from "./modes/learn/runtime.ts";
 import { serializeView, type ViewV2 } from "./url.ts";
 
 /** Mirror the view to the address bar, at most twice a second. */
@@ -33,6 +35,8 @@ function useUrlMirror() {
       timer = null;
       const v = useWorldView.getState();
       const ui = useUi.getState();
+      // Learn mode keeps its own address, /learn/<lesson>#<step> (ARCHITECTURE 6.1); the player writes it.
+      if (ui.mode === "learn") return;
       const hdate = ui.mode === "calculator" ? useCalculator.getState().hdate : null;
       const search = serializeView({
         mode: ui.mode,
@@ -45,7 +49,8 @@ function useUrlMirror() {
         // With the Observer: v=2 and its fields, after the version 1 fields (ARCHITECTURE 6.5 rule 4).
         ...(v.link ? roundLink(v.link) : {}),
       });
-      if (search !== window.location.search) history.replaceState(null, "", search + window.location.hash);
+      if (window.location.pathname !== "/") history.replaceState(null, "", `/${search}`);
+      else if (search !== window.location.search) history.replaceState(null, "", search + window.location.hash);
     };
     const schedule = () => {
       if (!timer) timer = setTimeout(write, 500);
@@ -62,10 +67,26 @@ function useUrlMirror() {
   }, []);
 }
 
+/** In Learn mode, follow an edited #step; leaving Learn mode leaves the lesson. */
+function useLearnAddress() {
+  useEffect(() => {
+    window.addEventListener("hashchange", followHash);
+    const off = useUi.subscribe((s, prev) => {
+      if (prev.mode === "learn" && s.mode !== "learn") closeLesson();
+      if (s.mode === "learn" && prev.mode !== "learn" && !window.location.pathname.startsWith("/learn")) history.replaceState(null, "", "/learn");
+    });
+    return () => {
+      window.removeEventListener("hashchange", followHash);
+      off();
+    };
+  }, []);
+}
+
 export function App() {
   const { t } = useTranslation();
   const mode = useUi((s) => s.mode);
   useUrlMirror();
+  useLearnAddress();
   return (
     <div className={`app mode-${mode}`}>
       <Canvas
@@ -84,6 +105,7 @@ export function App() {
       <Hud />
       <TopBar />
       {mode === "calculator" && <CalculatorPanel />}
+      {mode === "learn" && <LearnPanel />}
       <div className="bottom">
         <FocusBar />
         <ClockPanel />

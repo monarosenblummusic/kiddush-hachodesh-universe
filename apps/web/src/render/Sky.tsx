@@ -6,7 +6,8 @@
 import { useEffect, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera, type Scene } from "three";
-import { normalize, quatConjugate, quatRotate, type Position, type Quaternion, type Vec3 } from "@khu/frames";
+import { normalize, quatConjugate, quatRotate, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
+import { toThree } from "./toThree.ts";
 import { MAX_PASSES, alongSight, coverSpan, depthBands, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
 import { advance, writeClock } from "../world/clock.ts";
 import { cameraDistanceTo, frameManager, observerWorld, positionsAt, tree, world } from "../world/world.ts";
@@ -21,6 +22,9 @@ import { EarthMoonLayer } from "./layers/EarthMoonLayer.ts";
 import { SolarLayer } from "./layers/SolarLayer.ts";
 import { StarsLayer } from "./layers/StarsLayer.ts";
 import { GroundLayer } from "./layers/GroundLayer.ts";
+import { OverlayLayer } from "./layers/OverlayLayer.ts";
+import { useLesson, useUi } from "../state/stores.ts";
+import { tapped } from "../modes/learn/runtime.ts";
 import { liftEcliptic, moonGroundFactor, starLimitMag } from "../world/sky.ts";
 import { placeLabels } from "./labels.ts";
 import { setAim } from "./aim.ts";
@@ -31,7 +35,7 @@ const MOTION_MS = 150;
 export function Sky() {
   const { gl, invalidate } = useThree();
   const layers = useMemo(
-    () => ({ solar: new SolarLayer(), earth: new EarthMoonLayer(), stars: new StarsLayer(() => world.invalidate()), ground: new GroundLayer() }),
+    () => ({ solar: new SolarLayer(), earth: new EarthMoonLayer(), stars: new StarsLayer(() => world.invalidate()), ground: new GroundLayer(), overlays: new OverlayLayer() }),
     [],
   );
   const aim = useMemo(() => new PerspectiveCamera(), []);
@@ -50,7 +54,10 @@ export function Sky() {
       const tap = useTap.getState();
       if (tap.tap) return tap.close();
       if (!shown.current) return;
-      tap.open({ ...tapTarget(shown.current, x, y, finger ? FINGER_PX : MOUSE_PX), x, y });
+      const target = tapTarget(shown.current, x, y, finger ? FINGER_PX : MOUSE_PX);
+      // In a lesson, tapping what the step asks for is the step's goal (ARCHITECTURE 7.6), not a menu.
+      if (target.target.kind === "body" && useUi.getState().mode === "learn" && tapped(target.target.id)) return;
+      tap.open({ ...target, x, y });
     };
     const detach = attachControls(gl.domElement, onTap);
     gl.domElement.tabIndex = 0;
@@ -107,6 +114,11 @@ export function Sky() {
     const observerPc = tree.toFrame(camera, "LOCAL", jd);
     layers.stars.update({ observerPc, limitMag: starLimitMag(sunAltDeg), enuToEcliptic, jd });
 
+    // The lesson's overlays (ARCHITECTURE 6.3): only in Learn mode.
+    const lesson = useLesson.getState();
+    const overlaysOn = useUi.getState().mode === "learn" && lesson.id ? lesson.overlays : [];
+    layers.overlays.update({ jd, camera, active: overlaysOn, refJd: lesson.refJd, forward: normalize(look), ...(lift ? { lift } : {}) });
+
     // What this frame shows, so that a tap can be turned into a ray without any work per frame (ARCHITECTURE 4.9).
     const factors = { earthMoonWeight: weight, planetFactor, sunFactor: sunEnlargement(planetFactor) };
     shown.current = {
@@ -123,6 +135,7 @@ export function Sky() {
       moonGround: moonFactor,
       skyGradient: standingOnEarth,
       starsShown: layers.stars.shown > 0,
+      overlays: overlaysOn,
     };
 
     const solarItems = layers.solar.update({
@@ -195,12 +208,20 @@ export function Sky() {
       gl.clearDepth();
       background(layers.ground.groundScene, layers.ground.groundCamera);
     }
+    // The overlays last, over everything: they are annotations, not things in the world.
+    if (layers.overlays.shown > 0) background(layers.overlays.scene, layers.overlays.camera);
 
     if (now - state.lastLabelMs > 33) {
       state.lastLabelMs = now;
       // Earth–Moon labels first so they win over the Solar layer's duplicates.
       const compass = standingOnEarth ? layers.ground.labels : [];
-      placeLabels([...layers.earth.labels, ...layers.solar.labels, ...compass], layers.solar.camera, width, height);
+      let bodies = [...layers.earth.labels, ...layers.solar.labels];
+      if (enuToEcliptic) {
+        // From the ground, what is below the horizon is hidden by it, and so is its name.
+        const zenith = toThree(quatRotate(enuToEcliptic, vec3(0, 0, 1)));
+        bodies = bodies.filter((l) => l.position.dot(zenith) >= -0.02 * l.position.length());
+      }
+      placeLabels([...bodies, ...compass], layers.solar.camera, width, height);
     }
     const flying = world.observer.controller.kind === "flight";
     const moving = world.clock.playing || flying || now - state.pokedMs < MOTION_MS;

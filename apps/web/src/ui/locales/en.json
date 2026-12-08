@@ -52,7 +52,9 @@
     "Neptune": "Neptune",
     "Jerusalem": "Jerusalem",
     "sky": "The sky",
-    "stars": "Stars"
+    "stars": "Stars",
+    "molad-marker": "The molad's Moon",
+    "orbit-oval": "The Moon's oval"
   },
   "focus": {
     "label": "Fly to",
@@ -77,7 +79,8 @@
   "mode": {
     "label": "Mode",
     "explore": "Explore",
-    "calculator": "Calculator"
+    "calculator": "Calculator",
+    "learn": "Learn"
   },
   "calc": {
     "day": "Day",
@@ -295,7 +298,9 @@
       "ephemeris": "{{names}}, placed by the ephemeris",
       "moonGround": "{{names}}, drawn 3 times larger than it looks",
       "gradient": "{{names}}: the sky is painted by the Sun's height, not computed from the air",
-      "catalogue": "{{names}}: placed and brightened by the star catalogue"
+      "catalogue": "{{names}}: placed and brightened by the star catalogue",
+      "moladMarker": "{{names}}: moves at the molad's even pace, not as the real Moon does",
+      "orbitOval": "{{names}}: its shape is exaggerated so it can be seen"
     },
     "millionMi": "{{n}} million mi"
   },
@@ -312,5 +317,108 @@
     "E": "E",
     "S": "S",
     "W": "W"
+  },
+  "learn": {
+    "title": "Lessons",
+    "prologue": "Prologue",
+    "number": "Lesson {{n}}",
+    "minutes": "{{n}} min",
+    "step": "Step {{i}} of {{n}}",
+    "exit": "All lessons",
+    "all": "All lessons",
+    "done": "You have finished this lesson.",
+    "following": "Next: {{title}}",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish",
+    "nav": "Lesson navigation",
+    "guess": "Guess first",
+    "presses": "{{i}} of {{n}}",
+    "source": "{{work}} {{ref}}",
+    "work": {
+      "rambam": "Rambam, Hilchot Kiddush HaChodesh"
+    }
+  },
+  "overlay": {
+    "clock": {
+      "title": "The chalakim clock",
+      "sign": "This month's molad: {{day}}, {{h}} hours, {{p}} chalakim",
+      "hands": "Gold hand: the hour of 24. Thin hand: the chalakim of 1,080.",
+      "month": "One month: 29 days, 12 hours and 793 chalakim"
+    },
+    "daily": {
+      "title": "Mean motion in one day",
+      "moon": "The Moon",
+      "sun": "The Sun",
+      "gain": "The Moon gains",
+      "lap": "Days for a full lap"
+    },
+    "oval": {
+      "title": "The Moon's path, exaggerated",
+      "fast": "fast",
+      "slow": "slow",
+      "note": "Illustration: the real oval is nearly round. The colour shows the speed."
+    },
+    "gaps": {
+      "title": "True new Moon minus molad, 5780–5789",
+      "axis": "Each bar is one month. Down: before the molad. Up: after it.",
+      "extremes": "Up to {{before}} hours before, and up to {{after}} hours after"
+    },
+    "two": {
+      "meanTitle": "Chapters 6–10: the mean",
+      "mean": "The fixed calendar: the molad, the dechiyot, the leap years. An even pace, the same every month.",
+      "trueTitle": "Chapters 11–17: the true",
+      "true": "Seeing the Moon: the true Sun, the true Moon, the latitude, the arc of vision."
+    },
+    "evenings": {
+      "title": "Two evenings",
+      "age": "Moon's age at sunset",
+      "hours": "{{n}} hours",
+      "fromSun": "From the Sun in longitude",
+      "alt": "Height at sunset",
+      "lag": "Sets after the Sun",
+      "minutes": "{{n}} minutes",
+      "seen": "Seen?",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "season": {
+      "title": "A Moon 12° from the Sun",
+      "text": "Tonight, a point on the ecliptic 12° east of the Sun stands {{alt}}° high at sunset.",
+      "north": "That point is in Capricorn through Gemini.",
+      "south": "That point is in Cancer through Sagittarius."
+    },
+    "stations": {
+      "title": "The stations of the calculation: 2 Iyar 4938",
+      "north": "{{v}} north",
+      "south": "{{v}} south",
+      "s1": "Mean Sun {{mean}}; true Sun {{true}}.",
+      "s2": "Mean Moon at the time of sighting {{mean}}; double elongation {{dbl}}; corrected course {{course}}°.",
+      "s3": "True Moon {{true}}.",
+      "s4": "The head at {{node}}; the Moon's latitude {{lat}}.",
+      "s5": "First longitude {{long1}}: the arc along the ecliptic from Sun to Moon.",
+      "s6": "Parallax: standing on the Earth's surface, you see the Moon lower. Second longitude {{long2}}, second latitude {{lat2}}.",
+      "s7": "The Moon's circuit {{circuit}}: third longitude {{long3}}. The mazal's share {{adj4}}: fourth longitude {{long4}}.",
+      "s8": "The share of the land's latitude, two thirds of the first latitude, {{geo}}: arc of vision {{arc}}.",
+      "s9": "The limits of sighting: arc {{arc}} and first longitude {{long1}}."
+    },
+    "rules": {
+      "title": "The quick rules",
+      "moonIn": "Moon in",
+      "never": "Never seen",
+      "always": "Surely seen",
+      "north": "Capricorn to Gemini",
+      "south": "Cancer to Sagittarius",
+      "between": "The first longitude decides. Between the two limits, the calculation goes on."
+    },
+    "compare": {
+      "title": "The Rambam and the modern sky, tonight",
+      "rambam": "Rambam",
+      "modern": "Modern",
+      "gap": "Gap",
+      "sun": "True Sun",
+      "moon": "True Moon",
+      "note": "Longitude on the ecliptic of date, 20 minutes after sunset in Jerusalem."
+    }
   }
 }

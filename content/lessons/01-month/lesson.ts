@@ -3,7 +3,7 @@ import type { LessonInput } from "@khu/lessons";
 
 const FIRST_EVENING = "2028-04-25";
 const NEW_MOON_FROM = "2028-05-20"; // the next true new Moon after this is 24 May 2028
-const EARTH_MOON = { ctl: "orbit", focus: "Earth", distanceMeters: 1.4e9, az: 0.6, el: 1.35, durationS: 4 } as const;
+const EARTH_MOON = { ctl: "orbit", focus: "Earth", distanceMeters: 1.0e9, az: 0.6, el: 1.35, durationS: 4 } as const;
 
 export const lesson = {
   id: "01-month",
@@ -15,7 +15,7 @@ export const lesson = {
       id: "evenings",
       say: "evenings.say",
       time: { civil: FIRST_EVENING, at: "sunset", offsetMin: 20, rate: 0, playing: false },
-      observer: { ctl: "stand", site: "jerusalem", look: { az: 245, alt: 25 }, fov: 90, durationS: 4 },
+      observer: { ctl: "stand", site: "jerusalem", look: { az: 265, alt: 25 }, fov: 90, durationS: 4 },
       act: { kind: "press", action: "next-evening", count: 6, button: "evenings.button" },
       check: [
         { fn: "ephemeris.moonSteps", args: [FIRST_EVENING, 14], path: "min", near: 12.9, tol: 0.05 },

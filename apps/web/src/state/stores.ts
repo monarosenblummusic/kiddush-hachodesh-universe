@@ -96,3 +96,23 @@ export const useTap = create<{ tap: TapState | null; open: (t: TapState) => void
   open: (tap) => set({ tap }),
   close: () => set({ tap: null }),
 }));
+
+/**
+ * The lesson being played (ARCHITECTURE 6.1 `lesson`): which lesson and step, the player's phase, the overlays
+ * it shows, and what the learner has done in this step. `refJd` is the moment the step's goals count from
+ * (where the flags were planted).
+ */
+export type LessonPlay = {
+  id: string | null;
+  phase: "idle" | "entering" | "waiting" | "leaving" | "done";
+  index: number;
+  overlays: string[];
+  refJd: number | null;
+  presses: number;
+  choice: string | null;
+  /** The step's goal is met; for a choice, the reveal is showing and Next moves on. */
+  met: boolean;
+  hint: boolean;
+};
+export const LESSON_IDLE: LessonPlay = { id: null, phase: "idle", index: 0, overlays: [], refJd: null, presses: 0, choice: null, met: false, hint: false };
+export const useLesson = create<LessonPlay>(() => LESSON_IDLE);

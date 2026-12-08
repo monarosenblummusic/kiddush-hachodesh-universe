@@ -79,8 +79,16 @@ export const GOAL_TOLERANCE_DAYS = 0.5;
 
 /** The moment a "stop the clock" act aims at, counted from the step's reference time (where the flags were planted). */
 export function goalTarget(id: GoalId, refJd: number): number {
-  return id === "sidereal-return" ? siderealReturn(refJd) : nextNewMoon(refJd + 1);
+  const key = `${id}@${refJd}`;
+  let t = targets.get(key);
+  if (t === undefined) {
+    t = id === "sidereal-return" ? siderealReturn(refJd) : nextNewMoon(refJd + 1);
+    if (targets.size > 64) targets.clear();
+    targets.set(key, t);
+  }
+  return t;
 }
+const targets = new Map<string, number>();
 
 export function goalMet(id: GoalId, refJd: number, jd: number, playing: boolean): boolean {
   return !playing && Math.abs(jd - goalTarget(id, refJd)) <= GOAL_TOLERANCE_DAYS;

@@ -93,6 +93,21 @@ function evenings(iso: string, nights: number): number[] {
 }
 
 /**
+ * The geometric altitude in Jerusalem at time jd of the point `elong` degrees east of the Sun along the
+ * ecliptic and `lat` degrees off it; and whether that point is in Capricorn through Gemini (of date).
+ */
+export function eclipticPointAltitude(jd: number, elong: number, lat: number): { altDeg: number; northHalf: boolean } {
+  const sun = bodyPosition("Sun", jd);
+  const earth = bodyPosition("Earth", jd);
+  const sunLon = (Math.atan2(sun.y - earth.y, sun.x - earth.x) * 180) / Math.PI;
+  const lonOfDate = (eclipticOfDate("Sun", jd).lon + elong + 360) % 360;
+  const L = ((sunLon + elong) * Math.PI) / 180;
+  const B = (lat * Math.PI) / 180;
+  const enu = quatRotate(quatConjugate(topoRotation(jd, JERUSALEM)), vec3(Math.cos(B) * Math.cos(L), Math.cos(B) * Math.sin(L), Math.sin(B)));
+  return { altDeg: (Math.asin(enu.z) * 180) / Math.PI, northHalf: lonOfDate >= 270 || lonOfDate < 90 };
+}
+
+/**
  * The altitude at sunset in Jerusalem of a point `elong` degrees east of the Sun along the ecliptic and `lat`
  * degrees off it, geometric (no refraction), on the 5th and the 20th of every month of a year. "spring" keeps
  * the evenings where that point is in Capricorn through Gemini, "autumn" those in Cancer through Sagittarius:
@@ -104,16 +119,9 @@ function eclipticAltitude(season: string, elong: number, lat: number, year: numb
     for (const day of [5, 20]) {
       const ss = sunset(jdFromCivil({ year, month, day }), JERUSALEM);
       if (ss === null) continue;
-      const sun = bodyPosition("Sun", ss);
-      const earth = bodyPosition("Earth", ss);
-      const sunLon = (Math.atan2(sun.y - earth.y, sun.x - earth.x) * 180) / Math.PI;
-      const lonOfDate = (eclipticOfDate("Sun", ss).lon + elong + 360) % 360;
-      const northHalf = lonOfDate >= 270 || lonOfDate < 90;
-      if ((season === "spring") !== northHalf) continue;
-      const L = ((sunLon + elong) * Math.PI) / 180;
-      const B = (lat * Math.PI) / 180;
-      const enu = quatRotate(quatConjugate(topoRotation(ss, JERUSALEM)), vec3(Math.cos(B) * Math.cos(L), Math.cos(B) * Math.sin(L), Math.sin(B)));
-      alts.push((Math.asin(enu.z) * 180) / Math.PI);
+      const p = eclipticPointAltitude(ss, elong, lat);
+      if ((season === "spring") !== p.northHalf) continue;
+      alts.push(p.altDeg);
     }
   }
   return stats(alts);

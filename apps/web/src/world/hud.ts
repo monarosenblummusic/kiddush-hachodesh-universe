@@ -118,6 +118,12 @@ function onScreen(s: Shown, dir: Vec3, angularRadius: number): boolean {
   return Math.abs(dot(dir, right) / zz) <= tanH * (s.width / s.height) + slack && Math.abs(dot(dir, u) / zz) <= tanH + slack;
 }
 
+/** Overlays that are not real data: the molad's even Moon is a Model, the exaggerated oval an Illustration. */
+export const OVERLAY_TAGS: Readonly<Record<string, { tag: Tag; why: string }>> = {
+  "molad-marker": { tag: "model", why: "moladMarker" },
+  "orbit-oval": { tag: "illustration", why: "orbitOval" },
+};
+
 /** What `s` showed, each with its tag (ARCHITECTURE 6.6's table, for the things U1 draws). */
 export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   const auM = tree.get("SOLAR").unitMeters;
@@ -144,6 +150,11 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   // The sky of the ground view is version 1's gradient (ARCHITECTURE 5.6); a star's place today is Real data (6.6).
   if (s.skyGradient) out.push({ id: "sky", tag: "illustration", why: "gradient" });
   if (s.starsShown) out.push({ id: "stars", tag: "real", why: "catalogue" });
+  // Overlays that draw something other than the real sky carry their own tag.
+  for (const id of s.overlays ?? []) {
+    const o = OVERLAY_TAGS[id];
+    if (o) out.push({ id, tag: o.tag, why: o.why });
+  }
   return out;
 }
 

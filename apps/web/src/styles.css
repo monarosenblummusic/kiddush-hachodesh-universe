@@ -147,3 +147,30 @@ select option { background: #111; }
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .hjump-label { opacity: 0.8; }
+
+/* Learn mode (ARCHITECTURE 6.4): the lesson list and the player, in the Calculator's place. */
+.learn .lesson-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.35rem; }
+.learn .lesson-list button { inline-size: 100%; min-block-size: 44px; text-align: start; padding-inline: 0.8rem; }
+.learn .lesson-number { color: var(--accent); }
+.learn-head { position: relative; padding-inline-end: 7rem; }
+.learn-head h2 { margin: 0; }
+.learn-exit { position: absolute; inset-block-start: 0; inset-inline-end: 0; min-block-size: 36px; }
+.learn .say { font-size: 1rem; line-height: 1.45; }
+.learn .reveal { color: var(--accent); }
+.learn .hint { color: #e8c66a; font-style: italic; }
+.learn-buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-block: 0.4rem; }
+.learn-buttons button { min-block-size: 44px; padding-inline: 0.9rem; }
+.learn-buttons button[aria-pressed="true"] { outline: 2px solid var(--accent); }
+.learn-nav { justify-content: space-between; border-block-start: 1px solid var(--line); padding-block-start: 0.5rem; }
+.learn-nav .primary { font-weight: 600; }
+.overlay { border-block-start: 1px solid var(--line); padding-block: 0.4rem; }
+.overlay .big { font-size: 1.4rem; font-variant-numeric: tabular-nums; margin: 0; }
+.clock-face { display: flex; gap: 0.8rem; align-items: center; }
+.two-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.stations { margin: 0; padding-inline-start: 1.4rem; }
+.stations li { margin-block: 0.2rem; }
+/* In a lesson the step sets place and date: the sky gets the room, the clock keeps its play buttons. */
+.mode-learn .focus, .mode-learn .clock form, .mode-learn .clock .settings, .mode-learn .help { display: none; }
+@media (max-width: 640px) {
+  .mode-learn .hud { display: none; }
+}

@@ -126,6 +126,8 @@ export type Shown = {
   skyGradient?: boolean;
   /** Stars of the home file were drawn. */
   starsShown?: boolean;
+  /** The lesson's overlays on screen (ARCHITECTURE 6.3). */
+  overlays?: readonly string[];
 };
 export const shown: { current: Shown | null } = { current: null };
 
