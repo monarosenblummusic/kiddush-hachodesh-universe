@@ -1,6 +1,54 @@
 # STATUS
 
-Last updated: 8 December 2026 (Phase 2, after audit)
+Last updated: 8 December 2026 (U1 started on branch `u1`)
+
+## Design: universe upgrade — 8 December 2026
+
+- Pull request 3 (branch design-universe) is merged. Documents only; no code changed.
+- New or changed: docs/UNIVERSE-PLAN.md, docs/SPEC-SKY.md v1 with
+  docs/reference/sky_ref.py and sky-vectors.json (108 vectors), docs/ARCHITECTURE.md v2,
+  docs/JOURNEYS.md v1 with docs/reference/journeys_numbers.py and journeys-numbers.json
+  (176 numbers), docs/STORYBOARDS.md section 7, and CLAUDE.md updated to list them.
+- The owner approved the design as the working draft on 8 December 2026.
+  Nothing in it is built yet.
+- Order of work: U1, Phase 3, U2, U3, U4 (ARCHITECTURE 12.5). U1 is next, with a
+  time box of 6 working sessions.
+- M2, M3 and M4 are scheduled for U1, and each has a named test (ARCHITECTURE 12.4).
+  Do not patch them in the old rig.
+- The F3 pin is kept: ARCHITECTURE 3.1 adds a clock lock, and the two F3 tests
+  must pass unedited.
+- Document authority: SPEC-RAMBAM, SPEC-SKY, ARCHITECTURE, STORYBOARDS, JOURNEYS,
+  PLAN, UNIVERSE-PLAN.
+- The owner does the halachic review and the Hebrew review himself (SPEC-RAMBAM
+  section 9, STORYBOARDS section 5, JOURNEYS section 8, all Hebrew text).
+- Open for the owner: ARCHITECTURE section 14, SPEC-SKY section 15, JOURNEYS section 8.
+
+## Reviewer
+
+The owner does the halachic review and the Hebrew review himself: SPEC-RAMBAM section 9, STORYBOARDS section 5, JOURNEYS section 8.2, and all Hebrew text.
+
+## U1 build plan
+
+Branch `u1`, from `main` at `2547982` (pull request 3 merged, CLAUDE.md updated). Each step is two commits: its tests first, then its code. Lint, typecheck, unit tests and both end-to-end runs pass before the next step starts, and every step is pushed so Vercel builds a preview.
+
+| Step | Commits | Delivers hand-over item of ARCHITECTURE 12.5 |
+|---|---|---|
+| 1 | CI guard of migration rules 1 and 2 (test titles and `expect` lines against `main`; frozen paths), plus `.github/CODEOWNERS` | 12 |
+| 2 | `apps/web/src/url.v1-golden.json` recorded from the old rig, before any camera code changes | 3 (golden file) |
+| 3 | `FrameTree.attach`, `detach`, `hold`, `has`, `version`; LOCAL in the spine; tests T-F1 to T-F7 | 1 |
+| 4 | The Observer, anchors, and the Orbit, Stand (Earth sites) and Flight controllers as pure functions, behind `settings.observer` (default `"rig"`) | 2 |
+| 5 | The parity suite (old rig against the Observer, bit-identical where rule 3 says so); the end-to-end suite run with both switch values | 3 (parity, both e2e runs) |
+| 6 | Depth bands; the M2 tests of 12.4 | 4 |
+| 7 | Flights from the current pose along an arc; the M3 test | 5 |
+| 8 | One store publisher; the M4 test | 6 |
+| 9 | The clock gate and lock; `lockClock` in the Calculator (rule 5 only); the lock's property test; F1, F3 and 11°11′ unedited and green with both switch values | 7 |
+| 10 | URL v2; every version 1 link in the golden file opens the same view | 8 |
+| 11 | Picking for bodies and empty space; the first tap menu (Fly to, Orbit, Look from here) | 9 |
+| 12 | HUD: where you are, the thread home, the computed honesty tag | 10 |
+| 13 | `ARROWS` rows for `sky` and `catalog`, with lint tests | 11 |
+| Gate | Default switched to `"observer"` only when every check passes; gate table and M2–M4 evidence here; pull request "U1: Observer core" | 13 |
+
+Hand-over item 3 also says "the old rig removed in the last commit". Per migration rule 7 and the owner's instruction, the old rig stays in the code at the U1 gate and is removed only after the Fable audit has read the branch. Not in U1: Fly, sites on other worlds, moons, HDR, tiles, light-time.
 
 ## Where things stand
 
