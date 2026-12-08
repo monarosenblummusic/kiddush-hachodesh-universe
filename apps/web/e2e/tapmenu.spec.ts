@@ -70,6 +70,27 @@ test.describe("the tap menu", () => {
     await expect.poll(dist, { timeout: 20_000 }).not.toBe(before);
   });
 
+  test("B1: standing at a tapped site, Fly here keeps the sky alive past the 10 s sweep (U1-AUDIT)", async ({ page }) => {
+    test.setTimeout(90_000);
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(`/?${J}&focus=Earth&lang=en&v=2&ctl=stand&site=40,-74&look=250,20`);
+    await expect(page).toHaveURL(/ctl=stand/);
+    const box = (await page.getByTestId("sky").boundingBox())!;
+    await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.3);
+    await page.getByTestId("action-flyHere").click();
+    await expect(page.getByTestId("tapmenu")).toBeHidden();
+    await expect(page).not.toHaveURL(/ctl=stand/, { timeout: 20_000 });
+    // The site frame is swept once nobody has wanted it for 10 s; the sweep runs once a second.
+    await page.waitForTimeout(13_000);
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.5, { steps: 5 });
+    await page.mouse.up();
+    await page.waitForTimeout(1_000);
+    expect(errors).toEqual([]);
+  });
+
   test("in Hebrew the menu reads right to left", async ({ page }) => {
     await page.goto(`/?${J}&focus=Earth&dist=2.5e7&lang=he`);
     const p = await screenOf(page, "Earth");
