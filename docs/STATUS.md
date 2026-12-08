@@ -173,7 +173,7 @@ Fable's gate audit of pull request 4 is `docs/audits/U1-AUDIT.md`: **NO-GO** as 
 - **U1-A10:** the default `"observer"` is accepted now that B1 is fixed. ARCHITECTURE 12.3 rule 3 now reads "`"rig"` (the default until the U1 gate)". The switch itself is gone with the rig.
 - **Hebrew:** all 32 U1 strings in "For Hebrew review" are approved as written.
 
-**Owner's request, 8 December 2026: distances in miles as well.** A switch in the top bar (`units-switch`, beside the language switch) shows distances in kilometres or miles, in the HUD and in the tap menu, and is remembered in the browser (`localStorage["khu.units"]`). Kilometres are the default. In miles: feet below a mile, miles below a million, then millions of miles, then AU (`formatDistance(…, { units: "mi" })` in `ui/format.ts`). Tests: `ui/format.test.ts`, `state/units.test.ts`, `e2e/hud.spec.ts` "distances can be read in miles, and the choice is kept". Its five new strings are listed under "For Hebrew review".
+**Owner's request, 8 December 2026: distances in miles as well.** A switch in the top bar (`units-switch`, beside the language switch) shows distances in kilometres or miles, in the HUD and in the tap menu, and is remembered in the browser (`localStorage["khu.units"]`). Kilometres are the default. In miles: feet below a mile, miles below a million, then millions of miles, then AU (`formatDistance(…, { units: "mi" })` in `ui/format.ts`). Tests: `ui/format.test.ts`, `state/units.test.ts`, `e2e/hud.spec.ts` "distances can be read in miles, and the choice is kept". Its five new strings are listed under "For Hebrew review", approved by the owner.
 
 **Not changed** (audit observations, no action needed before merge): O2 (`Observer.orientation` while standing is in east-north-up axes), O3 (the far tap on a tiny Earth), O4 (HUD work every frame, not measured against the 4 ms budget), O5 (tapped sites at height 0), O6 (`startFlight`'s unit), O7 (the rule that feeds the publisher `moving` has no test of its own), O8 (English "above Earth" against JOURNEYS' "above the Earth", for the owner's text review). O1 is fixed with S1. O9 is fixed in "Where things stand" below.
 
@@ -356,7 +356,7 @@ New or changed Hebrew strings in U1, for the owner to review. Key, Hebrew, Engli
 | `hud.why.enlarged` | {{names}}, מצוירים גדולים מכפי שהם | {{names}}, drawn larger than life |
 | `hud.why.ephemeris` | {{names}}, במקומם לפי לוח המיקומים (אפמריס) | {{names}}, placed by the ephemeris |
 
-The miles switch, 8 December 2026 (approved by the owner the same day):
+The five strings of the miles switch (added 8 December 2026), **approved by the owner on 8 December 2026**:
 
 | Key | Hebrew | English |
 |---|---|---|
@@ -370,7 +370,7 @@ Units in the menu (km, miles, feet, AU's number, minutes, hours) come from the b
 
 ## Where things stand
 
-**U1 (Observer core) is pull request 4, branch `u1`.** The Fable audit's findings are fixed and the old rig is removed (see "U1 audit and fixes" above); the owner has decided U1-A1, U1-A9 and U1-A10 and approved the Hebrew. Phases 1 and 2 and the design (pull request 3) are merged to `main`. The design documents stand as the owner approved them on 8 December 2026: ARCHITECTURE v2, SPEC-SKY v1 and JOURNEYS v1 as the working draft. What follows in this section is the Phase 2 record, kept as it was; its document table is out of date.
+**U1 (Observer core), pull request 4, is merged to `main` (8 December 2026).** The Fable audit's findings are fixed and the old rig is removed (see "U1 audit and fixes" above); the owner has decided U1-A1, U1-A9 and U1-A10 and approved the Hebrew. Phases 1 and 2 and the design (pull request 3) are merged to `main`. The design documents stand as the owner approved them on 8 December 2026: ARCHITECTURE v2, SPEC-SKY v1 and JOURNEYS v1 as the working draft. What follows in this section is the Phase 2 record, kept as it was; its document table is out of date.
 
 **Phase 2 (Calendar core) is built on branch `phase-2` and waiting at its gate.** Phase 1 was merged to `main` (PR #1). `packages/calendar` passes every golden vector and the @hebcal/core cross-check for years 1–6000. The Calculator shows each step of the spec. Fable's Phase 2 audit returned **PASS WITH FINDINGS**. It found no wrong number in `packages/calendar` and reproduced every vector independently. Per the owner, findings F1–F3 are fixed on `phase-2`, each with regression tests, and F4–F9 are carried as flags (see Flags). M2–M4 from the Phase 1 audit are still open and untouched, as the owner decided. The Phase 0 documents still wait for the owner's approval (below). Phase 2 was built against them as written.
 
@@ -383,7 +383,7 @@ Units in the menu (km, miles, feet, AU's number, minutes, hours) come from the b
 
 ## Next step
 
-- **Now:** Phase 3's audit findings are fixed and the owner's decisions of 8 December 19:15 UTC applied (see "Owner decisions" under "Phase 3 audit and fixes"). Pull request 7 moves onto `main` once pull request 4 is merged; the owner merges it. The owner merges pull request 4 (U1); Phase 3 is then rebased onto `main`.
+- **Now:** U1 (pull request 4) is merged to `main` (8 December 2026). Phase 3's audit findings are fixed and the owner's decisions of 8 December 19:15 UTC applied (see "Owner decisions" under "Phase 3 audit and fixes"); pull request 7 now targets `main` and waits for the owner's merge.
 - **Then:** U2, U3, U4 (ARCHITECTURE 12.5).
 
 The Phase 2 list, as it was:
