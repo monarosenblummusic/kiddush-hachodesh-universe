@@ -6,6 +6,7 @@
 import {
   add,
   cross,
+  dot,
   length,
   normalize,
   quatFromBasis,
@@ -172,25 +173,47 @@ export function observerPose(o: Observer, w: ObserverWorld, jd: number, nowMs: n
   const s = c.durationS === 0 ? 1 : Math.min(1, Math.max(0, (nowMs - c.startMs) / (c.durationS * 1000)));
   const end = restingPose(c.to, w, jd);
   if (s >= 1) return end;
-  return flightPose(c.from, end, smooth(s), w, jd);
+  return flightPose(c, end, smooth(s), w, jd);
 }
 
 /**
- * A point along a flight, `k` from 0 to 1. In the first half the eye is held relative to the start, in the second
- * half relative to the end, so precision is best where things are close (ARCHITECTURE 4.4).
+ * How high a flight rises, in metres, so that both ends fit in the view: the distance from which a chord
+ * of `chordM` fills the field of view, less what the farther end already has (ARCHITECTURE 4.4).
  */
-function flightPose(from: Pose, to: Pose, k: number, w: ObserverWorld, jd: number): Pose {
-  const position = k < 0.5 ? along(from.position, to.position, k, w, jd) : along(to.position, from.position, 1 - k, w, jd);
+export function arcHeight(chordM: number, fromDistanceM: number, toDistanceM: number, fovDeg: number): number {
+  const fit = chordM / (2 * Math.tan(((fovDeg / 2) * Math.PI) / 180));
+  return Math.max(0, fit - Math.max(fromDistanceM, toDistanceM));
+}
+
+/** Which way a flight rises: back from where it looks, square to the chord (ecliptic axes). */
+function liftDirection(chord: Vec3, from: Pose, to: Pose): Vec3 {
+  const u = length(chord) > 0 ? normalize(chord) : vec3(0, 0, 0);
+  for (const v of [scale(add(from.forward, to.forward), -1), NORTH, vec3(1, 0, 0), vec3(0, 1, 0)]) {
+    const p = add(v, scale(u, -dot(v, u)));
+    if (length(p) > 1e-6 * length(v)) return normalize(p);
+  }
+  return NORTH;
+}
+
+/**
+ * A point along a flight, `k` from 0 to 1: along the chord from the start pose to the end pose, raised by
+ * `arcHeight × sin(πk)` (rise, travel, descend). In the first half the eye is held relative to the start, in
+ * the second half relative to the end, so precision is best where things are close (ARCHITECTURE 4.4).
+ */
+function flightPose(c: FlightController, to: Pose, k: number, w: ObserverWorld, jd: number): Pose {
+  const from = c.from;
+  const earthUnitM = w.tree.get("EARTH").unitMeters;
+  const chord = w.tree.relative(from.position, to.position, jd, "EARTH");
+  const h = arcHeight(length(chord) * earthUnitM, c.fromDistanceM, length(c.to.offsetM), c.to.fovDeg) * Math.sin(Math.PI * k);
+  const liftEarth = scale(liftDirection(chord, from, to), h / earthUnitM);
+  const [base, other, kk] = k < 0.5 ? [from.position, to.position, k] : [to.position, from.position, 1 - k];
+  const d = w.tree.relative(base, other, jd, base.frame);
+  const lift = w.tree.vectorToFrame(liftEarth, "EARTH", base.frame, jd);
+  const position: Position = { frame: base.frame, x: base.x + d.x * kk + lift.x, y: base.y + d.y * kk + lift.y, z: base.z + d.z * kk + lift.z };
   const forward = normalize(add(scale(from.forward, 1 - k), scale(to.forward, k)));
   const up = normalize(add(scale(from.up, 1 - k), scale(to.up, k)));
   const f = length(forward) > 0 ? forward : to.forward;
   return { position, aim: f, forward: f, up, orientation: orientationOf(f, up) };
-}
-
-/** The point a fraction `k` of the way from `a` to `b`, expressed in `a`'s frame. */
-function along(a: Position, b: Position, k: number, w: ObserverWorld, jd: number): Position {
-  const d = w.tree.relative(a, b, jd, a.frame);
-  return { frame: a.frame, x: a.x + d.x * k, y: a.y + d.y * k, z: a.z + d.z * k };
 }
 
 /**
@@ -260,7 +283,8 @@ export function startFlight(current: Observer, target: Observer, w: ObserverWorl
   const from = observerPose(current, w, jd, nowMs);
   const to = restingPose(target, w, jd);
   const sepM = length(w.tree.relative(from.position, to.position, jd, "EARTH")) * 1000;
-  const fromDist = Math.max(anchorDistance(current.controller.kind === "flight" ? current.controller.to : current), 1);
+  // From the live view distance: a flight started in mid-air continues from where it is (M3).
+  const fromDist = Math.max(viewDistance(current, nowMs), 1);
   const toDist = Math.max(anchorDistance(target), 1);
   const durationS = flyDuration(Math.min(toDist, fromDist), Math.max(toDist, fromDist, sepM), reduceMotion);
   if (durationS === 0) return target;
