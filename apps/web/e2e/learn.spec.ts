@@ -150,3 +150,14 @@ test("PHASE3-AUDIT B1: the last press of a step leaves its picture on screen unt
   await waiting(page);
   expect(await step(page)).toBe("flags");
 });
+
+test("PHASE3-AUDIT S6: where a molad meets the real sky, the app says how it reads calendar time", async ({ page }) => {
+  for (const id of ["drift", "gaps"]) {
+    await page.goto(`/learn/02-molad?lang=en#${id}`);
+    await waiting(page);
+    await expect(page.getByTestId("molad-convention")).toHaveText("Calendar time is read as Jerusalem mean solar time.");
+  }
+  await page.goto("/learn/02-molad?lang=en#oval");
+  await waiting(page);
+  await expect(page.getByTestId("molad-convention")).toHaveCount(0);
+});
