@@ -20,7 +20,8 @@ import {
   type Vec3,
 } from "@khu/frames";
 import { cameraOffset, clampDistance, flyDuration, zoom, type Orbit } from "./camera.ts";
-import { BODY_RADIUS_KM, type BodyId } from "@khu/ephemeris";
+import { BODY_RADIUS_KM, groundKind, isBodyId, type BodyId } from "@khu/ephemeris";
+import type { SiteFollow } from "./frames.ts";
 import { DEFAULT_DISTANCE, minDistance } from "./bodies.ts";
 import { FOCI, type FocusId, type View, type ViewV2 } from "../url.ts";
 
@@ -28,7 +29,8 @@ export type ObjectId = string;
 
 export type Anchor =
   | { kind: "body"; id: ObjectId; axes: "inertial" | "orbit" }
-  | { kind: "site"; body: ObjectId; latDeg: number; lonDeg: number }
+  /** `follow: "sunrise"`: the place moves along the sunrise line at `latDeg`, and `lonDeg` is where it started (JOURNEYS 4.1). */
+  | { kind: "site"; body: ObjectId; latDeg: number; lonDeg: number; follow?: SiteFollow }
   | { kind: "point"; position: Position }
   | { kind: "path"; id: string };
 
@@ -59,7 +61,7 @@ export type ObserverWorld = {
   readonly tree: FrameTree;
   bodyAt(id: ObjectId, jd: number): Position;
   /** The frame to stand in at a place (attached on demand). */
-  site(body: ObjectId, latDeg: number, lonDeg: number): FrameId;
+  site(body: ObjectId, latDeg: number, lonDeg: number, follow?: SiteFollow): FrameId;
 };
 
 export const FOV_DEG = 45;
@@ -95,9 +97,16 @@ export function orbitAt(id: ObjectId, orbit: Orbit, fovDeg = FOV_DEG): Observer 
   };
 }
 
-export function standAt(body: ObjectId, latDeg: number, lonDeg: number, look: { lookAzDeg: number; lookAltDeg: number } = DEFAULT_LOOK, fovDeg = FOV_DEG): Observer {
+export function standAt(
+  body: ObjectId,
+  latDeg: number,
+  lonDeg: number,
+  look: { lookAzDeg: number; lookAltDeg: number } = DEFAULT_LOOK,
+  fovDeg = FOV_DEG,
+  follow?: SiteFollow,
+): Observer {
   return {
-    anchor: { kind: "site", body, latDeg, lonDeg },
+    anchor: follow ? { kind: "site", body, latDeg, lonDeg, follow } : { kind: "site", body, latDeg, lonDeg },
     offsetM: vec3(0, 0, EYE_HEIGHT_M),
     orientation: orientationOf(enuLook(look.lookAzDeg, look.lookAltDeg), NORTH), // in east-north-up axes until posed
     fovDeg,
@@ -126,8 +135,8 @@ export function observerFromV1(view: View, hasDist: boolean): Observer {
 }
 
 /**
- * ARCHITECTURE 6.5: the Observer a link opens. Without v=2 it is observerFromV1, exactly. U1 opens Orbit and
- * Stand on Earth; Stand with no site or on another world, and Fly, open as Orbit until U2.
+ * ARCHITECTURE 6.5: the Observer a link opens. Without v=2 it is observerFromV1, exactly. Orbit, and Stand on any
+ * world that has ground or cloud tops (U2); Stand with no site, or where there is nothing to stand on, opens Orbit.
  * In the Calculator, light time is ignored (rule 5).
  */
 export function observerFromView(view: View, hasDist: boolean): Observer {
@@ -135,9 +144,9 @@ export function observerFromView(view: View, hasDist: boolean): Observer {
   let o: Observer;
   if (view.point && (view.ctl ?? "orbit") === "orbit") {
     o = atPoint(view.point, view.az ?? -1.2, view.el ?? 0.35, view.fov ?? FOV_DEG);
-  } else if (view.ctl === "stand" && view.site && view.focus === "Earth") {
+  } else if (view.ctl === "stand" && view.site && groundKind(view.body ?? view.focus) !== null) {
     const look = view.look ? { lookAzDeg: view.look.az, lookAltDeg: view.look.alt } : DEFAULT_LOOK;
-    o = standAt("Earth", view.site.lat, view.site.lon, look, view.fov ?? FOV_DEG);
+    o = standAt(view.body ?? view.focus, view.site.lat, view.site.lon, look, view.fov ?? FOV_DEG);
   } else {
     const focus: BodyId = view.body ?? view.focus;
     const d = clampDistance(hasDist ? view.distanceMeters : DEFAULT_DISTANCE[focus], minDistance(focus));
@@ -154,7 +163,9 @@ export function linkFields(o: Observer): ViewV2 {
   if (t.fovDeg !== FOV_DEG) extra.fov = t.fovDeg;
   if (t.lightTime === "seen") extra.lt = true;
   if (c.kind === "stand" && t.anchor.kind === "site") {
-    return { v: 2, ctl: "stand", site: { lat: t.anchor.latDeg, lon: t.anchor.lonDeg }, look: { az: c.lookAzDeg, alt: c.lookAltDeg }, ...extra };
+    const b = t.anchor.body;
+    const body = !(FOCI as readonly string[]).includes(b) && isBodyId(b) ? { body: b } : {};
+    return { v: 2, ctl: "stand", ...body, site: { lat: t.anchor.latDeg, lon: t.anchor.lonDeg }, look: { az: c.lookAzDeg, alt: c.lookAltDeg }, ...extra };
   }
   if (c.kind === "orbit" && t.anchor.kind === "point") {
     const { frame, x, y, z } = t.anchor.position;
@@ -203,7 +214,7 @@ function anchorPosition(a: Anchor, w: ObserverWorld, jd: number): Position {
     case "body":
       return w.bodyAt(a.id, jd);
     case "site":
-      return { frame: w.site(a.body, a.latDeg, a.lonDeg), x: 0, y: 0, z: 0 };
+      return { frame: a.follow ? w.site(a.body, a.latDeg, a.lonDeg, a.follow) : w.site(a.body, a.latDeg, a.lonDeg), x: 0, y: 0, z: 0 };
     case "point":
       return a.position;
     case "path":

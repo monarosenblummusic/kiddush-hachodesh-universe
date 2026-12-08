@@ -65,6 +65,8 @@ export type SolarCtx = {
   standing?: boolean;
   /** The body the eye is anchored to: always drawn (solar.ts). */
   focusId?: string | null;
+  /** The world stood on: it is the ground (layer 1), so this layer does not draw it (ARCHITECTURE 4.3). */
+  standingOn?: string | null;
 };
 
 type Orbit = { line: LineLoop; jd0: number };
@@ -177,6 +179,7 @@ export class SolarLayer {
       const v = toThree(new Float32Array([rel.x, rel.y, rel.z]));
       mesh.position.copy(v);
       mesh.scale.setScalar(radius);
+      if (b === ctx.standingOn) return;
       mesh.visible = alpha > MIN_ALPHA;
       const mat = mesh.material as MeshStandardMaterial | MeshBasicMaterial;
       mat.transparent = alpha < 1;

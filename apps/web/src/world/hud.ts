@@ -3,7 +3,7 @@
  * honesty tag. Pure apart from reading the cached ephemeris; published by the one publisher (state/publisher.ts).
  */
 import { cross, dot, length, normalize, vec3, type Position, type Vec3 } from "@khu/frames";
-import { BODY_IDS, BODY_TABLE, JERUSALEM, bodyTag, isBodyId, type BodyId } from "@khu/ephemeris";
+import { BODY_IDS, BODY_TABLE, JERUSALEM, bodyTag, groundKind, isBodyId, rotationSource, type BodyId } from "@khu/ephemeris";
 import { observerAnchorId, observerPose, type Observer, type ObserverWorld } from "./observer.ts";
 import { positionsAt, tree } from "./world.ts";
 import { MIN_ALPHA, solarPlacements } from "./solar.ts";
@@ -133,7 +133,7 @@ function bodyItem(id: BodyId, jd: number, data: Tag): HonestyItem {
   const kind = BODY_TABLE[id].kind;
   if (kind === "spacecraft") return { id, tag: "real", why: "horizonsTable" };
   const b = bodyTag(id, jd);
-  if (b.tag === "real-approx") return { id, tag: "approximate", why: kind === "small" || kind === "dwarf" ? "twoBody" : "ephemeris" };
+  if (b.tag === "real-approx") return { id, tag: "approximate", why: kind === "small" || (kind === "dwarf" && id !== "Pluto") ? "twoBody" : "ephemeris" };
   if (b.tag === "model") return { id, tag: "model", why: b.note === "place-approximate" ? "fittedMoonPlace" : "fittedMoon" };
   if (b.tag === "illustration") return { id, tag: "illustration", why: "fittedMoonOutside" };
   return { id, tag: data, why: "ephemeris" };
@@ -144,8 +144,9 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   const auM = tree.get("SOLAR").unitMeters;
   const data: Tag = quality === "real" ? "real" : quality === "approximate" ? "approximate" : "illustration";
   const out: HonestyItem[] = [];
+  const standingOn = s.standingOn ?? (s.standingOnEarth ? "Earth" : null);
   for (const p of solarPlacements(s.eye, s.jd, { ...s.factors, pixelsPerRadian: pixelsPerRadianOf(s) })) {
-    if (p.id === "Earth" && s.standingOnEarth) continue;
+    if (p.id === standingOn) continue;
     const trueScale = (p.id === "Earth" || p.id === "Moon") && s.factors.earthMoonWeight >= 0.5;
     if (!trueScale && p.alpha <= MIN_ALPHA) continue;
     const d = length(p.rel);
@@ -155,6 +156,14 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
     if (!onScreen(s, normalize(p.rel), Math.asin(Math.min(1, drawnM / (d * auM))))) continue;
     const enlarged = drawnM > radiusM(p.id) * 1.05;
     out.push(ground ? { id: p.id, tag: "illustration", why: "moonGround" } : enlarged ? { id: p.id, tag: "illustration", why: "enlarged" } : bodyItem(p.id, s.jd, data));
+  }
+  // The ground of another world (U2): a plain sphere, the cloud tops of a giant, or a moon turned by assumption.
+  if (standingOn && standingOn !== "Earth" && isBodyId(standingOn)) {
+    if (groundKind(standingOn) === "cloudTops") out.push({ id: "ground", tag: "illustration", why: "cloudTops" });
+    else {
+      if (rotationSource(standingOn) === "tidal") out.push({ id: "ground", tag: "model", why: "tidalTurn" });
+      out.push({ id: "ground", tag: "illustration", why: "plainGround" });
+    }
   }
   // The sky of the ground view is version 1's gradient (ARCHITECTURE 5.6); a star's place today is Real data (6.6).
   if (s.skyGradient) out.push({ id: "sky", tag: "illustration", why: "gradient" });

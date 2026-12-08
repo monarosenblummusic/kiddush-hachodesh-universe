@@ -3,7 +3,7 @@
  * `pick` is pure; `bodyCandidates` lists what the layers show, relative to the eye.
  */
 import { add, cross, dot, length, normalize, quatConjugate, quatRotate, scale, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
-import { BODY_RADIUS_KM, BODY_TABLE, earthOrientation } from "@khu/ephemeris";
+import { BODY_RADIUS_KM, BODY_TABLE, earthOrientation, isBodyId, rotationSource, surfaceLatLon, type BodyId } from "@khu/ephemeris";
 import type { MenuTarget } from "./menu.ts";
 import { positionsAt, tree } from "./world.ts";
 import { MIN_ALPHA, solarPlacements, type SolarFactors } from "./solar.ts";
@@ -81,11 +81,28 @@ export function surfaceAt(fromCentre: Vec3, earthQ: Quaternion): { latDeg: numbe
 }
 
 /**
+ * Where a ray from the eye meets another world, drawn as a sphere of `radiusM` whose centre is `centre` from the
+ * eye (ecliptic, metres): planetocentric latitude and longitude on the body's own axes, or null on a miss.
+ */
+export function worldSurface(id: BodyId, ray: Vec3, centre: Vec3, radiusM: number, jd: number): { latDeg: number; lonDeg: number } | null {
+  const r = normalize(ray);
+  const b = dot(r, centre);
+  const disc = b * b - (dot(centre, centre) - radiusM * radiusM);
+  if (disc < 0) return null;
+  let t = b - Math.sqrt(disc);
+  if (t < 0) t = b + Math.sqrt(disc);
+  if (t < 0) return null;
+  return surfaceLatLon(id, sub(scale(r, t), centre), jd);
+}
+
+/**
  * What the layers show, as pick candidates. Solar System bodies at their drawn (enlarged) size; the Earth and
  * Moon at true scale while the Earth–Moon layer is the one showing them. Standing on the Earth, the Earth is
  * the ground, not a candidate.
  */
-export function bodyCandidates(eye: Position, jd: number, f: SolarFactors, standingOnEarth: boolean): Candidate[] {
+export function bodyCandidates(eye: Position, jd: number, f: SolarFactors, standing: boolean | string | null): Candidate[] {
+  // `true` is version U1's "standing on the Earth"; a name is the world stood on (U2).
+  const standingOn = standing === true ? "Earth" : standing === false ? null : standing;
   const auM = tree.get("SOLAR").unitMeters;
   const kmM = tree.get("EARTH").unitMeters;
   const pos = positionsAt(jd);
@@ -99,7 +116,7 @@ export function bodyCandidates(eye: Position, jd: number, f: SolarFactors, stand
       radiusM = BODY_TABLE[p.id].radiusKm * kmM;
       unit = kmM;
     } else if (p.alpha <= MIN_ALPHA) continue;
-    if (p.id === "Earth" && standingOnEarth) continue;
+    if (p.id === standingOn) continue;
     const distance = length(rel) * unit;
     if (distance === 0) continue;
     out.push({ id: p.id, direction: normalize(rel), angularRadius: Math.asin(Math.min(1, radiusM / distance)), distance, labelled: true });
@@ -119,6 +136,8 @@ export type Shown = {
   jd: number;
   factors: SolarFactors;
   standingOnEarth: boolean;
+  /** The world stood on, if any (U2: any world; `standingOnEarth` stays for what is the Earth's alone). */
+  standingOn?: string | null;
   anchorDistanceM: number;
   /** How much larger than life the Moon is drawn from the ground (ARCHITECTURE 4.5); 1 or absent: true size. */
   moonGround?: number;
@@ -152,10 +171,19 @@ export function tapTarget(s: Shown, x: number, y: number, radiusPx: number): { t
   // Inside the Solar System the reference plane is the plane of the planets, through the Sun.
   const auM = tree.get("SOLAR").unitMeters;
   const planeHeightM = tree.relative(pos.bodies.get("Sun")!, s.eye, s.jd, "SOLAR").z * auM;
-  const candidates = bodyCandidates(s.eye, s.jd, { ...s.factors, pixelsPerRadian }, s.standingOnEarth);
+  const candidates = bodyCandidates(s.eye, s.jd, { ...s.factors, pixelsPerRadian }, s.standingOn ?? s.standingOnEarth);
   const hit = pick(ray, candidates, { radiusPx, pixelsPerRadian, anchorDistanceM: s.anchorDistanceM, planeHeightM });
   if (hit.kind === "point") return { target: hit, distanceM: hit.distanceM };
-  if (hit.id !== "Earth") return { target: { kind: "body", id: hit.id }, distanceM: hit.distance };
+  if (hit.id !== "Earth") {
+    // Another world that turns: where on it, as drawn (Land here). A tap beside it takes the nearest point of its rim.
+    const c = candidates.find((x) => x.id === hit.id);
+    if (!c || !isBodyId(hit.id) || rotationSource(hit.id) === null) return { target: { kind: "body", id: hit.id }, distanceM: hit.distance };
+    const centre = scale(c.direction, c.distance);
+    const drawnM = c.distance * Math.sin(c.angularRadius);
+    const id = hit.id;
+    const surface = worldSurface(id, ray, centre, drawnM, s.jd) ?? surfaceLatLon(id, sub(scale(ray, Math.max(0, dot(ray, centre))), centre), s.jd);
+    return { target: { kind: "body", id, surface }, distanceM: hit.distance };
+  }
   // The Earth: where on it, for "Look from here". A tap beside a small globe takes the nearest point of its rim.
   const kmM = tree.get("EARTH").unitMeters;
   const centre = scale(tree.relative(s.eye, pos.bodies.get("Earth")!, s.jd, "EARTH"), kmM);

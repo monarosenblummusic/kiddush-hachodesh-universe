@@ -74,7 +74,7 @@ export const observerWorld: ObserverWorld = {
     if (!p) throw new Error(`no position for ${id}`);
     return p;
   },
-  site: (body, latDeg, lonDeg) => frameManager.ensureSite(body, latDeg, lonDeg, typeof performance === "undefined" ? 0 : performance.now()),
+  site: (body, latDeg, lonDeg, follow) => frameManager.ensureSite(body, latDeg, lonDeg, typeof performance === "undefined" ? 0 : performance.now(), follow),
 };
 
 export const cameraDistanceTo = (body: FocusId | BodyId, camera: Position, jd: number): number =>

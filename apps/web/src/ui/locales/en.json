@@ -85,7 +85,8 @@
     "Ceres": "Ceres",
     "Vesta": "Vesta",
     "Halley": "Halley's Comet",
-    "Voyager1": "Voyager 1"
+    "Voyager1": "Voyager 1",
+    "ground": "The ground"
   },
   "focus": {
     "label": "Fly to",
@@ -293,16 +294,22 @@
       "flyTo": "Fly to",
       "flyHere": "Fly here",
       "orbit": "Orbit",
-      "lookFrom": "Look from here"
+      "lookFrom": "Look from here",
+      "landHere": "Land here",
+      "floatClouds": "Float at the cloud tops"
     },
     "kind": {
       "star": "star",
       "planet": "planet",
       "moon": "moon",
-      "point": "point in space"
+      "point": "point in space",
+      "dwarf": "dwarf planet",
+      "small": "small body",
+      "spacecraft": "spacecraft"
     },
     "why": {
-      "sunNoGround": "The Sun has no ground. Try Orbit."
+      "sunNoGround": "The Sun has no ground. Try Orbit.",
+      "noGround": "This world has no ground, only deep air. Try \"Float at the cloud tops\"."
     },
     "au": "{{n}} AU",
     "light": "light takes"
@@ -337,7 +344,10 @@
       "fittedMoonPlace": "{{names}}: the orbit is right, the place along it is approximate",
       "fittedMoonOutside": "{{names}}: the fitted orbit is used outside the years it was checked (1970–2050)",
       "twoBody": "{{names}}: an orbit from JPL's elements, without the pull of the planets",
-      "horizonsTable": "{{names}}: its path from JPL Horizons"
+      "horizonsTable": "{{names}}: its path from JPL Horizons",
+      "plainGround": "{{names}}: the ground is drawn as a plain sphere of the world's mean radius",
+      "cloudTops": "{{names}}: no one can stand on a giant; the eye floats at the cloud tops",
+      "tidalTurn": "{{names}}: this moon is turned to keep one face to its planet, as most large moons do; no measured model is used"
     },
     "millionMi": "{{n}} million mi"
   },
@@ -474,5 +484,10 @@
     "close": "Close",
     "intro": "The data and software this app is built from, each with its licence. Each credit is given in its original words.",
     "licence": "licence"
+  },
+  "ground": {
+    "globe": "Where you stand on {{world}}. Tap to stand somewhere else.",
+    "sunrise": "Follow the sunrise line",
+    "sunriseStop": "Stand still"
   }
 }

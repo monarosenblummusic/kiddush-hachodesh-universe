@@ -27,6 +27,12 @@ export type SolarFactors = {
  */
 export const MOON_SEPARATION_PX = 4;
 /**
+ * U2-A7. A moon (other than ours) is drawn only while the eye is within this many of its planet's radii of the
+ * planet (Jupiter: 0.47 AU), or it is the focus. From the Earth the moons of the giants are telescope objects;
+ * a fitted moon must not set the tag of an ordinary view of the planets (Phoebe, seen from the Earth in 1178).
+ */
+export const MOON_REACH_RADII = 1000;
+/**
  * U2-A7. Small bodies, Ceres and spacecraft are drawn within this many AU of the eye, or when they are the focus.
  * A view of the planets is not crowded by them, and stays Real data.
  */
@@ -70,6 +76,7 @@ export function solarPlacements(camera: Position, jd: number, f: SolarFactors): 
         const d = length(planet);
         const sepRad = Math.acos(Math.max(-1, Math.min(1, (r.x * planet.x + r.y * planet.y + r.z * planet.z) / (length(r) * d)))) - Math.asin(Math.min(1, planetR / d));
         if (sepRad * (f.pixelsPerRadian ?? 1000) < MOON_SEPARATION_PX) alpha = 0;
+        if (d > (MOON_REACH_RADII * BODY_TABLE[row.parent].radiusKm) / KM_PER_AU) alpha = 0;
       } else if (row.kind === "small" || row.kind === "spacecraft" || (row.kind === "dwarf" && b !== "Pluto")) {
         if (length(r) > SMALL_BODY_REACH_AU) alpha = 0;
       }

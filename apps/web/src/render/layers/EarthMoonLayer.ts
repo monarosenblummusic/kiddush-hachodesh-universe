@@ -79,6 +79,8 @@ export type EarthMoonCtx = {
   weight: number;
   pixelsPerRadian: number;
   standingOnEarth?: boolean;
+  /** Standing on the Moon (U2): the Moon is the ground, so this layer does not draw it. */
+  standingOnMoon?: boolean;
   /** From the ground the Moon is drawn this many times larger (ARCHITECTURE 4.5); 1 by default. */
   moonFactor?: number;
   /** From the ground: refraction lifts the Moon as horizontal() does (ARCHITECTURE 5.6). Takes and gives EARTH-axis vectors. */
@@ -175,7 +177,7 @@ export class EarthMoonLayer {
     const onEarth = ctx.standingOnEarth === true;
     this.earth.visible = !onEarth;
     this.jerusalem.visible = !onEarth;
-    this.orbit.visible = !onEarth;
+    this.orbit.visible = !onEarth && ctx.standingOnMoon !== true; // the real sky has no orbit lines
     // From the ground the Moon's light adds to the sky's: its night side hides nothing but a little earthshine.
     const moonMat = this.moon.material as MeshStandardMaterial;
     const blending = onEarth ? AdditiveBlending : NormalBlending;
@@ -187,6 +189,7 @@ export class EarthMoonLayer {
     quatToThree(pos.earthQ, this.earth.quaternion);
     this.moon.position.copy(m);
     this.moon.scale.setScalar(moonFactor);
+    this.moon.visible = ctx.standingOnMoon !== true;
     this.glow.visible = onEarth && moonFactor > 1;
     // A young crescent is lit almost edge-on; from the ground the sunlight is turned up so its sliver shows (Illustration).
     this.sun.intensity = onEarth ? 9 : 2.4;

@@ -42,3 +42,26 @@ Every new user-facing string of U2, with its English. None is approved yet. No e
 | `hud.why.fittedMoonOutside` | {{names}}: המסלול המותאם משמש מחוץ לשנים שבהן נבדק (1970–2050) | {{names}}: the fitted orbit is used outside the years it was checked (1970–2050) |
 | `hud.why.twoBody` | {{names}}: מסלול לפי נתוני JPL, בלי משיכת כוכבי הלכת | {{names}}: an orbit from JPL's elements, without the pull of the planets |
 | `hud.why.horizonsTable` | {{names}}: מסלולו לפי JPL Horizons | {{names}}: its path from JPL Horizons |
+
+## Step 3: standing on other worlds (menu, tags, the globe inset)
+
+| Key | Hebrew | English |
+|---|---|---|
+| `menu.action.landHere` | נחת כאן | Land here |
+| `menu.action.floatClouds` | רחף על פני העננים | Float at the cloud tops |
+| `menu.why.noGround` | לעולם הזה אין קרקע, רק אוויר עמוק. נסו "רחף על פני העננים". | This world has no ground, only deep air. Try "Float at the cloud tops". |
+| `hud.why.plainGround` | {{names}}: הקרקע מצוירת ככדור חלק ברדיוס הממוצע של העולם | {{names}}: the ground is drawn as a plain sphere of the world's mean radius |
+| `hud.why.cloudTops` | {{names}}: אי אפשר לעמוד על ענק גזים; העין מרחפת על פני העננים | {{names}}: no one can stand on a giant; the eye floats at the cloud tops |
+| `hud.why.tidalTurn` | {{names}}: הירח הזה מסובב כך שאותו צד שלו פונה תמיד אל כוכב הלכת, כמו ברוב הירחים הגדולים; אין כאן מודל מדוד | {{names}}: this moon is turned to keep one face to its planet, as most large moons do; no measured model is used |
+| `ground.globe` | היכן שאתם עומדים על {{world}}. הקישו כדי לעמוד במקום אחר. | Where you stand on {{world}}. Tap to stand somewhere else. |
+| `ground.sunrise` | עקבו אחר קו הזריחה | Follow the sunrise line |
+| `ground.sunriseStop` | עמדו במקום | Stand still |
+| `body.ground` | הקרקע | The ground |
+
+## Step 3: kinds in the tap menu
+
+| Key | Hebrew | English |
+|---|---|---|
+| `menu.kind.dwarf` | כוכב לכת ננסי | dwarf planet |
+| `menu.kind.small` | גוף קטן | small body |
+| `menu.kind.spacecraft` | חללית | spacecraft |

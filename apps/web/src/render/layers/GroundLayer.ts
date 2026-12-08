@@ -3,9 +3,12 @@
  * background (the `gradient` atmosphere, 5.6), and the ground with its horizon drawn last, nearest of all,
  * so it hides whatever is below the horizon. Axes are the site's east, north, up; the meshes are turned
  * into the ecliptic by the site frame's rotation. The landscape is a flat plain: an Illustration.
+ * On another world (U2) the ground is a cap of a plain sphere of the world's mean radius, in the world's colour,
+ * so a small moon's horizon dips as it should; its sky is airless (black) until scattering arrives (U2 item 9).
  */
 import {
   BackSide,
+  Color,
   DoubleSide,
   BufferAttribute,
   BufferGeometry,
@@ -34,7 +37,36 @@ export type GroundCtx = {
   enuToEcliptic: Quaternion;
   /** The Sun's direction in east-north-up axes, airless (unit). */
   sunEnu: Vec3;
+  /** Another world: its mean radius, its colour, and that its sky is drawn without air. Absent: the Earth. */
+  world?: { id: string; radiusM: number; color: number | string };
 };
+
+/** Ground vertices: a cap of a sphere of `radiusM` under the eye, out to `GROUND_RADIUS_M` or the sphere's widest. */
+function groundGeometry(radiusM: number | null): BufferGeometry {
+  const gp: number[] = [0, -EYE_HEIGHT_M, 0];
+  const gi: number[] = [];
+  const SEG = 96;
+  const RINGS = radiusM === null ? 1 : 24;
+  const θmax = radiusM === null ? 0 : Math.min(GROUND_RADIUS_M / radiusM, Math.PI / 2);
+  for (let k = 1; k <= RINGS; k++) {
+    const θ = (θmax * k) / RINGS;
+    const ρ = radiusM === null ? GROUND_RADIUS_M : radiusM * Math.sin(θ);
+    const drop = radiusM === null ? 0 : radiusM * (1 - Math.cos(θ));
+    for (let i = 0; i <= SEG; i++) {
+      const a = (2 * Math.PI * i) / SEG;
+      const v = enuThree(ρ * Math.sin(a), ρ * Math.cos(a), -EYE_HEIGHT_M - drop);
+      gp.push(v.x, v.y, v.z);
+    }
+  }
+  const row = (k: number, i: number) => 1 + (k - 1) * (SEG + 1) + i;
+  for (let i = 0; i < SEG; i++) gi.push(0, row(1, i + 1), row(1, i));
+  for (let k = 1; k < RINGS; k++)
+    for (let i = 0; i < SEG; i++) gi.push(row(k, i), row(k, i + 1), row(k + 1, i), row(k, i + 1), row(k + 1, i + 1), row(k + 1, i));
+  const gg = new BufferGeometry();
+  gg.setAttribute("position", new BufferAttribute(new Float32Array(gp), 3));
+  gg.setIndex(gi);
+  return gg;
+}
 
 export const COMPASS = ["N", "E", "S", "W"] as const;
 
@@ -82,28 +114,39 @@ export class GroundLayer {
     this.skyScene.add(this.dome);
 
     // The ground: a disc under the eye, to well past where a flat horizon meets the sky.
-    const gp: number[] = [0, -EYE_HEIGHT_M, 0];
-    const gi: number[] = [];
-    const SEG = 96;
-    for (let i = 0; i <= SEG; i++) {
-      const a = (2 * Math.PI * i) / SEG;
-      const v = enuThree(GROUND_RADIUS_M * Math.sin(a), GROUND_RADIUS_M * Math.cos(a), -EYE_HEIGHT_M);
-      gp.push(v.x, v.y, v.z);
-      if (i > 0) gi.push(0, i + 1, i);
-    }
-    const gg = new BufferGeometry();
-    gg.setAttribute("position", new BufferAttribute(new Float32Array(gp), 3));
-    gg.setIndex(gi);
-    this.ground = new Mesh(gg, new MeshBasicMaterial({ color: 0x2a2418, side: DoubleSide }));
+    this.ground = new Mesh(groundGeometry(null), new MeshBasicMaterial({ color: 0x2a2418, side: DoubleSide }));
     this.ground.frustumCulled = false;
     this.groundScene.add(this.ground);
   }
+
+  private worldKey = "Earth";
 
   update(ctx: GroundCtx): void {
     const q = quatToThree(ctx.enuToEcliptic);
     this.dome.quaternion.copy(q);
     this.ground.quaternion.copy(q);
     const s = ctx.sunEnu;
+    const key0 = ctx.world ? ctx.world.id : "Earth";
+    if (key0 !== this.worldKey) {
+      this.worldKey = key0;
+      this.lastSun = "";
+      this.ground.geometry.dispose();
+      this.ground.geometry = groundGeometry(ctx.world ? ctx.world.radiusM : null);
+    }
+    this.dome.visible = !ctx.world;
+    if (ctx.world) {
+      // No air: the Sun is where it is, and the ground is lit as soon as the Sun is up.
+      const alt = Math.asin(Math.max(-1, Math.min(1, s.z))) / DEG;
+      this.sunAltDeg = alt;
+      const day = Math.min(1, Math.max(0.03, (alt + 0.5) / 4));
+      const c = new Color(ctx.world.color).multiplyScalar(day * 0.6);
+      (this.ground.material as MeshBasicMaterial).color.copy(c);
+      this.labels = COMPASS.map((id, i) => {
+        const a = i * 90 * DEG;
+        return { id: `compass.${id}`, position: enuThree(Math.sin(a), Math.cos(a), 0.004).applyQuaternion(q), alpha: 0.85 };
+      });
+      return;
+    }
     const airless = Math.asin(Math.max(-1, Math.min(1, s.z))) / DEG;
     const sunAlt = liftAltitude(airless);
     this.sunAltDeg = sunAlt;

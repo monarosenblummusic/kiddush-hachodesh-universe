@@ -1,15 +1,16 @@
 /**
  * The tap menu (JOURNEYS 2): what it offers for what was tapped, and what each action does. Pure.
- * U1 builds Fly to (Fly here for a point), Orbit, and Look from here on the Earth; the rest arrive in U2.
+ * U1 built Fly to (Fly here for a point), Orbit, and Look from here on the Earth. U2 item 3 adds Look from here and
+ * Land here on every world with ground, and "Float at the cloud tops" on the four giants; item 6 adds the rest.
  */
 import { length, scale, type Vec3 } from "@khu/frames";
 import { clampDistance } from "./camera.ts";
 import { minDistance } from "./bodies.ts";
 import { DEFAULT_LOOK, atHome, flyToBody, observerPose, orbitAt, orientationOf, standAt, startFlight, type Observer, type ObserverWorld } from "./observer.ts";
-import { BODY_TABLE, isBodyId, type BodyId } from "@khu/ephemeris";
+import { groundKind, isBodyId, rotationSource, surfaceLatLon, type BodyId } from "@khu/ephemeris";
 import type { Mode } from "../url.ts";
 
-export const ACTIONS = ["flyTo", "flyHere", "orbit", "lookFrom"] as const;
+export const ACTIONS = ["flyTo", "flyHere", "orbit", "lookFrom", "floatClouds", "landHere"] as const;
 export type ActionId = (typeof ACTIONS)[number];
 
 export type MenuTarget =
@@ -26,13 +27,17 @@ export function menuFor(t: MenuTarget, mode: Mode, controller: "orbit" | "stand"
     { id: "flyTo", state: "offered" },
     { id: "orbit", state: "offered" },
   ];
-  const kind = isBodyId(t.id) ? BODY_TABLE[t.id].kind : null;
-  if (t.id === "Earth") items.push({ id: "lookFrom", state: "offered" });
-  else if (t.id === "Sun") items.push({ id: "lookFrom", state: "greyed", reason: "menu.why.sunNoGround" });
-  // A small body or a spacecraft: no Look from here (JOURNEYS 2.3). Other worlds get it in U2 step 3.
-  void kind;
+  const ground = isBodyId(t.id) ? groundKind(t.id) : null;
+  if (t.id === "Sun") {
+    items.push({ id: "lookFrom", state: "greyed", reason: "menu.why.sunNoGround" }, { id: "landHere", state: "greyed", reason: "menu.why.sunNoGround" });
+  } else if (ground === "ground") {
+    items.push({ id: "lookFrom", state: "offered" }, { id: "landHere", state: "offered" });
+  } else if (ground === "cloudTops") {
+    items.push({ id: "floatClouds", state: "offered" }, { id: "landHere", state: "greyed", reason: "menu.why.noGround" });
+  }
+  // A small body or a spacecraft, and a world nothing models the turning of: neither (JOURNEYS 2.3).
   if (controller === "stand") {
-    const i = items.findIndex((a) => a.id === "lookFrom");
+    const i = items.findIndex((a) => a.id === "lookFrom" || a.id === "floatClouds");
     if (i > 0) items.unshift(...items.splice(i, 1));
   }
   return items;
@@ -70,9 +75,14 @@ export function applyAction(a: ActionId, t: MenuTarget, current: Observer, w: Ob
       const target = orbitAt(id, { distanceMeters: clampDistance(d, minDistance(id)), azimuth: Math.atan2(off.y, off.x), elevation: Math.asin(off.z / d) }, current.fovDeg);
       return startFlight(current, target, w, jd, nowMs, reduceMotion);
     }
-    case "lookFrom": {
-      if (id !== "Earth" || !t.surface) return current;
-      return startFlight(current, standAt("Earth", t.surface.latDeg, t.surface.lonDeg, DEFAULT_LOOK, current.fovDeg), w, jd, nowMs, reduceMotion);
+    case "lookFrom":
+    case "floatClouds":
+    case "landHere": {
+      if (!isBodyId(id) || groundKind(id) === null || rotationSource(id) === null) return current;
+      // The spot tapped; with none, the point of the world that faces the eye.
+      const facing = () => surfaceLatLon(id, w.tree.relative(w.bodyAt(id, jd), eye, jd, "EARTH"), jd);
+      const at = t.surface ?? facing();
+      return startFlight(current, standAt(id, at.latDeg, at.lonDeg, DEFAULT_LOOK, current.fovDeg), w, jd, nowMs, reduceMotion);
     }
   }
 }

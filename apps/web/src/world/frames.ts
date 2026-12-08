@@ -1,10 +1,11 @@
 /**
  * The frame manager (ARCHITECTURE 4.7): it attaches a run-time frame when an anchor, a pick, a lesson or a
  * Journey asks for one, gives back a hold, and detaches a frame nobody has held for 10 seconds.
- * At most 64 run-time frames exist at once. U1 makes `SITE` frames on the Earth only (sites on other worlds are U2).
+ * At most 64 run-time frames exist at once. `SITE` frames stand on the Earth (U1) and on every other world with a
+ * rotation model (U2), where the site hangs from the body's own `BODY` frame, attached with it if need be.
  */
 import type { FrameId, FrameTree } from "@khu/frames";
-import { JERUSALEM, observerPosition, topoRotation } from "@khu/ephemeris";
+import { BODY_TABLE, JERUSALEM, bodyFrameId, frameFor, groundKind, isBodyId, observerPosition, siteFrame, sunriseLongitude, topoRotation, type BodyId } from "@khu/ephemeris";
 import type { Anchor, Observer } from "./observer.ts";
 
 export const UNHELD_TTL_MS = 10_000;
@@ -12,15 +13,19 @@ export const MAX_RUNTIME_FRAMES = 64;
 
 const fmt = (deg: number) => String(Number(deg.toFixed(4)));
 
+/** How a site moves on its world: not at all, or along the sunrise line (JOURNEYS 4.1). */
+export type SiteFollow = "sunrise";
+
 /** A stable id for a place to stand. Jerusalem is TOPO, the spine's own site frame. */
-export function siteFrameId(body: string, latDeg: number, lonDeg: number): FrameId {
+export function siteFrameId(body: string, latDeg: number, lonDeg: number, follow?: SiteFollow): FrameId {
+  if (follow === "sunrise") return `SITE:${body}:${fmt(latDeg)},sunrise`;
   if (body === "Earth" && latDeg === JERUSALEM.lat && lonDeg === JERUSALEM.lon) return "TOPO";
   return `SITE:${body}:${fmt(latDeg)},${fmt(lonDeg)}`;
 }
 
 /** The run-time-relevant frames an anchor lives in (a body's frame is in the spine, so it needs none). */
 function anchorFrames(a: Anchor): FrameId[] {
-  if (a.kind === "site") return [siteFrameId(a.body, a.latDeg, a.lonDeg)];
+  if (a.kind === "site") return [siteFrameId(a.body, a.latDeg, a.lonDeg, a.follow)];
   if (a.kind === "point") return [a.position.frame];
   return [];
 }
@@ -42,28 +47,49 @@ export class FrameManager {
   constructor(readonly tree: FrameTree) {}
 
   /** Make sure the site's frame exists. Does not hold it. */
-  ensureSite(body: string, latDeg: number, lonDeg: number, nowMs: number): FrameId {
-    const id = siteFrameId(body, latDeg, lonDeg);
+  ensureSite(body: string, latDeg: number, lonDeg: number, nowMs: number, follow?: SiteFollow): FrameId {
+    const id = siteFrameId(body, latDeg, lonDeg, follow);
     if (!this.tree.has(id)) {
-      if (body !== "Earth") throw new Error(`no rotation model for standing on ${body} in U1`);
-      this.makeRoom(nowMs);
-      // Built the way TOPO is built (ARCHITECTURE 4.6). The Earth keeps its present surface model; a tapped place has no known height.
-      const site = { lat: latDeg, lon: lonDeg, elevationM: 0 };
-      this.tree.attach({
-        id,
-        parent: "EARTH",
-        unitMeters: 1,
-        originInParent: (jd) => observerPosition(jd, site),
-        rotationToParent: (jd) => topoRotation(jd, site),
-      });
+      if (body === "Earth") {
+        this.makeRoom(nowMs);
+        // Built the way TOPO is built (ARCHITECTURE 4.6). The Earth keeps its present surface model; a tapped place has no known height.
+        const fixed = { lat: latDeg, lon: lonDeg, elevationM: 0 };
+        const site = follow === "sunrise" ? (jd: number) => ({ ...fixed, lon: sunriseLongitude("Earth", latDeg, jd) }) : () => fixed;
+        this.tree.attach({
+          id,
+          parent: "EARTH",
+          unitMeters: 1,
+          originInParent: (jd) => observerPosition(jd, site(jd)),
+          rotationToParent: (jd) => topoRotation(jd, site(jd)),
+        });
+      } else {
+        if (!isBodyId(body) || groundKind(body) === null) throw new Error(`nothing to stand on at ${body}`);
+        // The body's own frame first (the moons' hosts are attached for good by the world; others on demand).
+        this.ensureBodyFrame(body, nowMs);
+        this.makeRoom(nowMs);
+        this.tree.attach(siteFrame(id, body, latDeg, follow === "sunrise" ? (jd) => sunriseLongitude(body, latDeg, jd) : lonDeg));
+      }
     }
     if (id !== "TOPO") this.lastWanted.set(id, nowMs);
     return id;
   }
 
+  /** Make sure a body's `BODY` frame exists, and its planet's before it. The sweep takes it once nothing hangs from it. */
+  private ensureBodyFrame(body: BodyId, nowMs: number): void {
+    if (body === "Earth") return;
+    const id = bodyFrameId(body);
+    if (!this.tree.has(id)) {
+      const parent = BODY_TABLE[body].parent;
+      if (parent !== null) this.ensureBodyFrame(parent, nowMs);
+      this.makeRoom(nowMs);
+      this.tree.attach(frameFor(body));
+    }
+    if (this.tree.runtimeFrames().includes(id)) this.lastWanted.set(id, Math.max(this.lastWanted.get(id) ?? -Infinity, nowMs));
+  }
+
   /** Make sure the site's frame exists, and hold it. */
-  site(body: string, latDeg: number, lonDeg: number, nowMs: number): { id: FrameId; release: () => void } {
-    const id = this.ensureSite(body, latDeg, lonDeg, nowMs);
+  site(body: string, latDeg: number, lonDeg: number, nowMs: number, follow?: SiteFollow): { id: FrameId; release: () => void } {
+    const id = this.ensureSite(body, latDeg, lonDeg, nowMs, follow);
     return { id, release: this.tree.hold(id) };
   }
 

@@ -7,6 +7,7 @@ import { useEffect, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera, type Scene } from "three";
 import { normalize, quatConjugate, quatRotate, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
+import { BODY_TABLE, isBodyId } from "@khu/ephemeris";
 import { toThree } from "./toThree.ts";
 import { MAX_PASSES, alongSight, coverSpan, depthBands, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
 import { advance, writeClock } from "../world/clock.ts";
@@ -19,7 +20,7 @@ import { useSettings, useTap, useWorldView } from "../state/stores.ts";
 import { FINGER_PX, MOUSE_PX, shown, tapTarget } from "../world/pick.ts";
 import { attachControls } from "./controls.ts";
 import { EarthMoonLayer } from "./layers/EarthMoonLayer.ts";
-import { SolarLayer } from "./layers/SolarLayer.ts";
+import { SolarLayer, bodyColor } from "./layers/SolarLayer.ts";
 import { StarsLayer } from "./layers/StarsLayer.ts";
 import { GroundLayer } from "./layers/GroundLayer.ts";
 import { OverlayLayer } from "./layers/OverlayLayer.ts";
@@ -84,7 +85,9 @@ export function Sky() {
     const up: Vec3 = pose.up;
     const fov = o.fovDeg;
     const distanceMeters = viewDistance(o, now);
-    const standingOnEarth = o.controller.kind === "stand" && o.anchor.kind === "site" && o.anchor.body === "Earth";
+    // The world stood on, if any (U2: any world with ground or cloud tops); some things are the Earth's alone.
+    const standingOn = o.controller.kind === "stand" && o.anchor.kind === "site" ? o.anchor.body : null;
+    const standingOnEarth = standingOn === "Earth";
     // The observer holds every frame its anchor and its flight use (ARCHITECTURE 4.7; audit B1).
     frameManager.retain("observer", observerFrames(o), now);
     if (now - state.lastSweepMs > 1000) {
@@ -100,16 +103,19 @@ export function Sky() {
     const pixelsPerRadian = height / 2 / Math.tan(((fov / 2) * Math.PI) / 180);
     const weight = earthMoonWeight(cameraDistanceTo("Earth", camera, jd));
     // Stand and "look from here" always use true sizes (ARCHITECTURE 4.5).
-    const planetFactor = standingOnEarth ? 1 : enlargement(distanceMeters, settings.trueScale);
+    const planetFactor = standingOn ? 1 : enlargement(distanceMeters, settings.trueScale);
     // Standing: the site's east-north-up axes, for the ground, the sky and refraction (ARCHITECTURE 4.3, 5.6).
-    const enuToEcliptic: Quaternion | null = standingOnEarth ? tree.get(camera.frame).rotationToParent(jd) : null;
-    const lift = enuToEcliptic ? (v: Vec3) => liftEcliptic(v, enuToEcliptic) : undefined;
+    const enuToEcliptic: Quaternion | null = standingOn ? tree.get(camera.frame).rotationToParent(jd) : null;
+    // Refraction is the Earth's air; elsewhere nothing lifts the sky (until scattering, U2 item 9).
+    const lift = enuToEcliptic && standingOnEarth ? (v: Vec3) => liftEcliptic(v, enuToEcliptic) : undefined;
     const moonFactor = moonGroundFactor(standingOnEarth, fov);
     let sunAltDeg: number | null = null;
     if (enuToEcliptic) {
       const sunEnu = normalize(quatRotate(quatConjugate(enuToEcliptic), tree.relative(camera, positionsAt(jd).bodies.get("Sun")!, jd, "EARTH")));
-      layers.ground.update({ enuToEcliptic, sunEnu });
-      sunAltDeg = layers.ground.sunAltDeg;
+      const world = standingOn && standingOn !== "Earth" && isBodyId(standingOn) ? { id: standingOn, radiusM: BODY_TABLE[standingOn].radiusKm * 1000, color: bodyColor(standingOn) } : undefined;
+      layers.ground.update({ enuToEcliptic, sunEnu, ...(world ? { world } : {}) });
+      // Without air the daytime sky is black: the star limit of the ground view is the Earth's alone.
+      sunAltDeg = world ? null : layers.ground.sunAltDeg;
     }
     const observerPc = tree.toFrame(camera, "LOCAL", jd);
     layers.stars.update({ observerPc, limitMag: starLimitMag(sunAltDeg), enuToEcliptic, jd });
@@ -131,6 +137,7 @@ export function Sky() {
       jd,
       factors,
       standingOnEarth,
+      standingOn,
       anchorDistanceM: distanceMeters,
       moonGround: moonFactor,
       skyGradient: standingOnEarth,
@@ -147,9 +154,10 @@ export function Sky() {
       pixelsPerRadian,
       focusId: factors.focusId,
       ...(lift ? { lift } : {}),
-      standing: standingOnEarth,
+      standing: standingOn !== null,
+      standingOn,
     });
-    const earthItems = layers.earth.update({ jd, camera, weight, pixelsPerRadian, standingOnEarth, moonFactor, ...(lift ? { lift } : {}) });
+    const earthItems = layers.earth.update({ jd, camera, weight, pixelsPerRadian, standingOnEarth, standingOnMoon: standingOn === "Moon", moonFactor, ...(lift ? { lift } : {}) });
 
     // Depth bands (ARCHITECTURE 4.3): each layer splits when its contents span more than 100,000 : 1.
     // Layers far to near, each layer's bands far to near, the depth buffer cleared between passes.
@@ -205,7 +213,7 @@ export function Sky() {
     }
 
     // Layer 1's ground, nearest of all, last: it hides what is below the horizon.
-    if (standingOnEarth) {
+    if (standingOn) {
       gl.clearDepth();
       background(layers.ground.groundScene, layers.ground.groundCamera);
     }
@@ -215,7 +223,7 @@ export function Sky() {
     if (now - state.lastLabelMs > 33) {
       state.lastLabelMs = now;
       // Earth–Moon labels first so they win over the Solar layer's duplicates.
-      const compass = standingOnEarth ? layers.ground.labels : [];
+      const compass = standingOn ? layers.ground.labels : [];
       let bodies = [...layers.earth.labels, ...layers.solar.labels];
       if (enuToEcliptic) {
         // From the ground, what is below the horizon is hidden by it, and so is its name.

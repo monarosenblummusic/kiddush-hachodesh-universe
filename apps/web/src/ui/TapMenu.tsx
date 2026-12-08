@@ -4,6 +4,7 @@
  */
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { BODY_TABLE, isBodyId } from "@khu/ephemeris";
 import { applyAction, menuFor, type ActionId, type MenuTarget } from "../world/menu.ts";
 import { observerWorld, world } from "../world/world.ts";
 import { useSettings, useTap, useUi } from "../state/stores.ts";
@@ -11,9 +12,9 @@ import { formatDistance, formatLightTime } from "./format.ts";
 
 const PANEL_W = 260;
 
-function kindOf(t: MenuTarget): "star" | "planet" | "moon" | "point" {
+function kindOf(t: MenuTarget): "star" | "planet" | "moon" | "point" | "dwarf" | "small" | "spacecraft" {
   if (t.kind === "point") return "point";
-  return t.id === "Sun" ? "star" : t.id === "Moon" ? "moon" : "planet";
+  return isBodyId(t.id) ? BODY_TABLE[t.id].kind : "planet";
 }
 
 export function TapMenu() {
