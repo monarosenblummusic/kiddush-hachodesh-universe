@@ -15,6 +15,7 @@ export const lesson = {
       time: { civil: EVENING, at: "sunset", offsetMin: 2, rate: 0, playing: false },
       observer: { ctl: "stand", site: "jerusalem", look: { az: 280, alt: 8 }, fov: 45, durationS: 4 },
       check: [{ fn: "calendar.eveningOf", args: [EVENING], equals: "5788-1-30" }],
+      labels: "hidden", // the question "Can you find it?" is asked here (PHASE3-AUDIT R2)
       next: "tap",
     },
     {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type Credit, loadCredits } from "./credits.ts";
 import { useTranslation } from "react-i18next";
 import { HonestyTagButton, RambamTag } from "./Hud.tsx";
@@ -17,11 +17,22 @@ export function TopBar() {
   const next = lang === "he" ? "en" : "he";
   const [tagOpen, setTagOpen] = useState(false);
   const [creditsOpen, setCreditsOpen] = useState(false);
+  // Panels sit below the bar, however many rows it wraps to on a phone (PHASE3-AUDIT R1).
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const set = () => document.documentElement.style.setProperty("--topbar-h", `${el.getBoundingClientRect().height}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const units = useSettings((s) => s.units);
   const setUnits = useSettings((s) => s.setUnits);
   const otherUnits = units === "km" ? "mi" : "km";
   return (
-    <header className="topbar">
+    <header className="topbar" ref={bar}>
       <h1 className="title">{t("app.title")}</h1>
       <nav className="modes" aria-label={t("mode.label")}>
         {MODES.map((m) => (
