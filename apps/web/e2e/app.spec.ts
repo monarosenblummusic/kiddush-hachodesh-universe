@@ -114,3 +114,36 @@ test("zooms with the wheel", async ({ page, isMobile }) => {
   await page.mouse.wheel(0, -600);
   await expect(page).toHaveURL(/dist=(?!1e\+?9|1000000000)/, { timeout: 5_000 });
 });
+
+test("the Calculator shows 11°11′ for 2 Iyar 4938 (ARCHITECTURE 12)", async ({ page }) => {
+  await page.goto(`/?${J}&lang=en`);
+  await page.getByTestId("mode-calculator").click();
+  await expect(page.getByTestId("calculator")).toBeVisible();
+  await page.getByTestId("calc-year").fill("4938");
+  await page.getByTestId("calc-month").selectOption("2");
+  await page.getByTestId("calc-day").fill("2");
+  await page.getByTestId("calc-go").click();
+  await expect(page.getByTestId("step-arc")).toContainText("11°11′");
+  await expect(page.getByTestId("step-long1")).toContainText("11°27′");
+  await expect(page.getByTestId("calc-verdict")).toContainText("will be seen");
+  await expect(page).toHaveURL(/mode=calculator/);
+  await expect(page).toHaveURL(/hd=4938-2-2/);
+  // The sky is pinned to that evening, about 20 minutes after sunset in Jerusalem (ARCHITECTURE 6.4, 8).
+  await expect(page.getByTestId("clock-date")).toHaveText("1178-04-27");
+});
+
+test("the Calculator opens from a link, in Hebrew, with the year's structure", async ({ page }) => {
+  await page.goto(`/?${J}&lang=he&mode=calculator&hd=5787-8-1`);
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByTestId("calc-molad")).toContainText("1-15-776");
+  await expect(page.getByTestId("calc-year-length")).toContainText("385");
+  await expect(page.getByTestId("calc-months").locator("tr")).toHaveCount(14); // header + 13 months
+});
+
+test("the Calculator takes a civil date", async ({ page }) => {
+  await page.goto(`/?${J}&lang=en&mode=calculator`);
+  await page.getByTestId("calc-civil").fill("2026-09-12");
+  await page.getByTestId("calc-civil-go").click();
+  await expect(page).toHaveURL(/hd=5787-7-1/);
+  await expect(page.getByTestId("calc-hebrew-date")).toContainText("1 Tishrei 5787");
+});
