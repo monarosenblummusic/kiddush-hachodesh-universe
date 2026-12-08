@@ -21,9 +21,10 @@ import {
   SphereGeometry,
   Vector3,
 } from "three";
-import { length, sub, toLayer, type Position } from "@khu/frames";
-import { BODY_RADIUS_KM, KM_PER_AU, ORBITAL_PERIOD_DAYS, PLANETS, bodyPosition, type Body } from "@khu/ephemeris";
-import type { DepthItem } from "../../world/camera.ts";
+import { sub, toLayer, type Position } from "@khu/frames";
+import { ORBITAL_PERIOD_DAYS, PLANETS, bodyPosition, type Body } from "@khu/ephemeris";
+import type { LayerItem } from "../../world/camera.ts";
+import { MIN_ALPHA, SOLAR_BODIES, solarPlacements } from "../../world/solar.ts";
 import { positionsAt, tree } from "../../world/world.ts";
 import { toThree } from "../toThree.ts";
 import type { LabelPoint } from "../labels.ts";
@@ -41,7 +42,6 @@ export const BODY_COLOR: Record<Body, string> = {
   Neptune: "#5b7ff0",
 };
 
-const SOLAR_BODIES: readonly Body[] = ["Sun", ...PLANETS, "Moon"];
 const ORBIT_SAMPLES = 256;
 const MARKER_PX = 3;
 
@@ -135,41 +135,27 @@ export class SolarLayer {
     this.busy = stale > 0;
   }
 
-  update(ctx: SolarCtx): DepthItem[] {
+  update(ctx: SolarCtx): LayerItem[] {
     const { jd, camera } = ctx;
-    const pos = positionsAt(jd);
-    const items: DepthItem[] = [];
-    const fadeIn = 1 - ctx.earthMoonWeight;
+    const items: LayerItem[] = [];
     this.labels = [];
     this.refreshOrbits(jd);
 
-    const sunRel = toThree(toLayer(tree, pos.bodies.get("Sun")!, camera, "SOLAR", jd));
+    const sunRel = toThree(toLayer(tree, positionsAt(jd).bodies.get("Sun")!, camera, "SOLAR", jd));
     this.light.position.copy(sunRel);
     for (const o of this.orbits.values()) o.line.position.copy(sunRel);
 
-    const earthRel = tree.relative(camera, pos.bodies.get("Earth")!, jd, "SOLAR");
-    SOLAR_BODIES.forEach((b, i) => {
+    const placed = solarPlacements(camera, jd, { planetFactor: ctx.planetFactor, sunFactor: ctx.sunFactor, earthMoonWeight: ctx.earthMoonWeight });
+    placed.forEach(({ id: b, rel, radius, distance: dist, alpha }, i) => {
       const mesh = this.meshes.get(b)!;
-      let rel = tree.relative(camera, pos.bodies.get(b)!, jd, "SOLAR");
-      let factor = b === "Sun" ? ctx.sunFactor : ctx.planetFactor;
-      if (b === "Moon") {
-        // Scale the Moon's orbit with the Earth's enlargement so they never overlap (4.5),
-        // easing in as the true-scale Earth–Moon layer fades out.
-        factor = 1 + (ctx.planetFactor - 1) * fadeIn;
-        const geo = sub(rel, earthRel);
-        rel = { x: earthRel.x + geo.x * factor, y: earthRel.y + geo.y * factor, z: earthRel.z + geo.z * factor };
-      }
-      const radius = (BODY_RADIUS_KM[b] / KM_PER_AU) * factor;
-      const dist = length(rel);
-      const alpha = b === "Earth" || b === "Moon" ? fadeIn : 1;
       const v = toThree(new Float32Array([rel.x, rel.y, rel.z]));
       mesh.position.copy(v);
       mesh.scale.setScalar(radius);
-      mesh.visible = alpha > 0.01;
+      mesh.visible = alpha > MIN_ALPHA;
       const mat = mesh.material as MeshStandardMaterial | MeshBasicMaterial;
       mat.transparent = alpha < 1;
       mat.opacity = alpha;
-      if (mesh.visible) items.push({ distance: dist, radius });
+      if (mesh.visible) items.push({ distance: dist, radius, object: mesh, rel });
 
       const px = (radius / Math.max(dist, 1e-30)) * ctx.pixelsPerRadian;
       const c = new Color(BODY_COLOR[b]);

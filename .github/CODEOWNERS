@@ -1,0 +1,5 @@
+# ARCHITECTURE 12.3, rule 2: the calendar is frozen. Changes here need the owner's review.
+/packages/calendar/                 @monarosenblummusic
+/docs/SPEC-RAMBAM.md                @monarosenblummusic
+/docs/reference/rambam_ref.py       @monarosenblummusic
+/docs/reference/rambam-vectors.json @monarosenblummusic

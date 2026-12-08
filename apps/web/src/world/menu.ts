@@ -1,0 +1,75 @@
+/**
+ * The tap menu (JOURNEYS 2): what it offers for what was tapped, and what each action does. Pure.
+ * U1 builds Fly to (Fly here for a point), Orbit, and Look from here on the Earth; the rest arrive in U2.
+ */
+import { length, scale, type Vec3 } from "@khu/frames";
+import { clampDistance } from "./camera.ts";
+import { minDistance } from "./bodies.ts";
+import { DEFAULT_LOOK, atHome, flyToBody, observerPose, orbitAt, orientationOf, standAt, startFlight, type Observer, type ObserverWorld } from "./observer.ts";
+import type { FocusId, Mode } from "../url.ts";
+
+export const ACTIONS = ["flyTo", "flyHere", "orbit", "lookFrom"] as const;
+export type ActionId = (typeof ACTIONS)[number];
+
+export type MenuTarget =
+  | { kind: "body"; id: string; surface?: { latDeg: number; lonDeg: number } }
+  | { kind: "point"; direction: Vec3; distanceM: number };
+export type MenuItem = { id: ActionId; state: "offered"; reason?: undefined } | { id: ActionId; state: "greyed"; reason: string };
+
+/** The ordered actions for a target (JOURNEYS 2.3, 2.4, 2.7). */
+export function menuFor(t: MenuTarget, mode: Mode, controller: "orbit" | "stand" | "flight"): MenuItem[] {
+  // The Calculator: time is locked, place is free. None of U1's actions runs the clock, so nothing changes.
+  void mode;
+  if (t.kind === "point") return [{ id: "flyHere", state: "offered" }];
+  const items: MenuItem[] = [
+    { id: "flyTo", state: "offered" },
+    { id: "orbit", state: "offered" },
+  ];
+  if (t.id === "Earth") items.push({ id: "lookFrom", state: "offered" });
+  else if (t.id === "Sun") items.push({ id: "lookFrom", state: "greyed", reason: "menu.why.sunNoGround" });
+  // Other worlds: Look from here (and "Float at the cloud tops") arrive in U2.
+  if (controller === "stand") {
+    const i = items.findIndex((a) => a.id === "lookFrom");
+    if (i > 0) items.unshift(...items.splice(i, 1));
+  }
+  return items;
+}
+
+/** What an action does to the observer: a flight from where you are (ARCHITECTURE 4.4). */
+export function applyAction(a: ActionId, t: MenuTarget, current: Observer, w: ObserverWorld, jd: number, nowMs: number, reduceMotion: boolean): Observer {
+  const eye = observerPose(current, w, jd, nowMs).position;
+  const kmM = w.tree.get("EARTH").unitMeters;
+  if (t.kind === "point") {
+    // Fly here: to the point, then Orbit at zero distance, looking along the tap.
+    const p = w.tree.vectorToFrame(scale(t.direction, t.distanceM / kmM), "EARTH", eye.frame, jd);
+    const d = t.direction;
+    const target: Observer = {
+      // Stored in its home frame (ARCHITECTURE 4.4), never in the frame the eye happens to be in: a site frame
+      // turns with the Earth, and nothing holds it once the eye has left (audit B1).
+      anchor: { kind: "point", position: atHome({ frame: eye.frame, x: eye.x + p.x, y: eye.y + p.y, z: eye.z + p.z }, w, jd) },
+      offsetM: { x: 0, y: 0, z: 0 },
+      orientation: orientationOf(d, { x: 0, y: 0, z: 1 }),
+      fovDeg: current.fovDeg,
+      lightTime: current.lightTime,
+      controller: { kind: "orbit", distanceMeters: 0, azimuth: Math.atan2(-d.y, -d.x), elevation: Math.asin(Math.max(-1, Math.min(1, -d.z))) },
+    };
+    return startFlight(current, target, w, jd, nowMs, reduceMotion);
+  }
+  const id = t.id as FocusId;
+  switch (a) {
+    case "flyTo":
+    case "flyHere":
+      return flyToBody(current, id, w, jd, nowMs, reduceMotion);
+    case "orbit": {
+      // The thing becomes the anchor; the eye stays where it is and turns to it.
+      const off = scale(w.tree.relative(w.bodyAt(id, jd), eye, jd, "EARTH"), kmM);
+      const d = length(off);
+      const target = orbitAt(id, { distanceMeters: clampDistance(d, minDistance(id)), azimuth: Math.atan2(off.y, off.x), elevation: Math.asin(off.z / d) }, current.fovDeg);
+      return startFlight(current, target, w, jd, nowMs, reduceMotion);
+    }
+    case "lookFrom": {
+      if (id !== "Earth" || !t.surface) return current;
+      return startFlight(current, standAt("Earth", t.surface.latDeg, t.surface.lonDeg, DEFAULT_LOOK, current.fovDeg), w, jd, nowMs, reduceMotion);
+    }
+  }
+}

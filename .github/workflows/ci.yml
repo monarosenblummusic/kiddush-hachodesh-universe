@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "phase-*"]
+    branches: [main, "phase-*", "u*"]
   pull_request:
 
 concurrency:
@@ -10,6 +10,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  guard:
+    # ARCHITECTURE 12.3, migration rules 1 and 2: no test deleted or loosened, the calendar frozen.
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: git fetch --no-tags origin main
+      - name: Guard (tests and frozen paths against main)
+        run: node tools/guard.js origin/main
+
   check:
     runs-on: ubuntu-latest
     steps:

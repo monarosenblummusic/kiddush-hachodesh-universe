@@ -186,6 +186,8 @@ export function realFrameTree(site: Site): FrameTree {
     { id: "COSMOS", parent: null, unitMeters: MPC_M, originInParent: () => vec3(0, 0, 0), rotationToParent: quatIdentity },
     { id: "GALAXY", parent: "COSMOS", unitMeters: PC_M, originInParent: () => vec3(0, 0, 0), rotationToParent: quatIdentity },
     { id: "SOLAR", parent: "GALAXY", unitMeters: AU_M, originInParent: () => sunInGalaxy, rotationToParent: quatIdentity },
+    // LOCAL: SOLAR in parsecs, the home of every star (ARCHITECTURE 4.1). A child of SOLAR, so no other path changes.
+    { id: "LOCAL", parent: "SOLAR", unitMeters: PC_M, originInParent: () => vec3(0, 0, 0), rotationToParent: quatIdentity },
     { id: "EARTH", parent: "SOLAR", unitMeters: 1000, originInParent: (jd) => bodyPosition("Earth", jd), rotationToParent: quatIdentity },
     {
       id: "TOPO",

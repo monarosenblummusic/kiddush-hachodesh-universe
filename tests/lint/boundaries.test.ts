@@ -273,3 +273,30 @@ describe("M1: test files keep the arrows", () => {
     await ok("packages/time/src/x.test.ts", `import { readFileSync } from "node:fs";\nexport const a = readFileSync;`);
   });
 });
+
+describe("the clock gate (ARCHITECTURE 3.1)", () => {
+  async function gateErrors(file: string, code: string): Promise<string[]> {
+    const [result] = await eslint.lintText(code, { filePath: `${root}/${file}` });
+    return (result?.messages ?? []).filter((m) => m.ruleId === "khu/clock-gate").map((m) => m.message);
+  }
+  const head = `import { world } from "./world.ts";\n`;
+
+  it("forbids assigning world.clock outside clock.ts", async () => {
+    for (const file of ["apps/web/src/ui/ClockPanel.tsx", "apps/web/src/render/Sky.tsx", "apps/web/src/main.tsx", "apps/web/src/world/x.test.ts"]) {
+      expect(await gateErrors(file, `${head}world.clock = { ...world.clock, jd: 1 };`)).toHaveLength(1);
+      expect(await gateErrors(file, `${head}world.clock.jd = 1;`)).toHaveLength(1);
+      expect(await gateErrors(file, `${head}world.clock.jd += 1;`)).toHaveLength(1);
+      expect(await gateErrors(file, `${head}world.clock.jd++;`)).toHaveLength(1);
+      expect(await gateErrors(file, `${head}world["clock"] = { jd: 1, rate: 1, playing: false };`)).toHaveLength(1);
+    }
+  });
+
+  it("reading the clock is fine anywhere", async () => {
+    expect(await gateErrors("apps/web/src/ui/ClockPanel.tsx", `${head}export const jd = world.clock.jd;`)).toEqual([]);
+  });
+
+  it("clock.ts, the gate itself, may assign it", async () => {
+    expect(await gateErrors("apps/web/src/world/clock.ts", `const world = { clock: { jd: 0 } };\nworld.clock = { jd: 1 };`)).toEqual([]);
+  });
+});
+

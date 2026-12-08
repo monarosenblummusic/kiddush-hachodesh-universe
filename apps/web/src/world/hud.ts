@@ -1,0 +1,145 @@
+/**
+ * The HUD's values (ARCHITECTURE 6.6, JOURNEYS 3) for what exists in U1: where you are, the thread home, and the
+ * honesty tag. Pure apart from reading the cached ephemeris; published by the one publisher (state/publisher.ts).
+ */
+import { cross, dot, length, normalize, vec3, type Position, type Vec3 } from "@khu/frames";
+import { BODY_RADIUS_KM, JERUSALEM, type Body } from "@khu/ephemeris";
+import { observerAnchorId, observerPose, type Observer, type ObserverWorld } from "./observer.ts";
+import { positionsAt, tree } from "./world.ts";
+import { MIN_ALPHA, solarPlacements } from "./solar.ts";
+import { DEFAULT_DISTANCE } from "./bodies.ts";
+import type { DataQuality } from "./clock.ts";
+import type { Shown } from "./pick.ts";
+import type { Mode } from "../url.ts";
+
+const C_M_S = 299_792_458;
+/** Within this of the hilltop the thread has no length and the HUD says "Home" (JOURNEYS 3.3). */
+export const HOME_RADIUS_M = 1000;
+/** "Above" a world while closer than this many radii to its surface (flag U1-A8). */
+const ABOVE_RADII = 10;
+/** "Inside a planet's system" while closer to it than this share of its distance from the Sun (about the Earth's Hill sphere; flag U1-A8). */
+const SYSTEM_SHARE = 0.01;
+/**
+ * The body you orbit is named while you are within this many times its default viewing distance, even outside
+ * its system by SYSTEM_SHARE (audit S2: the opening view, the Earth at 1.6 million km, is outside 0.01 AU).
+ */
+const ANCHOR_REACH = 2;
+/** A site within this of Jerusalem's, in degrees (about a kilometre), is the named site. */
+const SITE_DEG = 0.01;
+
+const PLANETS = ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"] as const;
+
+export type Where = {
+  key: "hud.where.site" | "hud.where.latLon" | "hud.where.above" | "hud.where.from" | "hud.where.fromSun";
+  world?: string;
+  site?: string;
+  latDeg?: number;
+  lonDeg?: number;
+  distanceM?: number;
+};
+
+const radiusM = (id: string) => BODY_RADIUS_KM[id as Body] * 1000;
+const distM = (eye: Position, id: string, jd: number) =>
+  length(tree.relative(eye, positionsAt(jd).bodies.get(id as Body)!, jd, "EARTH")) * tree.get("EARTH").unitMeters;
+
+/** Where the eye at `eye` is, told from `anchorId` where that makes sense (JOURNEYS 3.2). */
+export function whereFrom(anchorId: string | null, eye: Position, jd: number): Where {
+  const sunDist = (id: string) => distM(positionsAt(jd).bodies.get((id === "Moon" ? "Earth" : id) as Body)!, "Sun", jd);
+  const describe = (id: string, anchored = false): Where | null => {
+    if (!(id in BODY_RADIUS_KM)) return null;
+    const d = distM(eye, id, jd);
+    const r = radiusM(id);
+    if (d - r < ABOVE_RADII * r) return { key: "hud.where.above", world: id, distanceM: Math.max(0, d - r) };
+    if (id === "Sun") return null;
+    const reach = Math.max(SYSTEM_SHARE * sunDist(id), anchored ? ANCHOR_REACH * (DEFAULT_DISTANCE[id as keyof typeof DEFAULT_DISTANCE] ?? 0) : 0);
+    if (d < reach) return { key: "hud.where.from", world: id, distanceM: d };
+    return null;
+  };
+  const fromAnchor = anchorId ? describe(anchorId, true) : null;
+  if (fromAnchor) return fromAnchor;
+  // Near nothing you were anchored to: the nearest world that you are close to or inside the system of, else the Sun.
+  let best: Where | null = null;
+  for (const id of [...PLANETS, "Moon"]) {
+    const w = describe(id);
+    if (w && (!best || w.distanceM! < best.distanceM!)) best = w;
+  }
+  return best ?? { key: "hud.where.fromSun", distanceM: distM(eye, "Sun", jd) };
+}
+
+/** `whereAmI(observer, jd)` of ARCHITECTURE 6.6. */
+export function whereAmI(o: Observer, w: ObserverWorld, jd: number, nowMs: number): Where {
+  const a = (o.controller.kind === "flight" ? null : o.anchor) ?? null;
+  if (a?.kind === "site") {
+    if (a.body === "Earth" && Math.abs(a.latDeg - JERUSALEM.lat) < SITE_DEG && Math.abs(a.lonDeg - JERUSALEM.lon) < SITE_DEG)
+      return { key: "hud.where.site", world: a.body, site: "Jerusalem" };
+    return { key: "hud.where.latLon", world: a.body, latDeg: a.latDeg, lonDeg: a.lonDeg };
+  }
+  return whereFrom(observerAnchorId(o), observerPose(o, w, jd, nowMs).position, jd);
+}
+
+export type ThreadHome = { distanceM: number; lightTimeS: number; atHome: boolean };
+
+/** The thread home: from the eye to the hilltop, the TOPO origin (ARCHITECTURE 6.3). */
+export function threadHome(eye: Position, jd: number): ThreadHome {
+  const d = length(tree.relative(eye, { frame: "TOPO", x: 0, y: 0, z: 0 }, jd, "TOPO")) * tree.get("TOPO").unitMeters;
+  return { distanceM: d, lightTimeS: d / C_M_S, atHome: d < HOME_RADIUS_M };
+}
+
+export const TAG_ORDER = ["real", "approximate", "model", "illustration"] as const;
+export type Tag = (typeof TAG_ORDER)[number];
+/** One thing drawn, with its tag and why it has that tag (an i18n key under hud.why). */
+export type HonestyItem = { id: string; tag: Tag; why: string };
+export type HonestyTag = { tag: Tag; list: { tag: Tag; why: string; ids: string[] }[] };
+
+/** The weakest wins; the list groups the items weakest first (JOURNEYS 3.5). */
+export function honestyTag(items: readonly HonestyItem[]): HonestyTag {
+  const list: HonestyTag["list"] = [];
+  for (const i of items) {
+    const g = list.find((x) => x.tag === i.tag && x.why === i.why);
+    if (g) g.ids.push(i.id);
+    else list.push({ tag: i.tag, why: i.why, ids: [i.id] });
+  }
+  list.sort((a, b) => TAG_ORDER.indexOf(b.tag) - TAG_ORDER.indexOf(a.tag));
+  return { tag: list[0]?.tag ?? "real", list };
+}
+
+/** Is a direction (with an angular radius) inside the frame that `s` drew? */
+function onScreen(s: Shown, dir: Vec3, angularRadius: number): boolean {
+  const f = normalize(s.look);
+  let right = cross(f, s.up ?? vec3(0, 0, 1));
+  if (length(right) < 1e-12) right = cross(f, vec3(1, 0, 0));
+  right = normalize(right);
+  const u = cross(right, f);
+  const z = dot(dir, f);
+  if (z <= -Math.sin(angularRadius)) return false;
+  const tanH = Math.tan(((s.fovDeg / 2) * Math.PI) / 180);
+  const slack = Math.tan(Math.min(angularRadius, 1.5));
+  const zz = Math.max(z, 1e-9);
+  return Math.abs(dot(dir, right) / zz) <= tanH * (s.width / s.height) + slack && Math.abs(dot(dir, u) / zz) <= tanH + slack;
+}
+
+/** What `s` showed, each with its tag (ARCHITECTURE 6.6's table, for the things U1 draws). */
+export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
+  const auM = tree.get("SOLAR").unitMeters;
+  const data: Tag = quality === "real" ? "real" : quality === "approximate" ? "approximate" : "illustration";
+  const out: HonestyItem[] = [];
+  for (const p of solarPlacements(s.eye, s.jd, s.factors)) {
+    if (p.id === "Earth" && s.standingOnEarth) continue;
+    const trueScale = (p.id === "Earth" || p.id === "Moon") && s.factors.earthMoonWeight >= 0.5;
+    if (!trueScale && p.alpha <= MIN_ALPHA) continue;
+    const d = length(p.rel);
+    if (d === 0) continue;
+    const drawnM = trueScale ? radiusM(p.id) : p.radius * auM;
+    if (!onScreen(s, normalize(p.rel), Math.asin(Math.min(1, drawnM / (d * auM))))) continue;
+    const enlarged = drawnM > radiusM(p.id) * 1.05;
+    out.push(enlarged ? { id: p.id, tag: "illustration", why: "enlarged" } : { id: p.id, tag: data, why: "ephemeris" });
+  }
+  return out;
+}
+
+export type Hud = { where: Where; home: ThreadHome | null };
+
+/** The HUD's place values for an Observer; the thread is hidden in the Calculator (JOURNEYS 2.7). */
+export function hudAt(o: Observer, w: ObserverWorld, jd: number, nowMs: number, mode: Mode): Hud {
+  return { where: whereAmI(o, w, jd, nowMs), home: mode === "calculator" ? null : threadHome(observerPose(o, w, jd, nowMs).position, jd) };
+}

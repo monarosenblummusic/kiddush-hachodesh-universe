@@ -1,8 +1,251 @@
 # STATUS
 
-Last updated: 8 December 2026 (Phase 2, after audit)
+Last updated: 8 December 2026 (U1: the Fable audit's findings fixed and the old rig removed; pull request 4, "U1: Observer core")
+
+## Design: universe upgrade — 8 December 2026
+
+- Pull request 3 (branch design-universe) is merged. Documents only; no code changed.
+- New or changed: docs/UNIVERSE-PLAN.md, docs/SPEC-SKY.md v1 with
+  docs/reference/sky_ref.py and sky-vectors.json (108 vectors), docs/ARCHITECTURE.md v2,
+  docs/JOURNEYS.md v1 with docs/reference/journeys_numbers.py and journeys-numbers.json
+  (176 numbers), docs/STORYBOARDS.md section 7, and CLAUDE.md updated to list them.
+- The owner approved the design as the working draft on 8 December 2026.
+  Nothing in it is built yet.
+- Order of work: U1, Phase 3, U2, U3, U4 (ARCHITECTURE 12.5). U1 is next, with a
+  time box of 6 working sessions.
+- M2, M3 and M4 are scheduled for U1, and each has a named test (ARCHITECTURE 12.4).
+  Do not patch them in the old rig.
+- The F3 pin is kept: ARCHITECTURE 3.1 adds a clock lock, and the two F3 tests
+  must pass unedited.
+- Document authority: SPEC-RAMBAM, SPEC-SKY, ARCHITECTURE, STORYBOARDS, JOURNEYS,
+  PLAN, UNIVERSE-PLAN.
+- The owner does the halachic review and the Hebrew review himself (SPEC-RAMBAM
+  section 9, STORYBOARDS section 5, JOURNEYS section 8, all Hebrew text).
+- Open for the owner: ARCHITECTURE section 14, SPEC-SKY section 15, JOURNEYS section 8.
+
+## Reviewer
+
+The owner does the halachic review and the Hebrew review himself: SPEC-RAMBAM section 9, STORYBOARDS section 5, JOURNEYS section 8.2, and all Hebrew text.
+
+## U1 audit and fixes (8 December 2026)
+
+Fable's gate audit of pull request 4 is `docs/audits/U1-AUDIT.md`: **NO-GO** as the branch stood, with one blocker (B1) and five should-fix items (S1–S5); every other gate claim was reproduced. All six are fixed, each as a commit of tests and then a commit of code, and the old rig is removed in its own commit. With B1 fixed and tested, the audit's verdict becomes GO.
+
+| Finding | Fix | Tests |
+|---|---|---|
+| **B1** "Fly here" while standing at a tapped site killed the sky after 10 s | The point is stored in its home frame (EARTH within 100 Earth radii, else SOLAR; ARCHITECTURE 4.4), never in the site frame (`world/menu.ts`, `homeFrame`/`atHome` in `world/observer.ts`). The observer holds every frame its anchor and its flight use: `observerFrames()` and `FrameManager.retain()` in `world/frames.ts`, called by `Sky.tsx` each frame before the sweep (4.7) | `world/b1.test.ts` (stand at a tapped site, fly to a point, sweep past 10 s, pose; the same in the first half of a flight; in TOPO the point no longer turns with the Earth). `e2e/tapmenu.spec.ts` "B1: …" runs the audit's steps in a browser; with the fix taken out it fails with the audit's error, `unknown frame SITE:Earth:40,-74` |
+| **S1** orbit lines cut by the band planes | `coverSpan()` in `world/camera.ts`: the Solar layer's bands also cover the depth the orbit lines span (`orbitSpan()` in `world/solar.ts`, a 30.4 AU sphere round the Sun), filling gaps between bands and reaching past the farthest body, with passes that draw no body, inside the pass budget. The Earth–Moon layer leaves at least one pass to the Solar layer (audit O1) | `world/s1.test.ts`: the default Mars view reaches at least as far as version 1's one pass; 800 km above Mars no depth between bands is left undrawn |
+| **S2** the opening view's HUD named the Moon or the Sun | The body you orbit is named while you are within twice its default distance (`ANCHOR_REACH` in `world/hud.ts`, an addition to flag U1-A8's thresholds) | `world/hud.test.ts` "S2: …": the Earth at 1.6 million km on five dates; each body at its default distance |
+| **S3** the link after "Fly here" said `focus=Earth&dist=0` | A free point is the link's focus, `focus=@<frame>:<x>,<y>,<z>` (ARCHITECTURE 6.5's object id), read into `ViewV2.point` with `v=2` (spine frames only in U1), and reopens as Orbit at zero distance from it (`atPoint`). The "Fly to" bar presses nothing there. Flag U1-A11 | `url.v2.test.ts` "S3: …"; `state/publisher.test.ts` "S3: …" |
+| **S4** the guard missed `describe.skip`, `.only` and `it.each` | `tools/guard-lib.js` reads Playwright's `test.describe` into the title chain, treats a test inside a skipped suite (`describe.skip`, `test.describe.skip`) or marked `fixme`/`fail` as loosened, refuses `.only` anywhere on the branch, and tracks tables by title. `playwright.config.ts` sets `forbidOnly` in CI | `tests/guard/guard.test.ts` "S4: …" |
+| **S5** a second `bindClock` reset the lock; aliases could write the clock | `bindClock` refuses a second call; the gate freezes every clock object it writes, so `const c = world.clock; c.jd = 1` and `Object.assign` throw | `world/clockgate.test.ts` "S5: …" |
+
+**The old rig is removed** (commit "Remove the old rig", rule 7). Every condition of rule 7 held: the parity suite was green; both end-to-end runs were green in CI; `url.v1-golden.json` was recorded from the rig; the audit has read the branch. Before removing it, the parity suite's cases were answered by the rig and saved to `apps/web/src/world/parity-golden.json`; the Observer now gives exactly those answers, bit for bit (`parity-golden.test.ts`), as rule 7 says. Removed with the rig: `settings.observer`, `VITE_KHU_OBSERVER`, `localStorage["khu.observer"]`, `<html data-observer>`, `rigLook`, `oldRigAnswer`, and CI's matrix over the switch. Tests that compared the rig with the Observer now compare the Observer with the two golden files; the rig-only tests went with it (the switch tests, the rig half of M4, "with the old rig a tap opens no menu"). None of them is on `main`, and the guard passes.
+
+**Decided by the owner, 8 December 2026** (he accepted the auditor's recommendations):
+- **U1-A1:** the radius stays 15,000 AU; the guarantee is 1 m within 5,000 AU and 2 m within 15,000 AU. ARCHITECTURE 4.8 says so, and T-F7 has a second case at 15,000 AU with the 2 m bound (three seeds).
+- **U1-A9:** version 1's two tags stay beside the computed tag for this merge; version 1's `quality-tag` is retired no later than the Phase 3 gate. Moving the three assertions of `e2e/app.spec.ts` (`:33`, `:96`, `:99`) to `honesty-tag` is then done in a commit that does nothing else, with a one-time exception in the guard.
+- **U1-A10:** the default `"observer"` is accepted now that B1 is fixed. ARCHITECTURE 12.3 rule 3 now reads "`"rig"` (the default until the U1 gate)". The switch itself is gone with the rig.
+- **Hebrew:** all 32 U1 strings in "For Hebrew review" are approved as written.
+
+**Owner's request, 8 December 2026: distances in miles as well.** A switch in the top bar (`units-switch`, beside the language switch) shows distances in kilometres or miles, in the HUD and in the tap menu, and is remembered in the browser (`localStorage["khu.units"]`). Kilometres are the default. In miles: feet below a mile, miles below a million, then millions of miles, then AU (`formatDistance(…, { units: "mi" })` in `ui/format.ts`). Tests: `ui/format.test.ts`, `state/units.test.ts`, `e2e/hud.spec.ts` "distances can be read in miles, and the choice is kept". Its five new strings are listed under "For Hebrew review", approved by the owner.
+
+**Not changed** (audit observations, no action needed before merge): O2 (`Observer.orientation` while standing is in east-north-up axes), O3 (the far tap on a tiny Earth), O4 (HUD work every frame, not measured against the 4 ms budget), O5 (tapped sites at height 0), O6 (`startFlight`'s unit), O7 (the rule that feeds the publisher `moving` has no test of its own), O8 (English "above Earth" against JOURNEYS' "above the Earth", for the owner's text review). O1 is fixed with S1. O9 is fixed in "Where things stand" below.
+
+### Checks after the fixes, 8 December 2026
+
+- `pnpm lint`, `pnpm typecheck`: clean.
+- `pnpm test`: 614 tests pass (592 at the gate, plus the new tests, less the rig-only ones and the rig-against-Observer parity cases, which now run against `parity-golden.json`).
+- `node tools/guard.js origin/main`: no test deleted or loosened; frozen paths unchanged.
+- `pnpm build`: passes.
+- End to end, locally, desktop and phone: 60 passed, 2 skipped (the 2 desktop-only tests on the phone project).
+
+## U1 build plan
+
+Branch `u1`, from `main` at `2547982` (pull request 3 merged, CLAUDE.md updated). Each step is two commits: its tests first, then its code. Lint, typecheck, unit tests and both end-to-end runs pass before the next step starts, and every step is pushed so Vercel builds a preview.
+
+| Step | Commits | Delivers hand-over item of ARCHITECTURE 12.5 |
+|---|---|---|
+| 1 | CI guard of migration rules 1 and 2 (test titles and `expect` lines against `main`; frozen paths), plus `.github/CODEOWNERS` | 12 |
+| 2 | `apps/web/src/url.v1-golden.json` recorded from the old rig, before any camera code changes | 3 (golden file) |
+| 3 | `FrameTree.attach`, `detach`, `hold`, `has`, `version`; LOCAL in the spine; tests T-F1 to T-F7 | 1 |
+| 4 | The Observer, anchors, and the Orbit, Stand (Earth sites) and Flight controllers as pure functions, behind `settings.observer` (default `"rig"`) | 2 |
+| 5 | The parity suite (old rig against the Observer, bit-identical where rule 3 says so); the end-to-end suite run with both switch values | 3 (parity, both e2e runs) |
+| 6 | Depth bands; the M2 tests of 12.4 | 4 |
+| 7 | Flights from the current pose along an arc; the M3 test | 5 |
+| 8 | One store publisher; the M4 test | 6 |
+| 9 | The clock gate and lock; `lockClock` in the Calculator (rule 5 only); the lock's property test; F1, F3 and 11°11′ unedited and green with both switch values | 7 |
+| 10 | URL v2; every version 1 link in the golden file opens the same view | 8 |
+| 11 | Picking for bodies and empty space; the first tap menu (Fly to, Orbit, Look from here) | 9 |
+| 12 | HUD: where you are, the thread home, the computed honesty tag | 10 |
+| 13 | `ARROWS` rows for `sky` and `catalog`, with lint tests | 11 |
+| Gate | Default switched to `"observer"` only when every check passes; gate table and M2–M4 evidence here; pull request "U1: Observer core" | 13 |
+
+Hand-over item 3 also says "the old rig removed in the last commit". Per migration rule 7 and the owner's instruction, the old rig stays in the code at the U1 gate and is removed only after the Fable audit has read the branch. Not in U1: Fly, sites on other worlds, moons, HDR, tiles, light-time.
+
+## U1 gate (ARCHITECTURE 12.5)
+
+**U1 is at its gate.** All 13 steps are built on branch `u1`. Every check passes with both switch values. The default is now `"observer"`. The old rig is still in the code: migration rule 7 removes it only after the Fable audit has read the branch. One working session was used of the six in the time box.
+
+| Hand-over item (ARCHITECTURE 12.5) | State | Where |
+|---|---|---|
+| 1 `FrameTree.attach`, `detach`, `hold`; LOCAL; T-F1 to T-F7 | Done. T-F7 is tested to 5,000 AU (flag U1-A1) | `packages/frames/src/runtime.test.ts`, `packages/ephemeris` |
+| 2 The Observer: Orbit, Stand (Earth sites), Flight, as pure tested functions | Done | `apps/web/src/world/observer.ts`, `observer.test.ts` |
+| 3 Parity suite; e2e green with both switch values; golden file; old rig removed last | Parity, both e2e runs and the golden file: done. **The old rig is not removed**, by rule 7 and the owner's instruction: it goes in its own commit after the audit | `world/parity.test.ts`, `url.v1-golden.json`, CI job `e2e` (matrix `rig`, `observer`) |
+| 4 Depth bands; the M2 tests | Done | `world/camera.ts`, `world/bands.test.ts`, `e2e/v2.spec.ts` |
+| 5 Flights from the current pose, along an arc; M3 | Done | `world/observer.ts`, `world/flight.test.ts` |
+| 6 One store publisher; M4 | Done | `state/publisher.ts`, `state/publisher.test.ts` |
+| 7 Clock gate and lock; `lockClock` in the Calculator; property test; F3 unedited | Done. `CalculatorPanel.tsx` changed only where rule 5 allows | `world/clock.ts`, `world/clockgate.test.ts`, lint rule `khu/clock-gate` |
+| 8 URL v2; the version 1 link test | Done. All 106 golden links open the same view through the Observer | `url.ts`, `url.v2.test.ts`, `url.v1-golden.test.ts` |
+| 9 Picking for bodies and empty space; first tap menu | Done: Fly to, Orbit, Look from here (Earth sites), Fly here (flag U1-A7) | `world/pick.ts`, `world/menu.ts`, `ui/TapMenu.tsx`, `e2e/tapmenu.spec.ts` |
+| 10 HUD values: where you are, the thread home, the computed honesty tag | Done (flags U1-A8, U1-A9) | `world/hud.ts`, `ui/Hud.tsx`, `e2e/hud.spec.ts` |
+| 11 `ARROWS` rows for `sky` and `catalog`, with lint tests | Done, with `ephemeris → sky` as ARCHITECTURE 2 lists it | `tools/eslint-plugin-khu.js`, `tests/lint/arrows-u1.test.ts` |
+| 12 CI guard of rules 1 and 2 | Done. It passes on every push | `tools/guard.js`, CI job `guard` |
+| 13 STATUS.md at the gate | This section | |
+
+### Checks, as run on 8 Dec 2026 at the gate
+
+- `pnpm lint`, `pnpm typecheck`: clean.
+- `pnpm test`: 592 tests in 34 files pass, run three times: with `VITE_KHU_OBSERVER` unset (now the Observer), `rig` and `observer`.
+- `node tools/guard.js origin/main`: no test deleted or loosened; frozen paths unchanged (17 test files on `main`, 39 on `u1`).
+- End to end, locally, desktop and phone projects:
+
+| Switch | Passed | Skipped | Failed | Why tests are skipped |
+|---|---|---|---|---|
+| `rig` | 50 | 12 | 0 | 2 desktop-only tests on the phone project; the 10 tap menu tests, which need the Observer (flag U1-A7) |
+| `observer` | 58 | 4 | 0 | 2 desktop-only tests on the phone project; the 2 runs of "with the old rig a tap opens no menu" |
+| unset (the new default) | 58 | 4 | 0 | as `observer` |
+
+- CI on the last step's commit `7da71f8`: `check`, `guard`, `e2e (rig)` and `e2e (observer)` all succeeded.
+- The F1, both F3 and the 11°11′ tests in `e2e/app.spec.ts` pass unedited with both switch values. `app.spec.ts` is not edited.
+
+### M2, M3 and M4: the evidence (ARCHITECTURE 12.4)
+
+| Flag | Test | Result |
+|---|---|---|
+| **M2** bodies vanish beyond the far plane | `world/bands.test.ts`, "M2: no body is cut off by a far plane": 800 km above Mars, the Sun, Saturn, Uranus and Neptune each lie inside a band; 800 km above Mercury and at Mercury's distance from the Sun, the outer planets each lie inside a band. Each at 3 dates and 3 viewing angles | Pass |
+| | The same file: the version 1 far plane, computed as version 1 did, ends before the Sun in the picture test's view, so the test has teeth | Pass |
+| | `e2e/v2.spec.ts`, "M2: the Sun is on screen in a close view of Mars": 1.8 million km above Mars, the Sun 42° off the line of sight, 2400 × 1000 pixels | Pass with both switches. With depth bands turned off it fails with both (0 Sun-coloured pixels); checked by hand during step 6 |
+| **M3** a flight during a flight jumps back | `world/flight.test.ts`, "M3: a second flight continues from where you are": 5 trips; at half-way a second flight starts, and its first position equals the last of the first within 10⁻⁹ of the distance to the nearest body. The second flight still ends exactly at its target | Pass |
+| **M4** the store is written every frame while paused | `state/publisher.test.ts`, "M4: paused and dragging": 600 frames at 16 ms, dragging and pinching, give at most 97 store writes, the last being the final state; with nothing changing, none. Both switch values | Pass |
+
+### What in ARCHITECTURE turned out wrong or unclear
+
+Each is a flag below, with file and line where there is one. In short:
+
+- U1-A1: the 1 m precision guarantee of 4.8 holds to about 5,000 AU, not 15,000 AU.
+- U1-A2: depth bands must measure depth along the line of sight, not distance (4.3).
+- U1-A3: JOURNEYS lists the ladder's near rungs and "Take me home" for U1; ARCHITECTURE does not. Not built.
+- U1-A4, U1-A5, U1-A6: what a version 2 link opens that U1 cannot show; the Calculator's lock with no evening; the black ground while standing.
+- U1-A7: the tap menu opens with the Observer only, and a point offers "Fly here" alone.
+- U1-A8: "where you are" needs thresholds that JOURNEYS 3.2 does not give.
+- U1-A9: version 1's two tags contradict the computed tag; both are kept.
+- U1-A10: rule 3 calls `"rig"` the default; at the gate the default is `"observer"`, by the owner's instruction.
+
+### What to look at in the Vercel preview
+
+- The preview runs the Observer; the old rig is removed. A switch in the top bar shows distances in kilometres or miles.
+- **M2:** open `/?jd=2461469.5&focus=Mars&dist=5189500&lang=en&v=2&az=-2.82&el=0.04` in a window about 2.4 times as wide as it is high (the test uses 2400 × 1000). The Sun is at the right edge, with Mars in the middle. In a 16 : 9 window the Sun is just outside the view, which is correct.
+- **M3:** press Jupiter in the "Fly to" bar, and press Mars half-way. The view turns toward Mars from where it is, with no jump back.
+- **Flights:** any flight rises off the straight line so that both ends fit in view, and lands on the target.
+- **Tap menu:** tap the Earth: Fly to, Orbit, Look from here. "Look from here" stands you where you tapped. Tap the Sun and press its greyed "Look from here". Tap empty space: "Fly here". Esc or a tap outside closes it. Try it in Hebrew, and on a phone, where it is a sheet from the bottom.
+- **HUD:** top left (top right in Hebrew): where you are and the way home with its light-time. It is hidden in the Calculator. The new tag in the top bar says "Illustration" while planets are enlarged; press it to see why.
+- **The Calculator:** 2 Iyar 4938 still shows 11°11′ and the sky stays pinned.
+- **Links:** the address bar now carries `v=2` with the Observer's fields. Old links still open the same view.
+
+## U1 progress
+
+Session 1 (8 December 2026). Steps done are listed with their commits; see `git log u1`.
+
+- Step 1 done: `tools/guard.js` + `tools/guard-lib.js` (CI job `guard`), `.github/CODEOWNERS`.
+- Step 2 done: `apps/web/src/url.v1-golden.json`, 106 links (the commit message says 94; 106 is right), recorded from the old rig by `apps/web/src/testing/v1links.ts`.
+- Step 3 done: `FrameTree.attach`, `detach`, `hold`, `has`, `version`; LOCAL in `realFrameTree`; T-F2 to T-F7 in `packages/frames/src/runtime.test.ts`.
+- Step 4 done: `apps/web/src/world/observer.ts` (Observer, anchors, Orbit, Stand on Earth sites, Flight; pure), `world/frames.ts` (SITE frames on demand, held and swept), `settings.observer` with the default `"rig"`.
+- Step 5 done: `world/parity.test.ts`, bit-identical (`toStrictEqual`) for 10 bodies × 3 distances × 3 dates × 7 inputs, flight end states identical. CI's e2e job runs a matrix over both switch values.
+- Step 6 done: `depthBands()` in `world/camera.ts`, `world/solar.ts` (the Solar layer's placement, pure), Sky draws each layer's bands far to near. Fixed after step 10's picture test: depth is measured **along the line of sight** (`alongSight`), because near and far are planes (flag U1-A2). M2 unit tests in `world/bands.test.ts`.
+- Step 7 done: flights from the current pose along an arc (`arcHeight`, `flightPose` in `observer.ts`); M3 in `world/flight.test.ts`.
+- Step 8 done: `state/publisher.ts`, one publisher; M4 in `state/publisher.test.ts`.
+- Step 9 done: the clock gate in `world/clock.ts` (`writeClock`, `lockClock`, `unlockClock`, `clockLock`, `bindClock`), lint rule `khu/clock-gate`, property test in `world/clockgate.test.ts`. `CalculatorPanel.tsx` changed only in `pinClock` and one unmount effect that unlocks.
+- Step 10 done: URL v2 in `url.ts`, `observerFromView` and `linkFields` in `observer.ts`; `url.v2.test.ts` checks every golden link through the Observer; `e2e/v2.spec.ts` has the M2 picture test (verified to fail without depth bands and pass with them, both switches).
+- Checks after step 10: lint, typecheck, 512 unit tests, guard: pass. End to end: rig 38 passed, 2 skipped; observer 38 passed, 2 skipped (the skips are desktop-only tests on the phone project).
+- Step 11 done: `world/pick.ts` (`pick`, `earthSurface`, `screenRay`, `tapTarget`; pure apart from reading the last frame), `world/menu.ts` (`menuFor`, `applyAction`), `ui/TapMenu.tsx`, `ui/format.ts`; tap detection in `render/controls.ts` (under 8 px and 600 ms). Orbit at zero distance now takes its view from the angles (only distance 0 changes, so parity holds). Tests: `world/pick.test.ts`, `world/menu.test.ts`, `render/tap.test.ts` (the ray agrees with three.js unprojecting), `ui/format.test.ts`, `e2e/tapmenu.spec.ts`.
+- Checks after step 11: lint, typecheck, 561 unit tests, guard: pass. End to end: rig 40 passed, 12 skipped; observer 48 passed, 4 skipped (the tap menu tests run with the Observer only, flag U1-A7).
+- Step 12 done: `world/hud.ts` (`whereAmI`, `whereFrom`, `threadHome`, `honestyItems`, `honestyTag`, `hudAt`), carried by the one publisher in `WorldView.hud`; `ui/Hud.tsx` and the computed tag in `TopBar.tsx`. Tests: `world/hud.test.ts` (with the Journey numbers `[J3-mars-earth-dist]` and `[J3-mars-lighttime]` read from `journeys-numbers.json`), `ui/format.test.ts`, `e2e/hud.spec.ts`.
+- Step 13 done: `ARROWS` rows `sky`, `catalog`, and `sky` added to `ephemeris` (ARCHITECTURE 2, line 123). Tests: `tests/lint/arrows-u1.test.ts`.
+- Gate: the default switched to `"observer"` in `observerSwitch` after CI was green on both switch values. The default's own test (`world/observer.test.ts`) and two end-to-end specs written in U1 (`switch.spec.ts`, `tapmenu.spec.ts`) were changed to read an unset switch as the Observer. None of them is on `main`, and `app.spec.ts` is untouched.
+- Next: the Fable audit reads the branch. After it, the old rig is removed in its own commit (rule 7), and parity is then tested against the golden file.
+- For a fresh session: the old rig and its switch are gone (see "U1 audit and fixes"). Local e2e: `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm e2e`. `node tools/guard.js origin/main` is the CI guard.
+
+## U1 flags (ARCHITECTURE against the code and the numbers)
+
+- **U1-A1 (decided 8 Dec 2026: 1 m within 5,000 AU, 2 m within 15,000 AU; see "U1 audit and fixes"): the precision guarantee of ARCHITECTURE 4.8 (`docs/ARCHITECTURE.md:359`) does not quite hold at its edge.** "Within 15,000 AU … right to 1 metre." At 15,000 AU a 64-bit number holding metres (about 2.2×10¹⁵) steps by 0.25–0.5 m, and `relative()` makes several roundings, so the error reaches just over 1 m. T-F7 measured, over five seeds of 10,000 random pairs: worst 1.00–1.08 m with every position and origin within 15,000 AU of its own frame's origin; 0.71–1.03 m even with everything within 15,000 AU of the common ancestor; 0.28–0.50 m within 5,000 AU. Conservative reading taken: T-F7 keeps the 1 m bound and tests the radius 5,000 AU. Nothing in U1 places anything near the edge (Neptune is 30 AU). For the owner: either the guarantee's radius becomes 5,000 AU, or its bound becomes 2 m at 15,000 AU. This matters in U3, where the homing rule gives a star a `SYS` frame within 15,000 AU.
+- **U1-A2: depth bands must measure depth along the line of sight (`docs/ARCHITECTURE.md:251`).** Section 4.3 step 1 says items are listed "as today: `{ distance, radius }` from the observer". Near and far are planes, so a body off the axis is shallower than it is distant; built from distances, a band's near plane can lie in front of a body 40° off the axis and cut it. The picture test found it. Taken: `distance` is depth along the line of sight (`alongSight`), and items wholly behind the eye are in no band. Nothing else in 4.3 changes.
+- **U1-A3: the scale ladder's near rungs and "Take me home" (JOURNEYS 0.3, 2.2) are listed for U1 there, but not in ARCHITECTURE 12.5 or the U1 order of work.** ARCHITECTURE wins; they are not built in U1.
+- **U1-A4: what a version 2 link opens that U1 cannot show yet.** `ctl=stand` without `site`, Stand on a world other than the Earth, and `ctl=fly` open as Orbit at `focus` (with `az`, `el`, `fov`). `pos` and `q` are parsed and kept. `dy` and `ov` are parsed; nothing uses them until deep time and overlays exist. The old rig honours `az` and `el` from a version 2 link (in `main.tsx`), so the M2 picture test runs under both switches.
+- **U1-A5: the Calculator's pin when there is no evening to pin.** ARCHITECTURE 3.1 says `lockClock("calculator", pin.jd)`. For an out-of-range date there is no `pin.jd`; the clock is locked where it is (`world.clock.jd`), which is what version 1 did (it stopped the clock and left `jd`). F3's second test passes unedited.
+- **U1-A6: standing on the Earth, the ground is black until Phase 3.** Layer 2 does not draw the globe while you stand (ARCHITECTURE 4.3); layer 1, the ground, is Phase 3.
+- **U1-A7: the tap menu in U1.** (a) Its actions move the Observer, so with the switch on `"rig"` a tap opens nothing; the old rig keeps its focus bar. (b) JOURNEYS 2.3 and 2.5 offer "Look from here" for a point in empty space, but JOURNEYS 2.2 (`docs/JOURNEYS.md:92`) says "U1 for Earth sites, U2 elsewhere". Taken: a point offers only "Fly here" in U1, which ends at the point (Orbit at zero distance), the place "Look from here" would put you. (c) The ghost marker, drop-line and depth slider of JOURNEYS 2.5 are not built; ARCHITECTURE 12.5 does not list them for U1.
+- **U1-A8: "where you are" needs thresholds that JOURNEYS 3.2 (`docs/JOURNEYS.md:199`) does not give.** It names the patterns ("above", "from ⟨planet⟩", "from the Sun") but not where one ends. Taken, in `world/hud.ts`: "above" while within 10 radii of the surface; "from ⟨planet⟩" while within 1% of the planet's distance from the Sun (about the Earth's Hill sphere); otherwise the nearest world that qualifies, or the Sun. The named site is Jerusalem, within 0.01°. On the hilltop, "Home" means within 1 km of the TOPO origin. These are display choices, not facts, so no Journey number depends on them.
+- **U1-A9 (decided 8 Dec 2026: both stay for this merge; version 1's `quality-tag` goes by the Phase 3 gate): version 1's tags and the computed honesty tag disagree, and both are kept.** ARCHITECTURE 6.6 (`docs/ARCHITECTURE.md:597`) says one tag, the weakest on screen, and "anything enlarged" is an Illustration. Version 1's `quality-tag` says "Real data" with enlarged planets on screen, and `e2e/app.spec.ts` (not to be edited, rule 4) requires that, and requires the "Planets ×15" tag. Taken: version 1's two tags stay as they are, and the computed tag (`honesty-tag`) stands first beside them. For the owner: when may version 1's two tags go? Their tests would then move with them.
+- **U1-A10 (decided 8 Dec 2026: accepted; the switch is gone with the rig): the default of `settings.observer`.** ARCHITECTURE 12.3 rule 3 (`docs/ARCHITECTURE.md:866`) says `"rig"` is the default. The owner's U1 prompt says to switch it to `"observer"` at the gate when every check passes. Done at the gate, after CI was green with both values. The old rig stays selectable (`VITE_KHU_OBSERVER=rig` or `localStorage["khu.observer"] = "rig"`) until rule 7 removes it.
+- **U1-A11: a link to a free point writes no `dist`.** ARCHITECTURE 6.5 rule 4 says the writer always writes `dist` for Orbit. At a free point (where "Fly here" ends) the focus is the point itself (`focus=@EARTH:x,y,z`) and the eye is at it, so there is no distance from the focus; writing `dist=0` was the audit's S3. Taken: no `dist` with a point focus. A version 1 reader of such a link opens the default Earth view, as it does for any focus it does not know. In U1 a point may name only a spine frame (EARTH, SOLAR, LOCAL, GALAXY, COSMOS); `BODY` and `SYS` frames join in U2 and U3.
+- Also not built, because ARCHITECTURE puts them later: the gold Thread drawn in the sky and its menu (the instruments of 6.3 are U2 hand-over item 9; U1 has the HUD values only), the scale ladder (U1-A3), and the "Rambam's calculation" tag of JOURNEYS 3.5.
+
+## For Hebrew review
+
+New or changed Hebrew strings in U1, for the owner to review. Key, Hebrew, English. **The 32 strings of this first table were approved by the owner on 8 December 2026.**
+
+| Key | Hebrew | English |
+|---|---|---|
+| `menu.title` | מה לעשות כאן | What to do here |
+| `menu.close` | סגירה | Close |
+| `menu.point` | נקודה בחלל | Point in space |
+| `menu.au` | {{n}} יח״א | {{n}} AU |
+| `menu.light` | זמן האור | light takes |
+| `menu.action.flyTo` | טוס לשם | Fly to |
+| `menu.action.flyHere` | טוס לכאן | Fly here |
+| `menu.action.orbit` | הקף | Orbit |
+| `menu.action.lookFrom` | הבט מכאן | Look from here |
+| `menu.kind.star` | כוכב | star |
+| `menu.kind.planet` | כוכב לכת | planet |
+| `menu.kind.moon` | ירח | moon |
+| `menu.kind.point` | נקודה בחלל | point in space |
+| `menu.why.sunNoGround` | לשמש אין קרקע. נסו את „הקף”. | The Sun has no ground. Try Orbit. |
+
+| `tag.model` | מודל | Model |
+| `hud.label` | איפה אתם | Where you are |
+| `hud.millionKm` | {{n}} מיליון ק״מ | {{n}} million km |
+| `hud.atHome` | בבית | Home |
+| `hud.home` | הביתה: {{distance}} · אור {{light}} | Home: {{distance}} · light {{light}} |
+| `hud.north` | {{v}}° צפון | {{v}}° N |
+| `hud.south` | {{v}}° דרום | {{v}}° S |
+| `hud.east` | {{v}}° מזרח | {{v}}° E |
+| `hud.west` | {{v}}° מערב | {{v}}° W |
+| `hud.nothing` | אין דבר על המסך | Nothing on screen |
+| `hud.tagList` | מה קובע את התג | What sets the tag |
+| `hud.where.site` | על {{world}}, {{site}} | On {{world}}, {{site}} |
+| `hud.where.latLon` | על {{world}}, {{lat}} {{lon}} | On {{world}}, {{lat}} {{lon}} |
+| `hud.where.above` | {{distance}} מעל {{world}} | {{distance}} above {{world}} |
+| `hud.where.from` | במרחק {{distance}} מ{{world}} | {{distance}} from {{world}} |
+| `hud.where.fromSun` | במרחק {{distance}} מהשמש | {{distance}} from the Sun |
+| `hud.why.enlarged` | {{names}}, מצוירים גדולים מכפי שהם | {{names}}, drawn larger than life |
+| `hud.why.ephemeris` | {{names}}, במקומם לפי לוח המיקומים (אפמריס) | {{names}}, placed by the ephemeris |
+
+The five strings of the miles switch (added 8 December 2026), **approved by the owner on 8 December 2026**:
+
+| Key | Hebrew | English |
+|---|---|---|
+| `units.km` | ק״מ | km |
+| `units.mi` | מייל | mi |
+| `units.switchTo.mi` | הצגת מרחקים במיילים | Show distances in miles |
+| `units.switchTo.km` | הצגת מרחקים בקילומטרים | Show distances in kilometres |
+| `hud.millionMi` | {{n}} מיליון מייל | {{n}} million mi |
+
+Units in the menu (km, miles, feet, AU's number, minutes, hours) come from the browser's `Intl.NumberFormat` in Hebrew, not from these files. `hud.where.from` joins "מ" to the world's name ("מצדק", "מכדור הארץ"); please check that it reads well for every body.
 
 ## Where things stand
+
+**U1 (Observer core) is pull request 4, branch `u1`.** The Fable audit's findings are fixed and the old rig is removed (see "U1 audit and fixes" above); the owner has decided U1-A1, U1-A9 and U1-A10 and approved the Hebrew. Phases 1 and 2 and the design (pull request 3) are merged to `main`. The design documents stand as the owner approved them on 8 December 2026: ARCHITECTURE v2, SPEC-SKY v1 and JOURNEYS v1 as the working draft. What follows in this section is the Phase 2 record, kept as it was; its document table is out of date.
 
 **Phase 2 (Calendar core) is built on branch `phase-2` and waiting at its gate.** Phase 1 was merged to `main` (PR #1). `packages/calendar` passes every golden vector and the @hebcal/core cross-check for years 1–6000. The Calculator shows each step of the spec. Fable's Phase 2 audit returned **PASS WITH FINDINGS**. It found no wrong number in `packages/calendar` and reproduced every vector independently. Per the owner, findings F1–F3 are fixed on `phase-2`, each with regression tests, and F4–F9 are carried as flags (see Flags). M2–M4 from the Phase 1 audit are still open and untouched, as the owner decided. The Phase 0 documents still wait for the owner's approval (below). Phase 2 was built against them as written.
 
@@ -14,6 +257,10 @@ Last updated: 8 December 2026 (Phase 2, after audit)
 | docs/STORYBOARDS.md v1.0 | Draft. Awaiting halachic review (its section 5) |
 
 ## Next step
+
+- **Now:** the owner merges pull request 4 (U1); every Hebrew string of U1 is approved. Then Phase 3 (ARCHITECTURE 12.5), whose gate also retires version 1's `quality-tag` (U1-A9).
+
+The Phase 2 list, as it was:
 
 1. ~~Fable audits the Phase 2 pull request.~~ Done: PASS WITH FINDINGS. F1–F3 fixed on `phase-2`. F4–F9 flagged.
 2. Owner reviews the updated preview of `phase-2` and merges PR #2.

@@ -6,28 +6,47 @@
 import { useEffect, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera } from "three";
-import { scale } from "@khu/frames";
-import { cameraOffset, depthRange, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
-import { advance, dataQuality } from "../world/clock.ts";
-import { cameraDistanceTo, cameraPosition, world } from "../world/world.ts";
-import { useSettings, useWorldView } from "../state/stores.ts";
+import { normalize, type Position, type Vec3 } from "@khu/frames";
+import { MAX_PASSES, alongSight, coverSpan, depthBands, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
+import { advance, writeClock } from "../world/clock.ts";
+import { cameraDistanceTo, frameManager, observerWorld, world } from "../world/world.ts";
+import { observerPose, settle, viewDistance } from "../world/observer.ts";
+import { observerFrames } from "../world/frames.ts";
+import { orbitSpan } from "../world/solar.ts";
+import { Publisher, worldViewAt } from "../state/publisher.ts";
+import { useSettings, useTap, useWorldView } from "../state/stores.ts";
+import { FINGER_PX, MOUSE_PX, shown, tapTarget } from "../world/pick.ts";
 import { attachControls } from "./controls.ts";
 import { EarthMoonLayer } from "./layers/EarthMoonLayer.ts";
 import { SolarLayer } from "./layers/SolarLayer.ts";
 import { placeLabels } from "./labels.ts";
-import { toThree } from "./toThree.ts";
+import { setAim } from "./aim.ts";
 
-const FOV = 45;
+/** How long after an input or interface poke the view counts as moving. */
+const MOTION_MS = 150;
 
 export function Sky() {
   const { gl, invalidate } = useThree();
   const layers = useMemo(() => ({ solar: new SolarLayer(), earth: new EarthMoonLayer() }), []);
   const aim = useMemo(() => new PerspectiveCamera(), []);
-  const state = useMemo(() => ({ lastLabelMs: 0, lastPublishMs: 0 }), []);
+  const state = useMemo(() => ({ lastLabelMs: 0, lastSweepMs: 0, pokedMs: -Infinity }), []);
+  const publisher = useMemo(() => new Publisher((v) => useWorldView.getState().publish(v), useWorldView.getState()), []);
 
   useEffect(() => {
-    world.invalidate = invalidate;
-    const detach = attachControls(gl.domElement);
+    // Input and the interface call this: count it as motion for a moment, so a drag is published at most
+    // 10 times a second, and once more when it ends (M4).
+    world.invalidate = () => {
+      state.pokedMs = performance.now();
+      invalidate();
+    };
+    // A tap opens the menu for what is under it (JOURNEYS 2); a tap while it is open closes it.
+    const onTap = (x: number, y: number, finger: boolean) => {
+      const tap = useTap.getState();
+      if (tap.tap) return tap.close();
+      if (!shown.current) return;
+      tap.open({ ...tapTarget(shown.current, x, y, finger ? FINGER_PX : MOUSE_PX), x, y });
+    };
+    const detach = attachControls(gl.domElement, onTap);
     gl.domElement.tabIndex = 0;
     invalidate();
     return () => {
@@ -38,23 +57,41 @@ export function Sky() {
 
   useFrame((_, dt) => {
     const now = performance.now();
-    world.clock = advance(world.clock, dt);
+    // The loop advances time only through the gate; while the Calculator holds the clock it is refused.
+    if (world.clock.playing) writeClock(advance(world.clock, dt), "loop");
     const { jd } = world.clock;
-    const camera = cameraPosition(jd, now);
-    const rig = world.rig;
     const settings = useSettings.getState();
 
-    // Orientation: look from the camera back at the focus, ecliptic north up.
-    const forward = toThree(scale(cameraOffset(rig), -1)).normalize();
-    aim.position.set(0, 0, 0);
-    aim.up.set(0, 1, 0);
-    aim.lookAt(forward);
+    // The eye: the Observer (ARCHITECTURE 4.4).
+    world.observer = settle(world.observer, now);
+    const o = world.observer;
+    const pose = observerPose(o, observerWorld, jd, now);
+    const camera: Position = pose.position;
+    const look: Vec3 = pose.aim;
+    const up: Vec3 = pose.up;
+    const fov = o.fovDeg;
+    const distanceMeters = viewDistance(o, now);
+    const standingOnEarth = o.controller.kind === "stand" && o.anchor.kind === "site" && o.anchor.body === "Earth";
+    // The observer holds every frame its anchor and its flight use (ARCHITECTURE 4.7; audit B1).
+    frameManager.retain("observer", observerFrames(o), now);
+    if (now - state.lastSweepMs > 1000) {
+      state.lastSweepMs = now;
+      frameManager.sweep(now);
+    }
+
+    // Orientation: look along `look` (back at the focus, for Orbit), ecliptic north up.
+    setAim(aim, look, up);
 
     const width = gl.domElement.clientWidth || 1;
     const height = gl.domElement.clientHeight || 1;
-    const pixelsPerRadian = height / 2 / Math.tan(((FOV / 2) * Math.PI) / 180);
+    const pixelsPerRadian = height / 2 / Math.tan(((fov / 2) * Math.PI) / 180);
     const weight = earthMoonWeight(cameraDistanceTo("Earth", camera, jd));
-    const planetFactor = enlargement(rig.distanceMeters, settings.trueScale);
+    // Stand and "look from here" always use true sizes (ARCHITECTURE 4.5).
+    const planetFactor = standingOnEarth ? 1 : enlargement(distanceMeters, settings.trueScale);
+
+    // What this frame shows, so that a tap can be turned into a ray without any work per frame (ARCHITECTURE 4.9).
+    const factors = { earthMoonWeight: weight, planetFactor, sunFactor: sunEnlargement(planetFactor) };
+    shown.current = { eye: camera, look, up, fovDeg: fov, width, height, jd, factors, standingOnEarth, anchorDistanceM: distanceMeters };
 
     const solarItems = layers.solar.update({
       jd,
@@ -64,31 +101,47 @@ export function Sky() {
       sunFactor: sunEnlargement(planetFactor),
       pixelsPerRadian,
     });
-    const earthItems = layers.earth.update({ jd, camera, weight, pixelsPerRadian });
+    const earthItems = layers.earth.update({ jd, camera, weight, pixelsPerRadian, standingOnEarth });
 
-    for (const [layer, items] of [
-      [layers.solar, solarItems],
-      [layers.earth, earthItems],
-    ] as const) {
-      const cam = layer.camera;
-      const { near, far } = depthRange(items);
-      cam.quaternion.copy(aim.quaternion);
-      cam.position.set(0, 0, 0);
-      cam.fov = FOV;
-      cam.aspect = width / height;
-      cam.near = near;
-      cam.far = far;
-      cam.updateProjectionMatrix();
-      cam.updateMatrixWorld();
-    }
-
+    // Depth bands (ARCHITECTURE 4.3): each layer splits when its contents span more than 100,000 : 1.
+    // Layers far to near, each layer's bands far to near, the depth buffer cleared between passes.
+    // Depth is measured along the line of sight: the near and far planes are planes.
+    const forward = normalize(look);
+    // The Earth–Moon layer leaves at least one pass to the Solar layer, so the total stays within the budget.
+    const earthBands = layers.earth.scene.visible ? depthBands(alongSight(earthItems, forward), MAX_PASSES - 1) : [];
+    const solarBudget = MAX_PASSES - earthBands.length;
+    // Orbit lines have no depth item: the bands also cover the depths they span (audit S1).
+    const solarBands = coverSpan(depthBands(alongSight(solarItems, forward), solarBudget), orbitSpan(camera, jd, forward), solarBudget);
     gl.autoClear = false;
     gl.setClearColor(0x000000, 1);
     gl.clear(true, true, true);
-    gl.render(layers.solar.scene, layers.solar.camera);
-    if (layers.earth.scene.visible) {
-      gl.clearDepth();
-      gl.render(layers.earth.scene, layers.earth.camera);
+    let passes = 0;
+    for (const [layer, items, bands] of [
+      [layers.solar, solarItems, solarBands],
+      [layers.earth, earthItems, earthBands],
+    ] as const) {
+      const shown = items.map((it) => it.object?.visible === true);
+      for (const band of bands) {
+        const cam = layer.camera;
+        cam.quaternion.copy(aim.quaternion);
+        cam.position.set(0, 0, 0);
+        cam.fov = fov;
+        cam.aspect = width / height;
+        cam.near = band.near;
+        cam.far = band.far;
+        cam.updateProjectionMatrix();
+        cam.updateMatrixWorld();
+        // Only this band's bodies; what has no depth item of its own (orbits, markers, lights) is in every pass.
+        items.forEach((it, i) => {
+          if (it.object) it.object.visible = shown[i]! && band.items.includes(i);
+        });
+        if (passes > 0) gl.clearDepth();
+        gl.render(layer.scene, cam);
+        passes++;
+      }
+      items.forEach((it, i) => {
+        if (it.object) it.object.visible = shown[i]!;
+      });
     }
 
     if (now - state.lastLabelMs > 33) {
@@ -96,19 +149,10 @@ export function Sky() {
       // Earth–Moon labels first so they win over the Solar layer's duplicates.
       placeLabels([...layers.earth.labels, ...layers.solar.labels], layers.solar.camera, width, height);
     }
-    if (now - state.lastPublishMs > 100 || !world.clock.playing) {
-      state.lastPublishMs = now;
-      useWorldView.getState().publish({
-        jd,
-        rate: world.clock.rate,
-        playing: world.clock.playing,
-        focus: rig.flight ? rig.flight.to : rig.focus,
-        distanceMeters: rig.distanceMeters,
-        quality: dataQuality(jd),
-        enlargement: weight < 1 ? planetFactor : 1,
-      });
-    }
-    if (world.clock.playing || rig.flight || layers.solar.busy) invalidate();
+    const flying = world.observer.controller.kind === "flight";
+    const moving = world.clock.playing || flying || now - state.pokedMs < MOTION_MS;
+    publisher.frame(now, worldViewAt(now, weight < 1 ? planetFactor : 1), moving);
+    if (world.clock.playing || flying || layers.solar.busy || publisher.pending) invalidate();
   }, 1);
 
   return null;

@@ -31,6 +31,13 @@ export default tseslint.config(
     },
   },
 
+  // The clock has one gate (ARCHITECTURE 3.1): nothing but world/clock.ts assigns world.clock, tests included.
+  {
+    files: [`apps/web/${ALL_SOURCE}`],
+    ignores: ["apps/web/src/world/clock.ts"],
+    rules: { "khu/clock-gate": "error" },
+  },
+
   // packages/ (any package, now or later, source and tests): no DOM.
   {
     files: [`packages/${ALL_SOURCE}`],

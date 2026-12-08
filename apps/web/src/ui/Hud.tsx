@@ -1,0 +1,86 @@
+/**
+ * The HUD for what exists in U1 (JOURNEYS 3.1): where you are, and the thread home with its light-time.
+ * It reads the published store only, so it never causes a frame to be drawn.
+ */
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
+import { useSettings, useWorldView } from "../state/stores.ts";
+import type { Where } from "../world/hud.ts";
+import { formatDistance, formatLightTime, type Units } from "./format.ts";
+
+/** A distance as the HUD writes it: metres, km, millions of km, AU. Numbers stay left to right. */
+export function hudDistance(m: number, lang: string, t: TFunction, units: Units = useSettings.getState().units): string {
+  const million = (n: string) => t(units === "mi" ? "hud.millionMi" : "hud.millionKm", { n });
+  return formatDistance(m, lang, (n) => t("menu.au", { n }), { million, digits: 4, units });
+}
+
+const LTR = "⁦"; // left-to-right isolate, so a number keeps its order inside Hebrew
+const POP = "⁩";
+const iso = (s: string) => `${LTR}${s}${POP}`;
+
+function angle(v: number, pos: string, neg: string, t: TFunction): string {
+  return t(v >= 0 ? pos : neg, { v: iso(Math.abs(v).toFixed(2)) });
+}
+
+export function whereText(w: Where, lang: string, t: TFunction): string {
+  const world = w.world ? t(`body.${w.world}`) : "";
+  const distance = w.distanceM !== undefined ? iso(hudDistance(w.distanceM, lang, t)) : "";
+  switch (w.key) {
+    case "hud.where.site":
+      return t(w.key, { world, site: t(`body.${w.site}`) });
+    case "hud.where.latLon":
+      return t(w.key, { world, lat: angle(w.latDeg!, "hud.north", "hud.south", t), lon: angle(w.lonDeg!, "hud.east", "hud.west", t) });
+    default:
+      return t(w.key, { world, distance });
+  }
+}
+
+export function Hud() {
+  const { t, i18n } = useTranslation();
+  const hud = useWorldView((s) => s.hud);
+  useSettings((s) => s.units); // read by hudDistance: draw again when it changes
+  if (!hud) return null;
+  const lang = i18n.language;
+  return (
+    <section className="hud" aria-label={t("hud.label")} data-testid="hud">
+      <p className="hud-where" data-testid="hud-where">
+        {whereText(hud.where, lang, t)}
+      </p>
+      {hud.home && (
+        <p className="hud-home" data-testid="hud-home">
+          {hud.home.atHome
+            ? t("hud.atHome")
+            : t("hud.home", { distance: iso(hudDistance(hud.home.distanceM, lang, t)), light: iso(formatLightTime(hud.home.distanceM, lang, 3)) })}
+        </p>
+      )}
+    </section>
+  );
+}
+
+const SHAPE = { real: "●", approximate: "◐", model: "▲", illustration: "✎" } as const;
+
+/** The computed honesty tag (JOURNEYS 3.5): text and a shape, never colour alone. Pressing it lists what set it. */
+export function HonestyTagButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  const { t } = useTranslation();
+  const tag = useWorldView((s) => s.hud?.tag);
+  if (!tag) return null;
+  return (
+    <span className="honesty">
+      <button type="button" className={`tag tag-${tag.tag}`} data-testid="honesty-tag" aria-expanded={open} onClick={onToggle}>
+        <span aria-hidden="true">{SHAPE[tag.tag]} </span>
+        {t(`tag.${tag.tag}`)}
+      </button>
+      {open && (
+        <ul className="honesty-list" data-testid="honesty-list" aria-label={t("hud.tagList")}>
+          {tag.list.map((g) => (
+            <li key={`${g.tag}-${g.why}`}>
+              <span aria-hidden="true">{SHAPE[g.tag]} </span>
+              {t(`tag.${g.tag}`)}: {t(`hud.why.${g.why}`, { names: g.ids.map((id) => t(`body.${id}`)).join(", ") })}
+            </li>
+          ))}
+          {tag.list.length === 0 && <li>{t("hud.nothing")}</li>}
+        </ul>
+      )}
+    </span>
+  );
+}

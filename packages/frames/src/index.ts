@@ -107,9 +107,24 @@ export type Frame = {
 /** A point in a frame, in that frame's units, as 64-bit floats. */
 export type Position = { readonly frame: FrameId; readonly x: number; readonly y: number; readonly z: number };
 
+/**
+ * The frame tree (ARCHITECTURE 4.1, 4.7). Frames given to the constructor are the spine and are permanent.
+ * Run-time frames are attached as leaves and detached when no one holds them. A frame's path depends only on
+ * its ancestors, and an ancestor cannot be detached while it has a child, so attaching or detaching never
+ * changes a result between frames that were already there.
+ */
 export class FrameTree {
   private readonly frames = new Map<FrameId, Frame>();
   private readonly paths = new Map<FrameId, FrameId[]>();
+  private readonly spine = new Set<FrameId>();
+  private readonly children = new Map<FrameId, number>();
+  private readonly holds = new Map<FrameId, number>();
+  private versionCount = 0;
+
+  /** Goes up on every attach and detach, so caches know. */
+  get version(): number {
+    return this.versionCount;
+  }
 
   constructor(list: readonly Frame[]) {
     for (const f of list) {
@@ -131,6 +146,64 @@ export class FrameTree {
       }
       this.paths.set(f.id, path);
     }
+    for (const f of list) {
+      this.spine.add(f.id);
+      if (f.parent !== null) this.children.set(f.parent, (this.children.get(f.parent) ?? 0) + 1);
+    }
+  }
+
+  has(id: FrameId): boolean {
+    return this.frames.has(id);
+  }
+
+  /** Add a run-time frame as a leaf. The parent must exist; the id must be new. */
+  attach(frame: Frame): void {
+    if (this.frames.has(frame.id)) throw new Error(`frame ${frame.id} already exists`);
+    if (frame.parent === null) throw new Error(`run-time frame ${frame.id} needs a parent`);
+    const parentPath = this.paths.get(frame.parent);
+    if (!parentPath) throw new Error(`frame ${frame.id} has unknown parent ${frame.parent}`);
+    this.frames.set(frame.id, frame);
+    this.paths.set(frame.id, [frame.id, ...parentPath]);
+    this.children.set(frame.parent, (this.children.get(frame.parent) ?? 0) + 1);
+    this.versionCount++;
+  }
+
+  /** Remove a run-time frame: only a leaf, only if nobody holds it. */
+  detach(id: FrameId): void {
+    const f = this.frames.get(id);
+    if (!f) throw new Error(`unknown frame ${id}`);
+    if (this.spine.has(id)) throw new Error(`frame ${id} is part of the spine`);
+    if ((this.children.get(id) ?? 0) > 0) throw new Error(`frame ${id} has children`);
+    if ((this.holds.get(id) ?? 0) > 0) throw new Error(`frame ${id} is held`);
+    this.frames.delete(id);
+    this.paths.delete(id);
+    this.children.delete(id);
+    this.holds.delete(id);
+    const n = (this.children.get(f.parent!) ?? 1) - 1;
+    this.children.set(f.parent!, n);
+    this.versionCount++;
+  }
+
+  /** Hold a frame and its ancestors. Returns the release function; calling it again does nothing. */
+  hold(id: FrameId): () => void {
+    const path = this.path(id);
+    for (const p of path) this.holds.set(p, (this.holds.get(p) ?? 0) + 1);
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      for (const p of path) this.holds.set(p, (this.holds.get(p) ?? 1) - 1);
+    };
+  }
+
+  /** Whether anyone holds this frame (directly or through a descendant). */
+  isHeld(id: FrameId): boolean {
+    return (this.holds.get(id) ?? 0) > 0;
+  }
+
+  /** The run-time frames, in the order they were attached. */
+  runtimeFrames(): FrameId[] {
+    return [...this.frames.keys()].filter((id) => !this.spine.has(id));
   }
 
   get(id: FrameId): Frame {
