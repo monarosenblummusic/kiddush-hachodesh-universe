@@ -46,7 +46,7 @@ About 90 seconds. It plays once on first visit and is skippable.
 | 5 | Twelve seconds of pull-back: the Solar System, the nearby stars, the Milky Way, the web of galaxies. The Thread shrinks to a point of gold. | Watches. | "Everything out here keeps time. The months of the Torah follow this one small Moon." |
 | 6 | Back down the Thread to the hilltop. The menu fades in: Learn, Explore, Calculator, Mah Im. | Chooses. | |
 
-**Checks:** elongation 10.0°, altitude at sunset 9.2°, lag 52 minutes, age 20.5 hours (ephemeris). The Rambam's verdict for that evening: first longitude 10°36′, arc of vision 13°19′, will be seen.
+**Checks:** longitude from the Sun 10.0° (measured along the Sun's road, not the angle on the sky), altitude at sunset 9.2°, lag 52 minutes, age 20.5 hours (ephemeris). The Rambam's verdict for that evening: first longitude 10°36′, arc of vision 13°19′, will be seen.
 
 ## 3. The lessons
 

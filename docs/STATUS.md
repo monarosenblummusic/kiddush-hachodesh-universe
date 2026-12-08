@@ -85,7 +85,7 @@ Left for the owner: P3-1's wording (Fable recommends keeping 10° and 13.3° and
 
 - **Pull request 4 (U1) merges to `main`**: approved by the owner.
 - **All Phase 3 Hebrew is approved**, including the 23 strings changed after the audit and the B2 correction (ז' ב' תתרס"ג).
-- **P3-1, the wording: "along the Sun's road"**, as Fable recommended. The numbers stay (10° and 13.3° are the Rambam's first longitude, the difference in longitude). Applied in Lesson 3 (`guess.say`, `shallow.say`, `latitude.say`) and the season panel's title; a test now refuses a number put plainly "from the Sun" in the English narration. STORYBOARDS 2 still calls the Prologue's 10.0° "elongation"; Fable suggests "longitude from the Sun" there, which is the owner's document to edit.
+- **P3-1, the wording: "along the Sun's road"**, as Fable recommended. The numbers stay (10° and 13.3° are the Rambam's first longitude, the difference in longitude). Applied in Lesson 3 (`guess.say`, `shallow.say`, `latitude.say`) and the season panel's title; a test now refuses a number put plainly "from the Sun" in the English narration. STORYBOARDS 2's Prologue check now says "longitude from the Sun 10.0°" in place of "elongation", as Fable recommended and the owner accepted (8 December 2026, 19:31 UTC). The Rambam's own term "double elongation" (station 2) is unchanged.
 - **Lesson 3's heights as the witness sees them (S1, and P3-2 with it)**: accepted. STORYBOARDS' Lesson 3 beat 3 numbers (9°–11°, 2°–8°) are superseded by the lesson's checked 8°–10° and 5°–8°.
 
 New Hebrew wording from the P3-1 decision, written as Fable recommended (the lessons' term for the ecliptic, דרך השמש):
