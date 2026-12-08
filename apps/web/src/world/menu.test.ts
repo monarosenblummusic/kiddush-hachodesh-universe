@@ -32,7 +32,7 @@ describe("menuFor (JOURNEYS 2.3)", () => {
     [body("Uranus"), "flyTo orbit floatClouds landHere?menu.why.noGround rideAlong measure trail card months"],
     [body("Neptune"), "flyTo orbit floatClouds landHere?menu.why.noGround rideAlong measure trail card months"],
     [body("Sun"), "flyTo orbit lookFrom?menu.why.sunNoGround landHere?menu.why.sunNoGround measure trail card"],
-    [point, "flyHere"],
+    [point, "flyHere measure"],
     [body("Ceres"), "flyTo orbit rideAlong measure trail card"],
     [body("Voyager1"), "flyTo orbit rideAlong measure trail card"],
   ];

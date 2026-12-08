@@ -75,3 +75,17 @@ test("Ride along goes to the body and stays with it", async ({ page }) => {
   await page.getByTestId("action-rideAlong").click();
   await expect(page.getByTestId("hud-where")).toContainText("Earth", { timeout: 20_000 });
 });
+
+test("U2-A16: Measure from here on a point in empty space starts the ruler there", async ({ page }) => {
+  await page.goto(`/?${J}&focus=Earth&dist=1e8&lang=en`);
+  await expect(page.locator('[data-label="Earth"]')).toBeVisible({ timeout: 10_000 });
+  const box = (await page.getByTestId("sky").boundingBox())!;
+  await page.mouse.click(box.x + box.width * 0.85, box.y + box.height * 0.6);
+  await expect(page.getByTestId("tapmenu").getByRole("heading")).toHaveText("Point in space");
+  await page.getByTestId("action-measure").click();
+  await expect(page.getByTestId("ruler-reading")).toContainText("tap a second thing");
+  await tapBody(page, "Earth");
+  await page.getByTestId("action-more").click();
+  await page.getByTestId("action-measure").click();
+  expect(await plain(page, "ruler-reading")).toMatch(/Earth: [\d.]+° apart on your sky · [\d,]+ km between them/);
+});

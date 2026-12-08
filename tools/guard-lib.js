@@ -193,6 +193,13 @@ export const REPLACED_U2 = [
     to: `await expect(menu.getByRole("button")).toHaveText(["×", "Fly to", "Orbit", "Look from here", "Land here", "Ride along", "More"]);`,
     why: "Owner decision U2-A9 (8 Dec 2026): U1 pinned what it had not built; U2 items 3 and 9 add Land here, Ride along, Measure, Trail and Card, and item 10 Months and years here (at most five show, the rest under More, JOURNEYS 2.4)",
   },
+  {
+    file: "tapmenu.spec.ts",
+    test: "the tap menu › a tap on empty space offers Fly here, and goes there",
+    from: `await expect(menu.locator(".actions button")).toHaveText(["Fly here"]);`,
+    to: `await expect(menu.locator(".actions button")).toHaveText(["Fly here", "Measure from here"]);`,
+    why: "U2-A16 (8 Dec 2026): Fable's U2 audit recommended Measure from here for a point (JOURNEYS 2.5), taken under the owner's standing instruction to take all of Fable's recommendations; U1 pinned what it had not built, as under U2-A9",
+  },
 ];
 
 /**
