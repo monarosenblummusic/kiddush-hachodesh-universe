@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 8 December 2026 (U2 started; see "U2 build plan")
+Last updated: 8 December 2026 (U2 at its gate; see "U2 gate")
 
 ## U2 build plan (The Solar System, alive)
 
@@ -28,6 +28,33 @@ What U2 hands over (ARCHITECTURE 12.5), and where each item is built:
 Carried in: the gold Thread drawn in the sky (U1 left it to U2's instruments), the scale ladder (U1-A3: ARCHITECTURE 6.3 lists it with the instruments, rungs lit "as their layers ship", so its near rungs and the light-day rung light in U2; the far rungs stay dark until U3 and U4), and "Take me home" (JOURNEYS 2.2 puts it in U1, ARCHITECTURE in none; it is the Thread's own action, so it comes with the Thread). Each step is its tests in one commit, then its code in the next.
 
 **Progress.** Steps 1 and 2 done; step 3 built (orientation of every world with a rotation model, site frames, Stand, Look from here, Land here, Float at the cloud tops, the globe inset, the sunrise line, links), waiting only on U2-A9 for its last test changes. Step 4 done: Fly with its throttle law, keys, touch stick, speed readout, "faster than light" tag and links. Step 5 done: light-time. Step 6 under way: the gold Thread in the sky (ring or edge arrow, "as seen"), its menu (Take me home, What time is it at home?) and the scale ladder (lit rungs, bright bar, gold tick, tap a rung, hold to climb, folded on a phone) are built; so are the ruler (Measure from here), trails, the card, Ride along, the shadow cones and the telescope's star limit, with "More" in the tap menu. Step 7 done: "Months and years here" from the tap menu and from the HUD while standing on a world. Step 8 done: the eye's exposure computed from what is in view (the three scenes of ARCHITECTURE 5.5 pass in unit and end-to-end tests), the HUD line "Your eyes are set for…" with Shade your eyes, the half-float scene buffer with bloom and tone mapping on the mid and high tiers, and a picture setting (in Credits). Step 9 done except `scattering` (U2-A20): eclipse shadows and planetshine in the body shader, both eclipse picture tests, Saturn's rings, and the `rim` air glow. Step 10 done: Journeys 1–3 ("Ride a beam of light", "The molad seen from the Moon", "Grand tour of the planets") at `/journey/<id>`, listed under their own heading, every stated number a check matched to `journeys-numbers.json` with its tolerance (`journeys.test.ts`), each finished by taps alone in the end-to-end tests (U2-A21). New Hebrew so far: 202 strings, including the three Journey scripts, in `docs/HEBREW-REVIEW-U2.md`.
+
+## U2 gate (ARCHITECTURE 12.5)
+
+**U2 is at its gate**, on branch `claude/project-thread-2x96gc`, for the Fable audit. All steps are built except `scattering` for the Earth (U2-A20). Claude does not merge it.
+
+| Hand-over item (ARCHITECTURE 12.5) | State | Where |
+|---|---|---|
+| 1 `packages/sky` with `constants`, `bodies`, `planets`, `light_time`, `eclipses`, `moons`, `cycles` | Done; `CYC-02` checked in `packages/physics` (U2-A2) | `packages/sky/src/vectors.test.ts`, `packages/physics` |
+| 2 Body table: moons with accuracy flags, dwarf planets, small bodies, a spacecraft | Done; Eris, Haumea, Makemake left out (U2-A3) | `packages/ephemeris`, `apps/web/src/world/bodiesU2.test.ts` |
+| 3 `orientation()` and `SITE` frames; Land and Stand; globe inset; sunrise line | Done (U2-A8) | `world/`, `e2e/worlds.spec.ts` |
+| 4 Fly with its speed readout | Done; no gamepad (U2-A12) | `world/fly.ts`, `world/flyInput.ts`, `e2e/fly.spec.ts` |
+| 5 Half-float buffer, bloom, tone mapping, computed adaptation, the three scenes, low tier | Done; materials not yet in light units (U2-A19) | `render/exposure.ts`, `render/hdr.ts`, `e2e/eye.spec.ts` |
+| 6 `scattering` for the Earth; `rim` elsewhere | **`rim` done; `scattering` not built** (U2-A20: recommended as its own step after the gate) | `render/materials/rim.ts`, `world/air.ts` |
+| 7 Eclipse shadows, planetshine, rings, the two eclipse picture tests | Done; the rings' shadow on Saturn not drawn | `world/shadows.ts`, `render/materials/eclipse.ts`, `e2e/eclipse.spec.ts` |
+| 8 Light-time mode | Done | `e2e/lighttime.spec.ts` |
+| 9 The instruments of 6.3 | Done (U2-A14 to A17); "Measure from here" on empty space waits for the owner (U2-A16) | `e2e/instruments.spec.ts`, `e2e/thread.spec.ts` |
+| 10 "A calendar anywhere", every number a check | Done (U2-A18) | `world/calendarHere.ts`, `e2e/calendar.spec.ts` |
+| 11 Journeys 1–3 | Done (U2-A21) | `content/journeys`, `journeys.test.ts`, `e2e/journeys.spec.ts` |
+| 12 Re-recorded picture baselines in their own commit | **Nothing to re-record:** the repository has no screenshot baselines (no `toHaveScreenshot` anywhere; rule 6 of ARCHITECTURE 12.4 says "any that exist"). The picture tests of U2 measure brightness instead (`eye.spec.ts`, `eclipse.spec.ts`). If the owner wants baselines to look at, they can be recorded now in a commit of their own | |
+
+### Checks, as run on 8 December 2026 at the gate
+
+- `pnpm lint`, `pnpm typecheck`: clean. `node tools/guard.js`: no test deleted or loosened, frozen paths unchanged (63 test files on `main`, 92 on this branch); the three replaced lines of U2-A9 are recorded as `REPLACED_U2`.
+- `pnpm test`: 1,240 tests in 76 files pass.
+- End to end, desktop and phone: 193 passed, 5 skipped (desktop-only tests on the phone project), 0 failed, in 9.8 minutes.
+- New Hebrew: 202 strings in `docs/HEBREW-REVIEW-U2.md`, none approved yet.
+- For the owner: U2-A1 (time box), U2-A16 (Measure from here on empty space), and whether to record picture baselines.
 
 ### U2 flags
 
