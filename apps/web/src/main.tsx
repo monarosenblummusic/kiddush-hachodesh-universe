@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App.tsx";
 import { initI18n } from "./ui/i18n.ts";
-import { useCalculator, useUi } from "./state/stores.ts";
+import { useCalculator, useSettings, useUi } from "./state/stores.ts";
 import { DEFAULT_VIEW, parseView } from "./url.ts";
 import { clampDistance } from "./world/camera.ts";
 import { DEFAULT_DISTANCE, minDistance, world } from "./world/world.ts";
@@ -21,6 +21,8 @@ world.observer = observerFromV1(view, hasDist);
 useUi.setState({ mode: view.mode, lang: view.lang });
 if (view.hdate) useCalculator.setState({ hdate: view.hdate });
 initI18n(view.lang);
+// Which camera this page runs (ARCHITECTURE 12.3 rule 3); read by the end-to-end suite.
+document.documentElement.dataset.observer = useSettings.getState().observer;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

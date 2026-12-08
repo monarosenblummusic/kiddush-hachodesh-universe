@@ -6,8 +6,8 @@
 import { useEffect, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera } from "three";
-import { scale, type Position, type Vec3 } from "@khu/frames";
-import { cameraOffset, depthRange, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
+import type { Position, Vec3 } from "@khu/frames";
+import { depthRange, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
 import { advance, dataQuality } from "../world/clock.ts";
 import { cameraDistanceTo, cameraPosition, frameManager, observerWorld, world } from "../world/world.ts";
 import { observerAnchorId, observerPose, settle, viewDistance } from "../world/observer.ts";
@@ -17,7 +17,7 @@ import { attachControls } from "./controls.ts";
 import { EarthMoonLayer } from "./layers/EarthMoonLayer.ts";
 import { SolarLayer } from "./layers/SolarLayer.ts";
 import { placeLabels } from "./labels.ts";
-import { toThree } from "./toThree.ts";
+import { rigLook, setAim } from "./aim.ts";
 
 const FOV = 45;
 
@@ -49,7 +49,7 @@ export function Sky() {
     // The eye: the old rig, or the Observer (ARCHITECTURE 12.3 rule 3). Both feed the same layers.
     let camera: Position;
     let look: Vec3;
-    let up: Vec3 | null = null; // null: ecliptic north, set exactly as the old rig set it
+    let up: Vec3 | null = null; // null: ecliptic north
     let fov = FOV;
     let distanceMeters: number;
     let standingOnEarth = false;
@@ -59,7 +59,7 @@ export function Sky() {
       const pose = observerPose(o, observerWorld, jd, now);
       camera = pose.position;
       look = pose.aim;
-      if (!(pose.up.x === 0 && pose.up.y === 0 && pose.up.z === 1)) up = pose.up;
+      up = pose.up;
       fov = o.fovDeg;
       distanceMeters = viewDistance(o, now);
       standingOnEarth = o.controller.kind === "stand" && o.anchor.kind === "site" && o.anchor.body === "Earth";
@@ -69,16 +69,12 @@ export function Sky() {
       }
     } else {
       camera = cameraPosition(jd, now);
-      look = scale(cameraOffset(rig), -1);
+      look = rigLook(rig);
       distanceMeters = rig.distanceMeters;
     }
 
-    // Orientation: look from the camera along `look` (back at the focus, for Orbit), ecliptic north up.
-    const forward = toThree(look).normalize();
-    aim.position.set(0, 0, 0);
-    if (up) toThree(up, aim.up);
-    else aim.up.set(0, 1, 0);
-    aim.lookAt(forward);
+    // Orientation: look along `look` (back at the focus, for Orbit), ecliptic north up.
+    setAim(aim, look, up);
 
     const width = gl.domElement.clientWidth || 1;
     const height = gl.domElement.clientHeight || 1;

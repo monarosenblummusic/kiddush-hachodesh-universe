@@ -14,7 +14,7 @@ function toObserver(input: Input): boolean {
 
 const MAX_EL = (89 * Math.PI) / 180;
 
-function rotate(dx: number, dy: number): void {
+export function rotate(dx: number, dy: number): void {
   if (toObserver({ kind: "drag", dx, dy })) return;
   const r = world.rig;
   r.azimuth -= dx * 0.005;
@@ -22,7 +22,7 @@ function rotate(dx: number, dy: number): void {
   world.invalidate();
 }
 
-function zoomBy(steps: number): void {
+export function zoomBy(steps: number): void {
   if (toObserver({ kind: "zoom", steps })) return;
   const r = world.rig;
   if (r.flight) return;
