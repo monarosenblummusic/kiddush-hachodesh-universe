@@ -186,3 +186,22 @@ test("PHASE3-AUDIT S2: the stations light up on the sky, tagged as the Rambam's 
   await expect(page.getByTestId("honesty-tag")).not.toContainText("Rambam");
   await expect(page.getByTestId("stations-legend")).toBeVisible();
 });
+
+test("PHASE3-AUDIT R1: in a lesson the top bar stays reachable: language, units, credits and the honesty tag", async ({ page }) => {
+  await page.goto("/learn/00-prologue?lang=en#hilltop");
+  await waiting(page);
+  for (const id of ["lang-switch", "units-switch", "credits-open", "honesty-tag"]) {
+    const el = page.getByTestId(id);
+    await expect(el).toBeVisible();
+    const box = (await el.boundingBox())!;
+    // Whatever is at the middle of the control is the control itself, not the lesson panel over it.
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.closest("[data-testid]")?.getAttribute("data-testid"), [box.x + box.width / 2, box.y + box.height / 2]);
+    expect(hit, id).toBe(id);
+  }
+});
+
+test("PHASE3-AUDIT R2: the Prologue's first step, which asks the question, names nothing on the sky either", async ({ page }) => {
+  await page.goto("/learn/00-prologue?lang=en#hilltop");
+  await waiting(page);
+  await expect(page.locator('[data-label="Moon"]')).toBeHidden();
+});
