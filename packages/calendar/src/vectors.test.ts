@@ -61,7 +61,7 @@ describe("8.2 molad, dechiyot and Rosh Hashanah", () => {
     expect(rh.rules).toEqual(v.rules);
     expect((rh.eday % 7) + 1).toBe(v.rhWeekday);
     expect(rh.eday + JDN_OF_EDAY_0).toBe(v.rhJdn);
-    if (v.rhGregorian !== "—") expect(gregorian(v.rhJdn)).toBe(v.rhGregorian);
+    if (v.rhGregorian !== "—") expect(gregorian(v.rhJdn!)).toBe(v.rhGregorian);
     expect(yearLength(y)).toBe(v.yearLength);
   });
   it.each(months.map((v) => [v.id, v] as const))("%s", (_id, v) => {

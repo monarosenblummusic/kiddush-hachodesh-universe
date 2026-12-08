@@ -28,9 +28,11 @@ describe(`agrees with @hebcal/core for every year ${FIRST}–${LAST}`, () => {
     expect(bad).toEqual([]);
   });
 
-  it("the molad of Tishrei", () => {
+  // Hebcal cannot build the molad of year 1 (BaHaRaD falls on its day 0, "before epoch"), so this starts at year 2.
+  // Year 1's molad is golden vector A1.
+  it("the molad of Tishrei (from year 2)", () => {
     const bad: string[] = [];
-    for (let y = FIRST; y <= LAST; y++) {
+    for (let y = 2; y <= LAST; y++) {
       const t = molad(y, 0);
       const day = Math.floor(t / 25920);
       const h = Math.floor((t % 25920) / 1080);
