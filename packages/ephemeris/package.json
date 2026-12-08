@@ -9,7 +9,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "node ../../node_modules/typescript7/bin/tsc -p tsconfig.json --noEmit"
+    "typecheck": "node ../../node_modules/typescript7/bin/tsc -p tsconfig.json && node ../../node_modules/typescript7/bin/tsc -p tsconfig.test.json"
   },
   "dependencies": {
     "@khu/frames": "workspace:*",

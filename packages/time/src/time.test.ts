@@ -41,12 +41,24 @@ type TekufaVector = {
   gregorian: string;
 };
 
-const vectors = JSON.parse(
+const raw = JSON.parse(
   readFileSync(
     fileURLToPath(new URL("../../../docs/reference/rambam-vectors.json", import.meta.url)),
     "utf8",
   ),
-) as { calendar: CalendarVector[]; dates: DateVector[]; tekufot: TekufaVector[] };
+) as { calendar: Partial<CalendarVector>[]; dates: DateVector[]; tekufot: Partial<TekufaVector>[] };
+
+// The vector file mixes row shapes (A: years, M: months, S/R: tekufot, T: tal u'matar).
+const years = raw.calendar.filter((v): v is CalendarVector => v.rhJdn !== undefined);
+const molads = raw.calendar.filter((v) => v.moladT !== undefined) as Pick<
+  CalendarVector,
+  "id" | "moladT" | "moladWeekday" | "moladHours" | "moladParts"
+>[];
+const tekufotChalakim = raw.tekufot.filter((v): v is TekufaVector => v.t !== undefined);
+const tekufotAll = raw.tekufot.filter((v) => v.eday !== undefined && v.gregorian !== undefined) as Pick<
+  TekufaVector,
+  "id" | "eday" | "gregorian"
+>[];
 
 describe("Julian Date from civil dates", () => {
   it("matches standard reference epochs", () => {
@@ -105,9 +117,9 @@ describe("Julian Date from civil dates", () => {
 
 describe("proleptic Gregorian dates in the golden vectors", () => {
   const rows: { id: string; jdn: number; gregorian: string }[] = [
-    ...vectors.calendar.map((v) => ({ id: v.id, jdn: v.rhJdn, gregorian: v.rhGregorian })),
-    ...vectors.dates.map((v) => ({ id: v.id, jdn: v.jdn, gregorian: v.gregorian })),
-    ...vectors.tekufot.map((v) => ({ id: v.id, jdn: jdnFromEday(v.eday), gregorian: v.gregorian })),
+    ...years.map((v) => ({ id: v.id, jdn: v.rhJdn, gregorian: v.rhGregorian })),
+    ...raw.dates.map((v) => ({ id: v.id, jdn: v.jdn, gregorian: v.gregorian })),
+    ...tekufotAll.map((v) => ({ id: v.id, jdn: jdnFromEday(v.eday), gregorian: v.gregorian })),
   ].filter((r) => r.gregorian !== "—");
 
   it("has vectors to check", () => {
@@ -127,23 +139,23 @@ describe("calendar time (chalakim) on the real timeline", () => {
   });
 
   it("round-trips every molad and tekufah to the exact chelek", () => {
-    const ts = [...vectors.calendar.map((v) => v.moladT), ...vectors.tekufot.map((v) => v.t)];
+    const ts = [...molads.map((v) => v.moladT), ...tekufotChalakim.map((v) => v.t)];
     for (const t of ts) {
       expect(Math.round(chalakimFromJd(jdFromChalakim(t)))).toBe(t);
     }
   });
 
   it("places each molad and tekufah on its calendar day", () => {
-    for (const v of vectors.calendar) {
+    for (const v of molads) {
       expect(edayFromJd(jdFromChalakim(v.moladT))).toBe(Math.floor(v.moladT / CHALAKIM_PER_DAY));
     }
-    for (const v of vectors.tekufot) {
+    for (const v of tekufotChalakim) {
       expect(edayFromJd(jdFromChalakim(v.t))).toBe(v.eday);
     }
   });
 
   it("links each Rosh Hashanah eday to its JDN", () => {
-    for (const v of vectors.calendar) {
+    for (const v of years) {
       expect(jdnFromEday(v.rhEday)).toBe(v.rhJdn);
       // Noon UT on that civil day is daytime in Jerusalem, inside the same Hebrew day.
       expect(edayFromJd(v.rhJdn)).toBe(v.rhEday);
@@ -153,14 +165,14 @@ describe("calendar time (chalakim) on the real timeline", () => {
 
 describe("molad notation", () => {
   it("splits every molad into weekday, hours and chalakim", () => {
-    for (const v of vectors.calendar) {
+    for (const v of molads) {
       expect(moladParts(v.moladT)).toEqual({
         weekday: v.moladWeekday,
         hours: v.moladHours,
         chalakim: v.moladParts,
       });
     }
-    for (const v of vectors.tekufot) {
+    for (const v of tekufotChalakim) {
       expect(moladParts(v.t)).toEqual({ weekday: v.weekday, hours: v.hours, chalakim: v.parts });
     }
   });

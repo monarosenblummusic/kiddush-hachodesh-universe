@@ -64,7 +64,7 @@ const site = { latRad: 31.778 * (Math.PI / 180), lonRad: 35.2354 * (Math.PI / 18
 const EARTH_R_KM = 6371;
 
 function earthSpin(jd: number): Quaternion {
-  const spin = quatFromAxisAngle(vec3(0, 0, 1), 2 * Math.PI * 1.00273781191135448 * (jd - 2451545) + 4.894961);
+  const spin = quatFromAxisAngle(vec3(0, 0, 1), 2 * Math.PI * 1.0027378119113546 * (jd - 2451545) + 4.894961);
   const tilt = quatFromAxisAngle(vec3(1, 0, 0), -EPS);
   return quatMultiply(tilt, spin); // Earth-fixed → ecliptic
 }
