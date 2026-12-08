@@ -69,7 +69,7 @@ export function HonestyTagButton({ open, onToggle }: { open: boolean; onToggle: 
         {t(`tag.${tag.tag}`)}
       </button>
       {open && (
-        <ul className="honesty-list" data-testid="honesty-list">
+        <ul className="honesty-list" data-testid="honesty-list" aria-label={t("hud.tagList")}>
           {tag.list.map((g) => (
             <li key={`${g.tag}-${g.why}`}>
               <span aria-hidden="true">{SHAPE[g.tag]} </span>
