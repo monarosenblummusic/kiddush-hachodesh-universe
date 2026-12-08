@@ -93,10 +93,10 @@ test("rejects a date that does not exist", async ({ page }) => {
 
 test("labels data far from today as approximate", async ({ page }) => {
   await page.goto(`/?${J}&lang=en`);
-  await expect(page.getByTestId("quality-tag")).toHaveText("Real data");
+  await expect(page.getByTestId("honesty-tag")).toHaveText(/^\W*Real data$/);
   await page.getByTestId("clock-input").fill("1178-04-28 15:40");
   await page.getByTestId("clock-go").click();
-  await expect(page.getByTestId("quality-tag")).toHaveText("Real data, approximate");
+  await expect(page.getByTestId("honesty-tag")).toHaveText(/^\W*Real data, approximate$/);
 });
 
 test("flies to the Moon", async ({ page }) => {
