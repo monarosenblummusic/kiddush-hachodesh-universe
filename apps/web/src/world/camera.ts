@@ -133,6 +133,57 @@ export function depthBands(items: readonly DepthItem[], maxBands = MAX_PASSES): 
   return bands.reverse();
 }
 
+/** A depth interval, in a layer's units along the line of sight. */
+export type Span = { lo: number; hi: number };
+
+/** Passes from `a` to `b`, each at most 100,000 : 1, drawing no body (nearest first). */
+function fillers(a: number, b: number): DepthBand[] {
+  if (!(b > a) || a <= 0) return [];
+  const n = Math.max(1, Math.ceil(Math.log(b / a) / Math.log(MAX_RANGE) - 1e-12));
+  const out: DepthBand[] = [];
+  for (let k = 0; k < n; k++) {
+    const near = k === 0 ? a : out[k - 1]!.far;
+    out.push({ near, far: k === n - 1 ? b : a * (b / a) ** ((k + 1) / n), items: [] });
+  }
+  return out;
+}
+
+/**
+ * Bands that also cover `span`: what a layer draws without a depth item of its own (orbit lines), from the
+ * nearest band out to the span's far end (audit S1). Gaps between bands that the span crosses get passes
+ * that draw no body; past the farthest band, that band is stretched while it stays within 100,000 : 1, and
+ * passes are added beyond. Never nearer than the nearest band, whose near plane a body set. Past `maxBands`
+ * a filler is merged into its nearer neighbour: depth is coarser there, but nothing is cut.
+ * Takes and returns bands farthest first.
+ */
+export function coverSpan(bands: readonly DepthBand[], span: Span | null, maxBands = MAX_PASSES): DepthBand[] {
+  if (!span || bands.length === 0) return [...bands];
+  const asc = [...bands].reverse().map((b) => ({ ...b, items: [...b.items] }));
+  const lo = Math.max(span.lo, asc[0]!.near);
+  const hi = span.hi;
+  if (hi <= lo) return [...bands];
+  const out: DepthBand[] = [];
+  asc.forEach((b, k) => {
+    out.push(b);
+    const next = asc[k + 1];
+    if (next) out.push(...fillers(Math.max(b.far, lo), Math.min(next.near, hi)));
+  });
+  const last = out[out.length - 1]!;
+  if (hi > last.far) {
+    if (hi / last.near <= MAX_RANGE) last.far = hi;
+    else out.push(...fillers(last.far, hi));
+  }
+  // The pass budget: merge the farthest filler into the band nearer than it.
+  while (out.length > Math.max(1, maxBands)) {
+    let k = -1;
+    for (let i = out.length - 1; i > 0; i--) if (out[i]!.items.length === 0) { k = i; break; }
+    if (k < 0) break;
+    out[k - 1]!.far = out[k]!.far;
+    out.splice(k, 1);
+  }
+  return out.reverse();
+}
+
 const FADE_START_M = 3e9;
 const FADE_END_M = 3e10;
 /** Opacity of the Earth–Moon layer (1 near the Earth, 0 far out), log-linear in between. */

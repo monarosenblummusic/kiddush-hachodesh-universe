@@ -7,11 +7,12 @@ import { useEffect, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera } from "three";
 import { normalize, type Position, type Vec3 } from "@khu/frames";
-import { MAX_PASSES, alongSight, depthBands, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
+import { MAX_PASSES, alongSight, coverSpan, depthBands, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
 import { advance, writeClock } from "../world/clock.ts";
 import { cameraDistanceTo, cameraPosition, frameManager, observerWorld, world } from "../world/world.ts";
 import { observerPose, settle, viewDistance } from "../world/observer.ts";
 import { observerFrames } from "../world/frames.ts";
+import { orbitSpan } from "../world/solar.ts";
 import { Publisher, worldViewAt } from "../state/publisher.ts";
 import { useSettings, useTap, useWorldView } from "../state/stores.ts";
 import { FINGER_PX, MOUSE_PX, shown, tapTarget } from "../world/pick.ts";
@@ -122,8 +123,11 @@ export function Sky() {
     // Layers far to near, each layer's bands far to near, the depth buffer cleared between passes.
     // Depth is measured along the line of sight: the near and far planes are planes.
     const forward = normalize(look);
-    const earthBands = layers.earth.scene.visible ? depthBands(alongSight(earthItems, forward)) : [];
-    const solarBands = depthBands(alongSight(solarItems, forward), Math.max(1, MAX_PASSES - earthBands.length));
+    // The Earth–Moon layer leaves at least one pass to the Solar layer, so the total stays within the budget.
+    const earthBands = layers.earth.scene.visible ? depthBands(alongSight(earthItems, forward), MAX_PASSES - 1) : [];
+    const solarBudget = MAX_PASSES - earthBands.length;
+    // Orbit lines have no depth item: the bands also cover the depths they span (audit S1).
+    const solarBands = coverSpan(depthBands(alongSight(solarItems, forward), solarBudget), orbitSpan(camera, jd, forward), solarBudget);
     gl.autoClear = false;
     gl.setClearColor(0x000000, 1);
     gl.clear(true, true, true);

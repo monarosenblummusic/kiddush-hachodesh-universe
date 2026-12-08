@@ -4,7 +4,7 @@
  */
 import { length, sub, type Position, type Vec3 } from "@khu/frames";
 import { BODY_RADIUS_KM, KM_PER_AU, PLANETS, type Body } from "@khu/ephemeris";
-import { alongSight, type DepthItem } from "./camera.ts";
+import { alongSight, type DepthItem, type Span } from "./camera.ts";
 import { positionsAt, tree } from "./world.ts";
 
 export const SOLAR_BODIES: readonly Body[] = ["Sun", ...PLANETS, "Moon"];
@@ -40,4 +40,21 @@ export function solarDepthItems(placed: readonly SolarPlacement[], forward?: Vec
   const shown = placed.filter((p) => p.alpha > MIN_ALPHA);
   const items = shown.map((p) => ({ distance: p.distance, radius: p.radius, rel: p.rel }));
   return { items: (forward ? alongSight(items, forward) : items).map(({ distance, radius }) => ({ distance, radius })), ids: shown.map((p) => p.id) };
+}
+
+/**
+ * How far from the Sun the orbit lines reach, in AU: Neptune's aphelion (a(1 + e) = 30.07 × 1.0086), with a
+ * margin. The lines are drawn centred on the Sun (SolarLayer).
+ */
+export const ORBIT_REACH_AU = 30.4;
+
+/**
+ * The depth the Solar layer's orbit lines span along the line of sight `forward` (a unit vector), in AU, from
+ * the eye at `camera`; null when they are all behind the eye (audit S1). A sphere round the Sun bounds them.
+ */
+export function orbitSpan(camera: Position, jd: number, forward: Vec3): Span | null {
+  const sun = tree.relative(camera, positionsAt(jd).bodies.get("Sun")!, jd, "SOLAR");
+  const depth = sun.x * forward.x + sun.y * forward.y + sun.z * forward.z;
+  const hi = (depth + ORBIT_REACH_AU) * 1.01;
+  return hi > 0 ? { lo: depth - ORBIT_REACH_AU, hi } : null;
 }
