@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { calculatorModel, eveningSearchStartJd, hebrewFromCivil, signOf } from "./model.ts";
+import { formatChalakimTime } from "./format.ts";
 
 describe("calculator model", () => {
   it("2 Iyar 4938: the Rambam's worked example, every step present and in order", () => {
@@ -81,5 +82,19 @@ describe("calculator model", () => {
   it("searches for the evening's sunset from the morning of the civil day before", () => {
     // 2 Iyar 4938 begins on the evening of JDN 2151432 (20 April 1178 Julian, 27 April proleptic Gregorian).
     expect(eveningSearchStartJd(1803436)).toBe(2151432 - 0.25);
+  });
+});
+
+describe("F1: Hebrew year 1 (Phase 2 audit)", () => {
+  it("builds the model for 1 Tishrei of year 1, where tekufat Tishrei falls before eday 0", () => {
+    const c = calculatorModel({ y: 1, m: 7, d: 1 });
+    expect(c.tekufot.shmuel[0]!.eday).toBeLessThan(0);
+    // −301,320 chalakim: 12 days before eday 0, at 9 hours 438 chalakim … written as a weekday-hours-chalakim siman.
+    expect(c.tekufot.shmuel[0]!.sign).toMatch(/^[1-7]-\d{1,2}-\d{1,4}$/);
+    expect(c.tekufot.shmuel[0]!.hebrew).toBeNull();
+    expect(c.visibility.kind).toBe("beforeEpoch");
+  });
+  it("formats negative calendar moments with a floored day", () => {
+    expect(formatChalakimTime(-1)).toBe("7-23-1079");
   });
 });

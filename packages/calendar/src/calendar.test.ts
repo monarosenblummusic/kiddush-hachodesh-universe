@@ -195,3 +195,28 @@ describe("Part B details", () => {
     expect(r.verdict).toBe("VISIBLE");
   });
 });
+
+describe("F2: callers cannot corrupt the engine's tables (Phase 2 audit)", () => {
+  it("mutating a returned fraction does not change later results", () => {
+    const a = visibility(4938, 2, 2);
+    try {
+      a.circuitFraction!.num = 99;
+      a.fourthFraction!.den = 99;
+    } catch {
+      // A frozen object may throw in strict mode; either way the engine must be unaffected.
+    }
+    const b = visibility(4938, 2, 2);
+    expect(b.circuitFraction).toEqual({ num: 1, den: 4 });
+    expect(b.fourthFraction).toEqual({ num: 1, den: 5 });
+    expect(b.circuit).toBe(61 * 60);
+    expect(b.adj4).toBe(138 * 60);
+  });
+  it("the tables themselves are frozen", async () => {
+    const m = await import("./index.ts");
+    for (const t of [m.SUN_EQ, m.MOON_EQ, m.LATITUDE, m.LONGITUDE_PARALLAX, m.LATITUDE_PARALLAX, m.FOURTH_FRACTION, m.CIRCUIT_FRACTION, m.COURSE_ADD, m.SEASONAL, m.LIMITS]) {
+      expect(Object.isFrozen(t)).toBe(true);
+      for (const row of t as readonly unknown[]) if (typeof row === "object" && row !== null) expect(Object.isFrozen(row)).toBe(true);
+    }
+    for (const [, f] of m.CIRCUIT_FRACTION) expect(Object.isFrozen(f)).toBe(true);
+  });
+});

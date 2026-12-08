@@ -148,3 +148,30 @@ test("the Calculator takes a civil date", async ({ page }) => {
   await expect(page).toHaveURL(/hd=5787-7-1/);
   await expect(page.getByTestId("calc-hebrew-date")).toContainText("1 Tishrei 5787");
 });
+
+test("F1: Hebrew year 1 opens instead of blanking the app", async ({ page }) => {
+  await page.goto(`/?${J}&lang=en&mode=calculator&hd=1-7-1`);
+  await expect(page.getByTestId("calculator")).toBeVisible();
+  await expect(page.getByTestId("calc-hebrew-date")).toContainText("1 Tishrei 1");
+  await expect(page.getByTestId("calc-before-epoch")).toBeVisible();
+  await expect(page.getByTestId("calc-pin")).toContainText("cannot be shown");
+});
+
+test("F3: in the Calculator the sky stays pinned to the calculated evening", async ({ page }) => {
+  await page.goto(`/?${J}&lang=en&mode=calculator&hd=4938-2-2`);
+  await expect(page.getByTestId("clock-date")).toHaveText("1178-04-20");
+  await expect(page.getByTestId("calc-pin")).toContainText("20 minutes after sunset");
+  for (const id of ["clock-play", "clock-direction", "clock-now", "clock-speed", "clock-input", "clock-go"]) {
+    await expect(page.getByTestId(id)).toBeDisabled();
+  }
+  await expect(page.getByTestId("clock-pinned")).toBeVisible();
+  // Back in Explore the clock is live again.
+  await page.getByTestId("mode-explore").click();
+  await expect(page.getByTestId("clock-play")).toBeEnabled();
+});
+
+test("F3: a date beyond the real sky says so instead of showing another sky", async ({ page }) => {
+  await page.goto(`/?${J}&lang=en&mode=calculator&hd=9999-1-1`);
+  await expect(page.getByTestId("calc-pin")).toContainText("cannot be shown");
+  await expect(page.getByTestId("clock-play")).toBeDisabled();
+});
