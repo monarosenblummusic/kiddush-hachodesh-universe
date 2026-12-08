@@ -10,7 +10,7 @@ import { orbitAt, observerPose, settle, standAt } from "./observer.ts";
 import { observerWorld as W, tree } from "./world.ts";
 import { HOME_RADIUS_M, threadHome, whereAmI } from "./hud.ts";
 import { menuFor } from "./menu.ts";
-import { homeTimes, takeMeHome, threadLine, threadMarker } from "./thread.ts";
+import { EDGE_PX, homeTimes, takeMeHome, threadLine, threadMarker } from "./thread.ts";
 import type { Shown } from "./pick.ts";
 
 const MIN = 60;
@@ -85,12 +85,12 @@ describe("the Thread in the sky", () => {
     // Looking along +x with +z up, right is −y. Home behind and to the left (+y): the arrow sits on the left edge.
     const m = threadMarker(view([1, 0, 0]), normalize(vec3(-1, 0.3, 0)));
     expect(m.inView).toBe(false);
-    expect(m.x).toBeLessThan(40);
+    expect(m.x).toBeCloseTo(EDGE_PX, 6);
     expect(Math.abs(m.y - 300)).toBeLessThan(1);
     expect(Math.cos(m.angleRad)).toBeCloseTo(-1, 6); // pointing left
     // Above you, behind: the top edge, pointing up.
     const up = threadMarker(view([1, 0, 0]), normalize(vec3(-1, 0, 0.5)));
-    expect(up.y).toBeLessThan(40);
+    expect(up.y).toBeCloseTo(EDGE_PX, 6);
     expect(Math.sin(up.angleRad)).toBeCloseTo(-1, 6); // screen y grows downward
   });
 });

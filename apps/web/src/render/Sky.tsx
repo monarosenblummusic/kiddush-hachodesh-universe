@@ -33,11 +33,20 @@ import { tapped } from "../modes/learn/runtime.ts";
 import { liftEcliptic, moonGroundFactor, starLimitMag } from "../world/sky.ts";
 import { placeLabels, placeThreadMarker } from "./labels.ts";
 import { threadHome } from "../world/hud.ts";
-import { threadLine, threadMarker, threadShown } from "../world/thread.ts";
+import { EDGE_PX, threadLine, threadMarker, threadShown } from "../world/thread.ts";
 import { setAim } from "./aim.ts";
 
 /** How long after an input or interface poke the view counts as moving. */
 const MOTION_MS = 150;
+
+/** The part of the screen the bars, the HUD and the scale ladder leave free, in CSS pixels (for the Thread's arrow). */
+function freeSky() {
+  const root = document.documentElement;
+  const px = (name: string, fallback: number) => parseFloat(root.style.getPropertyValue(name)) || fallback;
+  const ladder = EDGE_PX;
+  const rtl = root.dir === "rtl";
+  return { top: px("--topbar-h", 50) + 48, bottom: px("--bottom-h", 120) + 16, left: rtl ? ladder : 24, right: rtl ? 24 : ladder };
+}
 
 export function Sky() {
   const { gl, invalidate } = useThree();
@@ -269,7 +278,7 @@ export function Sky() {
         bodies = bodies.filter((l) => l.position.dot(zenith) >= -0.02 * l.position.length());
       }
       placeLabels([...bodies, ...compass], layers.solar.camera, width, height);
-      threadShown.marker = threadShown.dir && shown.current ? threadMarker(shown.current, threadShown.dir) : null;
+      threadShown.marker = threadShown.dir && shown.current ? threadMarker(shown.current, threadShown.dir, freeSky()) : null;
       placeThreadMarker(threadShown.marker);
     }
     const flying = world.observer.controller.kind === "flight" || (world.observer.controller.kind === "fly" && flyActive());

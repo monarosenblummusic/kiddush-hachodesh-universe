@@ -34,7 +34,9 @@ test("the Home line opens the Thread's menu: What time is it at home? from Mars 
 test("Take me home flies back along the Thread and stands you in Jerusalem", async ({ page }) => {
   await page.goto(`/?${MARS}&focus=Mars&lang=en`);
   await expect(page.getByTestId("thread-end")).toBeVisible();
-  await page.getByTestId("thread-end").click();
+  // A tap on the canvas near the Thread's end (the marker itself lets the pointer through to the sky).
+  const b = (await page.getByTestId("thread-end").boundingBox())!;
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
   await page.getByTestId("action-takeHome").click();
   await expect(page.getByTestId("hud-where")).toHaveText("On Earth, Jerusalem", { timeout: 20_000 });
   await expect(page.getByTestId("hud-home")).toHaveText("Home");

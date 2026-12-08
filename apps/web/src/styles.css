@@ -11,9 +11,12 @@
   background: #000;
 }
 * { box-sizing: border-box; }
-html, body, #root { margin: 0; block-size: 100%; overflow: hidden; }
-.app { position: relative; block-size: 100%; inline-size: 100%; }
+/* clip, not only hidden: nothing may scroll the page, not even scrollIntoView (a scrolled page puts every tap off target). */
+html, body, #root { margin: 0; block-size: 100%; overflow: hidden; overflow: clip; }
+.app { position: relative; block-size: 100%; inline-size: 100%; overflow: clip; }
 .sky { position: absolute !important; inset: 0; }
+/* Full size from the first paint, before the renderer measures it (a 300 × 150 canvas would take early taps elsewhere). */
+.sky canvas { inline-size: 100% !important; block-size: 100% !important; }
 .sky canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .nowebgl { padding: 2rem; }
 
@@ -239,7 +242,9 @@ select option { background: #111; }
 /* The Thread's end (JOURNEYS 3.3): a gold ring on home, or a gold arrow on the edge pointing the short way round.
    Placed by a transform in screen pixels from the top-left, like the labels. */
 .thread-end {
-  position: absolute; left: 0; top: 0; z-index: 3; padding: 0; min-block-size: 0;
+  /* The canvas takes the pointer, so a drag or wheel over home still moves the view; a tap near it opens the
+     Thread's menu there (render/Sky.tsx). The button is for the keyboard and screen readers. */
+  position: absolute; left: 0; top: 0; z-index: 3; padding: 0; min-block-size: 0; pointer-events: none;
   inline-size: 22px; block-size: 22px; background: transparent; border: none;
 }
 .thread-end[data-kind="ring"]::before {
