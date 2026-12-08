@@ -43,7 +43,7 @@ bindClock(world);
 
 /* ---------- positions, cached per jd ---------- */
 
-type Cache = { jd: number; bodies: Map<BodyId, Position>; earthQ: Quaternion; jerusalem: Position };
+export type Cache = { jd: number; bodies: Map<BodyId, Position>; earthQ: Quaternion; jerusalem: Position };
 let cache: Cache | null = null;
 
 export function positionsAt(jd: number): Cache {
@@ -61,6 +61,21 @@ export function positionsAt(jd: number): Cache {
   };
   return cache;
 }
+
+/* ---------- what is drawn: now, or as seen (ARCHITECTURE 3.3) ---------- */
+
+/**
+ * Set by the frame loop each frame: the eye, while the observer's light-time switch is on "as you would see it"
+ * (outside the Calculator); null otherwise. Only what is drawn and picked reads it; every number stays geometric.
+ */
+export const drawn: { seenFrom: Position | null } = { seenFrom: null };
+
+/** The positions to draw at `jd`: `positionsAt(jd)`, or each body where its light left it (world/lightTime.ts). */
+export function drawnPositionsAt(jd: number): Cache {
+  return drawn.seenFrom ? seenHook.fn(drawn.seenFrom, jd) : positionsAt(jd);
+}
+/** Filled by world/lightTime.ts (which imports this module) so the two do not import each other at load. */
+export const seenHook: { fn: (eye: Position, jd: number) => Cache } = { fn: (_eye, jd) => positionsAt(jd) };
 
 /* ---------- the camera ---------- */
 

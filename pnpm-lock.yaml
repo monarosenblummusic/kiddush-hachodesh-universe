@@ -47,6 +47,12 @@ importers:
       '@khu/lessons':
         specifier: workspace:*
         version: link:../../packages/lessons
+      '@khu/physics':
+        specifier: workspace:*
+        version: link:../../packages/physics
+      '@khu/sky':
+        specifier: workspace:*
+        version: link:../../packages/sky
       '@khu/time':
         specifier: workspace:*
         version: link:../../packages/time

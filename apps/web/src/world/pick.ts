@@ -5,7 +5,7 @@
 import { add, cross, dot, length, normalize, quatConjugate, quatRotate, scale, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
 import { BODY_RADIUS_KM, BODY_TABLE, earthOrientation, isBodyId, rotationSource, surfaceLatLon, type BodyId } from "@khu/ephemeris";
 import type { MenuTarget } from "./menu.ts";
-import { positionsAt, tree } from "./world.ts";
+import { drawnPositionsAt, tree } from "./world.ts";
 import { MIN_ALPHA, solarPlacements, type SolarFactors } from "./solar.ts";
 
 export const FINGER_PX = 22;
@@ -105,7 +105,7 @@ export function bodyCandidates(eye: Position, jd: number, f: SolarFactors, stand
   const standingOn = standing === true ? "Earth" : standing === false ? null : standing;
   const auM = tree.get("SOLAR").unitMeters;
   const kmM = tree.get("EARTH").unitMeters;
-  const pos = positionsAt(jd);
+  const pos = drawnPositionsAt(jd);
   const out: Candidate[] = [];
   for (const p of solarPlacements(eye, jd, f)) {
     let rel = p.rel;
@@ -169,7 +169,7 @@ export function screenRay(look: Vec3, up: Vec3 | null, fovDeg: number, width: nu
 export function tapTarget(s: Shown, x: number, y: number, radiusPx: number): { target: MenuTarget; distanceM: number } {
   const ray = screenRay(s.look, s.up, s.fovDeg, s.width, s.height, x, y);
   const pixelsPerRadian = s.height / 2 / Math.tan(((s.fovDeg / 2) * Math.PI) / 180);
-  const pos = positionsAt(s.jd);
+  const pos = drawnPositionsAt(s.jd);
   // Inside the Solar System the reference plane is the plane of the planets, through the Sun.
   const auM = tree.get("SOLAR").unitMeters;
   const planeHeightM = tree.relative(pos.bodies.get("Sun")!, s.eye, s.jd, "SOLAR").z * auM;

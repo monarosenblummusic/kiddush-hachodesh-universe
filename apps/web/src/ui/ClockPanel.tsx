@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { civilFromJd, formatCivilDate, jdFromDate } from "@khu/time";
 import { RATES, clampJd, setRate, writeClock } from "../world/clock.ts";
 import { world } from "../world/world.ts";
+import { setLightTime } from "../world/lightTime.ts";
 import { useSettings, useUi, useWorldView } from "../state/stores.ts";
 import { formatDateInput, parseDateInput } from "./dateInput.ts";
 import { hebrewJump } from "./hebrewJump.ts";
@@ -20,6 +21,11 @@ export function ClockPanel() {
   const settings = useSettings();
   // In the Calculator the sky is pinned to the evening being calculated (ARCHITECTURE 6.4).
   const pinned = useUi((s) => s.mode) === "calculator";
+  const seenPublished = useWorldView((s) => s.link?.lt === true) && !pinned;
+  // The published link catches up a frame later; until then the box shows what was just chosen.
+  const [seenChosen, setSeenChosen] = useState<boolean | null>(null);
+  useEffect(() => setSeenChosen(null), [seenPublished]);
+  const seenOn = !pinned && (seenChosen ?? seenPublished);
   const [text, setText] = useState<string | null>(null);
   const [bad, setBad] = useState(false);
   const [hDay, setHDay] = useState("1");
@@ -181,6 +187,21 @@ export function ClockPanel() {
         <label>
           <input type="checkbox" checked={settings.trueScale} onChange={(e) => { settings.set({ trueScale: e.target.checked }); world.invalidate(); }} />{" "}
           {t("settings.trueScale")}
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            data-testid="light-time"
+            checked={seenOn}
+            disabled={pinned}
+            onChange={(e) => {
+              // Light-time (ARCHITECTURE 3.3): changes what is drawn, never the clock. Off in the Calculator (3.1).
+              world.observer = setLightTime(world.observer, e.target.checked ? "seen" : "now");
+              setSeenChosen(e.target.checked);
+              world.invalidate();
+            }}
+          />{" "}
+          {t("settings.lightTime")}
         </label>
         <label>
           <input type="checkbox" checked={settings.reduceMotion} onChange={(e) => settings.set({ reduceMotion: e.target.checked })} />{" "}

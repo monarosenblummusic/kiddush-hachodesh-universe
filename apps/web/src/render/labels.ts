@@ -6,7 +6,8 @@
 import { Vector3, type PerspectiveCamera } from "three";
 
 export type LabelId = string;
-export type LabelPoint = { id: LabelId; position: Vector3; alpha: number };
+/** `text`: replaces the label's words this frame (an echo's changing gap, JOURNEYS 4.4). */
+export type LabelPoint = { id: LabelId; position: Vector3; alpha: number; text?: string };
 
 export const MAX_LABELS = 40;
 const elements = new Map<LabelId, HTMLElement>();
@@ -34,6 +35,7 @@ export function placeLabels(points: LabelPoint[], camera: PerspectiveCamera, wid
     seen.add(p.id);
     el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     el.style.opacity = String(p.alpha);
+    if (p.text !== undefined && el.textContent !== p.text) el.textContent = p.text;
     el.hidden = false;
   }
   for (const [id, el] of elements) if (!seen.has(id)) el.hidden = true;

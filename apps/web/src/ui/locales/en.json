@@ -106,7 +106,8 @@
   },
   "settings": {
     "trueScale": "True scale",
-    "reduceMotion": "Reduce motion"
+    "reduceMotion": "Reduce motion",
+    "lightTime": "As you would see it (light takes time)"
   },
   "help": {
     "controls": "Drag to look around. Scroll or pinch to zoom."
@@ -497,5 +498,9 @@
   "fly": {
     "stick": "Fly stick: push up to go ahead, down to go back, sideways to turn",
     "keys": "Keys: W and S ahead and back, A and D turn, R and F nose up and down, Q and E roll"
+  },
+  "echo": {
+    "label": "{{name}} now · seen {{gap}} late",
+    "under": "seen {{gap}} late"
   }
 }

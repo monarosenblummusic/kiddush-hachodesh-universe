@@ -113,7 +113,11 @@ export function siteFrame(frameId: FrameId, id: BodyId, latDeg: number, lonDeg: 
   };
 }
 
-/** Where a body is in SOLAR, AU (a moon through its planet). */
+/** Where a body is in SOLAR, AU, from the barycentre (a moon through its planet). Geometric. */
+export function solarPosition(id: BodyId, jd: number): Vec3 {
+  return solarAu(id, jd);
+}
+
 function solarAu(id: BodyId, jd: number): Vec3 {
   const p = position(id, jd);
   const parent = BODY_TABLE[id].parent;

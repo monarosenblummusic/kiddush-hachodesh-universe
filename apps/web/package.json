@@ -16,6 +16,8 @@
     "@khu/ephemeris": "workspace:*",
     "@khu/frames": "workspace:*",
     "@khu/lessons": "workspace:*",
+    "@khu/physics": "workspace:*",
+    "@khu/sky": "workspace:*",
     "@khu/time": "workspace:*",
     "@react-three/fiber": "9.8.2",
     "i18next": "27.2.11",

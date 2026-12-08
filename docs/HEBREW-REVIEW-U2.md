@@ -76,3 +76,16 @@ Every new user-facing string of U2, with its English. None is approved yet. No e
 | `body.fly` | הטיסה שלכם | Your flight |
 | `fly.stick` | מוט טיסה: דחפו למעלה כדי להתקדם, למטה כדי לסגת, הצידה כדי לפנות | Fly stick: push up to go ahead, down to go back, sideways to turn |
 | `fly.keys` | מקשים: W ו-S קדימה ואחורה, A ו-D פנייה, R ו-F אף למעלה ולמטה, Q ו-E גלגול | Keys: W and S ahead and back, A and D turn, R and F nose up and down, Q and E roll |
+
+## Step 5: light-time
+
+| Key | Hebrew | English |
+|---|---|---|
+| `settings.lightTime` | כפי שהייתם רואים (לאור לוקח זמן) | As you would see it (light takes time) |
+| `echo.label` | {{name}} עכשיו · נראה באיחור של {{gap}} | {{name}} now · seen {{gap}} late |
+
+## Step 5: light-time (the echo under a name)
+
+| Key | Hebrew | English |
+|---|---|---|
+| `echo.under` | נראה באיחור של {{gap}} | seen {{gap}} late |

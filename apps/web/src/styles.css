@@ -224,3 +224,6 @@ select option { background: #111; }
 .fly-knob { width: 26px; height: 26px; border-radius: 50%; background: #e8c66a; opacity: 0.85; pointer-events: none; }
 .fly-keys { margin: 0; font-size: 0.72rem; max-inline-size: 11rem; text-align: center; text-shadow: 0 0 3px #000; }
 .hud-speed { color: #9fd3ff; }
+
+/* The echo of light-time (JOURNEYS 4.4): under the body's name, or at its ghost. */
+.label-echo { margin-block-start: 1.15em; font-size: 0.72rem; color: #9fd3ff; white-space: nowrap; }

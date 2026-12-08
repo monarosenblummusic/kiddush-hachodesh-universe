@@ -5,7 +5,7 @@
 import { length, sub, type Position, type Vec3 } from "@khu/frames";
 import { BODY_IDS, BODY_TABLE, KM_PER_AU, type BodyId } from "@khu/ephemeris";
 import { alongSight, type DepthItem, type Span } from "./camera.ts";
-import { positionsAt, tree } from "./world.ts";
+import { drawnPositionsAt, tree } from "./world.ts";
 
 /** Every body of the body table (ARCHITECTURE 7.3). Bodies that do not exist at an instant (Voyager 1 before launch) are skipped. */
 export const SOLAR_BODIES: readonly BodyId[] = BODY_IDS;
@@ -42,7 +42,7 @@ export const SMALL_BODY_REACH_AU = 2;
 export const MIN_ALPHA = 0.01;
 
 export function solarPlacements(camera: Position, jd: number, f: SolarFactors): SolarPlacement[] {
-  const pos = positionsAt(jd);
+  const pos = drawnPositionsAt(jd);
   const fadeIn = 1 - f.earthMoonWeight;
   const rel = new Map<BodyId, Vec3>();
   const relOf = (b: BodyId): Vec3 => {
@@ -104,7 +104,7 @@ export const ORBIT_REACH_AU = 30.4;
  * the eye at `camera`; null when they are all behind the eye (audit S1). A sphere round the Sun bounds them.
  */
 export function orbitSpan(camera: Position, jd: number, forward: Vec3): Span | null {
-  const sun = tree.relative(camera, positionsAt(jd).bodies.get("Sun")!, jd, "SOLAR");
+  const sun = tree.relative(camera, drawnPositionsAt(jd).bodies.get("Sun")!, jd, "SOLAR");
   const depth = sun.x * forward.x + sun.y * forward.y + sun.z * forward.z;
   const hi = (depth + ORBIT_REACH_AU) * 1.01;
   return hi > 0 ? { lo: depth - ORBIT_REACH_AU, hi } : null;

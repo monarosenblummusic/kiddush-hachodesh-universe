@@ -25,7 +25,7 @@ import {
 import { length, normalize, type Position, type Vec3 } from "@khu/frames";
 import { BODY_RADIUS_KM, JERUSALEM, moonGeocentric } from "@khu/ephemeris";
 import type { LayerItem } from "../../world/camera.ts";
-import { positionsAt, tree } from "../../world/world.ts";
+import { drawnPositionsAt, tree } from "../../world/world.ts";
 import { quatToThree, toThree } from "../toThree.ts";
 import type { LabelPoint } from "../labels.ts";
 
@@ -163,7 +163,7 @@ export class EarthMoonLayer {
     const visible = weight > 0.001;
     this.scene.visible = visible;
     if (!visible) return [];
-    const pos = positionsAt(jd);
+    const pos = drawnPositionsAt(jd);
     this.refreshOrbit(jd);
 
     const earthRel = tree.relative(camera, pos.bodies.get("Earth")!, jd, "EARTH");

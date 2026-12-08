@@ -11,7 +11,9 @@ import { BODY_TABLE, isBodyId } from "@khu/ephemeris";
 import { toThree } from "./toThree.ts";
 import { MAX_PASSES, alongSight, coverSpan, depthBands, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
 import { advance, writeClock } from "../world/clock.ts";
-import { cameraDistanceTo, frameManager, observerWorld, positionsAt, tree, world } from "../world/world.ts";
+import { cameraDistanceTo, drawn, drawnPositionsAt, frameManager, observerWorld, tree, world } from "../world/world.ts";
+import i18n from "i18next";
+import { echoText, seenFrom } from "../world/lightTime.ts"; // also installs "as you would see it" (world.ts's seenHook)
 import { observerAnchorId, observerPose, settle, viewDistance } from "../world/observer.ts";
 import { observerFrames } from "../world/frames.ts";
 import { speedInC, stepFly } from "../world/fly.ts";
@@ -91,6 +93,8 @@ export function Sky() {
     const o = world.observer;
     const pose = observerPose(o, observerWorld, jd, now);
     const camera: Position = pose.position;
+    // Light-time (ARCHITECTURE 3.3): what is drawn is as seen from this eye, outside the Calculator (whose clock is locked).
+    drawn.seenFrom = o.lightTime === "seen" && useUi.getState().mode !== "calculator" ? camera : null;
     const look: Vec3 = pose.aim;
     const up: Vec3 = pose.up;
     const fov = o.fovDeg;
@@ -121,7 +125,7 @@ export function Sky() {
     const moonFactor = moonGroundFactor(standingOnEarth, fov);
     let sunAltDeg: number | null = null;
     if (enuToEcliptic) {
-      const sunEnu = normalize(quatRotate(quatConjugate(enuToEcliptic), tree.relative(camera, positionsAt(jd).bodies.get("Sun")!, jd, "EARTH")));
+      const sunEnu = normalize(quatRotate(quatConjugate(enuToEcliptic), tree.relative(camera, drawnPositionsAt(jd).bodies.get("Sun")!, jd, "EARTH")));
       const world = standingOn && standingOn !== "Earth" && isBodyId(standingOn) ? { id: standingOn, radiusM: BODY_TABLE[standingOn].radiusKm * 1000, color: bodyColor(standingOn) } : undefined;
       layers.ground.update({ enuToEcliptic, sunEnu, ...(world ? { world } : {}) });
       // Without air the daytime sky is black: the star limit of the ground view is the Earth's alone.
@@ -236,6 +240,15 @@ export function Sky() {
       // Earth–Moon labels first so they win over the Solar layer's duplicates.
       const compass = standingOn ? layers.ground.labels : [];
       let bodies = [...layers.earth.labels, ...layers.solar.labels];
+      // Light-time: the Earth–Moon layer's bodies get their echo's words too, under their names (JOURNEYS 4.4).
+      if (drawn.seenFrom) {
+        const seen = seenFrom(drawn.seenFrom, jd);
+        for (const l of layers.earth.labels) {
+          if (l.id !== "Earth" && l.id !== "Moon") continue;
+          const tauS = (seen.tauDays.get(l.id) ?? 0) * 86400;
+          bodies.push({ id: `echo.${l.id}`, position: l.position.clone(), alpha: 0.6, text: echoText(l.id, tauS, i18n.language, (k, o) => (o ? i18n.t(k, o) : i18n.t(k)), false) });
+        }
+      }
       if (enuToEcliptic) {
         // From the ground, what is below the horizon is hidden by it, and so is its name.
         const zenith = toThree(quatRotate(enuToEcliptic, vec3(0, 0, 1)));

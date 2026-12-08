@@ -25,7 +25,9 @@ import { sub, toLayer, type Position, type Vec3 } from "@khu/frames";
 import { ORBITAL_PERIOD_DAYS, PLANETS, bodyPosition, type BodyId } from "@khu/ephemeris";
 import type { LayerItem } from "../../world/camera.ts";
 import { MIN_ALPHA, SOLAR_BODIES, solarPlacements } from "../../world/solar.ts";
-import { positionsAt, tree } from "../../world/world.ts";
+import i18n from "i18next";
+import { drawn, drawnPositionsAt, positionsAt, tree } from "../../world/world.ts";
+import { echoText, seenFrom } from "../../world/lightTime.ts";
 import { toThree } from "../toThree.ts";
 import type { LabelPoint } from "../labels.ts";
 
@@ -80,6 +82,10 @@ export class SolarLayer {
   private readonly markers: Points;
   private readonly markerPos = new Float32Array(SOLAR_BODIES.length * 3);
   private readonly markerCol = new Float32Array(SOLAR_BODIES.length * 4);
+  /** The echoes (JOURNEYS 4.4): in "as you would see it", a faint ghost where each body is now. */
+  private readonly ghosts: Points;
+  private readonly ghostPos = new Float32Array(SOLAR_BODIES.length * 3);
+  private readonly ghostCol = new Float32Array(SOLAR_BODIES.length * 4);
   private orbitCursor = 0;
   labels: LabelPoint[] = [];
 
@@ -112,7 +118,13 @@ export class SolarLayer {
     );
     this.markers.frustumCulled = false;
     this.markers.renderOrder = 10;
-    this.scene.add(this.markers, this.light, new AmbientLight(0xffffff, 0.06));
+    const gg = new BufferGeometry();
+    gg.setAttribute("position", new BufferAttribute(this.ghostPos, 3));
+    gg.setAttribute("color", new BufferAttribute(this.ghostCol, 4));
+    this.ghosts = new Points(gg, new PointsMaterial({ size: 7, sizeAttenuation: false, vertexColors: true, transparent: true, depthTest: false, depthWrite: false }));
+    this.ghosts.frustumCulled = false;
+    this.ghosts.renderOrder = 9;
+    this.scene.add(this.markers, this.ghosts, this.light, new AmbientLight(0xffffff, 0.06));
   }
 
   /** True while some orbit line is stale; the frame loop keeps drawing until it is not. */
@@ -156,7 +168,7 @@ export class SolarLayer {
     this.labels = [];
     this.refreshOrbits(jd);
 
-    const sunRel = toThree(toLayer(tree, positionsAt(jd).bodies.get("Sun")!, camera, "SOLAR", jd));
+    const sunRel = toThree(toLayer(tree, drawnPositionsAt(jd).bodies.get("Sun")!, camera, "SOLAR", jd));
     this.light.position.copy(sunRel);
     for (const o of this.orbits.values()) {
       o.line.position.copy(sunRel);
@@ -172,6 +184,9 @@ export class SolarLayer {
     });
     for (const m of this.meshes.values()) m.visible = false;
     this.markerCol.fill(0);
+    this.ghostCol.fill(0);
+    const seen = drawn.seenFrom ? seenFrom(drawn.seenFrom, jd) : null;
+    const now = seen ? positionsAt(jd) : null;
     placed.forEach(({ id: b, rel: trueRel, radius, distance: dist, alpha }) => {
       const i = SOLAR_BODIES.indexOf(b);
       const rel = ctx.lift ? ctx.lift(trueRel) : trueRel;
@@ -193,9 +208,27 @@ export class SolarLayer {
       // The Moon is labelled only by the Earth–Moon layer; out here it would sit on the Earth's label. Other moons
       // and small bodies are labelled when drawn (solar.ts hides a moon that would touch its planet).
       if (alpha > 0.5 && b !== "Moon") this.labels.push({ id: b, position: v.clone(), alpha });
+      // The echo: where the body is now, when it is drawn where it was. Shown when the gap is 3 px or more.
+      if (seen && now && alpha > 0.5) {
+        const gap = tree.relative(seen.bodies.get(b)!, now.bodies.get(b)!, jd, "SOLAR");
+        const g = { x: trueRel.x + gap.x, y: trueRel.y + gap.y, z: trueRel.z + gap.z };
+        const gl = ctx.lift ? ctx.lift(g) : g;
+        const gapPx = (Math.hypot(gap.x, gap.y, gap.z) / Math.max(dist, 1e-30)) * ctx.pixelsPerRadian;
+        // The label gives the gap as a time; it stands at the ghost, or under the body when the two would touch.
+        let at = v;
+        if (gapPx >= 3 && b !== ctx.standingOn) {
+          at = toThree(new Float32Array([gl.x, gl.y, gl.z]));
+          this.ghostPos.set([at.x, at.y, at.z], i * 3);
+          this.ghostCol.set([c.r, c.g, c.b, 0.35], i * 4);
+        }
+        const tauS = (seen.tauDays.get(b) ?? 0) * 86400;
+        if (b !== "Moon" && b !== ctx.standingOn) this.labels.push({ id: `echo.${b}`, position: at.clone(), alpha: 0.6, text: echoText(b, tauS, i18n.language, (k, o) => (o ? i18n.t(k, o) : i18n.t(k)), at !== v) });
+      }
     });
     this.markers.geometry.getAttribute("position").needsUpdate = true;
     this.markers.geometry.getAttribute("color").needsUpdate = true;
+    this.ghosts.geometry.getAttribute("position").needsUpdate = true;
+    this.ghosts.geometry.getAttribute("color").needsUpdate = true;
     return items;
   }
 }
