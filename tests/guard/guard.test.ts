@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 /**
  * ARCHITECTURE 12.3, migration rules 1 and 2: the CI guard.
  * Rule 1: no test is deleted or loosened. Every test title on `main` must still exist,
@@ -191,7 +192,7 @@ test("labels", async ({ page }) => {
     const other = withSource(E2E, E2E[0]!.path, (s) => s.replace(`toHaveText("Real data")`, `toBeVisible()`).replace("old-tag", "new-tag"));
     expect(compareSuites(E2E, other, R).length).toBe(1);
     // Dropping the line, with the record present, is still a violation.
-    const dropped = withSource(E2E, E2E[0]!.path, (s) => s.replace(/  await expect.*\n/, ""));
+    const dropped = withSource(E2E, E2E[0]!.path, (s) => s.replace(/ {2}await expect.*\n/, ""));
     expect(compareSuites(E2E, dropped, R).length).toBe(1);
   });
 
@@ -201,5 +202,7 @@ test("labels", async ({ page }) => {
       `await expect(page.getByTestId("quality-tag")).toHaveText("Real data, approximate");`,
     ]);
     for (const r of REPLACED) expect(r.why).toMatch(/A9/);
+    const spec = readFileSync(new URL("../../apps/web/e2e/app.spec.ts", import.meta.url), "utf8");
+    for (const r of REPLACED) expect(spec).toContain(r.to);
   });
 });

@@ -26,14 +26,14 @@ export const REPLACED = [
     file: "app.spec.ts",
     test: "labels data far from today as approximate",
     from: `await expect(page.getByTestId("quality-tag")).toHaveText("Real data");`,
-    to: `await expect(page.getByTestId("honesty-tag")).toHaveText(/^\W*Real data$/);`,
+    to: `await expect(page.getByTestId("honesty-tag")).toHaveText(/^\\W*Real data$/);`,
     why: "Owner decision A9 (8 Dec 2026): retire the version 1 quality tag by the Phase 3 gate; the computed honesty tag says the same",
   },
   {
     file: "app.spec.ts",
     test: "labels data far from today as approximate",
     from: `await expect(page.getByTestId("quality-tag")).toHaveText("Real data, approximate");`,
-    to: `await expect(page.getByTestId("honesty-tag")).toHaveText(/^\W*Real data, approximate$/);`,
+    to: `await expect(page.getByTestId("honesty-tag")).toHaveText(/^\\W*Real data, approximate$/);`,
     why: "Owner decision A9 (8 Dec 2026): retire the version 1 quality tag by the Phase 3 gate; the computed honesty tag says the same",
   },
 ];
