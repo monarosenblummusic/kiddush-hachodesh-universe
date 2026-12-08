@@ -24,7 +24,10 @@
     "julian": "Julian calendar",
     "gregorian": "Gregorian calendar",
     "backwards": "running backwards",
-    "pinned": "In the Calculator the sky is pinned to the evening being calculated. Switch to Explore to run the clock."
+    "pinned": "In the Calculator the sky is pinned to the evening being calculated. Switch to Explore to run the clock.",
+    "hebrewDate": "Hebrew date",
+    "hebrewHint": "Goes to the evening the date begins: 20 minutes after sunset in Jerusalem",
+    "hebrewOutOfRange": "That evening is outside the real sky's range"
   },
   "rate": {
     "realtime": "Real time",

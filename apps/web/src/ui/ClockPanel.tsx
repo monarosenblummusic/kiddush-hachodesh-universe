@@ -5,6 +5,8 @@ import { RATES, clampJd, setRate, writeClock } from "../world/clock.ts";
 import { world } from "../world/world.ts";
 import { useSettings, useUi, useWorldView } from "../state/stores.ts";
 import { formatDateInput, parseDateInput } from "./dateInput.ts";
+import { hebrewJump } from "./hebrewJump.ts";
+import { isLeap, monthOrder } from "@khu/calendar";
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
@@ -20,6 +22,26 @@ export function ClockPanel() {
   const pinned = useUi((s) => s.mode) === "calculator";
   const [text, setText] = useState<string | null>(null);
   const [bad, setBad] = useState(false);
+  const [hDay, setHDay] = useState("1");
+  const [hMonth, setHMonth] = useState("7");
+  const [hYear, setHYear] = useState("5787");
+  const [hError, setHError] = useState<string | null>(null);
+  const hYearNum = Number(hYear);
+  const hMonths = monthOrder(Number.isInteger(hYearNum) && hYearNum >= 1 && hYearNum <= 9999 ? hYearNum : 5787);
+  const monthName = (m: number) => t(m === 12 && isLeap(Number.isInteger(hYearNum) && hYearNum >= 1 ? hYearNum : 5787) ? "calc.month.12leap" : `calc.month.${m}`);
+
+  const submitHebrew = (e: FormEvent) => {
+    e.preventDefault();
+    if (pinned) return;
+    const r = hebrewJump(hYearNum, Number(hMonth), Number(hDay));
+    if (r.kind !== "ok") {
+      setHError(r.kind === "bad" ? t("calc.badHebrew") : t("clock.hebrewOutOfRange"));
+      return;
+    }
+    setHError(null);
+    setText(null);
+    changeClock((k) => ({ ...k, jd: clampJd(r.jd), playing: false }));
+  };
 
   const c = civilFromJd(jd);
   const rateIndex = RATES.reduce((best, r, i) => (Math.abs(Math.log(r.daysPerSecond / Math.abs(rate))) < Math.abs(Math.log(RATES[best]!.daysPerSecond / Math.abs(rate))) ? i : best), 0);
@@ -129,6 +151,29 @@ export function ClockPanel() {
         {bad && (
           <span role="alert" className="error">
             {t("clock.badDate")}
+          </span>
+        )}
+      </form>
+      <form className="row" onSubmit={submitHebrew}>
+        <span className="hjump-label">{t("clock.hebrewDate")}</span>
+        <label>
+          <span className="sr-only">{t("calc.day")}</span>
+          <input data-testid="hjump-day" inputMode="numeric" size={2} disabled={pinned} aria-label={t("calc.day")} value={hDay} onChange={(e) => setHDay(e.target.value)} />
+        </label>
+        <select data-testid="hjump-month" disabled={pinned} aria-label={t("calc.monthLabel")} value={hMonth} onChange={(e) => setHMonth(e.target.value)}>
+          {hMonths.map((m) => (
+            <option key={m} value={m}>
+              {monthName(m)}
+            </option>
+          ))}
+        </select>
+        <input data-testid="hjump-year" inputMode="numeric" size={4} disabled={pinned} aria-label={t("calc.year.label")} value={hYear} onChange={(e) => setHYear(e.target.value)} />
+        <button type="submit" data-testid="hjump-go" disabled={pinned} title={t("clock.hebrewHint")}>
+          {t("clock.go")}
+        </button>
+        {hError && (
+          <span role="alert" className="error" data-testid="hjump-error">
+            {hError}
           </span>
         )}
       </form>
