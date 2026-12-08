@@ -117,7 +117,7 @@ export function Sky() {
     // The lesson's overlays (ARCHITECTURE 6.3): only in Learn mode.
     const lesson = useLesson.getState();
     const overlaysOn = useUi.getState().mode === "learn" && lesson.id ? lesson.overlays : [];
-    layers.overlays.update({ jd, camera, active: overlaysOn, refJd: lesson.refJd, forward: normalize(look), ...(lift ? { lift } : {}) });
+    layers.overlays.update({ jd, camera, active: overlaysOn, refJd: lesson.refJd, forward: normalize(look), stage: lesson.presses, ...(lift ? { lift } : {}) });
 
     // What this frame shows, so that a tap can be turned into a ray without any work per frame (ARCHITECTURE 4.9).
     const factors = { earthMoonWeight: weight, planetFactor, sunFactor: sunEnlargement(planetFactor) };

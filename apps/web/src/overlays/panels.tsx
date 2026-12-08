@@ -11,6 +11,7 @@ import { useLesson, useWorldView } from "../state/stores.ts";
 import { JD_MIN } from "../world/clock.ts";
 import { formatAngle } from "../modes/calculator/format.ts";
 import { CHECKS, jdOfIso, moonSeenAltitude, verdictOf } from "../modes/learn/checks.ts";
+import { RAMBAM_COLOURS } from "../render/layers/OverlayLayer.ts";
 import type { PANEL_OVERLAYS } from "../modes/learn/registry.ts";
 
 type PanelId = (typeof PANEL_OVERLAYS)[number];
@@ -272,6 +273,16 @@ function SeasonAltitude() {
 
 /* ---------- the nine stations of the Rambam's example (STORYBOARDS 3, Lesson 3 beat 5) ---------- */
 
+/** What each colour on the sky is, from the station that lights it (PHASE3-AUDIT S2). */
+const LEGEND = [
+  { id: "meanSun", from: 1 },
+  { id: "trueSun", from: 1 },
+  { id: "meanMoon", from: 2 },
+  { id: "trueMoon", from: 3 },
+  { id: "head", from: 4 },
+  { id: "moonLat", from: 4 },
+] as const;
+
 function Stations() {
   const { t } = useTranslation();
   const shown = useLesson((s) => s.presses);
@@ -300,6 +311,16 @@ function Stations() {
           </li>
         ))}
       </ol>
+      {shown >= 1 && (
+        <ul className="stations-legend" data-testid="stations-legend" aria-label={t("overlay.stations.legend")}>
+          {LEGEND.filter((l) => shown >= l.from).map((l) => (
+            <li key={l.id}>
+              <span className="swatch" style={{ background: `#${RAMBAM_COLOURS[l.id].toString(16).padStart(6, "0")}` }} aria-hidden="true" />
+              {t(`overlay.stations.mark.${l.id}`)}
+            </li>
+          ))}
+        </ul>
+      )}
       {shown >= 9 && <p className={`verdict verdict-${r.verdict}`} data-testid="stations-verdict">{t(`calc.verdict.${r.verdict}`)}</p>}
     </section>
   );

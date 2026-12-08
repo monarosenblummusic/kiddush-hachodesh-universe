@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { type Credit, loadCredits } from "./credits.ts";
 import { useTranslation } from "react-i18next";
-import { HonestyTagButton } from "./Hud.tsx";
+import { HonestyTagButton, RambamTag } from "./Hud.tsx";
 import { useSettings, useUi, useWorldView } from "../state/stores.ts";
 import { MODES } from "../url.ts";
 import { setLanguage } from "./i18n.ts";
@@ -32,6 +32,7 @@ export function TopBar() {
       </nav>
       <div className="tags">
         <HonestyTagButton open={tagOpen} onToggle={() => setTagOpen(!tagOpen)} />
+        <RambamTag />
         {factor > 1.05 && (
           <span className="tag tag-model" data-testid="enlarged-tag">
             {t("tag.enlarged", { factor: Math.round(factor) })}

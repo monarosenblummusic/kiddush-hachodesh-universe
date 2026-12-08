@@ -7,6 +7,8 @@
  * - star-flag: from the Earth toward the stars the Moon stood against at the reference moment.
  * - sun-flag: from the Earth toward the Sun, now.
  * - molad-marker: where a Moon moving at the molad's even pace would be (a Model).
+ * - rambam-stations: the Rambam's mean and true Sun and Moon, his head and latitude, and his first longitude, for
+ *   the evening of 2 Iyar 4938, lit station by station (ARCHITECTURE 8 "Drawing"; tagged as his calculation).
  */
 import { BufferAttribute, BufferGeometry, Line, LineBasicMaterial, PerspectiveCamera, Points, PointsMaterial, Scene, type Object3D } from "three";
 import { add, dot, normalize, scale, sub, vec3, type Position, type Vec3 } from "@khu/frames";
@@ -16,6 +18,19 @@ import { positionsAt, tree } from "../../world/world.ts";
 import { toThree } from "../toThree.ts";
 import { moonStarLon } from "../../modes/learn/checks.ts";
 import type { SKY_OVERLAYS } from "../../modes/learn/registry.ts";
+import { j2000LonOf, rambamSky, type RambamMark } from "../../modes/learn/rambamSky.ts";
+
+/** The Rambam's own example (SPEC-RAMBAM, vector B1): the evening that begins 2 Iyar 4938. */
+export const RAMBAM_EXAMPLE = [4938, 2, 2] as const;
+/** His marks' colours: the Suns warm, the Moons silver, the head violet; the mean ones dimmer than the true. */
+export const RAMBAM_COLOURS: Readonly<Record<RambamMark["id"], number>> = {
+  meanSun: 0x9c6b2a,
+  trueSun: 0xff9d2e,
+  meanMoon: 0x7d8796,
+  trueMoon: 0xdfe6f2,
+  head: 0xb48cff,
+  moonLat: 0x7fe3ff,
+};
 
 export type SkyOverlayId = (typeof SKY_OVERLAYS)[number];
 
@@ -29,6 +44,8 @@ export type OverlayCtx = {
   lift?: (v: Vec3) => Vec3;
   /** The view direction (J2000 ecliptic): a line is cut where it passes behind the eye. */
   forward?: Vec3;
+  /** How many stations of the Rambam's calculation are lit (rambam-stations). */
+  stage?: number;
 };
 
 /** The part of the segment a→b in front of the eye (at least `near` km along `f`), or null if none is. */
@@ -57,9 +74,9 @@ function line(color: number, n: number, opacity = 1): Line {
   return l;
 }
 
-function points(color: number, size: number): Points {
+function points(color: number, size: number, n = 1): Points {
   const g = new BufferGeometry();
-  g.setAttribute("position", new BufferAttribute(new Float32Array(3), 3));
+  g.setAttribute("position", new BufferAttribute(new Float32Array(n * 3), 3));
   const p = new Points(g, new PointsMaterial({ color, size, sizeAttenuation: false, depthTest: false, depthWrite: false, transparent: true }));
   p.frustumCulled = false;
   p.renderOrder = 11;
@@ -101,6 +118,10 @@ export class OverlayLayer {
   private readonly sunFlag = line(0xffc94a, 2);
   private readonly sunTip = points(0xffc94a, 7);
   private readonly molad = points(0xd8dde6, 9);
+  private readonly rambamMarks = (Object.keys(RAMBAM_COLOURS) as RambamMark["id"][]).map((id) => [id, points(RAMBAM_COLOURS[id], 8)] as const);
+  private readonly rambamLat = line(0x7fe3ff, 2, 0.9);
+  /** A beaded arc, so it shows over the ecliptic line it runs along. */
+  private readonly rambamLong1 = points(0xff9d2e, 4, 64);
 
   constructor() {
     this.items = {
@@ -110,6 +131,7 @@ export class OverlayLayer {
       "star-flag": [this.starFlag, this.starTip],
       "sun-flag": [this.sunFlag, this.sunTip],
       "molad-marker": [this.molad],
+      "rambam-stations": [...this.rambamMarks.map(([, p]) => p), this.rambamLat, this.rambamLong1],
     };
     for (const list of Object.values(this.items)) for (const o of list) this.scene.add(o);
   }
@@ -163,6 +185,22 @@ export class OverlayLayer {
       const last = jdFromChalakim(BAHARAD + Math.floor((t - BAHARAD) / MONTH) * MONTH);
       const sunLon = (Math.atan2(sunDir.y, sunDir.x) * 180) / Math.PI;
       write(this.molad, [add(earth, scale(lonDir(sunLon + (360 * (ctx.jd - last)) / SYNODIC), MOON_KM))]);
+    }
+    if (on("rambam-stations")) {
+      // His longitudes are of date; carry them to the J2000 ecliptic the sky is drawn on (ARCHITECTURE 8).
+      const r = rambamSky(...RAMBAM_EXAMPLE, ctx.stage ?? 0);
+      const dir = (lon: number, lat: number) => sky(lonDir(j2000LonOf(lon, ctx.jd), lat));
+      for (const [id, p] of this.rambamMarks) {
+        const m = r.marks.find((x) => x.id === id);
+        p.visible = m !== undefined;
+        if (m) write(p, [dir(m.lonDeg, m.latDeg)]);
+      }
+      const lat = r.arcs.find((a) => a.id === "latitude");
+      this.rambamLat.visible = lat !== undefined;
+      if (lat) write(this.rambamLat, [dir(lat.fromLonDeg, lat.fromLatDeg), dir(lat.toLonDeg, lat.toLatDeg)]);
+      const l1 = r.arcs.find((a) => a.id === "long1");
+      this.rambamLong1.visible = l1 !== undefined;
+      if (l1) write(this.rambamLong1, Array.from({ length: 64 }, (_, i) => dir(l1.fromLonDeg + ((l1.toLonDeg - l1.fromLonDeg) * i) / 63, 0)));
     }
   }
 }

@@ -4,7 +4,7 @@
  */
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { useSettings, useWorldView } from "../state/stores.ts";
+import { useLesson, useSettings, useUi, useWorldView } from "../state/stores.ts";
 import type { Where } from "../world/hud.ts";
 import { formatDistance, formatLightTime, type Units } from "./format.ts";
 
@@ -60,6 +60,22 @@ export function Hud() {
 const SHAPE = { real: "●", approximate: "◐", model: "▲", illustration: "✎" } as const;
 
 /** The computed honesty tag (JOURNEYS 3.5): text and a shape, never colour alone. Pressing it lists what set it. */
+/**
+ * ARCHITECTURE 6.6: the Rambam's computed positions carry their own tag, "shown beside the others, never merged
+ * with them" (PHASE3-AUDIT S2). It stands while any of his marks is on the sky.
+ */
+export function RambamTag() {
+  const { t } = useTranslation();
+  const on = useLesson((s) => s.overlays.includes("rambam-stations") && s.presses > 0);
+  const learning = useUi((s) => s.mode === "learn");
+  if (!on || !learning) return null;
+  return (
+    <span className="tag tag-rambam" data-testid="rambam-tag">
+      {t("tag.rambam")}
+    </span>
+  );
+}
+
 export function HonestyTagButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   const { t } = useTranslation();
   const tag = useWorldView((s) => s.hud?.tag);

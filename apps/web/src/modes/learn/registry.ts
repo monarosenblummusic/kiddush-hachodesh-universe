@@ -5,7 +5,7 @@
  */
 
 /** Drawn in the sky, camera-relative, over everything else. */
-export const SKY_OVERLAYS = ["thread", "ecliptic", "moon-latitude", "star-flag", "sun-flag", "molad-marker"] as const;
+export const SKY_OVERLAYS = ["thread", "ecliptic", "moon-latitude", "star-flag", "sun-flag", "molad-marker", "rambam-stations"] as const;
 /** Panels beside the sky. */
 export const PANEL_OVERLAYS = [
   "chalakim-clock",

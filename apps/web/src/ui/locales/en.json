@@ -67,7 +67,8 @@
     "enlarged": "Planets ×{{factor}}",
     "trueSize": "True scale",
     "model": "Model",
-    "moonGround": "Moon ×3"
+    "moonGround": "Moon ×3",
+    "rambam": "The Rambam's calculation"
   },
   "settings": {
     "trueScale": "True scale",
@@ -401,7 +402,16 @@
       "s6": "Parallax: standing on the Earth's surface, you see the Moon lower. Second longitude {{long2}}, second latitude {{lat2}}.",
       "s7": "The Moon's circuit {{circuit}}: third longitude {{long3}}. The mazal's share {{adj4}}: fourth longitude {{long4}}.",
       "s8": "The share of the land's latitude, two thirds of the first latitude, {{geo}}: arc of vision {{arc}}.",
-      "s9": "The limits of sighting: arc {{arc}} and first longitude {{long1}}."
+      "s9": "The limits of sighting: arc {{arc}} and first longitude {{long1}}.",
+      "legend": "What the marks on the sky are",
+      "mark": {
+        "meanSun": "His mean Sun",
+        "trueSun": "His true Sun",
+        "meanMoon": "His mean Moon",
+        "trueMoon": "His true Moon",
+        "head": "The head (rosh)",
+        "moonLat": "His Moon, at its latitude; the orange arc is his first longitude"
+      }
     },
     "rules": {
       "title": "The quick rules",
