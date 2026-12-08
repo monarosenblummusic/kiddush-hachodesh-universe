@@ -4,7 +4,7 @@ import type { LessonInput } from "@khu/lessons";
 const TISHREI = { y: 5787, m: 7, d: 1 };
 const HILL_WEST = { ctl: "stand", site: "jerusalem", look: { az: 265, alt: 4 }, durationS: 3 } as const;
 /** The middle of the Moon's near side, looking up at the Earth. */
-const ON_MOON = { ctl: "stand", body: "Moon", site: { lat: 0, lon: 0 }, look: { az: 0, alt: 80 }, durationS: 6 } as const;
+const ON_MOON = { ctl: "stand", body: "Moon", site: { lat: 0, lon: 0 }, look: { body: "Earth" }, durationS: 6 } as const;
 const AT = (id: string, path: string, near: number, tol: number) => ({ id, fn: "ephemeris.atMolad", args: [5787, 0], path, near, tol });
 const EVE = (d: number) => `J2-eve-5787-7-${d}`;
 const RAMBAM = (y: number, m: number, d: number, verdict: string) => ({ id: `J2-rambam-${y}-${m}-${d}`, fn: "calendar.visibilityText", args: [y, m, d], path: "verdict", equals: verdict });

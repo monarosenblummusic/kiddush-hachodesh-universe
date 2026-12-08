@@ -7,7 +7,8 @@ const SUN = (world: string, width: number, fullMoons?: number) => [
   ...(fullMoons !== undefined ? [{ id: `J3-sun-${world}`, fn: "sky.sunFrom", args: [world], path: "fullMoons", near: fullMoons, tol: 5 }] : []),
 ];
 const YEAR = (world: string, near: number) => ({ id: `J3-year-${world}`, fn: "physics.yearInEarthYears", args: [world], near, tol: 0.01 });
-const STAND = (body: string) => ({ ctl: "stand", body, site: { lat: 10, lon: 0 }, look: { az: 90, alt: 15 }, durationS: 6 }) as const;
+/** Stand on a world where the thing the beat names is up, and face it (U2-AUDIT B3). */
+const STAND = (body: string, lon: number, face: string) => ({ ctl: "stand", body, site: { lat: 10, lon }, look: { body: face }, durationS: 6 }) as const;
 
 export const lesson = {
   id: "j3-grand-tour",
@@ -30,7 +31,7 @@ export const lesson = {
     {
       id: "mercury",
       say: "mercury.say",
-      observer: STAND("Mercury"),
+      observer: STAND("Mercury", -105, "Sun"), // morning: the Sun 24° up in the east
       act: { kind: "choose", options: [{ id: "day", label: "mercury.day" }, { id: "year", label: "mercury.year" }], reveal: "mercury.reveal" },
       check: [...SUN("Mercury", 82.6), { fn: "physics.dayAndYear", args: ["Mercury"], path: "dayDays", near: 176, tol: 0.5 }, { fn: "physics.dayAndYear", args: ["Mercury"], path: "yearDays", near: 88, tol: 0.5 }],
       next: "goal",
@@ -39,7 +40,7 @@ export const lesson = {
       id: "mars",
       say: "mars.say",
       time: { civil: "2026-09-12", rate: 0, playing: false },
-      observer: STAND("Mars"),
+      observer: STAND("Mars", -150, "Earth"), // evening twilight: the Earth 18° up in the west
       check: [
         ...SUN("Mars", 20.98),
         { id: "J3-mars-earth-moon-sep", fn: "ephemeris.earthFromMars", args: ["2026-09-12"], path: "sepArcmin", near: 4.6, tol: 0.2 },
@@ -53,6 +54,7 @@ export const lesson = {
       id: "phobos",
       say: "phobos.say",
       time: { rate: 0.05, playing: true },
+      observer: STAND("Mars", -45, "Phobos"), // night: Phobos 24° up in the west, where it rose
       check: [
         { id: "J3-phobos-period", fn: "sky.moonRise", args: ["Phobos"], path: "periodH", near: 7.65, tol: 0.01 },
         { id: "J3-phobos-rise", fn: "sky.moonRise", args: ["Phobos"], path: "riseH", near: 11.11, tol: 0.02 },

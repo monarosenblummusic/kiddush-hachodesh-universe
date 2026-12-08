@@ -155,3 +155,16 @@ export function sunriseLongitude(id: BodyId, latDeg: number, jd: number): number
   const λ = λs - spinSense(id, jd) * H;
   return ((((λ / DEG + 180) % 360) + 360) % 360) - 180;
 }
+
+/**
+ * A body's azimuth (from north through east, degrees 0–360) and altitude (degrees) seen from a site on any world:
+ * geometric, from the surface point, no refraction. For a cue that faces a body off the Earth (U2-AUDIT B3).
+ */
+export function horizontalFrom(id: BodyId, latDeg: number, lonDeg: number, target: BodyId, jd: number): { az: number; alt: number } {
+  const q = orientation(id, jd);
+  const siteAu = add(solarAu(id, jd), scale(quatRotate(q, surfaceUp(latDeg, lonDeg)), BODY_TABLE[id].radiusKm / KM_PER_AU));
+  const d = normalize(sub(solarAu(target, jd), siteAu));
+  const enu = quatRotate(quatConjugate(quatMultiply(q, enuBasis(latDeg, lonDeg))), d);
+  const az = (Math.atan2(enu.x, enu.y) / DEG + 360) % 360;
+  return { az, alt: Math.asin(Math.max(-1, Math.min(1, enu.z))) / DEG };
+}
