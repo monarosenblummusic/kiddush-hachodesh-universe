@@ -176,3 +176,13 @@ test("PHASE3-AUDIT S3: a first visit opens the Prologue, once; the Moon is not n
   await waiting(page);
   await expect(page.locator('[data-label="Moon"]')).toBeHidden();
 });
+
+test("PHASE3-AUDIT S2: the stations light up on the sky, tagged as the Rambam's calculation beside the honesty tag", async ({ page }) => {
+  await page.goto("/learn/03-seeing?lang=en#stations");
+  await waiting(page);
+  await expect(page.getByTestId("rambam-tag")).toHaveCount(0);
+  await page.getByTestId("lesson-press").click();
+  await expect(page.getByTestId("rambam-tag")).toHaveText("The Rambam's calculation");
+  await expect(page.getByTestId("honesty-tag")).not.toContainText("Rambam");
+  await expect(page.getByTestId("stations-legend")).toBeVisible();
+});
