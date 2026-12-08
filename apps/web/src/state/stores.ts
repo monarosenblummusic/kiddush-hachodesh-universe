@@ -1,5 +1,6 @@
 /** Zustand stores for React (ARCHITECTURE 6.1). The render loop never waits on these. */
 import { create } from "zustand";
+import type { MenuTarget } from "../world/menu.ts";
 import type { DataQuality } from "../world/clock.ts";
 import { observerSwitch, type ObserverSwitch } from "../world/observer.ts";
 import type { FocusId, HebrewDate, Lang, Mode, ViewV2 } from "../url.ts";
@@ -69,4 +70,12 @@ export const useWorldView = create<WorldView & { publish: (v: WorldView) => void
   enlargement: 1,
   link: null,
   publish: (v) => set(v),
+}));
+
+/** The open tap menu (JOURNEYS 2), or null. x and y are where the tap was, in CSS pixels from the canvas's top-left. */
+export type TapState = { target: MenuTarget; distanceM: number; x: number; y: number };
+export const useTap = create<{ tap: TapState | null; open: (t: TapState) => void; close: () => void }>((set) => ({
+  tap: null,
+  open: (tap) => set({ tap }),
+  close: () => set({ tap: null }),
 }));

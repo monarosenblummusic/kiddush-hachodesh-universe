@@ -105,3 +105,21 @@ select option { background: #111; }
   .mode-calculator .focus { display: none; }
   .topbar { flex-wrap: wrap; }
 }
+
+/* The tap menu (JOURNEYS 2.4). A panel beside the tap on a wide screen, a sheet from the bottom on a phone. */
+.tapmenu {
+  position: absolute; inline-size: 260px; z-index: 5;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 0.6rem 0.7rem; backdrop-filter: blur(6px);
+}
+.tapmenu header { position: relative; padding-inline-end: 2.6rem; }
+.tapmenu h2 { font-size: 1.05rem; margin: 0; }
+.tapmenu .kind, .tapmenu .dist { margin: 0.1rem 0; color: var(--muted); font-size: 0.82rem; }
+.tapmenu .close { position: absolute; inset-block-start: -0.2rem; inset-inline-end: -0.2rem; min-block-size: 44px; min-inline-size: 44px; font-size: 1.3rem; }
+.tapmenu .actions { display: flex; flex-direction: column; gap: 0.35rem; margin-block-start: 0.5rem; }
+.tapmenu .actions button { min-block-size: 44px; text-align: start; padding-inline: 0.8rem; }
+.tapmenu .actions button.greyed { opacity: 0.5; }
+.tapmenu .why { margin: 0.4rem 0 0; font-size: 0.85rem; color: #ffb74d; }
+@media (max-width: 640px) {
+  .tapmenu { inset-inline: 0; inset-block-end: 0; inline-size: auto; border-radius: 14px 14px 0 0; }
+}

@@ -277,7 +277,8 @@ function withOrbit(o: Observer, orbit: Orbit): Observer {
   return {
     ...o,
     offsetM,
-    orientation: length(offsetM) > 0 ? orientationOf(scale(offsetM, -1), NORTH) : o.orientation,
+    // At zero distance (a point you flew to) the angles turn the view itself.
+    orientation: orientationOf(scale(length(offsetM) > 0 ? offsetM : cameraOffset({ ...orbit, distanceMeters: 1 }), -1), NORTH),
     controller: { kind: "orbit", distanceMeters: orbit.distanceMeters, azimuth: orbit.azimuth, elevation: orbit.elevation },
   };
 }

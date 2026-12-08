@@ -241,5 +241,27 @@
       "outOfRange": "The real sky for this evening cannot be shown: it is outside the range of real data (3000 BCE to 3000 CE). The sky behind this panel is not this evening.",
       "noSunset": "No sunset was found for this evening, so the real sky cannot be shown. The sky behind this panel is not this evening."
     }
+  },
+  "menu": {
+    "title": "What to do here",
+    "close": "Close",
+    "point": "Point in space",
+    "action": {
+      "flyTo": "Fly to",
+      "flyHere": "Fly here",
+      "orbit": "Orbit",
+      "lookFrom": "Look from here"
+    },
+    "kind": {
+      "star": "star",
+      "planet": "planet",
+      "moon": "moon",
+      "point": "point in space"
+    },
+    "why": {
+      "sunNoGround": "The Sun has no ground. Try Orbit."
+    },
+    "au": "{{n}} AU",
+    "light": "light takes"
   }
 }

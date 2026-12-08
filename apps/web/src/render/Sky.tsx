@@ -12,7 +12,8 @@ import { advance, writeClock } from "../world/clock.ts";
 import { cameraDistanceTo, cameraPosition, frameManager, observerWorld, world } from "../world/world.ts";
 import { observerPose, settle, viewDistance } from "../world/observer.ts";
 import { Publisher, worldViewAt } from "../state/publisher.ts";
-import { useSettings, useWorldView } from "../state/stores.ts";
+import { useSettings, useTap, useWorldView } from "../state/stores.ts";
+import { FINGER_PX, MOUSE_PX, shown, tapTarget } from "../world/pick.ts";
 import { attachControls } from "./controls.ts";
 import { EarthMoonLayer } from "./layers/EarthMoonLayer.ts";
 import { SolarLayer } from "./layers/SolarLayer.ts";
@@ -37,7 +38,15 @@ export function Sky() {
       state.pokedMs = performance.now();
       invalidate();
     };
-    const detach = attachControls(gl.domElement);
+    // A tap opens the menu for what is under it (JOURNEYS 2); a tap while it is open closes it.
+    // The menu's actions move the Observer, so it opens only with the switch on "observer" (STATUS flag U1-A7).
+    const onTap = (x: number, y: number, finger: boolean) => {
+      const tap = useTap.getState();
+      if (tap.tap) return tap.close();
+      if (useSettings.getState().observer !== "observer" || !shown.current) return;
+      tap.open({ ...tapTarget(shown.current, x, y, finger ? FINGER_PX : MOUSE_PX), x, y });
+    };
+    const detach = attachControls(gl.domElement, onTap);
     gl.domElement.tabIndex = 0;
     invalidate();
     return () => {
@@ -91,6 +100,10 @@ export function Sky() {
     const weight = earthMoonWeight(cameraDistanceTo("Earth", camera, jd));
     // Stand and "look from here" always use true sizes (ARCHITECTURE 4.5).
     const planetFactor = standingOnEarth ? 1 : enlargement(distanceMeters, settings.trueScale);
+
+    // What this frame shows, so that a tap can be turned into a ray without any work per frame (ARCHITECTURE 4.9).
+    const factors = { earthMoonWeight: weight, planetFactor, sunFactor: sunEnlargement(planetFactor) };
+    shown.current = { eye: camera, look, up, fovDeg: fov, width, height, jd, factors, standingOnEarth, anchorDistanceM: distanceMeters };
 
     const solarItems = layers.solar.update({
       jd,
