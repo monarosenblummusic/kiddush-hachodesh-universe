@@ -45,8 +45,8 @@ Not re-measured by me: the T-F7 error figures behind flag U1-A1 (1.00–1.08 m a
 **What happens.** Every frame throws `Error: unknown frame SITE:Earth:40,-74`. I counted 164 uncaught errors in a few seconds in a headless browser. The sky is black and stays black. The address bar reads `focus=Earth&dist=0`, so a reload does not bring the view back either.
 
 **Why.**
-- `apps/web/src/world/menu.ts:44` stores the point in `eye.frame`, the frame the eye happens to be in. While standing, that is the `SITE` frame.
-- Nothing holds that frame. `FrameManager.sweep` (`apps/web/src/world/frames.ts:56-67`) detaches it after 10 seconds, and `observerPose` then asks the tree for a frame that is gone.
+- `apps/web/src/world/menu.ts:47` stores the point in `eye.frame`, the frame the eye happens to be in. While standing, that is the `SITE` frame.
+- Nothing holds that frame. `FrameManager.sweep` (`apps/web/src/world/frames.ts:57-68`) detaches it after 10 seconds, and `observerPose` then asks the tree for a frame that is gone.
 - ARCHITECTURE 4.7 says "the observer holds its anchor's frame". No app code calls `FrameManager.site()`, `FrameManager.hold()` or `tree.hold()`. Site anchors survive only because `ensureSite` refreshes a timestamp each frame.
 - ARCHITECTURE 4.4's home-frame rule says a free point is stored in the frame of the nearest thing (a `BODY` frame or SOLAR), not in a turning site frame. Stored in a site frame, the point also turns with the Earth. That second effect happens in TOPO as well (standing exactly in Jerusalem), where there is no crash.
 
@@ -61,7 +61,7 @@ Not re-measured by me: the T-F7 error figures behind flag U1-A1 (1.00–1.08 m a
 Orbit lines have no depth item, so a band's planes follow the bodies only.
 
 - **Far side.** In the default Mars view (`/?jd=2461383.5&focus=Mars&lang=en`), `main` draws one pass out to 18.4 AU. The branch draws one band out to 10.88 AU, the depth of the farthest body in front of the eye. One orbit line that `main` shows near the top of the screen is missing on the branch (509 differing pixels in that strip; the rest of the sky is identical).
-- **Between bands.** 800 km above Mars the bands are 7,200 m–7,660 km and 2.70–10.88 AU. Nothing between 7,660 km and 2.70 AU of depth is drawn, so orbit lines vanish there. `main` drew them out to 0.48 AU.
+- **Between bands.** 800 km above Mars the bands are 720 km–7,660 km and 2.70–10.88 AU. Nothing between 7,660 km and 2.70 AU of depth is drawn, so orbit lines vanish there. `main` drew them out to 0.48 AU.
 
 Places: `apps/web/src/render/Sky.tsx:117-147`, `apps/web/src/world/camera.ts:91-134`, the orbit lines in `SolarLayer.ts`. The Earth–Moon layer already gives its orbit line a depth item of its own (`EarthMoonLayer.ts:199`); the Solar layer does not. ARCHITECTURE 12.5's condition for U1 is "everything that worked still works".
 
@@ -102,7 +102,7 @@ No code does either. Freezing each clock object inside the gate, and letting `bi
 - **O4. HUD work every frame.** The store is written at most 10 times a second (M4 holds), but `worldViewAt` computes `whereAmI`, `honestyItems` and two `JSON.stringify` calls on every frame to find out whether anything changed. Not measured against the 4 ms budget of ARCHITECTURE 11.
 - **O5. Tapped sites are at height 0.** `SITE` frames use `elevationM: 0`. Jerusalem is TOPO (750 m) only for exactly `31.778, 35.2354`. The tests and STATUS use `31.7781`, which is a separate frame 750 m lower. The HUD still says "Home" because that is within its 1 km.
 - **O6. `startFlight`** multiplies by 1000 for EARTH's unit (`observer.ts:322`) where `flightPose` reads the unit from the tree.
-- **O7. The M4 test** exercises the `Publisher` class with its own loop. The rule that feeds it `moving` lives in `Sky.tsx:161-164` and has no test of its own.
+- **O7. The M4 test** exercises the `Publisher` class with its own loop. The rule that feeds it `moving` lives in `Sky.tsx:162-164` and has no test of its own.
 - **O8. English wording, for the owner's text review.** The HUD writes "18,630 km above Earth" and "from Moon"; JOURNEYS 3.2's examples read "above the Earth". The Hebrew strings were not reviewed here.
 - **O9. STATUS.** "Where things stand" still carries the Phase 2 paragraph and a document table that calls ARCHITECTURE "v1.0, draft".
 
