@@ -321,7 +321,7 @@ function Stations() {
           ))}
         </ul>
       )}
-      {shown >= 9 && <p className={`verdict verdict-${r.verdict}`} data-testid="stations-verdict">{t(`calc.verdict.${r.verdict}`)}</p>}
+      {shown >= 9 && <p className={`verdict verdict-${r.verdict}`} data-testid="stations-verdict" ref={(el) => el?.scrollIntoView({ block: "center" })}>{t(`calc.verdict.${r.verdict}`)}</p>}
     </section>
   );
 }
