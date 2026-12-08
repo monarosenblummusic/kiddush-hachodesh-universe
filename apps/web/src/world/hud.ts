@@ -79,12 +79,27 @@ export function whereAmI(o: Observer, w: ObserverWorld, jd: number, nowMs: numbe
   return whereFrom(observerAnchorId(o), observerPose(o, w, jd, nowMs).position, jd);
 }
 
-export type ThreadHome = { distanceM: number; lightTimeS: number; atHome: boolean };
+export type ThreadHome = { distanceM: number; lightTimeS: number; atHome: boolean; asSeen: boolean; home: Position };
 
-/** The thread home: from the eye to the hilltop, the TOPO origin (ARCHITECTURE 6.3). */
-export function threadHome(eye: Position, jd: number): ThreadHome {
-  const d = length(tree.relative(eye, { frame: "TOPO", x: 0, y: 0, z: 0 }, jd, "TOPO")) * tree.get("TOPO").unitMeters;
-  return { distanceM: d, lightTimeS: d / C_M_S, atHome: d < HOME_RADIUS_M };
+/**
+ * The thread home: from the eye to the hilltop, the TOPO origin (ARCHITECTURE 6.3). With light-time set to
+ * "as you would see it" it ends where you see the hilltop, where its light left it (JOURNEYS 3.3, "as seen").
+ */
+export function threadHome(eye: Position, jd: number, lightTime: "now" | "seen" = "now"): ThreadHome {
+  const km = tree.get("EARTH").unitMeters;
+  const hill: Position = { frame: "TOPO", x: 0, y: 0, z: 0 };
+  let home = hill;
+  if (lightTime === "seen") {
+    // The hilltop at jd − τ, held still in SOLAR, where τ is its own light-time to the eye (two rounds are enough).
+    let tau = 0;
+    for (let i = 0; i < 3; i++) {
+      const p = tree.toFrame(hill, "SOLAR", jd - tau / 86400);
+      home = { frame: "SOLAR", x: p.x, y: p.y, z: p.z };
+      tau = (length(tree.relative(eye, home, jd, "EARTH")) * km) / C_M_S;
+    }
+  }
+  const d = length(tree.relative(eye, home, jd, "EARTH")) * km;
+  return { distanceM: d, lightTimeS: d / C_M_S, atHome: d < HOME_RADIUS_M, asSeen: lightTime === "seen", home };
 }
 
 export const TAG_ORDER = ["real", "approximate", "model", "illustration"] as const;

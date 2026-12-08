@@ -89,3 +89,32 @@ Every new user-facing string of U2, with its English. None is approved yet. No e
 | Key | Hebrew | English |
 |---|---|---|
 | `echo.under` | נראה באיחור של {{gap}} | seen {{gap}} late |
+
+## Step 6: the Thread home and the scale ladder
+
+| Key | Hebrew | English |
+|---|---|---|
+| `menu.action.takeHome` | קח אותי הביתה | Take me home |
+| `menu.action.homeTime` | מה השעה בבית? | What time is it at home? |
+| `menu.thread` | החוט הביתה | The Thread home |
+| `menu.kind.thread` | הדרך חזרה אל הגבעה ליד ירושלים | the way back to the hilltop near Jerusalem |
+| `thread.open` | החוט הביתה: פתיחת התפריט שלו | The Thread home: open its menu |
+| `thread.timeNow` | בבית עכשיו: {{time}} UT | At home now: {{time}} UT |
+| `thread.timeSeen` | הבית כפי שאתם רואים אותו מכאן: {{time}} UT | Home as you see it from here: {{time}} UT |
+| `hud.homeSeen` | הביתה: {{distance}} · אור {{light}} · כפי שנראה | Home: {{distance}} · light {{light}} · as seen |
+| `ladder.label` | סולם הגדלים | Scale ladder |
+| `ladder.rung.person` | אדם | A person |
+| `ladder.rung.earth` | רוחב כדור הארץ | The Earth's width |
+| `ladder.rung.moon-orbit` | מהארץ אל הירח | Earth to Moon |
+| `ladder.rung.au` | מהארץ אל השמש | Earth to Sun |
+| `ladder.rung.neptune` | מהשמש אל נפטון | Sun to Neptune |
+| `ladder.rung.lightday` | יום אור אחד | One light-day |
+| `ladder.rung.acen` | מהשמש אל אלפא קנטאורי | Sun to Alpha Centauri |
+| `ladder.rung.eye` | תשעה מכל עשרה כוכבים הנראים בעין נמצאים קרוב מזה | Nine in ten naked-eye stars are nearer than this |
+| `ladder.rung.centre` | מהשמש אל מרכז הגלקסיה | Sun to the centre of the Galaxy |
+| `ladder.dark` | {{rung}}: עוד לא מצויר | {{rung}}: not drawn yet |
+| `ladder.up` | טפסו (החזיקו) | Climb (hold) |
+| `ladder.down` | רדו (החזיקו) | Descend (hold) |
+| `ladder.view` | גודל המבט שלכם | The size of your view |
+| `ladder.home` | כמה רחוק אתם מהבית | How far you are from home |
+| `ladder.unfold` | הצגת הסולם כולו | Show the whole ladder |

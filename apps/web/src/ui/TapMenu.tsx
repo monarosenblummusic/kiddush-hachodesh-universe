@@ -9,12 +9,34 @@ import { applyAction, menuFor, type ActionId, type MenuTarget } from "../world/m
 import { observerWorld, world } from "../world/world.ts";
 import { useSettings, useTap, useUi } from "../state/stores.ts";
 import { formatDistance, formatLightTime } from "./format.ts";
+import { civilFromJd } from "@khu/time";
+import { homeTimes } from "../world/thread.ts";
+import { C_M_S } from "../world/fly.ts";
 
 const PANEL_W = 260;
 
-function kindOf(t: MenuTarget): "star" | "planet" | "moon" | "point" | "dwarf" | "small" | "spacecraft" {
-  if (t.kind === "point") return "point";
+function kindOf(t: MenuTarget): "star" | "planet" | "moon" | "point" | "dwarf" | "small" | "spacecraft" | "thread" {
+  if (t.kind === "point" || t.kind === "thread") return t.kind;
   return isBodyId(t.id) ? BODY_TABLE[t.id].kind : "planet";
+}
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+/** A moment as the clock writes it, to the second, UT. */
+function utText(jd: number): string {
+  const c = civilFromJd(jd);
+  return `${c.year}-${pad2(c.month)}-${pad2(c.day)} ${pad2(c.hour)}:${pad2(c.minute)}:${pad2(Math.floor(c.second))}`;
+}
+
+/** JOURNEYS 2.3: the time at home now, and the time at home you would see from here, earlier by the light-time. */
+function HomeTimes({ distanceM }: { distanceM: number }) {
+  const { t } = useTranslation();
+  const h = homeTimes(world.clock.jd, distanceM / C_M_S);
+  return (
+    <div className="home-times" data-testid="home-times" role="status">
+      <p data-testid="home-now">{t("thread.timeNow", { time: `\u2066${utText(h.nowJd)}\u2069` })}</p>
+      <p data-testid="home-seen">{t("thread.timeSeen", { time: `\u2066${utText(h.seenJd)}\u2069` })}</p>
+    </div>
+  );
 }
 
 export function TapMenu() {
@@ -24,11 +46,13 @@ export function TapMenu() {
   const close = useTap((s) => s.close);
   const mode = useUi((s) => s.mode);
   const [why, setWhy] = useState<string | null>(null);
+  const [times, setTimes] = useState(false);
   const first = useRef<HTMLButtonElement>(null);
   const titleId = useId();
 
   useEffect(() => {
     setWhy(null);
+    setTimes(false);
     if (!tap) return;
     first.current?.focus();
     const key = (e: KeyboardEvent) => {
@@ -41,11 +65,13 @@ export function TapMenu() {
   if (!tap) return null;
   const { target } = tap;
   const items = menuFor(target, mode, world.observer.controller.kind);
-  const name = target.kind === "point" ? t("menu.point") : t(`body.${target.id}`);
+  const name = target.kind === "point" ? t("menu.point") : target.kind === "thread" ? t("menu.thread") : t(`body.${target.id}`);
   const lang = i18n.language;
   const au = (n: string) => t("menu.au", { n });
 
   const run = (id: ActionId) => {
+    // What time is it at home? shows its two lines here and moves nothing.
+    if (id === "homeTime") return setTimes(true);
     const { reduceMotion } = useSettings.getState();
     world.observer = applyAction(id, target, world.observer, observerWorld, world.clock.jd, performance.now(), reduceMotion);
     world.invalidate();
@@ -85,6 +111,7 @@ export function TapMenu() {
           </button>
         ))}
       </div>
+      {times && <HomeTimes distanceM={tap.distanceM} />}
       {why && (
         <p className="why" role="status">
           {t(why)}

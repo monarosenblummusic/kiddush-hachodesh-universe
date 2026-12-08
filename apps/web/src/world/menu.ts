@@ -9,19 +9,23 @@ import { minDistance } from "./bodies.ts";
 import { DEFAULT_LOOK, atHome, flyToBody, observerPose, orbitAt, orientationOf, standAt, startFlight, type Observer, type ObserverWorld } from "./observer.ts";
 import { groundKind, isBodyId, rotationSource, surfaceLatLon, type BodyId } from "@khu/ephemeris";
 import type { Mode } from "../url.ts";
+import { takeMeHome } from "./thread.ts";
 
-export const ACTIONS = ["flyTo", "flyHere", "orbit", "lookFrom", "floatClouds", "landHere"] as const;
+export const ACTIONS = ["flyTo", "flyHere", "orbit", "lookFrom", "floatClouds", "landHere", "takeHome", "homeTime"] as const;
 export type ActionId = (typeof ACTIONS)[number];
 
 export type MenuTarget =
   | { kind: "body"; id: string; surface?: { latDeg: number; lonDeg: number } }
-  | { kind: "point"; direction: Vec3; distanceM: number };
+  | { kind: "point"; direction: Vec3; distanceM: number }
+  /** The gold Thread home (JOURNEYS 3.3): its own two actions. */
+  | { kind: "thread" };
 export type MenuItem = { id: ActionId; state: "offered"; reason?: undefined } | { id: ActionId; state: "greyed"; reason: string };
 
 /** The ordered actions for a target (JOURNEYS 2.3, 2.4, 2.7). */
 export function menuFor(t: MenuTarget, mode: Mode, controller: "orbit" | "stand" | "fly" | "flight"): MenuItem[] {
   // The Calculator: time is locked, place is free. None of U1's actions runs the clock, so nothing changes.
   void mode;
+  if (t.kind === "thread") return [{ id: "takeHome", state: "offered" }, { id: "homeTime", state: "offered" }];
   if (t.kind === "point") return [{ id: "flyHere", state: "offered" }];
   const items: MenuItem[] = [
     { id: "flyTo", state: "offered" },
@@ -47,6 +51,8 @@ export function menuFor(t: MenuTarget, mode: Mode, controller: "orbit" | "stand"
 export function applyAction(a: ActionId, t: MenuTarget, current: Observer, w: ObserverWorld, jd: number, nowMs: number, reduceMotion: boolean): Observer {
   const eye = observerPose(current, w, jd, nowMs).position;
   const kmM = w.tree.get("EARTH").unitMeters;
+  // The Thread: Take me home flies; What time is it at home? only shows (the menu draws its two lines).
+  if (t.kind === "thread") return a === "takeHome" ? takeMeHome(current, w, jd, nowMs, reduceMotion) : current;
   if (t.kind === "point") {
     // Fly here: to the point, then Orbit at zero distance, looking along the tap.
     const p = w.tree.vectorToFrame(scale(t.direction, t.distanceM / kmM), "EARTH", eye.frame, jd);
@@ -84,5 +90,8 @@ export function applyAction(a: ActionId, t: MenuTarget, current: Observer, w: Ob
       const at = t.surface ?? facing();
       return startFlight(current, standAt(id, at.latDeg, at.lonDeg, DEFAULT_LOOK, current.fovDeg), w, jd, nowMs, reduceMotion);
     }
+    case "takeHome":
+    case "homeTime":
+      return current; // the Thread's own actions, above
   }
 }

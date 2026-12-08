@@ -31,7 +31,9 @@ import { OverlayLayer } from "./layers/OverlayLayer.ts";
 import { useLesson, useUi } from "../state/stores.ts";
 import { tapped } from "../modes/learn/runtime.ts";
 import { liftEcliptic, moonGroundFactor, starLimitMag } from "../world/sky.ts";
-import { placeLabels } from "./labels.ts";
+import { placeLabels, placeThreadMarker } from "./labels.ts";
+import { threadHome } from "../world/hud.ts";
+import { threadLine, threadMarker, threadShown } from "../world/thread.ts";
 import { setAim } from "./aim.ts";
 
 /** How long after an input or interface poke the view counts as moving. */
@@ -59,6 +61,9 @@ export function Sky() {
       const tap = useTap.getState();
       if (tap.tap) return tap.close();
       if (!shown.current) return;
+      // The Thread's end, ring or arrow, is a target of its own (JOURNEYS 2.3 "The Thread").
+      const m = threadShown.marker;
+      if (m && Math.hypot(m.x - x, m.y - y) <= (finger ? FINGER_PX : MOUSE_PX) + 10) return tap.open({ target: { kind: "thread" }, distanceM: threadShown.distanceM, x, y });
       const target = tapTarget(shown.current, x, y, finger ? FINGER_PX : MOUSE_PX);
       // In a lesson, tapping what the step asks for is the step's goal (ARCHITECTURE 7.6), not a menu.
       if (target.target.kind === "body" && useUi.getState().mode === "learn" && tapped(target.target.id)) return;
@@ -138,6 +143,15 @@ export function Sky() {
     const lesson = useLesson.getState();
     const overlaysOn = useUi.getState().mode === "learn" && lesson.id ? lesson.overlays : [];
     layers.overlays.update({ jd, camera, active: overlaysOn, refJd: lesson.refJd, forward: normalize(look), stage: lesson.presses, ...(lift ? { lift } : {}) });
+    // The Thread home (ARCHITECTURE 6.3): always on outside the Calculator; a lesson draws its own thread instead.
+    const mode = useUi.getState().mode;
+    threadShown.dir = null;
+    if (mode !== "calculator" && mode !== "learn") {
+      const h = threadHome(camera, jd, drawn.seenFrom ? "seen" : "now");
+      threadShown.distanceM = h.distanceM;
+      if (!h.atHome) threadShown.dir = tree.relative(camera, h.home, jd, "EARTH");
+    }
+    layers.overlays.updateHome(threadShown.dir ? threadLine(threadShown.dir, look, up) : null);
 
     // What this frame shows, so that a tap can be turned into a ray without any work per frame (ARCHITECTURE 4.9).
     const factors = { earthMoonWeight: weight, planetFactor, sunFactor: sunEnlargement(planetFactor), pixelsPerRadian, focusId: observerAnchorId(world.observer) };
@@ -255,6 +269,8 @@ export function Sky() {
         bodies = bodies.filter((l) => l.position.dot(zenith) >= -0.02 * l.position.length());
       }
       placeLabels([...bodies, ...compass], layers.solar.camera, width, height);
+      threadShown.marker = threadShown.dir && shown.current ? threadMarker(shown.current, threadShown.dir) : null;
+      placeThreadMarker(threadShown.marker);
     }
     const flying = world.observer.controller.kind === "flight" || (world.observer.controller.kind === "fly" && flyActive());
     const moving = world.clock.playing || flying || now - state.pokedMs < MOTION_MS;

@@ -139,6 +139,22 @@ export class OverlayLayer {
   /** How many overlays are drawn this frame. */
   shown = 0;
 
+  /** The Thread home (ARCHITECTURE 6.3 `thread-home`), not a lesson's: always on outside the Calculator and the lessons. */
+  private readonly home = line(0xe8c66a, 2, 0.9);
+  private homeAdded = false;
+  /** `seg`: from beside the eye to home, camera-relative km (world/thread.ts `threadLine`); null hides it. */
+  updateHome(seg: { from: Vec3; to: Vec3 } | null): void {
+    if (!this.homeAdded) {
+      this.scene.add(this.home);
+      this.homeAdded = true;
+    }
+    this.home.visible = seg !== null;
+    if (seg) {
+      write(this.home, [seg.from, seg.to]);
+      this.shown++;
+    }
+  }
+
   update(ctx: OverlayCtx): void {
     const on = (id: SkyOverlayId) => ctx.active.includes(id);
     this.shown = 0;

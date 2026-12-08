@@ -206,3 +206,17 @@ test("labels", async ({ page }) => {
     for (const r of REPLACED) expect(spec).toContain(r.to);
   });
 });
+
+describe("U2's recorded replacements (owner decision U2-A9)", () => {
+  it("are the three lines U1 pinned on what it had not built, each now in its file, each giving its reason", async () => {
+    const { REPLACED_U2 } = await import("../../tools/guard-lib.js");
+    expect(REPLACED_U2.map((r) => r.file)).toEqual(["menu.test.ts", "menu.test.ts", "tapmenu.spec.ts"]);
+    for (const r of REPLACED_U2) {
+      expect(r.why).toMatch(/U2-A9/);
+      const path = r.file === "menu.test.ts" ? "../../apps/web/src/world/menu.test.ts" : "../../apps/web/e2e/tapmenu.spec.ts";
+      const src = readFileSync(new URL(path, import.meta.url), "utf8");
+      expect(src).toContain(r.to);
+      expect(src).not.toContain(r.from);
+    }
+  });
+});

@@ -13,7 +13,6 @@ import { menuFor } from "./menu.ts";
 import { homeTimes, takeMeHome, threadLine, threadMarker } from "./thread.ts";
 import type { Shown } from "./pick.ts";
 
-const AU_M = 149_597_870_700;
 const MIN = 60;
 const mars = 2461295.5; // 12 September 2026
 const num = (id: string) => numbers.numbers.find((n) => n.id === id) as { value: number; tolerance: number };

@@ -4,7 +4,7 @@
  */
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { useLesson, useSettings, useUi, useWorldView } from "../state/stores.ts";
+import { useLesson, useSettings, useTap, useUi, useWorldView } from "../state/stores.ts";
 import type { Where } from "../world/hud.ts";
 import { formatDistance, formatLightTime, type Units } from "./format.ts";
 
@@ -43,6 +43,12 @@ export function whereText(w: Where, lang: string, t: TFunction): string {
   }
 }
 
+function openThread(e: React.MouseEvent<HTMLButtonElement>) {
+  const r = e.currentTarget.getBoundingClientRect();
+  const h = useWorldView.getState().hud?.home;
+  useTap.getState().open({ target: { kind: "thread" }, distanceM: h?.distanceM ?? 0, x: r.left + r.width / 2, y: r.bottom });
+}
+
 export function Hud() {
   const { t, i18n } = useTranslation();
   const hud = useWorldView((s) => s.hud);
@@ -61,9 +67,14 @@ export function Hud() {
       )}
       {hud.home && (
         <p className="hud-home" data-testid="hud-home">
-          {hud.home.atHome
-            ? t("hud.atHome")
-            : t("hud.home", { distance: iso(hudDistance(hud.home.distanceM, lang, t)), light: iso(formatLightTime(hud.home.distanceM, lang, 3)) })}
+          {hud.home.atHome ? (
+            t("hud.atHome")
+          ) : (
+            // Tapping the Home line opens the Thread's menu (JOURNEYS 3.3).
+            <button type="button" className="hud-home-open" onClick={openThread}>
+              {t(hud.home.asSeen ? "hud.homeSeen" : "hud.home", { distance: iso(hudDistance(hud.home.distanceM, lang, t)), light: iso(formatLightTime(hud.home.distanceM, lang, 3)) })}
+            </button>
+          )}
         </p>
       )}
     </section>

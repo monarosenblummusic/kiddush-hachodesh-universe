@@ -299,7 +299,9 @@
       "orbit": "Orbit",
       "lookFrom": "Look from here",
       "landHere": "Land here",
-      "floatClouds": "Float at the cloud tops"
+      "floatClouds": "Float at the cloud tops",
+      "takeHome": "Take me home",
+      "homeTime": "What time is it at home?"
     },
     "kind": {
       "star": "star",
@@ -308,14 +310,16 @@
       "point": "point in space",
       "dwarf": "dwarf planet",
       "small": "small body",
-      "spacecraft": "spacecraft"
+      "spacecraft": "spacecraft",
+      "thread": "the way back to the hilltop near Jerusalem"
     },
     "why": {
       "sunNoGround": "The Sun has no ground. Try Orbit.",
       "noGround": "This world has no ground, only deep air. Try \"Float at the cloud tops\"."
     },
     "au": "{{n}} AU",
-    "light": "light takes"
+    "light": "light takes",
+    "thread": "The Thread home"
   },
   "hud": {
     "label": "Where you are",
@@ -354,7 +358,8 @@
       "fasterThanLight": "{{names}}: faster than light, so this is a camera move, not a journey anything could make"
     },
     "millionMi": "{{n}} million mi",
-    "speed": "Speed: {{v}} c"
+    "speed": "Speed: {{v}} c",
+    "homeSeen": "Home: {{distance}} · light {{light}} · as seen"
   },
   "units": {
     "km": "km",
@@ -502,5 +507,30 @@
   "echo": {
     "label": "{{name}} now · seen {{gap}} late",
     "under": "seen {{gap}} late"
+  },
+  "thread": {
+    "open": "The Thread home: open its menu",
+    "timeNow": "At home now: {{time}} UT",
+    "timeSeen": "Home as you see it from here: {{time}} UT"
+  },
+  "ladder": {
+    "label": "Scale ladder",
+    "rung": {
+      "person": "A person",
+      "earth": "The Earth's width",
+      "moon-orbit": "Earth to Moon",
+      "au": "Earth to Sun",
+      "neptune": "Sun to Neptune",
+      "lightday": "One light-day",
+      "acen": "Sun to Alpha Centauri",
+      "eye": "Nine in ten naked-eye stars are nearer than this",
+      "centre": "Sun to the centre of the Galaxy"
+    },
+    "dark": "{{rung}}: not drawn yet",
+    "up": "Climb (hold)",
+    "down": "Descend (hold)",
+    "view": "The size of your view",
+    "home": "How far you are from home",
+    "unfold": "Show the whole ladder"
   }
 }

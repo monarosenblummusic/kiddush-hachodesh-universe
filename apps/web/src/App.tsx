@@ -9,6 +9,8 @@ import { TapMenu } from "./ui/TapMenu.tsx";
 import { Hud } from "./ui/Hud.tsx";
 import { GlobeInset } from "./ui/GlobeInset.tsx";
 import { FlyStick } from "./ui/FlyStick.tsx";
+import { ThreadEnd } from "./ui/ThreadEnd.tsx";
+import { ScaleLadder } from "./ui/ScaleLadder.tsx";
 import { TopBar } from "./ui/TopBar.tsx";
 import { useHeightVar } from "./ui/measure.ts";
 import { useCalculator, useUi, useWorldView } from "./state/stores.ts";
@@ -110,6 +112,8 @@ export function App() {
       <Hud />
       <GlobeInset />
       <FlyStick />
+      <ThreadEnd />
+      <ScaleLadder />
       <TopBar />
       {mode === "calculator" && <CalculatorPanel />}
       {mode === "learn" && <LearnPanel />}

@@ -145,7 +145,7 @@ select option { background: #111; }
 }
 .honesty-list li { margin: 0.15rem 0; }
 @media (max-width: 640px) {
-  .hud { inset-block-start: 5.5rem; font-size: 0.82rem; }
+  .hud { inset-block-start: max(5.5rem, calc(var(--topbar-h, 5rem) + 0.4rem)); font-size: 0.82rem; }
 }
 @media (max-width: 640px) {
   /* On a phone the Calculator's panel takes that place. */
@@ -203,7 +203,7 @@ select option { background: #111; }
 
 /* The globe inset of Stand (JOURNEYS 4.1). */
 .globe-inset {
-  position: absolute; inset-block-start: 3.6rem; inset-inline-end: 0.9rem; z-index: 4;
+  position: absolute; inset-block-start: 3.6rem; inset-inline-end: 3rem; z-index: 4;
   display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
 }
 .globe-inset svg { cursor: pointer; }
@@ -217,7 +217,7 @@ select option { background: #111; }
 
 /* The touch stick of Fly (ARCHITECTURE 4.4). */
 .fly-stick {
-  position: absolute; inset-block-start: 3.6rem; inset-inline-end: 0.9rem; z-index: 4;
+  position: absolute; inset-block-start: 3.6rem; inset-inline-end: 3rem; z-index: 4;
   display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
 }
 .fly-pad {
@@ -234,4 +234,59 @@ select option { background: #111; }
 @media (max-width: 640px) {
   /* Under the phone's taller top bar. */
   .globe-inset, .fly-stick { inset-block-start: 9.5rem; }
+}
+
+/* The Thread's end (JOURNEYS 3.3): a gold ring on home, or a gold arrow on the edge pointing the short way round.
+   Placed by a transform in screen pixels from the top-left, like the labels. */
+.thread-end {
+  position: absolute; left: 0; top: 0; z-index: 3; padding: 0; min-block-size: 0;
+  inline-size: 22px; block-size: 22px; background: transparent; border: none;
+}
+.thread-end[data-kind="ring"]::before {
+  content: ""; position: absolute; inset: 4px; border: 2px solid #e8c66a; border-radius: 50%;
+}
+.thread-end[data-kind="arrow"]::before {
+  /* A triangle pointing along +x; the element is turned to the arrow's angle. */
+  content: ""; position: absolute; inset-block-start: 3px; left: 4px;
+  border-block: 8px solid transparent; border-left: 14px solid #e8c66a;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .thread-end[data-kind="arrow"]::before { animation: thread-pulse 1.6s ease-in-out infinite; }
+}
+@keyframes thread-pulse { 50% { opacity: 0.45; } }
+.hud-home-open { pointer-events: auto; background: none; border: none; padding: 0; color: inherit; font: inherit; text-shadow: inherit; text-align: start; cursor: pointer; }
+.hud-home-open:hover { text-decoration: underline; background: none; }
+.home-times p { margin: 0.3rem 0 0; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+
+/* The scale ladder (JOURNEYS 3.4): along the end edge, below the top bar and above the bottom bar. */
+.ladder {
+  position: absolute; inset-inline-end: 0.4rem; z-index: 2;
+  inset-block-start: calc(var(--topbar-h, 3rem) + 4.5rem); inset-block-end: calc(var(--bottom-h, 9rem) + 0.6rem);
+  inline-size: 2.2rem; display: flex; flex-direction: column; align-items: center; gap: 0.2rem;
+}
+.ladder-end { min-block-size: 32px; min-inline-size: 32px; padding: 0; font-size: 0.8rem; touch-action: none; }
+.ladder-rail { position: relative; flex: 1; inline-size: 100%; border-inline-end: 2px solid var(--line); }
+.rung {
+  position: absolute; inset-inline-end: 0; transform: translateY(-50%);
+  inline-size: 1.2rem; block-size: 18px; min-block-size: 0; padding: 0; border: none; border-radius: 0; background: none;
+}
+.rung::after { content: ""; position: absolute; inset-inline-end: 0; inset-block-start: 8px; inline-size: 100%; block-size: 2px; background: var(--fg); opacity: 0.75; }
+.rung:disabled::after { opacity: 0.2; }
+.rung-name {
+  position: absolute; inset-inline-end: 1.6rem; inset-block-start: 0; white-space: nowrap; font-size: 0.72rem; color: var(--muted);
+  text-shadow: 0 0 3px #000, 0 0 6px #000; opacity: 0; transition: opacity 0.15s;
+}
+.rung:hover .rung-name, .rung:focus-visible .rung-name, .rung-near .rung-name { opacity: 1; }
+.rung:disabled .rung-name { font-style: italic; }
+.ladder-bar, .ladder-tick { position: absolute; transform: translateY(-50%); pointer-events: none; }
+.ladder-bar { inset-inline-end: -3px; inline-size: 1.7rem; block-size: 4px; background: #fff; box-shadow: 0 0 6px #fff; border-radius: 2px; }
+.ladder-tick { inset-inline-end: -6px; inline-size: 10px; block-size: 10px; background: #e8c66a; clip-path: polygon(0 50%, 100% 0, 100% 100%); }
+[dir="rtl"] .ladder-tick { clip-path: polygon(100% 50%, 0 0, 0 100%); }
+@media (prefers-reduced-motion: no-preference) {
+  .ladder-bar, .ladder-tick { transition: inset-block-start 0.15s linear; }
+}
+@media (max-width: 640px) {
+  /* Folded on a narrow phone: the two markers and the two nearest rungs; a tap unfolds it. */
+  .ladder:not(.ladder-open) .rung:not(.rung-near) { visibility: hidden; }
+  .ladder:not(.ladder-open) .rung-name { opacity: 0; }
 }

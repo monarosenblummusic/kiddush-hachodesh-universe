@@ -40,3 +40,20 @@ export function placeLabels(points: LabelPoint[], camera: PerspectiveCamera, wid
   }
   for (const [id, el] of elements) if (!seen.has(id)) el.hidden = true;
 }
+
+/** The Thread's end on the screen (JOURNEYS 3.3): a ring on home, or an arrow on the edge. One element. */
+let threadEl: HTMLElement | null = null;
+export function registerThreadMarker(el: HTMLElement | null): void {
+  threadEl = el;
+}
+export function placeThreadMarker(m: { inView: boolean; x: number; y: number; angleRad: number } | null): void {
+  if (!threadEl) return;
+  if (!m) {
+    threadEl.hidden = true;
+    return;
+  }
+  threadEl.hidden = false;
+  threadEl.dataset.kind = m.inView ? "ring" : "arrow";
+  const turn = m.inView ? "" : ` rotate(${m.angleRad.toFixed(3)}rad)`;
+  threadEl.style.transform = `translate(${m.x.toFixed(1)}px, ${m.y.toFixed(1)}px) translate(-50%, -50%)${turn}`;
+}

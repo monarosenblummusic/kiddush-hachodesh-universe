@@ -22,7 +22,7 @@ test.describe("the tap menu", () => {
     const menu = page.getByTestId("tapmenu");
     await expect(menu).toBeVisible();
     await expect(menu.getByRole("heading")).toHaveText("Earth");
-    await expect(menu.getByRole("button")).toHaveText(["×", "Fly to", "Orbit", "Look from here"]);
+    await expect(menu.getByRole("button")).toHaveText(["×", "Fly to", "Orbit", "Look from here", "Land here"]);
     for (const b of await menu.locator(".actions button").all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();

@@ -19,17 +19,18 @@ const show = (t: MenuTarget, mode: "explore" | "calculator" = "explore", ctl: "o
     .join(" ");
 
 describe("menuFor (JOURNEYS 2.3)", () => {
+  // U2 rows (owner decision U2-A9, 8 December 2026): Land here and Float at the cloud tops arrive in U2 item 3.
   const rows: Row[] = [
-    [body("Earth"), "flyTo orbit lookFrom"],
-    [body("Mercury"), "flyTo orbit"],
-    [body("Venus"), "flyTo orbit"],
-    [body("Moon"), "flyTo orbit"],
-    [body("Mars"), "flyTo orbit"],
-    [body("Jupiter"), "flyTo orbit"],
-    [body("Saturn"), "flyTo orbit"],
-    [body("Uranus"), "flyTo orbit"],
-    [body("Neptune"), "flyTo orbit"],
-    [body("Sun"), "flyTo orbit lookFrom?menu.why.sunNoGround"],
+    [body("Earth"), "flyTo orbit lookFrom landHere"],
+    [body("Mercury"), "flyTo orbit lookFrom landHere"],
+    [body("Venus"), "flyTo orbit lookFrom landHere"],
+    [body("Moon"), "flyTo orbit lookFrom landHere"],
+    [body("Mars"), "flyTo orbit lookFrom landHere"],
+    [body("Jupiter"), "flyTo orbit floatClouds landHere?menu.why.noGround"],
+    [body("Saturn"), "flyTo orbit floatClouds landHere?menu.why.noGround"],
+    [body("Uranus"), "flyTo orbit floatClouds landHere?menu.why.noGround"],
+    [body("Neptune"), "flyTo orbit floatClouds landHere?menu.why.noGround"],
+    [body("Sun"), "flyTo orbit lookFrom?menu.why.sunNoGround landHere?menu.why.sunNoGround"],
     [point, "flyHere"],
   ];
   for (const [t, want] of rows) {
@@ -37,8 +38,8 @@ describe("menuFor (JOURNEYS 2.3)", () => {
   }
 
   it("in Stand, Look from here leads; in Orbit, Fly to leads (JOURNEYS 2.4)", () => {
-    expect(show(body("Earth"), "explore", "stand")).toBe("lookFrom flyTo orbit");
-    expect(show(body("Earth"), "explore", "orbit")).toBe("flyTo orbit lookFrom");
+    expect(show(body("Earth"), "explore", "stand")).toBe("lookFrom flyTo orbit landHere");
+    expect(show(body("Earth"), "explore", "orbit")).toBe("flyTo orbit lookFrom landHere");
   });
 
   it("the Calculator offers the same actions: time is locked, place is free (JOURNEYS 2.7)", () => {
