@@ -37,7 +37,7 @@ describe("Hebrew numerals in the lessons (PHASE3-AUDIT B2)", () => {
 
   it("Lesson 2's molad of Tishrei 5787 and its month, in letters, are the engine's", () => {
     const signs = [...he("02-molad")["add.say"]!.matchAll(SIGN)].map((m) => signOf(`${m[1]} ${m[2]} ${m[3]}`));
-    const month = runCheck({ fn: "calendar.month", equals: 765433 }).actual as number;
+    const month = runCheck({ fn: "calendar.month", args: [], equals: 765433 }).actual as number;
     const weeksDropped = `${Math.floor(month / 25920) % 7}-${Math.floor((month % 25920) / 1080)}-${month % 1080}`;
     expect(signs).toEqual([runCheck({ fn: "calendar.moladSign", args: [5787, 0], equals: "7-2-1063" }).actual, weeksDropped]);
   });
