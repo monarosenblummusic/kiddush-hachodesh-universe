@@ -5,13 +5,13 @@
 import type { WorldView } from "./stores.ts";
 import { dataQuality } from "../world/clock.ts";
 import { world } from "../world/world.ts";
-import { observerAnchorId, viewDistance } from "../world/observer.ts";
+import { linkFields, observerAnchorId, viewDistance } from "../world/observer.ts";
 import type { FocusId } from "../url.ts";
 
 export const PUBLISH_INTERVAL_MS = 100;
 
 const KEYS = ["jd", "rate", "playing", "focus", "distanceMeters", "quality", "enlargement"] as const satisfies readonly (keyof WorldView)[];
-export const sameView = (a: WorldView, b: WorldView) => KEYS.every((k) => Object.is(a[k], b[k]));
+export const sameView = (a: WorldView, b: WorldView) => KEYS.every((k) => Object.is(a[k], b[k])) && JSON.stringify(a.link ?? null) === JSON.stringify(b.link ?? null);
 
 export class Publisher {
   private last: WorldView;
@@ -55,5 +55,6 @@ export function worldViewAt(nowMs: number, useObserver: boolean, enlargement: nu
     distanceMeters: useObserver ? viewDistance(world.observer, nowMs) : rig.distanceMeters,
     quality: dataQuality(world.clock.jd),
     enlargement,
+    link: useObserver ? linkFields(world.observer) : null,
   };
 }

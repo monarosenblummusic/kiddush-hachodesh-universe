@@ -8,9 +8,22 @@ import { Labels } from "./ui/Labels.tsx";
 import { TopBar } from "./ui/TopBar.tsx";
 import { useCalculator, useUi, useWorldView } from "./state/stores.ts";
 import { CalculatorPanel } from "./modes/calculator/CalculatorPanel.tsx";
-import { serializeView } from "./url.ts";
+import { serializeView, type ViewV2 } from "./url.ts";
 
 /** Mirror the view to the address bar, at most twice a second. */
+/** Link fields rounded for the address bar, as jd and dist are: about 10 m on the ground, 0.01° of look. */
+function roundLink(l: ViewV2): ViewV2 {
+  const r = (x: number, digits: number) => Number(x.toFixed(digits));
+  return {
+    ...l,
+    ...(l.az !== undefined ? { az: r(l.az, 4) } : {}),
+    ...(l.el !== undefined ? { el: r(l.el, 4) } : {}),
+    ...(l.site ? { site: { lat: r(l.site.lat, 4), lon: r(l.site.lon, 4) } } : {}),
+    ...(l.look ? { look: { az: r(l.look.az, 2) % 360, alt: r(l.look.alt, 2) } } : {}),
+    ...(l.fov !== undefined ? { fov: Number(l.fov.toPrecision(4)) } : {}),
+  };
+}
+
 function useUrlMirror() {
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -26,6 +39,8 @@ function useUrlMirror() {
         distanceMeters: Number(v.distanceMeters.toPrecision(6)),
         lang: ui.lang,
         ...(hdate ? { hdate } : {}),
+        // With the Observer: v=2 and its fields, after the version 1 fields (ARCHITECTURE 6.5 rule 4).
+        ...(v.link ? roundLink(v.link) : {}),
       });
       if (search !== window.location.search) history.replaceState(null, "", search + window.location.hash);
     };

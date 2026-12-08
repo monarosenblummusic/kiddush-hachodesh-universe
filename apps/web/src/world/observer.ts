@@ -21,7 +21,7 @@ import {
 } from "@khu/frames";
 import { cameraOffset, clampDistance, flyDuration, zoom, type Orbit } from "./camera.ts";
 import { DEFAULT_DISTANCE, minDistance } from "./bodies.ts";
-import type { FocusId, View } from "../url.ts";
+import type { FocusId, View, ViewV2 } from "../url.ts";
 
 export type ObjectId = string;
 
@@ -117,6 +117,39 @@ export function observerFromV1(view: View, hasDist: boolean): Observer {
   const focus = view.focus as FocusId;
   const d = clampDistance(hasDist ? view.distanceMeters : DEFAULT_DISTANCE[focus], minDistance(focus));
   return orbitAt(focus, { distanceMeters: d, azimuth: -1.2, elevation: 0.35 });
+}
+
+/**
+ * ARCHITECTURE 6.5: the Observer a link opens. Without v=2 it is observerFromV1, exactly. U1 opens Orbit and
+ * Stand on Earth; Stand with no site or on another world, and Fly, open as Orbit until U2.
+ * In the Calculator, light time is ignored (rule 5).
+ */
+export function observerFromView(view: View, hasDist: boolean): Observer {
+  if (view.v !== 2) return observerFromV1(view, hasDist);
+  let o: Observer;
+  if (view.ctl === "stand" && view.site && view.focus === "Earth") {
+    const look = view.look ? { lookAzDeg: view.look.az, lookAltDeg: view.look.alt } : DEFAULT_LOOK;
+    o = standAt("Earth", view.site.lat, view.site.lon, look, view.fov ?? FOV_DEG);
+  } else {
+    const focus = view.focus as FocusId;
+    const d = clampDistance(hasDist ? view.distanceMeters : DEFAULT_DISTANCE[focus], minDistance(focus));
+    o = orbitAt(focus, { distanceMeters: d, azimuth: view.az ?? -1.2, elevation: view.el ?? 0.35 }, view.fov ?? FOV_DEG);
+  }
+  return view.lt === true && view.mode !== "calculator" ? { ...o, lightTime: "seen" } : o;
+}
+
+/** The version 2 fields that describe an observer (where a flight ends, while it flies). */
+export function linkFields(o: Observer): ViewV2 {
+  const t = o.controller.kind === "flight" ? o.controller.to : o;
+  const c = t.controller;
+  const extra: ViewV2 = {};
+  if (t.fovDeg !== FOV_DEG) extra.fov = t.fovDeg;
+  if (t.lightTime === "seen") extra.lt = true;
+  if (c.kind === "stand" && t.anchor.kind === "site") {
+    return { v: 2, ctl: "stand", site: { lat: t.anchor.latDeg, lon: t.anchor.lonDeg }, look: { az: c.lookAzDeg, alt: c.lookAltDeg }, ...extra };
+  }
+  if (c.kind === "orbit") return { v: 2, ctl: "orbit", az: c.azimuth, el: c.elevation, ...extra };
+  return { v: 2, ...extra };
 }
 
 /** Look direction in east-north-up axes; azimuth from north toward east. */

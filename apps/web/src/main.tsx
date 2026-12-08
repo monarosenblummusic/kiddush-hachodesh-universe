@@ -6,7 +6,7 @@ import { useCalculator, useSettings, useUi } from "./state/stores.ts";
 import { DEFAULT_VIEW, parseView } from "./url.ts";
 import { clampDistance } from "./world/camera.ts";
 import { DEFAULT_DISTANCE, minDistance, world } from "./world/world.ts";
-import { observerFromV1 } from "./world/observer.ts";
+import { observerFromView } from "./world/observer.ts";
 import { writeClock } from "./world/clock.ts";
 import "./styles.css";
 
@@ -18,7 +18,12 @@ writeClock({ jd: view.jd }, "url");
 world.rig.focus = view.focus;
 const hasDist = new URLSearchParams(window.location.search).has("dist");
 world.rig.distanceMeters = clampDistance(hasDist ? view.distanceMeters : DEFAULT_DISTANCE[view.focus], minDistance(view.focus));
-world.observer = observerFromV1(view, hasDist);
+// A version 2 link may set the orbit angles; the old rig honours them too (ARCHITECTURE 6.5).
+if (view.v === 2) {
+  world.rig.azimuth = view.az ?? world.rig.azimuth;
+  world.rig.elevation = view.el ?? world.rig.elevation;
+}
+world.observer = observerFromView(view, hasDist);
 useUi.setState({ mode: view.mode, lang: view.lang });
 if (view.hdate) useCalculator.setState({ hdate: view.hdate });
 initI18n(view.lang);

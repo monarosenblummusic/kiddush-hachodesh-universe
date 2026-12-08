@@ -2,7 +2,7 @@
 import { create } from "zustand";
 import type { DataQuality } from "../world/clock.ts";
 import { observerSwitch, type ObserverSwitch } from "../world/observer.ts";
-import type { FocusId, HebrewDate, Lang, Mode } from "../url.ts";
+import type { FocusId, HebrewDate, Lang, Mode, ViewV2 } from "../url.ts";
 
 export const useUi = create<{ mode: Mode; lang: Lang; setLang: (l: Lang) => void; setMode: (m: Mode) => void }>((set) => ({
   mode: "explore",
@@ -55,6 +55,8 @@ export type WorldView = {
   distanceMeters: number;
   quality: DataQuality;
   enlargement: number;
+  /** The observer's version 2 link fields (ARCHITECTURE 6.5); null while the old rig runs. */
+  link: ViewV2 | null;
 };
 
 export const useWorldView = create<WorldView & { publish: (v: WorldView) => void }>((set) => ({
@@ -65,5 +67,6 @@ export const useWorldView = create<WorldView & { publish: (v: WorldView) => void
   distanceMeters: 1.6e9,
   quality: "real",
   enlargement: 1,
+  link: null,
   publish: (v) => set(v),
 }));

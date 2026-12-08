@@ -18,6 +18,7 @@ const view = (over: Partial<WorldView> = {}): WorldView => ({
   distanceMeters: 1.6e9,
   quality: "real",
   enlargement: 1,
+  link: null,
   ...over,
 });
 
