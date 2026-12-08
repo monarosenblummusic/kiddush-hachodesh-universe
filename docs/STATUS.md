@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 8 December 2026 (U1 at its gate on branch `u1`; pull request 4, "U1: Observer core")
+Last updated: 8 December 2026 (U1: the Fable audit's findings fixed and the old rig removed; pull request 4, "U1: Observer core")
 
 ## Design: universe upgrade — 8 December 2026
 
@@ -26,6 +26,39 @@ Last updated: 8 December 2026 (U1 at its gate on branch `u1`; pull request 4, "U
 ## Reviewer
 
 The owner does the halachic review and the Hebrew review himself: SPEC-RAMBAM section 9, STORYBOARDS section 5, JOURNEYS section 8.2, and all Hebrew text.
+
+## U1 audit and fixes (8 December 2026)
+
+Fable's gate audit of pull request 4 is `docs/audits/U1-AUDIT.md`: **NO-GO** as the branch stood, with one blocker (B1) and five should-fix items (S1–S5); every other gate claim was reproduced. All six are fixed, each as a commit of tests and then a commit of code, and the old rig is removed in its own commit. With B1 fixed and tested, the audit's verdict becomes GO.
+
+| Finding | Fix | Tests |
+|---|---|---|
+| **B1** "Fly here" while standing at a tapped site killed the sky after 10 s | The point is stored in its home frame (EARTH within 100 Earth radii, else SOLAR; ARCHITECTURE 4.4), never in the site frame (`world/menu.ts`, `homeFrame`/`atHome` in `world/observer.ts`). The observer holds every frame its anchor and its flight use: `observerFrames()` and `FrameManager.retain()` in `world/frames.ts`, called by `Sky.tsx` each frame before the sweep (4.7) | `world/b1.test.ts` (stand at a tapped site, fly to a point, sweep past 10 s, pose; the same in the first half of a flight; in TOPO the point no longer turns with the Earth). `e2e/tapmenu.spec.ts` "B1: …" runs the audit's steps in a browser; with the fix taken out it fails with the audit's error, `unknown frame SITE:Earth:40,-74` |
+| **S1** orbit lines cut by the band planes | `coverSpan()` in `world/camera.ts`: the Solar layer's bands also cover the depth the orbit lines span (`orbitSpan()` in `world/solar.ts`, a 30.4 AU sphere round the Sun), filling gaps between bands and reaching past the farthest body, with passes that draw no body, inside the pass budget. The Earth–Moon layer leaves at least one pass to the Solar layer (audit O1) | `world/s1.test.ts`: the default Mars view reaches at least as far as version 1's one pass; 800 km above Mars no depth between bands is left undrawn |
+| **S2** the opening view's HUD named the Moon or the Sun | The body you orbit is named while you are within twice its default distance (`ANCHOR_REACH` in `world/hud.ts`, an addition to flag U1-A8's thresholds) | `world/hud.test.ts` "S2: …": the Earth at 1.6 million km on five dates; each body at its default distance |
+| **S3** the link after "Fly here" said `focus=Earth&dist=0` | A free point is the link's focus, `focus=@<frame>:<x>,<y>,<z>` (ARCHITECTURE 6.5's object id), read into `ViewV2.point` with `v=2` (spine frames only in U1), and reopens as Orbit at zero distance from it (`atPoint`). The "Fly to" bar presses nothing there. Flag U1-A11 | `url.v2.test.ts` "S3: …"; `state/publisher.test.ts` "S3: …" |
+| **S4** the guard missed `describe.skip`, `.only` and `it.each` | `tools/guard-lib.js` reads Playwright's `test.describe` into the title chain, treats a test inside a skipped suite (`describe.skip`, `test.describe.skip`) or marked `fixme`/`fail` as loosened, refuses `.only` anywhere on the branch, and tracks tables by title. `playwright.config.ts` sets `forbidOnly` in CI | `tests/guard/guard.test.ts` "S4: …" |
+| **S5** a second `bindClock` reset the lock; aliases could write the clock | `bindClock` refuses a second call; the gate freezes every clock object it writes, so `const c = world.clock; c.jd = 1` and `Object.assign` throw | `world/clockgate.test.ts` "S5: …" |
+
+**The old rig is removed** (commit "Remove the old rig", rule 7). Every condition of rule 7 held: the parity suite was green; both end-to-end runs were green in CI; `url.v1-golden.json` was recorded from the rig; the audit has read the branch. Before removing it, the parity suite's cases were answered by the rig and saved to `apps/web/src/world/parity-golden.json`; the Observer now gives exactly those answers, bit for bit (`parity-golden.test.ts`), as rule 7 says. Removed with the rig: `settings.observer`, `VITE_KHU_OBSERVER`, `localStorage["khu.observer"]`, `<html data-observer>`, `rigLook`, `oldRigAnswer`, and CI's matrix over the switch. Tests that compared the rig with the Observer now compare the Observer with the two golden files; the rig-only tests went with it (the switch tests, the rig half of M4, "with the old rig a tap opens no menu"). None of them is on `main`, and the guard passes.
+
+**Decided by the owner, 8 December 2026** (he accepted the auditor's recommendations):
+- **U1-A1:** the radius stays 15,000 AU; the guarantee is 1 m within 5,000 AU and 2 m within 15,000 AU. ARCHITECTURE 4.8 says so, and T-F7 has a second case at 15,000 AU with the 2 m bound (three seeds).
+- **U1-A9:** version 1's two tags stay beside the computed tag for this merge; version 1's `quality-tag` is retired no later than the Phase 3 gate. Moving the three assertions of `e2e/app.spec.ts` (`:33`, `:96`, `:99`) to `honesty-tag` is then done in a commit that does nothing else, with a one-time exception in the guard.
+- **U1-A10:** the default `"observer"` is accepted now that B1 is fixed. ARCHITECTURE 12.3 rule 3 now reads "`"rig"` (the default until the U1 gate)". The switch itself is gone with the rig.
+- **Hebrew:** all 32 U1 strings in "For Hebrew review" are approved as written.
+
+**Owner's request, 8 December 2026: distances in miles as well.** A switch in the top bar (`units-switch`, beside the language switch) shows distances in kilometres or miles, in the HUD and in the tap menu, and is remembered in the browser (`localStorage["khu.units"]`). Kilometres are the default. In miles: feet below a mile, miles below a million, then millions of miles, then AU (`formatDistance(…, { units: "mi" })` in `ui/format.ts`). Tests: `ui/format.test.ts`, `state/units.test.ts`, `e2e/hud.spec.ts` "distances can be read in miles, and the choice is kept". Its five new strings are listed under "For Hebrew review".
+
+**Not changed** (audit observations, no action needed before merge): O2 (`Observer.orientation` while standing is in east-north-up axes), O3 (the far tap on a tiny Earth), O4 (HUD work every frame, not measured against the 4 ms budget), O5 (tapped sites at height 0), O6 (`startFlight`'s unit), O7 (the rule that feeds the publisher `moving` has no test of its own), O8 (English "above Earth" against JOURNEYS' "above the Earth", for the owner's text review). O1 is fixed with S1. O9 is fixed in "Where things stand" below.
+
+### Checks after the fixes, 8 December 2026
+
+- `pnpm lint`, `pnpm typecheck`: clean.
+- `pnpm test`: 614 tests pass (592 at the gate, plus the new tests, less the rig-only ones and the rig-against-Observer parity cases, which now run against `parity-golden.json`).
+- `node tools/guard.js origin/main`: no test deleted or loosened; frozen paths unchanged.
+- `pnpm build`: passes.
+- End to end, locally, desktop and phone: 60 passed, 2 skipped (the 2 desktop-only tests on the phone project).
 
 ## U1 build plan
 
@@ -111,7 +144,7 @@ Each is a flag below, with file and line where there is one. In short:
 
 ### What to look at in the Vercel preview
 
-- The preview of the last commit runs the Observer by default. To compare with the old rig in the same browser, run `localStorage.setItem("khu.observer", "rig")` in the console and reload; `removeItem` to go back. `<html data-observer>` shows which one runs.
+- The preview runs the Observer; the old rig is removed. A switch in the top bar shows distances in kilometres or miles.
 - **M2:** open `/?jd=2461469.5&focus=Mars&dist=5189500&lang=en&v=2&az=-2.82&el=0.04` in a window about 2.4 times as wide as it is high (the test uses 2400 × 1000). The Sun is at the right edge, with Mars in the middle. In a 16 : 9 window the Sun is just outside the view, which is correct.
 - **M3:** press Jupiter in the "Fly to" bar, and press Mars half-way. The view turns toward Mars from where it is, with no jump back.
 - **Flights:** any flight rises off the straight line so that both ends fit in view, and lands on the target.
@@ -141,11 +174,11 @@ Session 1 (8 December 2026). Steps done are listed with their commits; see `git 
 - Step 13 done: `ARROWS` rows `sky`, `catalog`, and `sky` added to `ephemeris` (ARCHITECTURE 2, line 123). Tests: `tests/lint/arrows-u1.test.ts`.
 - Gate: the default switched to `"observer"` in `observerSwitch` after CI was green on both switch values. The default's own test (`world/observer.test.ts`) and two end-to-end specs written in U1 (`switch.spec.ts`, `tapmenu.spec.ts`) were changed to read an unset switch as the Observer. None of them is on `main`, and `app.spec.ts` is untouched.
 - Next: the Fable audit reads the branch. After it, the old rig is removed in its own commit (rule 7), and parity is then tested against the golden file.
-- For a fresh session: the switch is the build variable `VITE_KHU_OBSERVER` (`rig` | `observer`) and, in a browser, `localStorage["khu.observer"]`; `<html data-observer>` shows which runs. Local e2e: `VITE_KHU_OBSERVER=<v> PW_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm e2e`. `node tools/guard.js origin/main` is the CI guard.
+- For a fresh session: the old rig and its switch are gone (see "U1 audit and fixes"). Local e2e: `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm e2e`. `node tools/guard.js origin/main` is the CI guard.
 
 ## U1 flags (ARCHITECTURE against the code and the numbers)
 
-- **U1-A1: the precision guarantee of ARCHITECTURE 4.8 (`docs/ARCHITECTURE.md:359`) does not quite hold at its edge.** "Within 15,000 AU … right to 1 metre." At 15,000 AU a 64-bit number holding metres (about 2.2×10¹⁵) steps by 0.25–0.5 m, and `relative()` makes several roundings, so the error reaches just over 1 m. T-F7 measured, over five seeds of 10,000 random pairs: worst 1.00–1.08 m with every position and origin within 15,000 AU of its own frame's origin; 0.71–1.03 m even with everything within 15,000 AU of the common ancestor; 0.28–0.50 m within 5,000 AU. Conservative reading taken: T-F7 keeps the 1 m bound and tests the radius 5,000 AU. Nothing in U1 places anything near the edge (Neptune is 30 AU). For the owner: either the guarantee's radius becomes 5,000 AU, or its bound becomes 2 m at 15,000 AU. This matters in U3, where the homing rule gives a star a `SYS` frame within 15,000 AU.
+- **U1-A1 (decided 8 Dec 2026: 1 m within 5,000 AU, 2 m within 15,000 AU; see "U1 audit and fixes"): the precision guarantee of ARCHITECTURE 4.8 (`docs/ARCHITECTURE.md:359`) does not quite hold at its edge.** "Within 15,000 AU … right to 1 metre." At 15,000 AU a 64-bit number holding metres (about 2.2×10¹⁵) steps by 0.25–0.5 m, and `relative()` makes several roundings, so the error reaches just over 1 m. T-F7 measured, over five seeds of 10,000 random pairs: worst 1.00–1.08 m with every position and origin within 15,000 AU of its own frame's origin; 0.71–1.03 m even with everything within 15,000 AU of the common ancestor; 0.28–0.50 m within 5,000 AU. Conservative reading taken: T-F7 keeps the 1 m bound and tests the radius 5,000 AU. Nothing in U1 places anything near the edge (Neptune is 30 AU). For the owner: either the guarantee's radius becomes 5,000 AU, or its bound becomes 2 m at 15,000 AU. This matters in U3, where the homing rule gives a star a `SYS` frame within 15,000 AU.
 - **U1-A2: depth bands must measure depth along the line of sight (`docs/ARCHITECTURE.md:251`).** Section 4.3 step 1 says items are listed "as today: `{ distance, radius }` from the observer". Near and far are planes, so a body off the axis is shallower than it is distant; built from distances, a band's near plane can lie in front of a body 40° off the axis and cut it. The picture test found it. Taken: `distance` is depth along the line of sight (`alongSight`), and items wholly behind the eye are in no band. Nothing else in 4.3 changes.
 - **U1-A3: the scale ladder's near rungs and "Take me home" (JOURNEYS 0.3, 2.2) are listed for U1 there, but not in ARCHITECTURE 12.5 or the U1 order of work.** ARCHITECTURE wins; they are not built in U1.
 - **U1-A4: what a version 2 link opens that U1 cannot show yet.** `ctl=stand` without `site`, Stand on a world other than the Earth, and `ctl=fly` open as Orbit at `focus` (with `az`, `el`, `fov`). `pos` and `q` are parsed and kept. `dy` and `ov` are parsed; nothing uses them until deep time and overlays exist. The old rig honours `az` and `el` from a version 2 link (in `main.tsx`), so the M2 picture test runs under both switches.
@@ -153,13 +186,14 @@ Session 1 (8 December 2026). Steps done are listed with their commits; see `git 
 - **U1-A6: standing on the Earth, the ground is black until Phase 3.** Layer 2 does not draw the globe while you stand (ARCHITECTURE 4.3); layer 1, the ground, is Phase 3.
 - **U1-A7: the tap menu in U1.** (a) Its actions move the Observer, so with the switch on `"rig"` a tap opens nothing; the old rig keeps its focus bar. (b) JOURNEYS 2.3 and 2.5 offer "Look from here" for a point in empty space, but JOURNEYS 2.2 (`docs/JOURNEYS.md:92`) says "U1 for Earth sites, U2 elsewhere". Taken: a point offers only "Fly here" in U1, which ends at the point (Orbit at zero distance), the place "Look from here" would put you. (c) The ghost marker, drop-line and depth slider of JOURNEYS 2.5 are not built; ARCHITECTURE 12.5 does not list them for U1.
 - **U1-A8: "where you are" needs thresholds that JOURNEYS 3.2 (`docs/JOURNEYS.md:199`) does not give.** It names the patterns ("above", "from ⟨planet⟩", "from the Sun") but not where one ends. Taken, in `world/hud.ts`: "above" while within 10 radii of the surface; "from ⟨planet⟩" while within 1% of the planet's distance from the Sun (about the Earth's Hill sphere); otherwise the nearest world that qualifies, or the Sun. The named site is Jerusalem, within 0.01°. On the hilltop, "Home" means within 1 km of the TOPO origin. These are display choices, not facts, so no Journey number depends on them.
-- **U1-A9: version 1's tags and the computed honesty tag disagree, and both are kept.** ARCHITECTURE 6.6 (`docs/ARCHITECTURE.md:597`) says one tag, the weakest on screen, and "anything enlarged" is an Illustration. Version 1's `quality-tag` says "Real data" with enlarged planets on screen, and `e2e/app.spec.ts` (not to be edited, rule 4) requires that, and requires the "Planets ×15" tag. Taken: version 1's two tags stay as they are, and the computed tag (`honesty-tag`) stands first beside them. For the owner: when may version 1's two tags go? Their tests would then move with them.
-- **U1-A10: the default of `settings.observer`.** ARCHITECTURE 12.3 rule 3 (`docs/ARCHITECTURE.md:866`) says `"rig"` is the default. The owner's U1 prompt says to switch it to `"observer"` at the gate when every check passes. Done at the gate, after CI was green with both values. The old rig stays selectable (`VITE_KHU_OBSERVER=rig` or `localStorage["khu.observer"] = "rig"`) until rule 7 removes it.
+- **U1-A9 (decided 8 Dec 2026: both stay for this merge; version 1's `quality-tag` goes by the Phase 3 gate): version 1's tags and the computed honesty tag disagree, and both are kept.** ARCHITECTURE 6.6 (`docs/ARCHITECTURE.md:597`) says one tag, the weakest on screen, and "anything enlarged" is an Illustration. Version 1's `quality-tag` says "Real data" with enlarged planets on screen, and `e2e/app.spec.ts` (not to be edited, rule 4) requires that, and requires the "Planets ×15" tag. Taken: version 1's two tags stay as they are, and the computed tag (`honesty-tag`) stands first beside them. For the owner: when may version 1's two tags go? Their tests would then move with them.
+- **U1-A10 (decided 8 Dec 2026: accepted; the switch is gone with the rig): the default of `settings.observer`.** ARCHITECTURE 12.3 rule 3 (`docs/ARCHITECTURE.md:866`) says `"rig"` is the default. The owner's U1 prompt says to switch it to `"observer"` at the gate when every check passes. Done at the gate, after CI was green with both values. The old rig stays selectable (`VITE_KHU_OBSERVER=rig` or `localStorage["khu.observer"] = "rig"`) until rule 7 removes it.
+- **U1-A11: a link to a free point writes no `dist`.** ARCHITECTURE 6.5 rule 4 says the writer always writes `dist` for Orbit. At a free point (where "Fly here" ends) the focus is the point itself (`focus=@EARTH:x,y,z`) and the eye is at it, so there is no distance from the focus; writing `dist=0` was the audit's S3. Taken: no `dist` with a point focus. A version 1 reader of such a link opens the default Earth view, as it does for any focus it does not know. In U1 a point may name only a spine frame (EARTH, SOLAR, LOCAL, GALAXY, COSMOS); `BODY` and `SYS` frames join in U2 and U3.
 - Also not built, because ARCHITECTURE puts them later: the gold Thread drawn in the sky and its menu (the instruments of 6.3 are U2 hand-over item 9; U1 has the HUD values only), the scale ladder (U1-A3), and the "Rambam's calculation" tag of JOURNEYS 3.5.
 
 ## For Hebrew review
 
-New or changed Hebrew strings in U1, for the owner to review. Key, Hebrew, English.
+New or changed Hebrew strings in U1, for the owner to review. Key, Hebrew, English. **The 32 strings of this first table were approved by the owner on 8 December 2026.**
 
 | Key | Hebrew | English |
 |---|---|---|
@@ -197,11 +231,21 @@ New or changed Hebrew strings in U1, for the owner to review. Key, Hebrew, Engli
 | `hud.why.enlarged` | {{names}}, מצוירים גדולים מכפי שהם | {{names}}, drawn larger than life |
 | `hud.why.ephemeris` | {{names}}, במקומם לפי לוח המיקומים (אפמריס) | {{names}}, placed by the ephemeris |
 
-Units in the menu (km, AU's number, minutes, hours) come from the browser's `Intl.NumberFormat` in Hebrew, not from these files. `hud.where.from` joins "מ" to the world's name ("מצדק", "מכדור הארץ"); please check that it reads well for every body.
+New after the approval, for review (the miles switch, 8 December 2026):
+
+| Key | Hebrew | English |
+|---|---|---|
+| `units.km` | ק״מ | km |
+| `units.mi` | מייל | mi |
+| `units.switchTo.mi` | הצגת מרחקים במיילים | Show distances in miles |
+| `units.switchTo.km` | הצגת מרחקים בקילומטרים | Show distances in kilometres |
+| `hud.millionMi` | {{n}} מיליון מייל | {{n}} million mi |
+
+Units in the menu (km, miles, feet, AU's number, minutes, hours) come from the browser's `Intl.NumberFormat` in Hebrew, not from these files. `hud.where.from` joins "מ" to the world's name ("מצדק", "מכדור הארץ"); please check that it reads well for every body.
 
 ## Where things stand
 
-**U1 (Observer core) is at its gate: pull request 4, branch `u1`.** See "U1 gate" above. Phases 1 and 2 and the design (pull request 3) are merged to `main`. What follows in this section and the next is the Phase 2 record, kept as it was.
+**U1 (Observer core) is pull request 4, branch `u1`.** The Fable audit's findings are fixed and the old rig is removed (see "U1 audit and fixes" above); the owner has decided U1-A1, U1-A9 and U1-A10 and approved the Hebrew. Phases 1 and 2 and the design (pull request 3) are merged to `main`. The design documents stand as the owner approved them on 8 December 2026: ARCHITECTURE v2, SPEC-SKY v1 and JOURNEYS v1 as the working draft. What follows in this section is the Phase 2 record, kept as it was; its document table is out of date.
 
 **Phase 2 (Calendar core) is built on branch `phase-2` and waiting at its gate.** Phase 1 was merged to `main` (PR #1). `packages/calendar` passes every golden vector and the @hebcal/core cross-check for years 1–6000. The Calculator shows each step of the spec. Fable's Phase 2 audit returned **PASS WITH FINDINGS**. It found no wrong number in `packages/calendar` and reproduced every vector independently. Per the owner, findings F1–F3 are fixed on `phase-2`, each with regression tests, and F4–F9 are carried as flags (see Flags). M2–M4 from the Phase 1 audit are still open and untouched, as the owner decided. The Phase 0 documents still wait for the owner's approval (below). Phase 2 was built against them as written.
 
@@ -214,7 +258,7 @@ Units in the menu (km, AU's number, minutes, hours) come from the browser's `Int
 
 ## Next step
 
-- **Now:** the Fable audit reads pull request 4 (U1). Then the old rig is removed in its own commit (rule 7), the owner reviews the "For Hebrew review" list and the flags U1-A1, U1-A9 and U1-A10, and merges. Then Phase 3 (ARCHITECTURE 12.5).
+- **Now:** the owner reviews the five new Hebrew strings of the miles switch and merges pull request 4 (U1). Then Phase 3 (ARCHITECTURE 12.5), whose gate also retires version 1's `quality-tag` (U1-A9).
 
 The Phase 2 list, as it was:
 
