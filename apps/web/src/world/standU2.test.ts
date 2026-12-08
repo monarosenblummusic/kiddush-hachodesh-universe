@@ -116,24 +116,24 @@ describe("the tap menu on other worlds (JOURNEYS 2.3)", () => {
       .map((a) => (a.state === "offered" ? a.id : `${a.id}?${a.reason}`))
       .join(" ");
   const rows: [string, string][] = [
-    ["Earth", "flyTo orbit lookFrom landHere"],
-    ["Mercury", "flyTo orbit lookFrom landHere"],
-    ["Moon", "flyTo orbit lookFrom landHere"],
-    ["Mars", "flyTo orbit lookFrom landHere"],
-    ["Pluto", "flyTo orbit lookFrom landHere"],
-    ["Titan", "flyTo orbit lookFrom landHere"],
-    ["Phobos", "flyTo orbit lookFrom landHere"],
-    ["Jupiter", "flyTo orbit floatClouds landHere?menu.why.noGround"],
-    ["Neptune", "flyTo orbit floatClouds landHere?menu.why.noGround"],
-    ["Sun", "flyTo orbit lookFrom?menu.why.sunNoGround landHere?menu.why.sunNoGround"],
-    ["Ceres", "flyTo orbit"],
-    ["Halley", "flyTo orbit"],
-    ["Voyager1", "flyTo orbit"],
+    ["Earth", "flyTo orbit lookFrom landHere rideAlong measure trail card"],
+    ["Mercury", "flyTo orbit lookFrom landHere rideAlong measure trail card"],
+    ["Moon", "flyTo orbit lookFrom landHere rideAlong measure trail card"],
+    ["Mars", "flyTo orbit lookFrom landHere rideAlong measure trail card"],
+    ["Pluto", "flyTo orbit lookFrom landHere rideAlong measure trail card"],
+    ["Titan", "flyTo orbit lookFrom landHere rideAlong measure trail card"],
+    ["Phobos", "flyTo orbit lookFrom landHere rideAlong measure trail card"],
+    ["Jupiter", "flyTo orbit floatClouds landHere?menu.why.noGround rideAlong measure trail card"],
+    ["Neptune", "flyTo orbit floatClouds landHere?menu.why.noGround rideAlong measure trail card"],
+    ["Sun", "flyTo orbit lookFrom?menu.why.sunNoGround landHere?menu.why.sunNoGround measure trail card"],
+    ["Ceres", "flyTo orbit rideAlong measure trail card"],
+    ["Halley", "flyTo orbit rideAlong measure trail card"],
+    ["Voyager1", "flyTo orbit rideAlong measure trail card"],
   ];
   for (const [id, want] of rows) it(`${id}: ${want}`, () => expect(show(body(id))).toBe(want));
 
   it("in Stand, Look from here leads", () => {
-    expect(show(body("Mars"), "stand")).toBe("lookFrom flyTo orbit landHere");
+    expect(show(body("Mars"), "stand")).toBe("lookFrom flyTo orbit landHere rideAlong measure trail card");
   });
 
   const here = orbitAt("Earth", { distanceMeters: 1.6e9, azimuth: -1.2, elevation: 0.35 });
