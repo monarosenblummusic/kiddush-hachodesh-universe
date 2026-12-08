@@ -50,6 +50,18 @@ Branch `u1`, from `main` at `2547982` (pull request 3 merged, CLAUDE.md updated)
 
 Hand-over item 3 also says "the old rig removed in the last commit". Per migration rule 7 and the owner's instruction, the old rig stays in the code at the U1 gate and is removed only after the Fable audit has read the branch. Not in U1: Fly, sites on other worlds, moons, HDR, tiles, light-time.
 
+## U1 progress
+
+Session 1 (8 December 2026). Steps done are listed with their commits; see `git log u1`.
+
+- Step 1 done: `tools/guard.js` + `tools/guard-lib.js` (CI job `guard`), `.github/CODEOWNERS`.
+- Step 2 done: `apps/web/src/url.v1-golden.json`, 106 links (the commit message says 94; 106 is right), recorded from the old rig by `apps/web/src/testing/v1links.ts`.
+- Step 3 done: `FrameTree.attach`, `detach`, `hold`, `has`, `version`; LOCAL in `realFrameTree`; T-F2 to T-F7 in `packages/frames/src/runtime.test.ts`.
+
+## U1 flags (ARCHITECTURE against the code and the numbers)
+
+- **U1-A1: the precision guarantee of ARCHITECTURE 4.8 (`docs/ARCHITECTURE.md:359`) does not quite hold at its edge.** "Within 15,000 AU … right to 1 metre." At 15,000 AU a 64-bit number holding metres (about 2.2×10¹⁵) steps by 0.25–0.5 m, and `relative()` makes several roundings, so the error reaches just over 1 m. T-F7 measured, over five seeds of 10,000 random pairs: worst 1.00–1.08 m with every position and origin within 15,000 AU of its own frame's origin; 0.71–1.03 m even with everything within 15,000 AU of the common ancestor; 0.28–0.50 m within 5,000 AU. Conservative reading taken: T-F7 keeps the 1 m bound and tests the radius 5,000 AU. Nothing in U1 places anything near the edge (Neptune is 30 AU). For the owner: either the guarantee's radius becomes 5,000 AU, or its bound becomes 2 m at 15,000 AU. This matters in U3, where the homing rule gives a star a `SYS` frame within 15,000 AU.
+
 ## Where things stand
 
 **Phase 2 (Calendar core) is built on branch `phase-2` and waiting at its gate.** Phase 1 was merged to `main` (PR #1). `packages/calendar` passes every golden vector and the @hebcal/core cross-check for years 1–6000. The Calculator shows each step of the spec. Fable's Phase 2 audit returned **PASS WITH FINDINGS**. It found no wrong number in `packages/calendar` and reproduced every vector independently. Per the owner, findings F1–F3 are fixed on `phase-2`, each with regression tests, and F4–F9 are carried as flags (see Flags). M2–M4 from the Phase 1 audit are still open and untouched, as the owner decided. The Phase 0 documents still wait for the owner's approval (below). Phase 2 was built against them as written.
