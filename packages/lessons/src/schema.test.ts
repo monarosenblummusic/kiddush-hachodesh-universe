@@ -26,6 +26,12 @@ describe("Step", () => {
     expect(r.success, JSON.stringify(r.error?.issues)).toBe(true);
   });
 
+  it("PHASE3-AUDIT S3: a step may hide the sky's labels while the learner looks for something", () => {
+    expect(StepSchema.safeParse(step({ labels: "hidden" })).success).toBe(true);
+    expect(StepSchema.safeParse(step({ labels: "shown" })).success).toBe(true);
+    expect(StepSchema.safeParse(step({ labels: false })).success).toBe(false);
+  });
+
   it("refuses a step with no narration key or no way on", () => {
     expect(StepSchema.safeParse({ id: "s1", next: "tap" }).success).toBe(false);
     expect(StepSchema.safeParse({ id: "s1", say: "x" }).success).toBe(false);

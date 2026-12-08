@@ -161,3 +161,18 @@ test("PHASE3-AUDIT S6: where a molad meets the real sky, the app says how it rea
   await waiting(page);
   await expect(page.getByTestId("molad-convention")).toHaveCount(0);
 });
+
+test("PHASE3-AUDIT S3: a first visit opens the Prologue, once; the Moon is not named while the learner looks for it", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("learn")).toHaveAttribute("data-step", "hilltop", { timeout: 20_000 });
+  await expect(page).toHaveURL(/\/learn\/00-prologue#hilltop$/);
+  // Skippable: leaving it is one tap, and it does not come back.
+  await page.getByTestId("lesson-exit").click();
+  await page.goto("/");
+  await page.waitForTimeout(1000);
+  await expect(page.getByTestId("learn")).toHaveCount(0);
+  // The "find" step: no label on the Moon until the hint.
+  await page.goto("/learn/00-prologue?lang=en#find");
+  await waiting(page);
+  await expect(page.locator('[data-label="Moon"]')).toBeHidden();
+});
