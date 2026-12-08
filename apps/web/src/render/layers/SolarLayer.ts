@@ -39,7 +39,7 @@ import { eclipseState } from "../shade.ts";
 import { ECLIPSE_MIN_PX } from "../../world/hud.ts";
 import { RING_REACH, SATURN_RINGS, saturnRingNormal } from "../rings.ts";
 import { RIM_SCALE, rimMaterial } from "../materials/rim.ts";
-import { RIM_MIN_PX, RIM_WORLDS } from "../../world/air.ts";
+import { RIM_MIN_PX, RIM_WORLDS, rimFade } from "../../world/air.ts";
 import type { LabelPoint } from "../labels.ts";
 
 const V1_COLOR: Record<string, string> = {
@@ -255,8 +255,9 @@ export class SolarLayer {
       if (rim) {
         const rm = rim.material as ShaderMaterial;
         rm.uniforms.uSunDir!.value.copy(sunRel).sub(mesh.position).normalize();
-        rm.uniforms.uAlpha!.value = alpha;
-        rim.visible = px >= RIM_MIN_PX;
+        const fade = rimFade(dist / radius);
+        rm.uniforms.uAlpha!.value = alpha * fade;
+        rim.visible = px >= RIM_MIN_PX && fade > 0;
       }
       if (b === "Saturn") {
         // Saturn's shadow on its rings (ARCHITECTURE 5.7): Saturn is the occulter, at the centre.

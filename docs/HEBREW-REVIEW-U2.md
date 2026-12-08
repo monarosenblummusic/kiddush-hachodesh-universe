@@ -297,3 +297,11 @@ Written fresh from JOURNEYS 6, in both languages. Each number is checked in CI a
 |---|---|---|
 | `hud.why.eclipseShadow` | {{names}}: הצל עליו מחושב מגופים עגולים; צל כדור הארץ על הירח מצויר מעט גדול יותר, בגלל האוויר | {{names}}: the shadow on it is computed from round bodies; the Earth's shadow on the Moon is drawn a little larger, for the air |
 | `hud.why.planetshine` | {{names}}: צדו הלילי מואר באור כוכב הלכת שלו, המחושב מבהירותו | {{names}}: its night side is lit by its planet's light, worked out from the planet's brightness |
+
+## U2 audit fix S6: Journey 1's ride tagged Illustration
+
+| Key | Hebrew | English |
+|---|---|---|
+| `overlay.lightRide.title` | רוכבים על האור | Riding the light |
+| `overlay.lightRide.note` | במהירות האור המראה היה מתעקם וצבעיו היו משתנים. זה אינו מצויר: כוכבי הלכת נמצאים במקומם. | At the speed of light the view would be bent and its colours shifted. That is not drawn: the planets are where they were. |
+| `hud.why.lightRide` | רוכבים על האור: המראה במהירות כזו היה מתעקם, והוא אינו מצויר | Riding the light: the view at that speed would be bent, and it is not drawn |

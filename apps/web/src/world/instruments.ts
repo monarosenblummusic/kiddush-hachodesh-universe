@@ -4,7 +4,7 @@
  */
 import { add, cross, dot, length, normalize, scale, sub, vec3, type Position, type Vec3 } from "@khu/frames";
 import { BODY_TABLE, bodyTag, isBodyId, solarPosition, type BodyId } from "@khu/ephemeris";
-import { shadowCones } from "@khu/sky";
+import { MOONS, shadowCones } from "@khu/sky";
 import { drawnPositionsAt, tree } from "./world.ts";
 import { threadHome } from "./hud.ts";
 
@@ -29,9 +29,18 @@ export function trail(id: BodyId, anchor: BodyId, jd: number, spanDays: number, 
     return sub(solarPosition(id, t), solarPosition(anchor, t));
   });
 }
-/** A trail's span: a year, or two laps for a body that circles faster (a moon), so its shape shows. */
+/** A trail's span: a year, or two laps for a moon traced about its own planet, so its shape shows (U2-AUDIT S3). */
 export const TRAIL_DAYS = 365.25;
 export const TRAIL_POINTS = 361;
+/** The Moon's sidereal month, days (NASA NSSDC Moon fact sheet). */
+const MOON_SIDEREAL_DAYS = 27.321661;
+
+export function trailSpanDays(id: BodyId, anchor: BodyId): number {
+  if (BODY_TABLE[id].kind !== "moon" || BODY_TABLE[id].parent !== anchor) return TRAIL_DAYS;
+  if (id === "Moon") return 2 * MOON_SIDEREAL_DAYS;
+  const row = (MOONS as Readonly<Record<string, { LRate: number }>>)[id];
+  return row ? Math.min(TRAIL_DAYS, (2 * 360) / Math.abs(row.LRate)) : TRAIL_DAYS;
+}
 
 export type Fact = { key: "radius" | "fromYou" | "lightFromYou" | "fromHome" | "fromSun"; value: number; tag: "real" | "real-approx" | "model" | "illustration" };
 

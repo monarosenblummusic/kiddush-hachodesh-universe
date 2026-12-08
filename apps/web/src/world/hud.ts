@@ -3,7 +3,7 @@
  * honesty tag. Pure apart from reading the cached ephemeris; published by the one publisher (state/publisher.ts).
  */
 import { cross, dot, length, normalize, vec3, type Position, type Vec3 } from "@khu/frames";
-import { BODY_IDS, BODY_TABLE, JERUSALEM, bodyTag, groundKind, isBodyId, rotationSource, type BodyId } from "@khu/ephemeris";
+import { BODY_IDS, BODY_TABLE, JERUSALEM, bodyTag, groundKind, isBodyId, rotationSource, sunriseLongitude, type BodyId } from "@khu/ephemeris";
 import { observerAnchorId, observerPose, type Observer, type ObserverWorld } from "./observer.ts";
 import { drawnPositionsAt, positionsAt, tree } from "./world.ts";
 import { occultersFor } from "./shadows.ts";
@@ -75,7 +75,9 @@ export function whereAmI(o: Observer, w: ObserverWorld, jd: number, nowMs: numbe
   if (a?.kind === "site") {
     if (a.body === "Earth" && Math.abs(a.latDeg - JERUSALEM.lat) < SITE_DEG && Math.abs(a.lonDeg - JERUSALEM.lon) < SITE_DEG)
       return { key: "hud.where.site", world: a.body, site: "Jerusalem" };
-    return { key: "hud.where.latLon", world: a.body, latDeg: a.latDeg, lonDeg: a.lonDeg };
+    // On the sunrise line the place moves with the line (U2-AUDIT S5); the link still holds where it started (U2-A8).
+    const lonDeg = a.follow === "sunrise" && isBodyId(a.body) ? sunriseLongitude(a.body, a.latDeg, jd) : a.lonDeg;
+    return { key: "hud.where.latLon", world: a.body, latDeg: a.latDeg, lonDeg };
   }
   return whereFrom(observerAnchorId(o), observerPose(o, w, jd, nowMs).position, jd);
 }
@@ -152,6 +154,8 @@ function onScreen(s: Shown, dir: Vec3, angularRadius: number): boolean {
 export const OVERLAY_TAGS: Readonly<Record<string, { tag: Tag; why: string }>> = {
   "molad-marker": { tag: "model", why: "moladMarker" },
   "orbit-oval": { tag: "illustration", why: "orbitOval" },
+  // Journey 1 beats 2 to 4 (JOURNEYS 6): at the speed of light the view would be distorted, and that is not drawn.
+  "light-ride": { tag: "illustration", why: "lightRide" },
 };
 
 const pixelsPerRadianOf = (s: Shown) => s.height / 2 / Math.tan(((s.fovDeg / 2) * Math.PI) / 180);
@@ -169,7 +173,7 @@ function bodyItem(id: BodyId, jd: number, data: Tag): HonestyItem {
 
 /** What `s` showed, each with its tag (ARCHITECTURE 6.6's table, for the things U1 draws). */
 /** Saturn's ring reach in Saturn radii (render/rings.ts SATURN_RINGS, A ring outer edge 136,775 km ÷ 58,232 km). */
-import { RIM_MIN_PX, RIM_WORLDS } from "./air.ts";
+import { RIM_MIN_PX, RIM_WORLDS, rimFade } from "./air.ts";
 
 export const RING_REACH_SATURN = 136_775 / 58_232;
 
@@ -207,7 +211,7 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
     const radiusPx = (drawnM / (d * auM)) * pixelsPerRadianOf(s);
     if (p.id === "Saturn" && radiusPx * RING_REACH_SATURN >= 2) out.push({ id: "rings", tag: "illustration", why: "rings" });
     // The `rim` glow of a world's air (ARCHITECTURE 5.6), drawn by eye.
-    if (RIM_WORLDS[p.id] && radiusPx >= RIM_MIN_PX) out.push({ id: p.id, tag: "illustration", why: "airGlow" });
+    if (RIM_WORLDS[p.id] && radiusPx >= RIM_MIN_PX && rimFade((d * auM) / drawnM) > 0) out.push({ id: p.id, tag: "illustration", why: "airGlow" });
     // Eclipse shadows and planetshine are drawn on a body of 2 px or more (render/shade.ts); both are Models (6.6).
     if (radiusPx >= ECLIPSE_MIN_PX) {
       const pos = drawnPositionsAt(s.jd).bodies;

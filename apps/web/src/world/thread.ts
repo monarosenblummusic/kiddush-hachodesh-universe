@@ -75,3 +75,13 @@ export function homeTimes(jd: number, lightTimeS: number): { nowJd: number; seen
 export function takeMeHome(current: Observer, w: ObserverWorld, jd: number, nowMs: number, reduceMotion: boolean): Observer {
   return startFlight(current, { ...standAt("Earth", JERUSALEM.lat, JERUSALEM.lon, DEFAULT_LOOK, current.fovDeg), lightTime: current.lightTime }, w, jd, nowMs, reduceMotion);
 }
+
+/**
+ * Whether the gold Thread home is drawn (ARCHITECTURE 6.3, JOURNEYS 1.2 rule 1): always outside the Calculator; in
+ * Learn only during a Journey, since a lesson draws its own thread (U2-A14). Journey ids are `j<n>-…` (lesson schema).
+ */
+export function threadDrawn(mode: string, lessonId: string | null): boolean {
+  if (mode === "calculator") return false;
+  if (mode === "learn") return lessonId !== null && /^j\d-/.test(lessonId);
+  return true;
+}

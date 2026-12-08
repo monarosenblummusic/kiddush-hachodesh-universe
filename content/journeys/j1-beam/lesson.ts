@@ -21,7 +21,7 @@ export const lesson = {
       check: [{ id: "J1-AU", fn: "sky.lightTimeSeconds", args: [1], near: 499.005, tol: 0.001 }, LT("Earth", 8.32)],
       next: "goal",
     },
-    { id: "ride", say: "ride.say", observer: { ctl: "orbit", focus: "Sun", distanceMeters: 2.5e10, az: 0.3, el: 0.25, durationS: 5 }, next: "tap" },
+    { id: "ride", say: "ride.say", show: ["light-ride"], observer: { ctl: "orbit", focus: "Sun", distanceMeters: 2.5e10, az: 0.3, el: 0.25, durationS: 5 }, next: "tap" },
     {
       id: "inner",
       say: "inner.say",
@@ -42,6 +42,7 @@ export const lesson = {
     },
     {
       id: "race",
+      hide: ["light-ride"],
       say: "race.say",
       observer: { ctl: "orbit", focus: "Sun", distanceMeters: 7e12, az: 0.3, el: 1.3, durationS: 5 },
       act: { kind: "choose", options: [{ id: "min", label: "race.min" }, { id: "hours", label: "race.hours" }, { id: "days", label: "race.days" }], reveal: "race.reveal" },
@@ -62,6 +63,8 @@ export const lesson = {
       observer: { ctl: "orbit", focus: "Voyager1", distanceMeters: 5e12, az: 0.5, el: 0.4, durationS: 6 },
       check: [
         { id: "J1-Voyager", fn: "sky.lightTimeHours", args: [173.376539577151], near: 24.0321, tol: 0.001 },
+        // The app's own Voyager 1 table at the stated date gives what the words say (U2-AUDIT S6).
+        { fn: "ephemeris.lightHoursToEarth", args: ["Voyager1", "2026-12-08"], near: 24.03, tol: 0.005 },
         { id: "J1-lightday", fn: "sky.lightDayAu", near: 173.14, tol: 0.01 },
       ],
       next: "tap",

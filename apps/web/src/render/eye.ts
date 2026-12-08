@@ -5,6 +5,7 @@
 import { dot, length, normalize, quatRotate, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
 import { BODY_TABLE, type BodyId } from "@khu/ephemeris";
 import { AU_KM, bodyMagnitude, magnitudeToLux, moonMagnitude, planetMagnitude, sunMagnitude, type PlanetName } from "@khu/sky";
+import { occultersFor, sunVisible } from "../world/shadows.ts";
 import { drawnPositionsAt, tree } from "../world/world.ts";
 import { starLimitMag } from "../world/sky.ts";
 import { L_DARK, luminanceForLimit, viewSolidAngle, type EyeScene, type Source } from "./exposure.ts";
@@ -47,6 +48,14 @@ export function luxAt(id: BodyId, toBody: Vec3, toSun: Vec3): number | null {
 }
 
 /** The scene the eye adapts to. */
+/** How much of the Sun the point of `id` nearest the eye sees (1: all; 0: in an umbra). */
+function eclipseFactor(id: BodyId, dirToBody: Vec3, jd: number, bodies: ReturnType<typeof drawnPositionsAt>["bodies"]): number {
+  const o = occultersFor(id, jd, (b) => bodies.get(b));
+  if (!o || o.occulters.length === 0) return 1;
+  const R = BODY_TABLE[id].radiusKm;
+  return sunVisible(vec3(-dirToBody.x * R, -dirToBody.y * R, -dirToBody.z * R), o.sun, BODY_TABLE.Sun.radiusKm, o.occulters);
+}
+
 export function eyeScene(v: EyeView): EyeScene & { sunAltDeg: number | null } {
   const viewSr = viewSolidAngle(v.fovDeg, v.aspect);
   const vRad = v.fovDeg * DEG;
@@ -73,8 +82,12 @@ export function eyeScene(v: EyeView): EyeScene & { sunAltDeg: number | null } {
     // From the ground, what is below the horizon is hidden by it.
     if (zenith) inView *= ramp((Math.asin(Math.max(-1, Math.min(1, dot(dir, zenith)))) + rho) / (2 * rho + EDGE_RAD));
     if (inView <= 0) continue;
-    const lux = luxAt(id, to, toSun);
+    let lux = luxAt(id, to, toSun);
     if (lux === null || !(lux > 0)) continue;
+    // A body in another's shadow sends only the sunlight that reaches it (U2-AUDIT S2): the same factor the shader
+    // draws, taken at the middle of the disc you see.
+    if (id !== "Sun") lux *= eclipseFactor(id, dir, v.jd, bodies);
+    if (!(lux > 0)) continue;
     const discSr = 2 * Math.PI * (1 - Math.cos(rho));
     sources.push({ id, lux, sizePx: 2 * rho * pxPerRad, share: Math.min(1, discSr / viewSr), inView });
   }

@@ -37,8 +37,8 @@ import { Hdr, canHalfFloat } from "./hdr.ts";
 import { TIERS, chooseTier, isSoftwareRenderer, type Tier } from "./tier.ts";
 import { placeLabels, placeThreadMarker } from "./labels.ts";
 import { threadHome } from "../world/hud.ts";
-import { EDGE_PX, threadLine, threadMarker, threadShown } from "../world/thread.ts";
-import { TRAIL_DAYS, TRAIL_POINTS, coneLines, rideAngles, rulerPosition, telescopeGain, trail } from "../world/instruments.ts";
+import { EDGE_PX, threadDrawn, threadLine, threadMarker, threadShown } from "../world/thread.ts";
+import { TRAIL_POINTS, coneLines, trailSpanDays, rideAngles, rulerPosition, telescopeGain, trail } from "../world/instruments.ts";
 import { MAX_TRAILS } from "./layers/OverlayLayer.ts";
 import { setAim } from "./aim.ts";
 
@@ -71,7 +71,7 @@ function instrumentsAt(camera: Position, jd: number, o: Observer): { trails: Vec
     let t = trailCache.get(key);
     if (!t) {
       if (trailCache.size > 64) trailCache.clear();
-      t = trail(id, anchor, jd, TRAIL_DAYS, TRAIL_POINTS);
+      t = trail(id, anchor, jd, trailSpanDays(id, anchor), TRAIL_POINTS);
       trailCache.set(key, t);
     }
     // Drawn about the anchor where it is now: the path as seen from the anchor.
@@ -265,16 +265,15 @@ export function Sky() {
     const lesson = useLesson.getState();
     const overlaysOn = useUi.getState().mode === "learn" && lesson.id ? lesson.overlays : [];
     layers.overlays.update({ jd, camera, active: overlaysOn, refJd: lesson.refJd, forward: normalize(look), stage: lesson.presses, ...(lift ? { lift } : {}) });
-    // The Thread home (ARCHITECTURE 6.3): always on outside the Calculator; a lesson draws its own thread instead.
-    const mode = useUi.getState().mode;
+    // The Thread home (ARCHITECTURE 6.3): always on outside the Calculator and in a Journey; a lesson draws its own.
     threadShown.dir = null;
-    if (mode !== "calculator" && mode !== "learn") {
+    if (threadDrawn(useUi.getState().mode, lesson.id)) {
       const h = threadHome(camera, jd, drawn.seenFrom ? "seen" : "now");
       threadShown.distanceM = h.distanceM;
       if (!h.atHome) threadShown.dir = tree.relative(camera, h.home, jd, "EARTH");
     }
     layers.overlays.updateHome(threadShown.dir ? threadLine(threadShown.dir, look, up) : null);
-    layers.overlays.updateInstruments(mode === "explore" ? instrumentsAt(camera, jd, world.observer) : NO_INSTRUMENTS);
+    layers.overlays.updateInstruments(useUi.getState().mode === "explore" ? instrumentsAt(camera, jd, world.observer) : NO_INSTRUMENTS);
 
     // What this frame shows, so that a tap can be turned into a ray without any work per frame (ARCHITECTURE 4.9).
     const factors = { earthMoonWeight: weight, planetFactor, sunFactor: sunEnlargement(planetFactor), pixelsPerRadian, focusId: observerAnchorId(world.observer) };

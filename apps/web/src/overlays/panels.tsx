@@ -401,6 +401,17 @@ function RambamCompare() {
   );
 }
 
+/** Journey 1's ride (JOURNEYS 6): says what is not drawn, so the honesty tag reads Illustration with a reason. */
+function LightRide() {
+  const { t } = useTranslation();
+  return (
+    <section className="overlay" data-testid="overlay-light-ride">
+      <h3>{t("overlay.lightRide.title")}</h3>
+      <p className="muted">{t("overlay.lightRide.note")}</p>
+    </section>
+  );
+}
+
 export const PANELS: Record<PanelId, () => ReactElement | null> = {
   "chalakim-clock": ChalakimClock,
   "daily-motion": DailyMotion,
@@ -412,4 +423,5 @@ export const PANELS: Record<PanelId, () => ReactElement | null> = {
   stations: Stations,
   "quick-rules": QuickRules,
   "rambam-compare": RambamCompare,
+  "light-ride": LightRide,
 };

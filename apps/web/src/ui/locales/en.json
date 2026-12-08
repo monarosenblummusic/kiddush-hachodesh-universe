@@ -376,7 +376,8 @@
       "rings": "Saturn's rings: their sizes are real; how much light they let through is drawn by eye",
       "airGlow": "{{names}}: the glow of the air at the edge is drawn by eye",
       "eclipseShadow": "{{names}}: the shadow on it is computed from round bodies; the Earth's shadow on the Moon is drawn a little larger, for the air",
-      "planetshine": "{{names}}: its night side is lit by its planet's light, worked out from the planet's brightness"
+      "planetshine": "{{names}}: its night side is lit by its planet's light, worked out from the planet's brightness",
+      "lightRide": "Riding the light: the view at that speed would be bent, and it is not drawn"
     },
     "millionMi": "{{n}} million mi",
     "speed": "Speed: {{v}} c",
@@ -510,6 +511,10 @@
       "sun": "True Sun",
       "moon": "True Moon",
       "note": "Longitude on the ecliptic of date, 20 minutes after sunset in Jerusalem."
+    },
+    "lightRide": {
+      "title": "Riding the light",
+      "note": "At the speed of light the view would be bent and its colours shifted. That is not drawn: the planets are where they were."
     }
   },
   "credits": {
