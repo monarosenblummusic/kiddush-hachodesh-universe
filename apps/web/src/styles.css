@@ -104,6 +104,9 @@ select option { background: #111; }
   /* On a phone the Calculator needs the room; flying between bodies is an Explore task. */
   .mode-calculator .focus { display: none; }
   .topbar { flex-wrap: wrap; }
+  /* One row that scrolls sideways, so the bar never climbs over the sky as buttons are added. */
+  .focus { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .focus > * { flex: none; }
 }
 
 /* The tap menu (JOURNEYS 2.4). A panel beside the tap on a wide screen, a sheet from the bottom on a phone. */
