@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { length, normalize, vec3, type Position } from "@khu/frames";
 import { magnitudeToLux, sunMagnitude } from "@khu/sky";
 import {
-  DARK_LIMIT_MAG, L_DARK, SETTLED_MAG, adaptation, discness, exposedOverThreshold, exposure, luminanceForLimit, settled, starLimit, stepAdaptation, viewSolidAngle,
+  ADAPT_MAX_DT_S, DARK_LIMIT_MAG, L_DARK, SETTLED_MAG, adaptation, discness, exposedOverThreshold, exposure, luminanceForLimit, settled, starLimit, stepAdaptation, viewSolidAngle,
   type EyeScene, type Source,
 } from "./exposure.ts";
 import { eyeScene } from "./eye.ts";
@@ -84,6 +84,20 @@ describe("exposure: the pure functions (ARCHITECTURE 5.5)", () => {
     expect(down).toBeLessThanOrEqual(3);
     expect(stepAdaptation(1, 1, 0.016)).toBe(1);
     expect(SETTLED_MAG).toBeLessThanOrEqual(0.01);
+  });
+
+  it("at 2 frames a second the eye still settles within 3 real seconds (a slow device is not a slow eye)", () => {
+    const dt = Math.min(0.5, ADAPT_MAX_DT_S);
+    let L = 1e5;
+    let t = 0;
+    while (!settled(L, L_DARK) && t < 10) {
+      L = stepAdaptation(L, L_DARK, dt);
+      t += 0.5;
+    }
+    expect(t).toBeLessThanOrEqual(3);
+    // A long pause (a hidden tab) still steps no further than ADAPT_MAX_DT_S, and never past the target.
+    expect(ADAPT_MAX_DT_S).toBeGreaterThanOrEqual(0.5);
+    expect(stepAdaptation(1e5, L_DARK, ADAPT_MAX_DT_S)).toBeGreaterThanOrEqual(L_DARK);
   });
 
   it("Shade your eyes leaves out the single brightest source", () => {
