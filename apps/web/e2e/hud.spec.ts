@@ -1,17 +1,19 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 // ARCHITECTURE 6.6 and JOURNEYS 3: where you are, the thread home and the computed honesty tag, with both switch values.
 const J = "jd=2461383.5";
+/** The text as read, without the invisible marks that keep numbers left to right inside Hebrew. */
+const plain = (page: Page, id: string) => page.getByTestId(id).evaluate((el) => (el.textContent ?? "").replace(/[\u2066-\u2069]/g, ""));
 
 test("the HUD says where you are and how far home is", async ({ page }) => {
   await page.goto(`/?${J}&focus=Jupiter&dist=1.2e9&lang=en`);
-  await expect(page.getByTestId("hud-where")).toHaveText(/^⁦?1\.2 million km⁩? from Jupiter$/);
-  await expect(page.getByTestId("hud-home")).toHaveText(/^Home: .+ AU · light .+ min$/);
+  await expect.poll(() => plain(page, "hud-where")).toBe("1.2 million km from Jupiter");
+  await expect.poll(() => plain(page, "hud-home")).toMatch(/^Home: [\d.]+ AU · light [\d.]+ min$/);
 });
 
 test("close to the Earth the HUD gives the height above it", async ({ page }) => {
   await page.goto(`/?${J}&focus=Earth&dist=2.5e7&lang=en`);
-  await expect(page.getByTestId("hud-where")).toContainText("km above Earth");
+  await expect.poll(() => plain(page, "hud-where")).toBe("18,630 km above Earth");
 });
 
 test("the honesty tag is computed: enlarged planets make an Illustration, and pressing it says why", async ({ page }) => {
