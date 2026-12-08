@@ -1,0 +1,3144 @@
+{
+ "recordedFrom": "old rig (world.ts cameraPosition, Sky.tsx lookAt)",
+ "answers": [
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Sun&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Sun",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Sun",
+    "distanceMeters": 1500000000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 3.4122002647414145,
+    "y": -8.783800638063573,
+    "z": 3.438281230567726
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Sun&dist=2.5e7&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Sun",
+    "distanceMeters": 25000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Sun",
+    "distanceMeters": 869625000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 0.0011392175110693443,
+    "y": -0.010034432258143072,
+    "z": 0.0020791223958180763
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Sun&lang=he",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Sun",
+    "distanceMeters": 1600000000,
+    "lang": "he"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Sun",
+    "distanceMeters": 1500000000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 3.4122002647414145,
+    "y": -8.783800638063573,
+    "z": 3.438281230567726
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Sun&dist=2.5e7&lang=he",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Sun",
+    "distanceMeters": 25000000,
+    "lang": "he"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Sun",
+    "distanceMeters": 869625000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 0.0011392175110693443,
+    "y": -0.010034432258143072,
+    "z": 0.0020791223958180763
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Sun&lang=en",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Sun",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Sun",
+    "distanceMeters": 1500000000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 3.4121981258682585,
+    "y": -8.783801818733767,
+    "z": 3.438281277196907
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Sun&dist=2.5e7&lang=en",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Sun",
+    "distanceMeters": 25000000,
+    "lang": "en"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Sun",
+    "distanceMeters": 869625000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 0.0011370786379134759,
+    "y": -0.01003561292833605,
+    "z": 0.002079169024999207
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Sun&lang=he",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Sun",
+    "distanceMeters": 1600000000,
+    "lang": "he"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Sun",
+    "distanceMeters": 1500000000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 3.4121981258682585,
+    "y": -8.783801818733767,
+    "z": 3.438281277196907
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Sun&dist=2.5e7&lang=he",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Sun",
+    "distanceMeters": 25000000,
+    "lang": "he"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Sun",
+    "distanceMeters": 869625000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 0.0011370786379134759,
+    "y": -0.01003561292833605,
+    "z": 0.002079169024999207
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Mercury&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Mercury",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Mercury",
+    "distanceMeters": 24000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.36405491438879795,
+    "y": -0.24334883052613177,
+    "z": 0.013979493724858552
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Mercury&dist=2.5e7&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Mercury",
+    "distanceMeters": 25000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Mercury",
+    "distanceMeters": 25000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.3640526390289599,
+    "y": -0.24335468309663005,
+    "z": 0.013981785855126523
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Mercury&lang=he",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Mercury",
+    "distanceMeters": 1600000000,
+    "lang": "he"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Mercury",
+    "distanceMeters": 24000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.36405491438879795,
+    "y": -0.24334883052613177,
+    "z": 0.013979493724858552
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Mercury&dist=2.5e7&lang=he",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Mercury",
+    "distanceMeters": 25000000,
+    "lang": "he"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Mercury",
+    "distanceMeters": 25000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.3640526390289599,
+    "y": -0.24335468309663005,
+    "z": 0.013981785855126523
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Mercury&lang=en",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Mercury",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Mercury",
+    "distanceMeters": 24000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.36761675583231707,
+    "y": -0.23485341041546587,
+    "z": 0.014999487807126894
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Mercury&dist=2.5e7&lang=en",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Mercury",
+    "distanceMeters": 25000000,
+    "lang": "en"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Mercury",
+    "distanceMeters": 25000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.367614480472479,
+    "y": -0.23485926298596416,
+    "z": 0.015001779937394865
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Mercury&lang=he",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Mercury",
+    "distanceMeters": 1600000000,
+    "lang": "he"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Mercury",
+    "distanceMeters": 24000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.36761675583231707,
+    "y": -0.23485341041546587,
+    "z": 0.014999487807126894
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Mercury&dist=2.5e7&lang=he",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Mercury",
+    "distanceMeters": 25000000,
+    "lang": "he"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Mercury",
+    "distanceMeters": 25000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.367614480472479,
+    "y": -0.23485926298596416,
+    "z": 0.015001779937394865
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Venus&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Venus",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Venus",
+    "distanceMeters": 60000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.1763422465735886,
+    "y": 0.691636844027691,
+    "z": 0.019941381192516
+   },
+   "quaternion": [
+    -0.1711244345900248,
+    0.18152241061045865,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Venus&dist=2.5e7&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Venus",
+    "distanceMeters": 25000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Venus",
+    "distanceMeters": 25000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.1764218841679193,
+    "y": 0.6918416839951309,
+    "z": 0.019861156633137023
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Venus&lang=he",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Venus",
+    "distanceMeters": 1600000000,
+    "lang": "he"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Venus",
+    "distanceMeters": 60000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.1763422465735886,
+    "y": 0.691636844027691,
+    "z": 0.019941381192516
+   },
+   "quaternion": [
+    -0.1711244345900248,
+    0.18152241061045865,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Venus&dist=2.5e7&lang=he",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Venus",
+    "distanceMeters": 25000000,
+    "lang": "he"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Venus",
+    "distanceMeters": 25000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.1764218841679193,
+    "y": 0.6918416839951309,
+    "z": 0.019861156633137023
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Venus&lang=en",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Venus",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Venus",
+    "distanceMeters": 60000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.16888488371059443,
+    "y": 0.6935091980277023,
+    "z": 0.019536770521167996
+   },
+   "quaternion": [
+    -0.1711244345900248,
+    0.18152241061045865,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Venus&dist=2.5e7&lang=en",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Venus",
+    "distanceMeters": 25000000,
+    "lang": "en"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Venus",
+    "distanceMeters": 25000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.16896452130492512,
+    "y": 0.6937140379951422,
+    "z": 0.01945654596178902
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Venus&lang=he",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Venus",
+    "distanceMeters": 1600000000,
+    "lang": "he"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Venus",
+    "distanceMeters": 60000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.16888488371059443,
+    "y": 0.6935091980277023,
+    "z": 0.019536770521167996
+   },
+   "quaternion": [
+    -0.1711244345900248,
+    0.18152241061045865,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Venus&dist=2.5e7&lang=he",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Venus",
+    "distanceMeters": 25000000,
+    "lang": "he"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Venus",
+    "distanceMeters": 25000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.16896452130492512,
+    "y": 0.6937140379951422,
+    "z": 0.01945654596178902
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Earth&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": 544622.3789504598,
+    "y": -1400851.3354637197,
+    "z": 548636.4919287221
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Earth&dist=2.5e7&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Earth",
+    "distanceMeters": 25000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Earth",
+    "distanceMeters": 25000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": 8509.724671100934,
+    "y": -21888.30211662062,
+    "z": 8572.445186386283
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Earth&lang=he",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "lang": "he"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": 544622.3789504598,
+    "y": -1400851.3354637197,
+    "z": 548636.4919287221
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Earth&dist=2.5e7&lang=he",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Earth",
+    "distanceMeters": 25000000,
+    "lang": "he"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Earth",
+    "distanceMeters": 25000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": 8509.724671100934,
+    "y": -21888.30211662062,
+    "z": 8572.445186386283
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Earth&lang=en",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": 544622.3789504598,
+    "y": -1400851.3354637197,
+    "z": 548636.4919287221
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Earth&dist=2.5e7&lang=en",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Earth",
+    "distanceMeters": 25000000,
+    "lang": "en"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Earth",
+    "distanceMeters": 25000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": 8509.724671100934,
+    "y": -21888.30211662062,
+    "z": 8572.445186386283
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Earth&lang=he",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "lang": "he"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": 544622.3789504598,
+    "y": -1400851.3354637197,
+    "z": 548636.4919287221
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Earth&dist=2.5e7&lang=he",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Earth",
+    "distanceMeters": 25000000,
+    "lang": "he"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Earth",
+    "distanceMeters": 25000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": 8509.724671100934,
+    "y": -21888.30211662062,
+    "z": 8572.445186386283
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Moon&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Moon",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Moon",
+    "distanceMeters": 15000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": -91527.61841778003,
+    "y": -404701.5516833456,
+    "z": -27363.039746303566
+   },
+   "quaternion": [
+    -0.1711244345900248,
+    0.18152241061045865,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Moon&dist=2.5e7&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Moon",
+    "distanceMeters": 25000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Moon",
+    "distanceMeters": 25000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": -88123.72854933965,
+    "y": -413456.8725299938,
+    "z": -23934.061671749056
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Moon&lang=he",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Moon",
+    "distanceMeters": 1600000000,
+    "lang": "he"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Moon",
+    "distanceMeters": 15000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": -91527.61841778003,
+    "y": -404701.5516833456,
+    "z": -27363.039746303566
+   },
+   "quaternion": [
+    -0.1711244345900248,
+    0.18152241061045865,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Moon&dist=2.5e7&lang=he",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Moon",
+    "distanceMeters": 25000000,
+    "lang": "he"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Moon",
+    "distanceMeters": 25000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": -88123.72854933965,
+    "y": -413456.8725299938,
+    "z": -23934.061671749056
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Moon&lang=en",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Moon",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Moon",
+    "distanceMeters": 15000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": -122005.85914525168,
+    "y": -395173.70151928056,
+    "z": -28332.806227904963
+   },
+   "quaternion": [
+    -0.1711244345900248,
+    0.18152241061045865,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Moon&dist=2.5e7&lang=en",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Moon",
+    "distanceMeters": 25000000,
+    "lang": "en"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Moon",
+    "distanceMeters": 25000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": -118601.9692768113,
+    "y": -403929.0223659288,
+    "z": -24903.82815335045
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Moon&lang=he",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Moon",
+    "distanceMeters": 1600000000,
+    "lang": "he"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Moon",
+    "distanceMeters": 15000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": -122005.85914525168,
+    "y": -395173.70151928056,
+    "z": -28332.806227904963
+   },
+   "quaternion": [
+    -0.1711244345900248,
+    0.18152241061045865,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Moon&dist=2.5e7&lang=he",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Moon",
+    "distanceMeters": 25000000,
+    "lang": "he"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Moon",
+    "distanceMeters": 25000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": -118601.9692768113,
+    "y": -403929.0223659288,
+    "z": -24903.82815335045
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Mars&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Mars",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Mars",
+    "distanceMeters": 34000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.7687304905005594,
+    "y": 1.4322393632051917,
+    "z": 0.049120930052651925
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Mars&dist=2.5e7&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Mars",
+    "distanceMeters": 25000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Mars",
+    "distanceMeters": 25000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.7687509687391015,
+    "y": 1.4322920363396763,
+    "z": 0.049100300880240186
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Mars&lang=he",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Mars",
+    "distanceMeters": 1600000000,
+    "lang": "he"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Mars",
+    "distanceMeters": 34000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.7687304905005594,
+    "y": 1.4322393632051917,
+    "z": 0.049120930052651925
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Mars&dist=2.5e7&lang=he",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Mars",
+    "distanceMeters": 25000000,
+    "lang": "he"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Mars",
+    "distanceMeters": 25000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.7687509687391015,
+    "y": 1.4322920363396763,
+    "z": 0.049100300880240186
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Mars&lang=en",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Mars",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Mars",
+    "distanceMeters": 34000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.7642572073829763,
+    "y": 1.434276807812168,
+    "z": 0.04905387782331914
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Mars&dist=2.5e7&lang=en",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Mars",
+    "distanceMeters": 25000000,
+    "lang": "en"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Mars",
+    "distanceMeters": 25000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.7642776856215184,
+    "y": 1.4343294809466525,
+    "z": 0.0490332486509074
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Mars&lang=he",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Mars",
+    "distanceMeters": 1600000000,
+    "lang": "he"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Mars",
+    "distanceMeters": 34000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.7642572073829763,
+    "y": 1.434276807812168,
+    "z": 0.04905387782331914
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Mars&dist=2.5e7&lang=he",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Mars",
+    "distanceMeters": 25000000,
+    "lang": "he"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Mars",
+    "distanceMeters": 25000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.7642776856215184,
+    "y": 1.4343294809466525,
+    "z": 0.0490332486509074
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Jupiter&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Jupiter",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Jupiter",
+    "distanceMeters": 700000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -3.8713189051546806,
+    "y": 3.6513886903705792,
+    "z": 0.07306678859308703
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Jupiter&dist=2.5e7&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Jupiter",
+    "distanceMeters": 25000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Jupiter",
+    "distanceMeters": 87388750,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -3.87271281618925,
+    "y": 3.654974040899246,
+    "z": 0.0716626038044626
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Jupiter&lang=he",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Jupiter",
+    "distanceMeters": 1600000000,
+    "lang": "he"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Jupiter",
+    "distanceMeters": 700000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -3.8713189051546806,
+    "y": 3.6513886903705792,
+    "z": 0.07306678859308703
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Jupiter&dist=2.5e7&lang=he",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Jupiter",
+    "distanceMeters": 25000000,
+    "lang": "he"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Jupiter",
+    "distanceMeters": 87388750,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -3.87271281618925,
+    "y": 3.654974040899246,
+    "z": 0.0716626038044626
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Jupiter&lang=en",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Jupiter",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Jupiter",
+    "distanceMeters": 700000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -3.869323358845345,
+    "y": 3.6533313225337416,
+    "z": 0.07301409814368832
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Jupiter&dist=2.5e7&lang=en",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Jupiter",
+    "distanceMeters": 25000000,
+    "lang": "en"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Jupiter",
+    "distanceMeters": 87388750,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -3.8707172698799144,
+    "y": 3.6569166730624083,
+    "z": 0.07160991335506389
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Jupiter&lang=he",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Jupiter",
+    "distanceMeters": 1600000000,
+    "lang": "he"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Jupiter",
+    "distanceMeters": 700000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -3.869323358845345,
+    "y": 3.6533313225337416,
+    "z": 0.07301409814368832
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Jupiter&dist=2.5e7&lang=he",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Jupiter",
+    "distanceMeters": 25000000,
+    "lang": "he"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Jupiter",
+    "distanceMeters": 87388750,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -3.8707172698799144,
+    "y": 3.6569166730624083,
+    "z": 0.07160991335506389
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Saturn&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Saturn",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Saturn",
+    "distanceMeters": 600000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 9.158499401872595,
+    "y": 2.1333519452606184,
+    "z": -0.4002375924600697
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Saturn&dist=2.5e7&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Saturn",
+    "distanceMeters": 25000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Saturn",
+    "distanceMeters": 72790000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 9.157299809412391,
+    "y": 2.1364374789530185,
+    "z": -0.4014460264586466
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Saturn&lang=he",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Saturn",
+    "distanceMeters": 1600000000,
+    "lang": "he"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Saturn",
+    "distanceMeters": 600000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 9.158499401872595,
+    "y": 2.1333519452606184,
+    "z": -0.4002375924600697
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Saturn&dist=2.5e7&lang=he",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Saturn",
+    "distanceMeters": 25000000,
+    "lang": "he"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Saturn",
+    "distanceMeters": 72790000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 9.157299809412391,
+    "y": 2.1364374789530185,
+    "z": -0.4014460264586466
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Saturn&lang=en",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Saturn",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Saturn",
+    "distanceMeters": 600000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 9.159094964134312,
+    "y": 2.1313001017349475,
+    "z": -0.4002257957033906
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Saturn&dist=2.5e7&lang=en",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Saturn",
+    "distanceMeters": 25000000,
+    "lang": "en"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Saturn",
+    "distanceMeters": 72790000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 9.157895371674108,
+    "y": 2.1343856354273476,
+    "z": -0.4014342297019675
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Saturn&lang=he",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Saturn",
+    "distanceMeters": 1600000000,
+    "lang": "he"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Saturn",
+    "distanceMeters": 600000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 9.159094964134312,
+    "y": 2.1313001017349475,
+    "z": -0.4002257957033906
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Saturn&dist=2.5e7&lang=he",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Saturn",
+    "distanceMeters": 25000000,
+    "lang": "he"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Saturn",
+    "distanceMeters": 72790000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 9.157895371674108,
+    "y": 2.1343856354273476,
+    "z": -0.4014342297019675
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Uranus&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Uranus",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Uranus",
+    "distanceMeters": 250000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 8.686128634295223,
+    "y": 17.372110483409173,
+    "z": -0.046886909615972645
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Uranus&dist=2.5e7&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Uranus",
+    "distanceMeters": 25000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Uranus",
+    "distanceMeters": 31702500,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 8.685631928930983,
+    "y": 17.373388084917522,
+    "z": -0.047387275923145
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Uranus&lang=he",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Uranus",
+    "distanceMeters": 1600000000,
+    "lang": "he"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Uranus",
+    "distanceMeters": 250000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 8.686128634295223,
+    "y": 17.372110483409173,
+    "z": -0.046886909615972645
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Uranus&dist=2.5e7&lang=he",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Uranus",
+    "distanceMeters": 25000000,
+    "lang": "he"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Uranus",
+    "distanceMeters": 31702500,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 8.685631928930983,
+    "y": 17.373388084917522,
+    "z": -0.047387275923145
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Uranus&lang=en",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Uranus",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Uranus",
+    "distanceMeters": 250000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 8.687471271645483,
+    "y": 17.371514074988497,
+    "z": -0.04690663680506114
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Uranus&dist=2.5e7&lang=en",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Uranus",
+    "distanceMeters": 25000000,
+    "lang": "en"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Uranus",
+    "distanceMeters": 31702500,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 8.686974566281243,
+    "y": 17.372791676496846,
+    "z": -0.04740700311223349
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Uranus&lang=he",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Uranus",
+    "distanceMeters": 1600000000,
+    "lang": "he"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Uranus",
+    "distanceMeters": 250000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 8.687471271645483,
+    "y": 17.371514074988497,
+    "z": -0.04690663680506114
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Uranus&dist=2.5e7&lang=he",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Uranus",
+    "distanceMeters": 25000000,
+    "lang": "he"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Uranus",
+    "distanceMeters": 31702500,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 8.686974566281243,
+    "y": 17.372791676496846,
+    "z": -0.04740700311223349
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Neptune&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Neptune",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Neptune",
+    "distanceMeters": 250000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 29.825225897993754,
+    "y": 1.5928857264215557,
+    "z": -0.7182173627005729
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Neptune&dist=2.5e7&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Neptune",
+    "distanceMeters": 25000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Neptune",
+    "distanceMeters": 30777500,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 29.824727087921662,
+    "y": 1.5941687415576156,
+    "z": -0.7187198492282432
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Neptune&lang=he",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Neptune",
+    "distanceMeters": 1600000000,
+    "lang": "he"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Neptune",
+    "distanceMeters": 250000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 29.825225897993754,
+    "y": 1.5928857264215557,
+    "z": -0.7182173627005729
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=explore&focus=Neptune&dist=2.5e7&lang=he",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Neptune",
+    "distanceMeters": 25000000,
+    "lang": "he"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Neptune",
+    "distanceMeters": 30777500,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 29.824727087921662,
+    "y": 1.5941687415576156,
+    "z": -0.7187198492282432
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Neptune&lang=en",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Neptune",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Neptune",
+    "distanceMeters": 250000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 29.825297134749153,
+    "y": 1.591692182252892,
+    "z": -0.7181943924429302
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Neptune&dist=2.5e7&lang=en",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Neptune",
+    "distanceMeters": 25000000,
+    "lang": "en"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Neptune",
+    "distanceMeters": 30777500,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 29.82479832467706,
+    "y": 1.5929751973889519,
+    "z": -0.7186968789706004
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Neptune&lang=he",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Neptune",
+    "distanceMeters": 1600000000,
+    "lang": "he"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Neptune",
+    "distanceMeters": 250000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 29.825297134749153,
+    "y": 1.591692182252892,
+    "z": -0.7181943924429302
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Neptune&dist=2.5e7&lang=he",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Neptune",
+    "distanceMeters": 25000000,
+    "lang": "he"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Neptune",
+    "distanceMeters": 30777500,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 29.82479832467706,
+    "y": 1.5929751973889519,
+    "z": -0.7186968789706004
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Sun&lang=en&hd=4938-2-2",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Sun",
+    "distanceMeters": 1600000000,
+    "lang": "en",
+    "hdate": {
+     "y": 4938,
+     "m": 2,
+     "d": 2
+    }
+   },
+   "jd": 2151432.190817798,
+   "rig": {
+    "focus": "Sun",
+    "distanceMeters": 1500000000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 3.409420039781545,
+    "y": -8.776088050325795,
+    "z": 3.43827665407909
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Mercury&lang=en&hd=4938-2-2",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Mercury",
+    "distanceMeters": 1600000000,
+    "lang": "en",
+    "hdate": {
+     "y": 4938,
+     "m": 2,
+     "d": 2
+    }
+   },
+   "jd": 2151432.190817798,
+   "rig": {
+    "focus": "Mercury",
+    "distanceMeters": 24000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 0.25813369941694536,
+    "y": 0.18826555966772981,
+    "z": -0.009498791736207454
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Venus&lang=en&hd=4938-2-2",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Venus",
+    "distanceMeters": 1600000000,
+    "lang": "en",
+    "hdate": {
+     "y": 4938,
+     "m": 2,
+     "d": 2
+    }
+   },
+   "jd": 2151432.190817798,
+   "rig": {
+    "focus": "Venus",
+    "distanceMeters": 60000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 0.5690916685227297,
+    "y": -0.4461919639246425,
+    "z": -0.03832795167092638
+   },
+   "quaternion": [
+    -0.1711244345900248,
+    0.18152241061045865,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Earth&lang=en&hd=4938-2-2",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "lang": "en",
+    "hdate": {
+     "y": 4938,
+     "m": 2,
+     "d": 2
+    }
+   },
+   "jd": 2151432.190817798,
+   "rig": {
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": 544622.3789504598,
+    "y": -1400851.3354637197,
+    "z": 548636.4919287221
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Moon&lang=en&hd=4938-2-2",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Moon",
+    "distanceMeters": 1600000000,
+    "lang": "en",
+    "hdate": {
+     "y": 4938,
+     "m": 2,
+     "d": 2
+    }
+   },
+   "jd": 2151432.190817798,
+   "rig": {
+    "focus": "Moon",
+    "distanceMeters": 15000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": 197402.77629953125,
+    "y": 312653.6972075713,
+    "z": -20208.383972542026
+   },
+   "quaternion": [
+    -0.1711244345900248,
+    0.18152241061045865,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Mars&lang=en&hd=4938-2-2",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Mars",
+    "distanceMeters": 1600000000,
+    "lang": "en",
+    "hdate": {
+     "y": 4938,
+     "m": 2,
+     "d": 2
+    }
+   },
+   "jd": 2151432.190817798,
+   "rig": {
+    "focus": "Mars",
+    "distanceMeters": 34000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 0.8135254289343135,
+    "y": 1.2575055320322925,
+    "z": 0.004634230872244163
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Jupiter&lang=en&hd=4938-2-2",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Jupiter",
+    "distanceMeters": 1600000000,
+    "lang": "en",
+    "hdate": {
+     "y": 4938,
+     "m": 2,
+     "d": 2
+    }
+   },
+   "jd": 2151432.190817798,
+   "rig": {
+    "focus": "Jupiter",
+    "distanceMeters": 700000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 1.9439319364838645,
+    "y": -4.769647207088963,
+    "z": -0.025048388199177755
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Saturn&lang=en&hd=4938-2-2",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Saturn",
+    "distanceMeters": 1600000000,
+    "lang": "en",
+    "hdate": {
+     "y": 4938,
+     "m": 2,
+     "d": 2
+    }
+   },
+   "jd": 2151432.190817798,
+   "rig": {
+    "focus": "Saturn",
+    "distanceMeters": 600000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 0.14382662025878987,
+    "y": 8.97906568684205,
+    "z": -0.1742087263663719
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Uranus&lang=en&hd=4938-2-2",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Uranus",
+    "distanceMeters": 1600000000,
+    "lang": "en",
+    "hdate": {
+     "y": 4938,
+     "m": 2,
+     "d": 2
+    }
+   },
+   "jd": 2151432.190817798,
+   "rig": {
+    "focus": "Uranus",
+    "distanceMeters": 250000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 17.27543525085131,
+    "y": 9.772715170651571,
+    "z": -0.1885173197461666
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Neptune&lang=en&hd=4938-2-2",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Neptune",
+    "distanceMeters": 1600000000,
+    "lang": "en",
+    "hdate": {
+     "y": 4938,
+     "m": 2,
+     "d": 2
+    }
+   },
+   "jd": 2151432.190817798,
+   "rig": {
+    "focus": "Neptune",
+    "distanceMeters": 250000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 18.776640597764867,
+    "y": -23.534941499121054,
+    "z": 0.05334718230097201
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&lang=he&hd=5787-8-1",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "lang": "he",
+    "hdate": {
+     "y": 5787,
+     "m": 8,
+     "d": 1
+    }
+   },
+   "jd": 2461325.1469523124,
+   "rig": {
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": 544622.3789504598,
+    "y": -1400851.3354637197,
+    "z": 548636.4919287221
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&lang=en&hd=1-7-1",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "lang": "en",
+    "hdate": {
+     "y": 1,
+     "m": 7,
+     "d": 1
+    }
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": 544622.3789504598,
+    "y": -1400851.3354637197,
+    "z": 548636.4919287221
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&lang=en&hd=9999-1-1",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "lang": "en",
+    "hdate": {
+     "y": 9999,
+     "m": 1,
+     "d": 1
+    }
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": 544622.3789504598,
+    "y": -1400851.3354637197,
+    "z": 548636.4919287221
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&focus=Moon&dist=5e7&lang=en&hd=5786-13-1",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Moon",
+    "distanceMeters": 50000000,
+    "lang": "en"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Moon",
+    "distanceMeters": 50000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": -110092.24460571037,
+    "y": -425817.3244825494,
+    "z": -16331.382966964167
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&mode=calculator&lang=en&hd=x",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461383.5,
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461383.1214797716,
+   "rig": {
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": 544622.3789504598,
+    "y": -1400851.3354637197,
+    "z": 548636.4919287221
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=banana&focus=Pluto&dist=-4&lang=fr&mode=explore",
+   "view": {
+    "mode": "explore",
+    "jd": 2461000.5,
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461000.5,
+   "rig": {
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": 544622.3789504598,
+    "y": -1400851.3354637197,
+    "z": 548636.4919287221
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?focus=Jupiter",
+   "view": {
+    "mode": "explore",
+    "jd": 2461000.5,
+    "focus": "Jupiter",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461000.5,
+   "rig": {
+    "focus": "Jupiter",
+    "distanceMeters": 700000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -1.3964884981585641,
+    "y": 4.996775274700901,
+    "z": 0.012120266293175981
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "",
+   "view": {
+    "mode": "explore",
+    "jd": 2461000.5,
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461000.5,
+   "rig": {
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": 544622.3789504598,
+    "y": -1400851.3354637197,
+    "z": 548636.4919287221
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?mode=calculator",
+   "view": {
+    "mode": "calculator",
+    "jd": 2461000.5,
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461000.123045884,
+   "rig": {
+    "focus": "Earth",
+    "distanceMeters": 1600000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": 544622.3789504598,
+    "y": -1400851.3354637197,
+    "z": 548636.4919287221
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&focus=Earth&dist=1e9&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Earth",
+    "distanceMeters": 1000000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Earth",
+    "distanceMeters": 1000000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": 340388.98684403737,
+    "y": -875532.0846648248,
+    "z": 342897.8074554514
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&focus=Earth&dist=10&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Earth",
+    "distanceMeters": 10,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Earth",
+    "distanceMeters": 7963750,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": 2710.7727939792026,
+    "y": -6972.518639249498,
+    "z": 2730.7524141233507
+   },
+   "quaternion": [
+    -0.1711244345900248,
+    0.18152241061045865,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&focus=Sun&dist=1e14&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Sun",
+    "distanceMeters": 100000000000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Sun",
+    "distanceMeters": 100000000000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 227.53514430967746,
+    "y": -585.2619947189719,
+    "z": 229.213112625691
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045868,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&focus=Neptune&dist=1e15&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Neptune",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Neptune",
+    "distanceMeters": 1600000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": 29.82829763377508,
+    "y": 1.5849847562488732,
+    "z": -0.7151229868388124
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045862,
+    0.03209472639788181,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2461383.5&focus=Moon&dist=1.5e7",
+   "view": {
+    "mode": "explore",
+    "jd": 2461383.5,
+    "focus": "Moon",
+    "distanceMeters": 15000000,
+    "lang": "en"
+   },
+   "jd": 2461383.5,
+   "rig": {
+    "focus": "Moon",
+    "distanceMeters": 15000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": -91527.61841778003,
+    "y": -404701.5516833456,
+    "z": -27363.039746303566
+   },
+   "quaternion": [
+    -0.1711244345900248,
+    0.18152241061045865,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=2151432.6&focus=Moon&lang=en",
+   "view": {
+    "mode": "explore",
+    "jd": 2151432.6,
+    "focus": "Moon",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2151432.6,
+   "rig": {
+    "focus": "Moon",
+    "distanceMeters": 15000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "EARTH",
+    "x": 164153.75229520912,
+    "y": 328445.3311083574,
+    "z": -22113.65533834047
+   },
+   "quaternion": [
+    -0.1711244345900248,
+    0.18152241061045865,
+    0.03209472639788182,
+    0.9678512131881931
+   ]
+  },
+  {
+   "link": "?jd=99999999&focus=Mars",
+   "view": {
+    "mode": "explore",
+    "jd": 2461000.5,
+    "focus": "Mars",
+    "distanceMeters": 1600000000,
+    "lang": "en"
+   },
+   "jd": 2461000.5,
+   "rig": {
+    "focus": "Mars",
+    "distanceMeters": 34000000,
+    "azimuth": -1.2,
+    "elevation": 0.35
+   },
+   "position": {
+    "frame": "SOLAR",
+    "x": -0.2537921358150695,
+    "y": -1.4607848738527192,
+    "z": -0.024119335833916587
+   },
+   "quaternion": [
+    -0.17112443459002474,
+    0.18152241061045865,
+    0.032094726397881815,
+    0.9678512131881931
+   ]
+  }
+ ]
+}

@@ -85,7 +85,11 @@ export function oldRigAnswer(link: string): V1Answer {
     aim.up.set(0, 1, 0);
     aim.lookAt(toThree(scale(cameraOffset(world.rig), -1)).normalize());
     const q = aim.quaternion;
-    return { link, view, jd, rig, position: { ...position }, quaternion: [q.x, q.y, q.z, q.w] };
+    // JSON has no undefined and no −0; keep the answer to what JSON can hold exactly.
+    const { hdate, ...rest } = view;
+    const quaternion: V1Answer["quaternion"] = [q.x, q.y, q.z, q.w];
+    if ([position.x, position.y, position.z, ...quaternion].some((v) => Object.is(v, -0))) throw new Error(`−0 in the answer for ${link}`);
+    return { link, view: hdate ? { ...rest, hdate } : rest, jd, rig, position: { ...position }, quaternion };
   } finally {
     world.rig = saved;
   }
