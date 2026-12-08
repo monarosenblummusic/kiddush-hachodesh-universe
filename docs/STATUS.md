@@ -1,6 +1,35 @@
 # STATUS
 
-Last updated: 8 December 2026 (Phase 3: the audit's findings fixed; see "Phase 3 audit and fixes")
+Last updated: 8 December 2026 (U2 started; see "U2 build plan")
+
+## U2 build plan (The Solar System, alive)
+
+Started 8 December 2026 on branch `claude/project-thread-2x96gc`, based on pull request 7's head (Phase 3, approved by the owner and awaiting merge). It is rebased onto `main` once pull request 7 merges. Its pull request stands in for `u2`. Claude does not merge to `main`.
+
+**Time box.** The coordinator's brief asks to respect "the U2 time box". Neither PLAN nor ARCHITECTURE nor UNIVERSE-PLAN sets one for U2 (U1 had 6 working sessions; Phase 3 had none). Flag U2-A1 below: the owner may set one. Until then the steps are built in the order below and STATUS says after each how far the work has got.
+
+What U2 hands over (ARCHITECTURE 12.5), and where each item is built:
+
+| Step | What | Hand-over item |
+|---|---|---|
+| 1 | `packages/sky` with the vector groups `constants`, `bodies`, `planets`, `light_time`, `eclipses`, `moons`, `cycles`; `packages/physics` with the calendar lab (`CYC-02`) | 1 |
+| 2 | The body table: SPEC-SKY 10's moons with accuracy flags; dwarf planets; small bodies (JPL elements, stated epoch); Voyager 1's path from JPL Horizons; `ephemeris.position()` | 2 |
+| 3 | `orientation()` and `SITE` frames for every world with a rotation model; Look from here and Land here on them; "Float at the cloud tops"; the globe inset; "follow the sunrise line" | 3 |
+| 4 | The Fly controller, its keys and touch stick, its speed readout | 4 |
+| 5 | Light-time mode: the switch, the echo, "as seen" on the Thread | 8 |
+| 6 | The instruments of ARCHITECTURE 6.3: the gold Thread drawn in the sky with its menu (Take me home, What time is it at home?), ruler, trails, shadow cones, the telescope's star limit, the scale ladder's lit rungs; the rest of the tap menu (Ride along, Measure, Trail, Card, Months and years here) | 9 |
+| 7 | "A calendar anywhere" (JOURNEYS 5), every number a check | 10 |
+| 8 | Light in physical units: `render/exposure.ts`, adaptation and exposure as pure functions, the three scenes of ARCHITECTURE 5.5; the half-float buffer, bloom and tone mapping; the low tier with the same shaders | 5 |
+| 9 | `scattering` for the Earth and `rim` elsewhere; eclipse shadows and planetshine in the body shader; rings; the two eclipse picture tests | 6, 7 |
+| 10 | The Journeys "Ride a beam of light", "The molad seen from the Moon", "Grand tour of the planets" | 11 |
+| 11 | Picture baselines re-recorded in a commit of their own | 12 |
+| Gate | Gate table here; pull request for the Fable audit | |
+
+Carried in: the gold Thread drawn in the sky (U1 left it to U2's instruments), the scale ladder (U1-A3: ARCHITECTURE 6.3 lists it with the instruments, rungs lit "as their layers ship", so its near rungs and the light-day rung light in U2; the far rungs stay dark until U3 and U4), and "Take me home" (JOURNEYS 2.2 puts it in U1, ARCHITECTURE in none; it is the Thread's own action, so it comes with the Thread). Each step is its tests in one commit, then its code in the next.
+
+### U2 flags
+
+- **U2-A1: no time box is set for U2.** See above. For the owner.
 
 ## Phase 3 build plan (Moon and sky)
 
