@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 8 December 2026 (Phase 3 started on top of U1; see "Phase 3 build plan")
+Last updated: 8 December 2026 (Phase 3 at its gate, waiting for the Fable audit; see "Phase 3 gate")
 
 ## Phase 3 build plan (Moon and sky)
 
@@ -23,6 +23,64 @@ Each step is its tests in one commit, then its code in the next.
 | 9 | The Prologue and Lessons 1–3, Hebrew and English, every number a `check` | Prologue, Lessons 1–3 |
 | 10 | Version 1's `quality-tag` retired: the three assertions of `app.spec.ts` move to `honesty-tag` in a commit that does nothing else, with a one-time guard exception | U1-A9 |
 | Gate | Gate table here; pull request for the Fable audit | |
+
+## Phase 3 gate (ARCHITECTURE 12.5)
+
+**All ten steps are built, tests first, and Phase 3 stops here for the Fable audit.** The pull request is based on `u1` (pull request 4 is not merged yet) and is rebased onto `main` once it is. Claude does not merge to `main`.
+
+| Hand-over item | Where | Evidence |
+|---|---|---|
+| Crescent from real geometry; Yallop checked against NAO Technical Note 69 | `packages/ephemeris` `crescent()`, `refraction()` | `crescent.test.ts`: the paper's limits re-derived; the Prologue's and Lesson 3's evenings |
+| Bridge test (ARCHITECTURE 8) | `apps/web/src/bridge.test.ts` | Every evening of 4938–4948 and 5780–5790; numbers below |
+| Home star file | `data/build/home-stars.ts` → `public/data/stars/home.bin` + manifest, HYG v4.1 pinned by hash | build, file and decoder tests |
+| `gradient` sky with refraction | `world/sky.ts`, `GroundLayer`, `StarsLayer` | sky tests; refraction agrees with `horizontal()` |
+| Layer 1 ground view, "Stand in Jerusalem" | `render/layers/GroundLayer.ts`, FocusBar | `e2e` ground view: dusk sky over dark ground, stars at night, telescope |
+| Hebrew-date jump (PLAN's time machine) | clock panel | opens on the evening the date begins, as the Calculator pins it; refused while the Calculator is locked |
+| Lesson player with `ObserverCue` and `TimeCue` | `packages/lessons` (schema, player, validation), `modes/learn` | schema, player and cue tests; every lesson validated in CI |
+| Prologue and Lessons 1–3, Hebrew and English | `content/lessons/00–03` | every number is a `check`, and `lessons.test.ts` runs every check; `e2e/learn.spec.ts` plays Lesson 1 by taps alone |
+| Version 1's `quality-tag` retired (U1-A9) | `ui/TopBar.tsx` | see "U1-A9 carried out" below |
+
+### Checks, as run on 8 Dec 2026 at the gate
+
+| Check | Result |
+|---|---|
+| `pnpm lint` | clean |
+| `pnpm typecheck` | clean |
+| `pnpm test` | 817 tests in 52 files pass |
+| `node tools/guard.js origin/main` and `origin/u1` | no test deleted or loosened; frozen paths unchanged (two recorded A9 replacements, below) |
+| `pnpm build` | builds |
+| `pnpm e2e` (desktop and phone) | 86 pass, 2 skipped by design (no mouse wheel on a phone; one view geometry worked out for desktop) |
+
+### The bridge, in numbers
+
+The Rambam's values against the modern sky at the Calculator's pin (20 minutes after sunset in Jerusalem), longitudes of date. Bounds: Sun 1°, Moon 2°, latitude 30′.
+
+| Years | Evenings | Moon evenings | Sun, worst | Sun, mean (his ahead) | Moon, worst | Latitude, worst |
+|---|---|---|---|---|---|---|
+| 4938–4948 | 3,838 | 337 | 0.74° | +0.57° | 1.14° | 16.7′ |
+| 5780–5790 | 4,016 | 359 | 0.78° | +0.56° | 1.44° | 16.0′ |
+
+"Moon evenings" are the evenings on which `visibility()` computes the Moon (status OK).
+
+### U1-A9 carried out
+
+As the owner decided, version 1's `quality-tag` is gone and the computed `honesty-tag` stands alone. The two assertions that read it (`e2e/app.spec.ts:96` and `:99`, "labels data far from today as approximate") now read `honesty-tag`, in commit `0b256c7`, which changes nothing else. The tag now starts with its symbol (● or ◐), so the new lines match `/^\W*Real data$/` and `/^\W*Real data, approximate$/`. The guard accepts exactly these two lines through a recorded list (`REPLACED` in `tools/guard-lib.js`, each naming the decision), and its tests check that any other change to an expect line is still refused. STATUS's earlier note spoke of three assertions; the third, `:33`, is the "Planets ×15" `enlarged-tag`, which A9 does not retire, so it is unchanged.
+
+### Phase 3 findings (no spec conflict; recorded for the audit and the owner)
+
+- **P3-1: STORYBOARDS' "distance from the Sun" is the difference in ecliptic longitude, not the angle on the sky.** The Prologue's 10.0° and Lesson 3's 13.3° are the Moon's ecliptic longitude minus the Sun's, at sunset. The true angle on the sky (the elongation) on 25 April 2028 is 10.2° seen from Jerusalem and 11.1° from the Earth's centre. The lessons keep STORYBOARDS' numbers and their checks name the quantity (`deltaLonDeg`). For the owner: keep "from the Sun" in the wording, or say "along the Sun's road"?
+- **P3-2: Lesson 3 beat 3, the autumn heights.** STORYBOARDS says "in autumn, 2° to 8°" with the Moon 12° from the Sun. With the Moon on the ecliptic, the autumn range is 6° to 9° (spring 9° to 11°, as STORYBOARDS says). The 2–3° heights come only with the Moon south of the ecliptic, which beat 4 shows (7° on average; 11° five degrees north; 3° five degrees south). The lesson says 6° to 9°, and every number is checked.
+- **P3-3: Lesson 1 beat 5, "the Earth has moved about 27°".** In the lesson's month (May 2028, near aphelion) the Earth moves 26.2° in a sidereal month; 27° is the yearly average. The lesson says "about 26°", checked.
+- **P3-4: Lesson 1 beat 1, "about 13° east each night".** In the lesson's fourteen evenings the step runs from 12.9° to 14.5°. The lesson says "between 13° and 14½°", checked.
+- **P3-5: Lesson 1 beat 6 is a choice, not a division the learner types.** "How many days to gain a whole circle?" offers about 27⅓, 29½ and 30½ days, then reveals 360° ÷ 12°11′27″ = 29.53. Guess first, as STORYBOARDS 7.2 asks.
+- **P3-6: the young crescent from the ground is smaller than a pixel.** At the ground view's field of view, even ×3 the sliver of a 20-hour Moon is under a pixel wide. Two choices, both drawn as Illustration under the Moon ×3 tag: a soft point of light on the Moon (`EarthMoonLayer`'s glow, 5 px) so it can be found, and the sunlight on the Moon turned up while standing (intensity 9 instead of 2.4) so its lit edge shows. The telescope shows the Moon at true size without them.
+- **P3-7: the Lesson 3 Rambam example evening.** STORYBOARDS' "20 April 1178, Julian" is the civil date on which the evening that begins 2 Iyar 4938 falls; its Julian Day at midnight is 2151431.5 (checked with an independent formula). `calendar.eveningOf("1178-04-20")` = 4938-2-2 is a check.
+- **P3-9: on a phone the Fly-to bar is now one row that scrolls sideways.** The new "Stand in Jerusalem" button wrapped the bar onto a third row on a Pixel 7, where it covered the sky; the full e2e run caught it (`tapmenu.spec.ts` "a tap on empty space…" tapped a body button instead). Fixed in CSS; no test changed.
+- **P3-8: labels below the horizon are hidden while standing,** so a lesson's ground view never names a body under the ground.
+
+### New Hebrew for the owner's review
+
+All new Hebrew of Phase 3 is in `docs/HEBREW-REVIEW-PHASE3.md`: 96 app strings (the Learn mode, the overlays, the ground view, the Hebrew-date jump, the honesty items) and 59 lesson strings (Prologue 9, Lesson 1 19, Lesson 2 12, Lesson 3 19), 155 in all, each with its English. None is approved yet. No existing Hebrew string was changed or removed.
 
 ## Design: universe upgrade — 8 December 2026
 
@@ -280,7 +338,8 @@ Units in the menu (km, miles, feet, AU's number, minutes, hours) come from the b
 
 ## Next step
 
-- **Now:** Phase 3 is being built (see "Phase 3 build plan"). The owner approved the five miles strings with the rest on 8 December 2026 and merges pull request 4 (U1).
+- **Now:** Phase 3 is at its gate (see "Phase 3 gate"): its pull request waits for the Fable audit, and its 155 new Hebrew strings (`docs/HEBREW-REVIEW-PHASE3.md`) and findings P3-1 to P3-9 wait for the owner. The owner merges pull request 4 (U1); Phase 3 is then rebased onto `main`.
+- **Then:** U2, U3, U4 (ARCHITECTURE 12.5).
 
 The Phase 2 list, as it was:
 
@@ -482,3 +541,4 @@ Any new mismatch between code and a spec goes here, with file and line, before a
 - 8 Dec 2026: Fable's Phase 1 audit returned PASS WITH FINDINGS, with every reported check reproduced. Per the owner: M1 fixed (lint boundaries rebuilt as `tools/eslint-plugin-khu.js`, 89 lint tests) and M5 fixed (this file: live link and flags). M2–M4 carried as flags. Owner set up the Vercel project. Stopped again at the Phase 1 gate; Phase 2 not started, PR #1 not merged.
 - 8 Dec 2026: Phase 2 built on `phase-2`, tests first: golden vectors, identities and the Hebcal cross-check were committed before `packages/calendar`. The Calculator's tests (model, formats, URL, end to end) were committed before its code. All checks pass. Stopped at the Phase 2 gate for the Fable audit.
 - 8 Dec 2026: Fable's Phase 2 audit returned PASS WITH FINDINGS. The calendar engine is correct: no wrong number, and every vector reproduced. Per the owner, F1–F3 are fixed on `phase-2` with regression tests written first, and F4–F9 are carried as flags. Stopped again at the Phase 2 gate. PR #2 is not merged, and Phase 3 is not started.
+- 8 Dec 2026: Phase 3 built on `claude/project-thread-i0uyer` (on top of `u1`), tests first, in ten steps: the crescent and Yallop, the bridge test, the home star file, the gradient sky with refraction, layer 1 and Stand in Jerusalem, the Hebrew-date jump, `packages/lessons`, Learn mode, the Prologue and Lessons 1–3, and version 1's quality tag retired (U1-A9). All checks pass. Stopped at the Phase 3 gate for the Fable audit.
