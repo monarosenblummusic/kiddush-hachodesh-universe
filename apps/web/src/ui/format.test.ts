@@ -26,3 +26,14 @@ describe("distance and light-time for people", () => {
     expect(formatLightTime(1.496e11, "he")).toMatch(/דק/);
   });
 });
+
+describe("the HUD's distances (JOURNEYS 3.2: the number stays between 1 and 1,000 where it can)", () => {
+  const mkm = (n: string) => `${n} million km`;
+  it.each([
+    [1.2e9, "1.2 million km"],
+    [2.5e10, "25 million km"],
+    [2.673e11, au("1.787")],
+  ] as const)("%d m", (m, want) => {
+    expect(formatDistance(m, "en", au, { million: mkm, digits: 4 }).replace(/\s/g, " ")).toBe(want);
+  });
+});
