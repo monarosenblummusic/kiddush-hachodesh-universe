@@ -27,6 +27,8 @@ What U2 hands over (ARCHITECTURE 12.5), and where each item is built:
 
 Carried in: the gold Thread drawn in the sky (U1 left it to U2's instruments), the scale ladder (U1-A3: ARCHITECTURE 6.3 lists it with the instruments, rungs lit "as their layers ship", so its near rungs and the light-day rung light in U2; the far rungs stay dark until U3 and U4), and "Take me home" (JOURNEYS 2.2 puts it in U1, ARCHITECTURE in none; it is the Thread's own action, so it comes with the Thread). Each step is its tests in one commit, then its code in the next.
 
+**Progress.** Steps 1 and 2 done (968 unit tests green, lint and typecheck clean). New Hebrew so far: 36 strings, in `docs/HEBREW-REVIEW-U2.md`.
+
 ### U2 flags
 
 - **U2-A1: no time box is set for U2.** See above. For the owner.
@@ -34,6 +36,8 @@ Carried in: the gold Thread drawn in the sky (U1 left it to U2's instruments), t
 - **U2-A3: dwarf planets.** The body table has Pluto (astronomy-engine) and Ceres (JPL elements). Eris, Haumea and Makemake are left out: the JPL Small-Body Database gives no diameter or albedo for them, and a body without a sourced size cannot be drawn or given a brightness. They can join when a source is chosen.
 - **U2-A4: the years in which astronomy-engine places Jupiter's large moons.** ARCHITECTURE 7.3 says "inside its range"; the library states none for `JupiterMoons`. Taken: 1600–2200, the window ARCHITECTURE 6.6 calls Real data. Outside it, the fit of SPEC-SKY 10. Against Horizons on 1 January 2030 the library is within 0.05° seen from Jupiter (the fit: 0.03°–0.21°).
 - **U2-A5: how good the two-body small bodies are**, measured against JPL Horizons on 8 December 2026: Ceres and Vesta within 0.0005 AU near their 2026 epoch and 0.09 AU in 2000; Halley within 0.035 AU at its 1986 perihelion from 1968 elements. Tagged "Real data, approximate", as ARCHITECTURE 7.3 says. Voyager 1's table holds to Horizons within 100 km at Jupiter and 10 km in cruise.
+- **U2-A6: links to a new body.** URL v2's `focus` listed only the v1 bodies. A link to any body of the table now writes `focus=<id>` with `v=2`; a v1 link that names one falls back to the Earth, as before. Tested in `bodiesU2.test.ts`.
+- **U2-A7: when a moon or small body is drawn.** Nothing in the specs said when a body of the full table is too small or too far to draw, and drawing all of them broke two U1 HUD tests (which pass unedited). Taken: a moon is drawn only when it stands at least 4 px clear of its planet's disc on screen; Ceres, Vesta, Halley and Voyager 1 only within 2 AU of the observer or when they are the focus. Pluto is always drawn, like the planets.
 - **Sources read for the body table (8 December 2026):** moon radii from JPL SSD "Planetary Satellite Physical Parameters"; moon albedos from the NSSDC satellite fact sheets (Iapetus's "0.05 / 0.5" has no single value, so its brightness stays Illustration; this answers part of SPEC-SKY 15 item 10 and ARCHITECTURE 14 question 8); Ceres, Vesta and Halley from the JPL Small-Body Database; Voyager 1 from JPL Horizons. `data/build/solar-bodies.ts` fetches the last two.
 
 ## Phase 3 build plan (Moon and sky)

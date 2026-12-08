@@ -3,7 +3,7 @@
  * `pick` is pure; `bodyCandidates` lists what the layers show, relative to the eye.
  */
 import { add, cross, dot, length, normalize, quatConjugate, quatRotate, scale, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
-import { BODY_RADIUS_KM, earthOrientation, type Body } from "@khu/ephemeris";
+import { BODY_RADIUS_KM, BODY_TABLE, earthOrientation } from "@khu/ephemeris";
 import type { MenuTarget } from "./menu.ts";
 import { positionsAt, tree } from "./world.ts";
 import { MIN_ALPHA, solarPlacements, type SolarFactors } from "./solar.ts";
@@ -95,8 +95,8 @@ export function bodyCandidates(eye: Position, jd: number, f: SolarFactors, stand
     let radiusM = p.radius * auM;
     let unit = auM;
     if ((p.id === "Earth" || p.id === "Moon") && f.earthMoonWeight >= 0.5) {
-      rel = tree.relative(eye, pos.bodies.get(p.id as Body)!, jd, "EARTH");
-      radiusM = BODY_RADIUS_KM[p.id] * kmM;
+      rel = tree.relative(eye, pos.bodies.get(p.id)!, jd, "EARTH");
+      radiusM = BODY_TABLE[p.id].radiusKm * kmM;
       unit = kmM;
     } else if (p.alpha <= MIN_ALPHA) continue;
     if (p.id === "Earth" && standingOnEarth) continue;
@@ -152,7 +152,7 @@ export function tapTarget(s: Shown, x: number, y: number, radiusPx: number): { t
   // Inside the Solar System the reference plane is the plane of the planets, through the Sun.
   const auM = tree.get("SOLAR").unitMeters;
   const planeHeightM = tree.relative(pos.bodies.get("Sun")!, s.eye, s.jd, "SOLAR").z * auM;
-  const candidates = bodyCandidates(s.eye, s.jd, s.factors, s.standingOnEarth);
+  const candidates = bodyCandidates(s.eye, s.jd, { ...s.factors, pixelsPerRadian }, s.standingOnEarth);
   const hit = pick(ray, candidates, { radiusPx, pixelsPerRadian, anchorDistanceM: s.anchorDistanceM, planeHeightM });
   if (hit.kind === "point") return { target: hit, distanceM: hit.distanceM };
   if (hit.id !== "Earth") return { target: { kind: "body", id: hit.id }, distanceM: hit.distance };

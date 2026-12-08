@@ -3,7 +3,7 @@ import { create } from "zustand";
 import type { MenuTarget } from "../world/menu.ts";
 import type { HonestyTag, Hud } from "../world/hud.ts";
 import type { DataQuality } from "../world/clock.ts";
-import type { FocusId, HebrewDate, Lang, Mode, ViewV2 } from "../url.ts";
+import type { HebrewDate, Lang, Mode, ViewV2 } from "../url.ts";
 import type { Units } from "../ui/format.ts";
 
 export const useUi = create<{ mode: Mode; lang: Lang; setLang: (l: Lang) => void; setMode: (m: Mode) => void }>((set) => ({
@@ -61,8 +61,8 @@ export type WorldView = {
   jd: number;
   rate: number;
   playing: boolean;
-  /** The body the observer is at or flying to; null at a free point. */
-  focus: FocusId | null;
+  /** The body the observer is at or flying to (any body of the table, U2); null at a free point. */
+  focus: string | null;
   distanceMeters: number;
   quality: DataQuality;
   enlargement: number;

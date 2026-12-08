@@ -8,7 +8,6 @@ import { observerWorld, world } from "../world/world.ts";
 import { honestyItems, honestyTag, threadHome, whereAmI } from "../world/hud.ts";
 import { shown } from "../world/pick.ts";
 import { linkFields, observerAnchorId, viewDistance } from "../world/observer.ts";
-import type { FocusId } from "../url.ts";
 
 export const PUBLISH_INTERVAL_MS = 100;
 
@@ -56,7 +55,7 @@ export function worldViewAt(nowMs: number, enlargement: number): WorldView {
     rate: world.clock.rate,
     playing: world.clock.playing,
     // A free point is no body: nothing in the "Fly to" bar is pressed (audit S3).
-    focus: (observerAnchorId(world.observer) ?? null) as FocusId | null,
+    focus: observerAnchorId(world.observer) ?? null,
     distanceMeters: viewDistance(world.observer, nowMs),
     quality: dataQuality(world.clock.jd),
     enlargement,

@@ -6,7 +6,8 @@ import { length, scale, type Vec3 } from "@khu/frames";
 import { clampDistance } from "./camera.ts";
 import { minDistance } from "./bodies.ts";
 import { DEFAULT_LOOK, atHome, flyToBody, observerPose, orbitAt, orientationOf, standAt, startFlight, type Observer, type ObserverWorld } from "./observer.ts";
-import type { FocusId, Mode } from "../url.ts";
+import { BODY_TABLE, isBodyId, type BodyId } from "@khu/ephemeris";
+import type { Mode } from "../url.ts";
 
 export const ACTIONS = ["flyTo", "flyHere", "orbit", "lookFrom"] as const;
 export type ActionId = (typeof ACTIONS)[number];
@@ -25,9 +26,11 @@ export function menuFor(t: MenuTarget, mode: Mode, controller: "orbit" | "stand"
     { id: "flyTo", state: "offered" },
     { id: "orbit", state: "offered" },
   ];
+  const kind = isBodyId(t.id) ? BODY_TABLE[t.id].kind : null;
   if (t.id === "Earth") items.push({ id: "lookFrom", state: "offered" });
   else if (t.id === "Sun") items.push({ id: "lookFrom", state: "greyed", reason: "menu.why.sunNoGround" });
-  // Other worlds: Look from here (and "Float at the cloud tops") arrive in U2.
+  // A small body or a spacecraft: no Look from here (JOURNEYS 2.3). Other worlds get it in U2 step 3.
+  void kind;
   if (controller === "stand") {
     const i = items.findIndex((a) => a.id === "lookFrom");
     if (i > 0) items.unshift(...items.splice(i, 1));
@@ -55,7 +58,7 @@ export function applyAction(a: ActionId, t: MenuTarget, current: Observer, w: Ob
     };
     return startFlight(current, target, w, jd, nowMs, reduceMotion);
   }
-  const id = t.id as FocusId;
+  const id = t.id as BodyId;
   switch (a) {
     case "flyTo":
     case "flyHere":

@@ -20,9 +20,9 @@ import {
   type Vec3,
 } from "@khu/frames";
 import { cameraOffset, clampDistance, flyDuration, zoom, type Orbit } from "./camera.ts";
-import { BODY_RADIUS_KM } from "@khu/ephemeris";
+import { BODY_RADIUS_KM, type BodyId } from "@khu/ephemeris";
 import { DEFAULT_DISTANCE, minDistance } from "./bodies.ts";
-import type { FocusId, View, ViewV2 } from "../url.ts";
+import { FOCI, type FocusId, type View, type ViewV2 } from "../url.ts";
 
 export type ObjectId = string;
 
@@ -139,7 +139,7 @@ export function observerFromView(view: View, hasDist: boolean): Observer {
     const look = view.look ? { lookAzDeg: view.look.az, lookAltDeg: view.look.alt } : DEFAULT_LOOK;
     o = standAt("Earth", view.site.lat, view.site.lon, look, view.fov ?? FOV_DEG);
   } else {
-    const focus = view.focus as FocusId;
+    const focus: BodyId = view.body ?? view.focus;
     const d = clampDistance(hasDist ? view.distanceMeters : DEFAULT_DISTANCE[focus], minDistance(focus));
     o = orbitAt(focus, { distanceMeters: d, azimuth: view.az ?? -1.2, elevation: view.el ?? 0.35 }, view.fov ?? FOV_DEG);
   }
@@ -160,7 +160,11 @@ export function linkFields(o: Observer): ViewV2 {
     const { frame, x, y, z } = t.anchor.position;
     return { v: 2, ctl: "orbit", point: { frame, x, y, z }, az: c.azimuth, el: c.elevation, ...extra };
   }
-  if (c.kind === "orbit") return { v: 2, ctl: "orbit", az: c.azimuth, el: c.elevation, ...extra };
+  if (c.kind === "orbit") {
+    const a = t.anchor;
+    const body = a.kind === "body" && !(FOCI as readonly string[]).includes(a.id) ? { body: a.id as BodyId } : {};
+    return { v: 2, ctl: "orbit", ...body, az: c.azimuth, el: c.elevation, ...extra };
+  }
   return { v: 2, ...extra };
 }
 
@@ -315,7 +319,7 @@ function withOrbit(o: Observer, orbit: Orbit): Observer {
   };
 }
 
-const anchorMin = (a: Anchor) => (a.kind === "body" && a.id in DEFAULT_DISTANCE ? minDistance(a.id as FocusId) : undefined);
+const anchorMin = (a: Anchor) => (a.kind === "body" && a.id in DEFAULT_DISTANCE ? minDistance(a.id as BodyId) : undefined);
 
 /** One input applied by the observer's controller (ARCHITECTURE 4.4). The same arithmetic as controls.ts. */
 export function stepObserver(o: Observer, input: Input, w: ObserverWorld): Observer {
@@ -358,7 +362,7 @@ export function startFlight(current: Observer, target: Observer, w: ObserverWorl
 }
 
 /** Fly to a body, keeping the present viewing angles, to the body's default distance (FocusBar, "Fly to"). */
-export function flyToBody(current: Observer, id: FocusId, w: ObserverWorld, jd: number, nowMs: number, reduceMotion: boolean): Observer {
+export function flyToBody(current: Observer, id: BodyId, w: ObserverWorld, jd: number, nowMs: number, reduceMotion: boolean): Observer {
   const base = current.controller.kind === "flight" ? current.controller.to : current;
   const angles = base.controller.kind === "orbit" ? base.controller : { azimuth: -1.2, elevation: 0.35 };
   const target = orbitAt(id, { distanceMeters: clampDistance(DEFAULT_DISTANCE[id], minDistance(id)), azimuth: angles.azimuth, elevation: angles.elevation }, base.fovDeg);

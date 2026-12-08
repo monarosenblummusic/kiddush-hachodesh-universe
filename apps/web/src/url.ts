@@ -4,7 +4,7 @@
  */
 import { z } from "zod";
 import { hebrewToEday } from "@khu/calendar";
-import { BODIES } from "@khu/ephemeris";
+import { BODIES, isBodyId, type BodyId } from "@khu/ephemeris";
 import { jdFromDate } from "@khu/time";
 import { JD_MAX, JD_MIN } from "./world/clock.ts";
 import { MAX_DISTANCE_M, MIN_DISTANCE_M } from "./world/camera.ts";
@@ -38,6 +38,11 @@ export type ViewV2 = {
    * ends. With it, `focus` keeps its version 1 value (what a version 1 reader opens) and `dist` is not written.
    */
   point?: { frame: string; x: number; y: number; z: number };
+  /**
+   * A body version 1 did not know (`Titan`, `Ceres`, `Voyager1`), read from `focus` with v=2 (U2-A6). As with a
+   * point, `focus` keeps its version 1 value, which is what a version 1 reader opens.
+   */
+  body?: BodyId;
   /** For Fly: a position in a frame, at full precision, and the orientation (x, y, z, w). */
   pos?: { frame: string; x: number; y: number; z: number };
   q?: [number, number, number, number];
@@ -162,6 +167,8 @@ export function parseView(search: string, defaults: View): View {
   }
   const point = parsePoint(p.get("focus"));
   if (point) v2.point = point;
+  const focus = p.get("focus");
+  if (focus !== null && !(FOCI as readonly string[]).includes(focus) && isBodyId(focus)) v2.body = focus;
   return { ...view, ...(v2 as ViewV2) };
 }
 
@@ -193,6 +200,8 @@ export function serializeView(v: View): string {
   if (v.v === 2 && v.point) {
     p.set("focus", `@${v.point.frame}:${v.point.x},${v.point.y},${v.point.z}`);
     p.delete("dist");
+  } else if (v.v === 2 && v.body) {
+    p.set("focus", v.body);
   }
   if (v.hdate) p.set("hd", `${v.hdate.y}-${v.hdate.m}-${v.hdate.d}`);
   // Rule 4: the version 1 fields first, exactly as before; then v=2 and the new fields.

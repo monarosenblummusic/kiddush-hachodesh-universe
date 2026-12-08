@@ -22,14 +22,14 @@ import {
   Vector3,
 } from "three";
 import { sub, toLayer, type Position, type Vec3 } from "@khu/frames";
-import { ORBITAL_PERIOD_DAYS, PLANETS, bodyPosition, type Body } from "@khu/ephemeris";
+import { ORBITAL_PERIOD_DAYS, PLANETS, bodyPosition, type BodyId } from "@khu/ephemeris";
 import type { LayerItem } from "../../world/camera.ts";
 import { MIN_ALPHA, SOLAR_BODIES, solarPlacements } from "../../world/solar.ts";
 import { positionsAt, tree } from "../../world/world.ts";
 import { toThree } from "../toThree.ts";
 import type { LabelPoint } from "../labels.ts";
 
-export const BODY_COLOR: Record<Body, string> = {
+const V1_COLOR: Record<string, string> = {
   Sun: "#ffd36b",
   Mercury: "#a6a19b",
   Venus: "#e8cfa0",
@@ -41,6 +41,13 @@ export const BODY_COLOR: Record<Body, string> = {
   Uranus: "#a6dde4",
   Neptune: "#5b7ff0",
 };
+
+/** Colours are drawing decisions (Illustration until U2's physical light, step 8). Bodies without one are grey. */
+const U2_COLOR: Record<string, string> = {
+  Io: "#e8d36a", Europa: "#d9cdb8", Ganymede: "#a99d8b", Callisto: "#7d7266", Titan: "#d9a653", Triton: "#d8c6c0",
+  Pluto: "#cdb79e", Charon: "#9d9690", Ceres: "#8c8a87", Vesta: "#b5afa6", Halley: "#9c968e", Voyager1: "#e0e0e0",
+};
+export const bodyColor = (id: string): string => V1_COLOR[id] ?? U2_COLOR[id] ?? "#a8a39c";
 
 const ORBIT_SAMPLES = 256;
 const MARKER_PX = 3;
@@ -56,6 +63,8 @@ export type SolarCtx = {
   lift?: (v: Vec3) => Vec3;
   /** Standing on a world: the real sky has no orbit lines. */
   standing?: boolean;
+  /** The body the eye is anchored to: always drawn (solar.ts). */
+  focusId?: string | null;
 };
 
 type Orbit = { line: LineLoop; jd0: number };
@@ -63,7 +72,7 @@ type Orbit = { line: LineLoop; jd0: number };
 export class SolarLayer {
   readonly scene = new Scene();
   readonly camera = new PerspectiveCamera(45, 1, 1e-3, 1e2);
-  private readonly meshes = new Map<Body, Mesh>();
+  private readonly meshes = new Map<BodyId, Mesh>();
   private readonly orbits = new Map<(typeof PLANETS)[number], Orbit>();
   private readonly light = new PointLight(0xffffff, 2.6, 0, 0);
   private readonly markers: Points;
@@ -77,8 +86,8 @@ export class SolarLayer {
     for (const b of SOLAR_BODIES) {
       const mat =
         b === "Sun"
-          ? new MeshBasicMaterial({ color: BODY_COLOR.Sun })
-          : new MeshStandardMaterial({ color: BODY_COLOR[b], roughness: 0.95, metalness: 0 });
+          ? new MeshBasicMaterial({ color: bodyColor("Sun") })
+          : new MeshStandardMaterial({ color: bodyColor(b), roughness: 0.95, metalness: 0 });
       const m = new Mesh(sphere, mat);
       m.name = b;
       this.meshes.set(b, m);
@@ -87,7 +96,7 @@ export class SolarLayer {
     for (const p of PLANETS) {
       const g = new BufferGeometry();
       g.setAttribute("position", new BufferAttribute(new Float32Array(ORBIT_SAMPLES * 3), 3));
-      const line = new LineLoop(g, new LineBasicMaterial({ color: BODY_COLOR[p], transparent: true, opacity: 0.35, depthWrite: false }));
+      const line = new LineLoop(g, new LineBasicMaterial({ color: bodyColor(p), transparent: true, opacity: 0.35, depthWrite: false }));
       line.frustumCulled = false;
       this.orbits.set(p, { line, jd0: Number.NaN });
       this.scene.add(line);
@@ -152,8 +161,17 @@ export class SolarLayer {
       o.line.visible = ctx.standing !== true;
     }
 
-    const placed = solarPlacements(camera, jd, { planetFactor: ctx.planetFactor, sunFactor: ctx.sunFactor, earthMoonWeight: ctx.earthMoonWeight });
-    placed.forEach(({ id: b, rel: trueRel, radius, distance: dist, alpha }, i) => {
+    const placed = solarPlacements(camera, jd, {
+      planetFactor: ctx.planetFactor,
+      sunFactor: ctx.sunFactor,
+      earthMoonWeight: ctx.earthMoonWeight,
+      pixelsPerRadian: ctx.pixelsPerRadian,
+      focusId: ctx.focusId ?? null,
+    });
+    for (const m of this.meshes.values()) m.visible = false;
+    this.markerCol.fill(0);
+    placed.forEach(({ id: b, rel: trueRel, radius, distance: dist, alpha }) => {
+      const i = SOLAR_BODIES.indexOf(b);
       const rel = ctx.lift ? ctx.lift(trueRel) : trueRel;
       const mesh = this.meshes.get(b)!;
       const v = toThree(new Float32Array([rel.x, rel.y, rel.z]));
@@ -166,10 +184,11 @@ export class SolarLayer {
       if (mesh.visible) items.push({ distance: dist, radius, object: mesh, rel });
 
       const px = (radius / Math.max(dist, 1e-30)) * ctx.pixelsPerRadian;
-      const c = new Color(BODY_COLOR[b]);
+      const c = new Color(bodyColor(b));
       this.markerPos.set([v.x, v.y, v.z], i * 3);
       this.markerCol.set([c.r, c.g, c.b, px < MARKER_PX ? alpha : 0], i * 4);
-      // The Moon is labelled only by the Earth–Moon layer; out here it would sit on the Earth's label.
+      // The Moon is labelled only by the Earth–Moon layer; out here it would sit on the Earth's label. Other moons
+      // and small bodies are labelled when drawn (solar.ts hides a moon that would touch its planet).
       if (alpha > 0.5 && b !== "Moon") this.labels.push({ id: b, position: v.clone(), alpha });
     });
     this.markers.geometry.getAttribute("position").needsUpdate = true;

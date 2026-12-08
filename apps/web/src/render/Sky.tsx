@@ -11,7 +11,7 @@ import { toThree } from "./toThree.ts";
 import { MAX_PASSES, alongSight, coverSpan, depthBands, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
 import { advance, writeClock } from "../world/clock.ts";
 import { cameraDistanceTo, frameManager, observerWorld, positionsAt, tree, world } from "../world/world.ts";
-import { observerPose, settle, viewDistance } from "../world/observer.ts";
+import { observerAnchorId, observerPose, settle, viewDistance } from "../world/observer.ts";
 import { observerFrames } from "../world/frames.ts";
 import { orbitSpan } from "../world/solar.ts";
 import { Publisher, worldViewAt } from "../state/publisher.ts";
@@ -120,7 +120,7 @@ export function Sky() {
     layers.overlays.update({ jd, camera, active: overlaysOn, refJd: lesson.refJd, forward: normalize(look), stage: lesson.presses, ...(lift ? { lift } : {}) });
 
     // What this frame shows, so that a tap can be turned into a ray without any work per frame (ARCHITECTURE 4.9).
-    const factors = { earthMoonWeight: weight, planetFactor, sunFactor: sunEnlargement(planetFactor) };
+    const factors = { earthMoonWeight: weight, planetFactor, sunFactor: sunEnlargement(planetFactor), pixelsPerRadian, focusId: observerAnchorId(world.observer) };
     shown.current = {
       eye: camera,
       look,
@@ -145,6 +145,7 @@ export function Sky() {
       planetFactor,
       sunFactor: sunEnlargement(planetFactor),
       pixelsPerRadian,
+      focusId: factors.focusId,
       ...(lift ? { lift } : {}),
       standing: standingOnEarth,
     });

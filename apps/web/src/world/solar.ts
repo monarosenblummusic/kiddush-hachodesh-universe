@@ -3,14 +3,34 @@
  * to the eye, in AU. Pure, so the depth bands can be tested without drawing (12.4 M2).
  */
 import { length, sub, type Position, type Vec3 } from "@khu/frames";
-import { BODY_RADIUS_KM, KM_PER_AU, PLANETS, type Body } from "@khu/ephemeris";
+import { BODY_IDS, BODY_TABLE, KM_PER_AU, type BodyId } from "@khu/ephemeris";
 import { alongSight, type DepthItem, type Span } from "./camera.ts";
 import { positionsAt, tree } from "./world.ts";
 
-export const SOLAR_BODIES: readonly Body[] = ["Sun", ...PLANETS, "Moon"];
+/** Every body of the body table (ARCHITECTURE 7.3). Bodies that do not exist at an instant (Voyager 1 before launch) are skipped. */
+export const SOLAR_BODIES: readonly BodyId[] = BODY_IDS;
 
-export type SolarPlacement = { id: Body; rel: Vec3; radius: number; distance: number; alpha: number };
-export type SolarFactors = { planetFactor: number; sunFactor: number; earthMoonWeight: number };
+export type SolarPlacement = { id: BodyId; rel: Vec3; radius: number; distance: number; alpha: number };
+export type SolarFactors = {
+  planetFactor: number;
+  sunFactor: number;
+  earthMoonWeight: number;
+  /** Pixels per radian of the view. A moon closer than MOON_SEPARATION_PX to its planet's disc on screen is not drawn. */
+  pixelsPerRadian?: number;
+  /** The body the eye is anchored to or flying to: always drawn. */
+  focusId?: string | null;
+};
+
+/**
+ * U2-A7. A moon whose planet's disc it would touch on screen is not drawn: it adds no light you could see, and a
+ * fitted moon would set the tag of a view of the planets to Model. Below this gap, in pixels, it is hidden.
+ */
+export const MOON_SEPARATION_PX = 4;
+/**
+ * U2-A7. Small bodies, Ceres and spacecraft are drawn within this many AU of the eye, or when they are the focus.
+ * A view of the planets is not crowded by them, and stays Real data.
+ */
+export const SMALL_BODY_REACH_AU = 2;
 
 /** Below this opacity a body is not drawn. */
 export const MIN_ALPHA = 0.01;
@@ -18,25 +38,49 @@ export const MIN_ALPHA = 0.01;
 export function solarPlacements(camera: Position, jd: number, f: SolarFactors): SolarPlacement[] {
   const pos = positionsAt(jd);
   const fadeIn = 1 - f.earthMoonWeight;
-  const earthRel = tree.relative(camera, pos.bodies.get("Earth")!, jd, "SOLAR");
-  return SOLAR_BODIES.map((b) => {
-    let rel = tree.relative(camera, pos.bodies.get(b)!, jd, "SOLAR");
-    let factor = b === "Sun" ? f.sunFactor : f.planetFactor;
-    if (b === "Moon") {
-      // Scale the Moon's orbit with the Earth's enlargement so they never overlap (4.5),
-      // easing in as the true-scale Earth–Moon layer fades out.
-      factor = 1 + (f.planetFactor - 1) * fadeIn;
-      const geo = sub(rel, earthRel);
-      rel = { x: earthRel.x + geo.x * factor, y: earthRel.y + geo.y * factor, z: earthRel.z + geo.z * factor };
+  const rel = new Map<BodyId, Vec3>();
+  const relOf = (b: BodyId): Vec3 => {
+    let r = rel.get(b);
+    if (!r) {
+      r = tree.relative(camera, pos.bodies.get(b)!, jd, "SOLAR");
+      rel.set(b, r);
     }
-    const radius = (BODY_RADIUS_KM[b] / KM_PER_AU) * factor;
-    const alpha = b === "Earth" || b === "Moon" ? fadeIn : 1;
-    return { id: b, rel, radius, distance: length(rel), alpha };
-  });
+    return r;
+  };
+  const out: SolarPlacement[] = [];
+  for (const b of SOLAR_BODIES) {
+    if (!pos.bodies.has(b)) continue;
+    const row = BODY_TABLE[b];
+    let r = relOf(b);
+    let factor = b === "Sun" ? f.sunFactor : f.planetFactor;
+    if (row.kind === "moon" && row.parent) {
+      // Scale a moon's orbit with its planet's enlargement so they never overlap (4.5). Our Moon eases in as the
+      // true-scale Earth–Moon layer fades out.
+      factor = b === "Moon" ? 1 + (f.planetFactor - 1) * fadeIn : f.planetFactor;
+      const planet = relOf(row.parent);
+      const geo = sub(r, planet);
+      r = { x: planet.x + geo.x * factor, y: planet.y + geo.y * factor, z: planet.z + geo.z * factor };
+    }
+    const radius = (row.radiusKm / KM_PER_AU) * factor;
+    let alpha = b === "Earth" || b === "Moon" ? fadeIn : 1;
+    if (b !== f.focusId) {
+      if (row.kind === "moon" && row.parent && b !== "Moon") {
+        const planet = relOf(row.parent);
+        const planetR = (BODY_TABLE[row.parent].radiusKm / KM_PER_AU) * f.planetFactor;
+        const d = length(planet);
+        const sepRad = Math.acos(Math.max(-1, Math.min(1, (r.x * planet.x + r.y * planet.y + r.z * planet.z) / (length(r) * d)))) - Math.asin(Math.min(1, planetR / d));
+        if (sepRad * (f.pixelsPerRadian ?? 1000) < MOON_SEPARATION_PX) alpha = 0;
+      } else if (row.kind === "small" || row.kind === "spacecraft" || (row.kind === "dwarf" && b !== "Pluto")) {
+        if (length(r) > SMALL_BODY_REACH_AU) alpha = 0;
+      }
+    }
+    out.push({ id: b, rel: r, radius, distance: length(r), alpha });
+  }
+  return out;
 }
 
 /** The depth items of the bodies that are drawn, and which body each one is; with `forward`, depth along it. */
-export function solarDepthItems(placed: readonly SolarPlacement[], forward?: Vec3): { items: DepthItem[]; ids: Body[] } {
+export function solarDepthItems(placed: readonly SolarPlacement[], forward?: Vec3): { items: DepthItem[]; ids: BodyId[] } {
   const shown = placed.filter((p) => p.alpha > MIN_ALPHA);
   const items = shown.map((p) => ({ distance: p.distance, radius: p.radius, rel: p.rel }));
   return { items: (forward ? alongSight(items, forward) : items).map(({ distance, radius }) => ({ distance, radius })), ids: shown.map((p) => p.id) };

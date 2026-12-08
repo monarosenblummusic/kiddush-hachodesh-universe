@@ -3,7 +3,7 @@
  * honesty tag. Pure apart from reading the cached ephemeris; published by the one publisher (state/publisher.ts).
  */
 import { cross, dot, length, normalize, vec3, type Position, type Vec3 } from "@khu/frames";
-import { BODY_RADIUS_KM, JERUSALEM, type Body } from "@khu/ephemeris";
+import { BODY_IDS, BODY_TABLE, JERUSALEM, bodyTag, isBodyId, type BodyId } from "@khu/ephemeris";
 import { observerAnchorId, observerPose, type Observer, type ObserverWorld } from "./observer.ts";
 import { positionsAt, tree } from "./world.ts";
 import { MIN_ALPHA, solarPlacements } from "./solar.ts";
@@ -27,8 +27,6 @@ const ANCHOR_REACH = 2;
 /** A site within this of Jerusalem's, in degrees (about a kilometre), is the named site. */
 const SITE_DEG = 0.01;
 
-const PLANETS = ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"] as const;
-
 export type Where = {
   key: "hud.where.site" | "hud.where.latLon" | "hud.where.above" | "hud.where.from" | "hud.where.fromSun";
   world?: string;
@@ -38,15 +36,19 @@ export type Where = {
   distanceM?: number;
 };
 
-const radiusM = (id: string) => BODY_RADIUS_KM[id as Body] * 1000;
+const radiusM = (id: string) => BODY_TABLE[id as BodyId].radiusKm * 1000;
 const distM = (eye: Position, id: string, jd: number) =>
-  length(tree.relative(eye, positionsAt(jd).bodies.get(id as Body)!, jd, "EARTH")) * tree.get("EARTH").unitMeters;
+  length(tree.relative(eye, positionsAt(jd).bodies.get(id as BodyId)!, jd, "EARTH")) * tree.get("EARTH").unitMeters;
+/** Worlds the HUD may say you are near or inside the system of: planets, dwarf planets and moons. */
+const WORLDS = BODY_IDS.filter((id) => ["planet", "dwarf", "moon"].includes(BODY_TABLE[id].kind));
 
 /** Where the eye at `eye` is, told from `anchorId` where that makes sense (JOURNEYS 3.2). */
 export function whereFrom(anchorId: string | null, eye: Position, jd: number): Where {
-  const sunDist = (id: string) => distM(positionsAt(jd).bodies.get((id === "Moon" ? "Earth" : id) as Body)!, "Sun", jd);
+  // A moon's system share is its planet's.
+  const host = (id: string): BodyId => (BODY_TABLE[id as BodyId].parent ?? id) as BodyId;
+  const sunDist = (id: string) => distM(positionsAt(jd).bodies.get(host(id))!, "Sun", jd);
   const describe = (id: string, anchored = false): Where | null => {
-    if (!(id in BODY_RADIUS_KM)) return null;
+    if (!isBodyId(id) || !positionsAt(jd).bodies.has(id)) return null;
     const d = distM(eye, id, jd);
     const r = radiusM(id);
     if (d - r < ABOVE_RADII * r) return { key: "hud.where.above", world: id, distanceM: Math.max(0, d - r) };
@@ -59,7 +61,7 @@ export function whereFrom(anchorId: string | null, eye: Position, jd: number): W
   if (fromAnchor) return fromAnchor;
   // Near nothing you were anchored to: the nearest world that you are close to or inside the system of, else the Sun.
   let best: Where | null = null;
-  for (const id of [...PLANETS, "Moon"]) {
+  for (const id of WORLDS) {
     const w = describe(id);
     if (w && (!best || w.distanceM! < best.distanceM!)) best = w;
   }
@@ -124,12 +126,25 @@ export const OVERLAY_TAGS: Readonly<Record<string, { tag: Tag; why: string }>> =
   "orbit-oval": { tag: "illustration", why: "orbitOval" },
 };
 
+const pixelsPerRadianOf = (s: Shown) => s.height / 2 / Math.tan(((s.fovDeg / 2) * Math.PI) / 180);
+
+/** A body drawn at true size: its tag from the body table (ARCHITECTURE 6.6). */
+function bodyItem(id: BodyId, jd: number, data: Tag): HonestyItem {
+  const kind = BODY_TABLE[id].kind;
+  if (kind === "spacecraft") return { id, tag: "real", why: "horizonsTable" };
+  const b = bodyTag(id, jd);
+  if (b.tag === "real-approx") return { id, tag: "approximate", why: kind === "small" || kind === "dwarf" ? "twoBody" : "ephemeris" };
+  if (b.tag === "model") return { id, tag: "model", why: b.note === "place-approximate" ? "fittedMoonPlace" : "fittedMoon" };
+  if (b.tag === "illustration") return { id, tag: "illustration", why: "fittedMoonOutside" };
+  return { id, tag: data, why: "ephemeris" };
+}
+
 /** What `s` showed, each with its tag (ARCHITECTURE 6.6's table, for the things U1 draws). */
 export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   const auM = tree.get("SOLAR").unitMeters;
   const data: Tag = quality === "real" ? "real" : quality === "approximate" ? "approximate" : "illustration";
   const out: HonestyItem[] = [];
-  for (const p of solarPlacements(s.eye, s.jd, s.factors)) {
+  for (const p of solarPlacements(s.eye, s.jd, { ...s.factors, pixelsPerRadian: pixelsPerRadianOf(s) })) {
     if (p.id === "Earth" && s.standingOnEarth) continue;
     const trueScale = (p.id === "Earth" || p.id === "Moon") && s.factors.earthMoonWeight >= 0.5;
     if (!trueScale && p.alpha <= MIN_ALPHA) continue;
@@ -139,13 +154,7 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
     const drawnM = (trueScale ? radiusM(p.id) : p.radius * auM) * (ground ? s.moonGround! : 1);
     if (!onScreen(s, normalize(p.rel), Math.asin(Math.min(1, drawnM / (d * auM))))) continue;
     const enlarged = drawnM > radiusM(p.id) * 1.05;
-    out.push(
-      ground
-        ? { id: p.id, tag: "illustration", why: "moonGround" }
-        : enlarged
-          ? { id: p.id, tag: "illustration", why: "enlarged" }
-          : { id: p.id, tag: data, why: "ephemeris" },
-    );
+    out.push(ground ? { id: p.id, tag: "illustration", why: "moonGround" } : enlarged ? { id: p.id, tag: "illustration", why: "enlarged" } : bodyItem(p.id, s.jd, data));
   }
   // The sky of the ground view is version 1's gradient (ARCHITECTURE 5.6); a star's place today is Real data (6.6).
   if (s.skyGradient) out.push({ id: "sky", tag: "illustration", why: "gradient" });
