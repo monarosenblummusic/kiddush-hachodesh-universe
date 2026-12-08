@@ -8,6 +8,9 @@ import { LESSON_LIST, choose, closeLesson, dispatch, doItForMe, findLesson, less
 import { PANELS } from "../../overlays/panels.tsx";
 import { PANEL_OVERLAYS } from "./registry.ts";
 
+/** Overlays that set a molad against the real sky. */
+const MOLAD_ON_SKY: readonly string[] = ["molad-marker", "gap-chart"];
+
 export function LearnPanel() {
   const { t } = useTranslation();
   useUi((s) => s.lang); // re-render on a language change: the lesson's own text follows it
@@ -129,6 +132,12 @@ export function LearnPanel() {
             const P = PANELS[id];
             return <P key={id} />;
           })}
+          {/* ARCHITECTURE 3: wherever a molad is shown on the real sky, say how calendar time is read (PHASE3-AUDIT S6). */}
+          {play.overlays.some((o) => MOLAD_ON_SKY.includes(o)) && (
+            <p className="muted" data-testid="molad-convention">
+              {t("learn.moladConvention")}
+            </p>
+          )}
 
           <nav className="learn-buttons learn-nav" aria-label={t("learn.nav")}>
             <button type="button" data-testid="lesson-back" disabled={play.index === 0} onClick={() => dispatch({ type: "back" })}>

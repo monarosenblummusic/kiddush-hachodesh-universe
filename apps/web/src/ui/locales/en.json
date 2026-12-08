@@ -337,7 +337,8 @@
     "source": "{{work}} {{ref}}",
     "work": {
       "rambam": "Rambam, Hilchot Kiddush HaChodesh"
-    }
+    },
+    "moladConvention": "Calendar time is read as Jerusalem mean solar time."
   },
   "overlay": {
     "clock": {

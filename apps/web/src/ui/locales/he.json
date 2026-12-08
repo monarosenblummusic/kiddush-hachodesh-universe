@@ -337,7 +337,8 @@
     "source": "{{work}} {{ref}}",
     "work": {
       "rambam": "רמב\"ם, הלכות קידוש החודש"
-    }
+    },
+    "moladConvention": "זמן הלוח נקרא כזמן שמש ממוצע של ירושלים."
   },
   "overlay": {
     "clock": {
