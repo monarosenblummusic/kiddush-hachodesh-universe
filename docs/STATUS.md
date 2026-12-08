@@ -30,6 +30,7 @@ Carried in: the gold Thread drawn in the sky (U1 left it to U2's instruments), t
 ### U2 flags
 
 - **U2-A1: no time box is set for U2.** See above. For the owner.
+- **U2-A2: SPEC-SKY 11 says "`packages/physics` already owns the continued-fraction code".** It did not exist; `packages/physics` is created in step 1 with the calendar lab (`calendarLab`, `convergents`). SPEC-SKY (higher authority) also says sky "calls it and does not copy it"; ARCHITECTURE 2 and 7.5 forbid sky to import physics. Both hold as built: sky has no copy of the code, and the app hands sky's numbers to the lab. Vector `CYC-02` is therefore checked in `packages/physics`, and the sky vector test records that.
 
 ## Phase 3 build plan (Moon and sky)
 

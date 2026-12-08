@@ -1,0 +1,35 @@
+/**
+ * The moon orbits of SPEC-SKY section 10: precessing ellipses in the J2000 ecliptic frame, centred on the planet,
+ * fitted to JPL Horizons. Copied by script from the MOONS table of docs/reference/sky_ref.py on 8 December 2026.
+ * Never edit a number by hand (SPEC-SKY 10.5): re-fit with sky_fit_moons.py and copy again.
+ * Angles in degrees, rates in degrees per day, t in days from J2000.
+ */
+export const MOON_ROWS = [
+  { name: "Moon", planet: "Earth", aKm: 382720.8, e: 0.0579, iDeg: 5.2007, nodeDeg: 124.4876, nodeRate: -0.0529447, periDeg: 79.4913, periRate: 0.111257, LDeg: 218.8089, LRate: 13.17634841, worstAngleDeg: 2.7, worstDistancePct: 2.52 },
+  { name: "Phobos", planet: "Mars", aKm: 9378.6, e: 0.01522, iDeg: 26.248, nodeDeg: 84.2571, nodeRate: -0.00017449, periDeg: 67.8366, periRate: 0.435181, LDeg: 257.3734, LRate: 1128.844844, worstAngleDeg: 2.29, worstDistancePct: 0.07 },
+  { name: "Deimos", planet: "Mars", aKm: 23458.8, e: 0.0, iDeg: 27.385, nodeDeg: 83.6233, nodeRate: -0.000142669, periDeg: 83.6233, periRate: -0.000142669, LDeg: 300.6595, LRate: 285.1618807, worstAngleDeg: 3.38, worstDistancePct: 0.04 },
+  { name: "Io", planet: "Jupiter", aKm: 422030.7, e: 0.00423, iDeg: 2.2138, nodeDeg: 337.0902, nodeRate: 7.86577e-05, periDeg: 46.5375, periRate: -0.739575, LDeg: 18.1732, LRate: 203.4889584, worstAngleDeg: 0.08, worstDistancePct: 0.08 },
+  { name: "Europa", planet: "Jupiter", aKm: 671267.1, e: 0.00948, iDeg: 1.8682, nodeDeg: 333.095, nodeRate: 0.000877825, periDeg: 227.4299, periRate: -0.739596, LDeg: 212.7021, LRate: 101.3747273, worstAngleDeg: 0.74, worstDistancePct: 0.08 },
+  { name: "Ganymede", planet: "Jupiter", aKm: 1070618.6, e: 0.0, iDeg: 2.2185, nodeDeg: 343.1279, nodeRate: -0.000457275, periDeg: 343.1279, periRate: -0.000457275, LDeg: 220.0226, LRate: 50.31760761, worstAngleDeg: 0.35, worstDistancePct: 0.23 },
+  { name: "Callisto", planet: "Jupiter", aKm: 1882927.4, e: 0.00738, iDeg: 2.0138, nodeDeg: 337.9247, nodeRate: -0.000107777, periDeg: 353.3173, periRate: 0.00178844, LDeg: 79.1967, LRate: 21.57107396, worstAngleDeg: 0.11, worstDistancePct: 0.03 },
+  { name: "Amalthea", planet: "Jupiter", aKm: 181993.9, e: 0.0046, iDeg: 2.3319, nodeDeg: 334.4023, nodeRate: 0.000791331, periDeg: 59.1724, periRate: 722.632, LDeg: 51.8009, LRate: 722.6317225, worstAngleDeg: 0.79, worstDistancePct: 0.43 },
+  { name: "Himalia", planet: "Jupiter", aKm: 11404533.3, e: 0.15988, iDeg: 30.0857, nodeDeg: 64.4951, nodeRate: -0.00303228, periDeg: 26.9477, periRate: 0.00483587, LDeg: 103.4212, LRate: 1.436770878, worstAngleDeg: 12.85, worstDistancePct: 7.34 },
+  { name: "Mimas", planet: "Saturn", aKm: 186020.1, e: 0.01954, iDeg: 27.5696, nodeDeg: 170.9107, nodeRate: -0.000178181, periDeg: 275.216, periRate: 1.00079, LDeg: 316.9661, LRate: 381.9896648, worstAngleDeg: 83.32, worstDistancePct: 2.77 },
+  { name: "Enceladus", planet: "Saturn", aKm: 238411.9, e: 0.00502, iDeg: 28.0516, nodeDeg: 169.5123, nodeRate: 1.1111e-06, periDeg: 301.8456, periRate: 0.337763, LDeg: 311.9357, LRate: 262.7318841, worstAngleDeg: 0.56, worstDistancePct: 0.2 },
+  { name: "Tethys", planet: "Saturn", aKm: 294975.7, e: 0.0, iDeg: 27.4813, nodeDeg: 168.3678, nodeRate: 7.21451e-05, periDeg: 168.3678, periRate: 7.21451e-05, LDeg: 316.5337, LRate: 190.6981505, worstAngleDeg: 4.25, worstDistancePct: 0.12 },
+  { name: "Dione", planet: "Saturn", aKm: 377650.6, e: 0.0, iDeg: 28.0431, nodeDeg: 169.4813, nodeRate: 5.3586e-06, periDeg: 169.4813, periRate: 5.3586e-06, LDeg: 306.4631, LRate: 131.5349321, worstAngleDeg: 0.29, worstDistancePct: 0.29 },
+  { name: "Rhea", planet: "Saturn", aKm: 527230.9, e: 0.0, iDeg: 28.21, nodeDeg: 169.0446, nodeRate: 1.5641e-05, periDeg: 169.0446, periRate: 1.5641e-05, LDeg: 181.6815, LRate: 79.69004764, worstAngleDeg: 0.59, worstDistancePct: 0.14 },
+  { name: "Titan", planet: "Saturn", aKm: 1221943.8, e: 0.02865, iDeg: 27.7178, nodeDeg: 169.2329, nodeRate: -1.66551e-05, periDeg: 333.6151, periRate: 0.00140896, LDeg: 137.0854, LRate: 22.57697356, worstAngleDeg: 0.07, worstDistancePct: 0.02 },
+  { name: "Hyperion", planet: "Saturn", aKm: 1483156.8, e: 0.12119, iDeg: 27.2026, nodeDeg: 168.3064, nodeRate: 0.000113415, periDeg: 358.1188, periRate: -0.0502244, LDeg: 63.6833, LRate: 16.9196263, worstAngleDeg: 23.06, worstDistancePct: 7.89 },
+  { name: "Iapetus", planet: "Saturn", aKm: 3562018.4, e: 0.02823, iDeg: 17.2309, nodeDeg: 139.6784, nodeRate: -9.96084e-05, periDeg: 9.0714, periRate: 0.000252106, LDeg: 217.3842, LRate: 4.537940825, worstAngleDeg: 0.45, worstDistancePct: 0.11 },
+  { name: "Phoebe", planet: "Saturn", aKm: 12938100.9, e: 0.16394, iDeg: 173.231, nodeDeg: 263.1426, nodeRate: 0.000879498, periDeg: 257.9102, periRate: 0.00259995, LDeg: 315.5904, LRate: 0.6559108046, worstAngleDeg: 3.21, worstDistancePct: 2.71 },
+  { name: "Miranda", planet: "Uranus", aKm: 129872.9, e: 0.0, iDeg: 97.3484, nodeDeg: 171.2465, nodeRate: -0.00038317, periDeg: 171.2465, periRate: -0.00038317, LDeg: 134.4763, LRate: 254.6903805, worstAngleDeg: 6.73, worstDistancePct: 0.17 },
+  { name: "Ariel", planet: "Uranus", aKm: 190944.8, e: 0.0, iDeg: 97.7193, nodeDeg: 167.6473, nodeRate: 1.44272e-06, periDeg: 167.6473, periRate: 1.44272e-06, LDeg: 5.7746, LRate: 142.8356404, worstAngleDeg: 0.49, worstDistancePct: 0.17 },
+  { name: "Umbriel", planet: "Uranus", aKm: 266003.9, e: 0.004, iDeg: 97.6695, nodeDeg: 167.6386, nodeRate: 7.46136e-06, periDeg: 145.6475, periRate: 0.00900215, LDeg: 53.8144, LRate: 86.86888524, worstAngleDeg: 0.18, worstDistancePct: 0.15 },
+  { name: "Titania", planet: "Uranus", aKm: 436291.4, e: 0.0, iDeg: 97.8155, nodeDeg: 167.618, nodeRate: 2.87704e-06, periDeg: 167.618, periRate: 2.87704e-06, LDeg: 84.1417, LRate: 41.35141914, worstAngleDeg: 0.34, worstDistancePct: 0.24 },
+  { name: "Oberon", planet: "Uranus", aKm: 583528.5, e: 0.0, iDeg: 97.8776, nodeDeg: 167.7552, nodeRate: -4.76836e-06, periDeg: 167.7552, periRate: -4.76836e-06, LDeg: 155.2739, LRate: 26.73947359, worstAngleDeg: 0.33, worstDistancePct: 0.23 },
+  { name: "Triton", planet: "Neptune", aKm: 354766.3, e: 0.0, iDeg: 130.2012, nodeDeg: 215.8599, nodeRate: 0.000716766, periDeg: 215.8599, periRate: 0.000716766, LDeg: 290.4917, LRate: 61.25854983, worstAngleDeg: 2.17, worstDistancePct: 0.01 },
+  { name: "Proteus", planet: "Neptune", aKm: 117674.4, e: 0.0, iDeg: 28.9914, nodeDeg: 48.2942, nodeRate: 4.96427e-05, periDeg: 48.2942, periRate: 4.96427e-05, LDeg: 298.7095, LRate: 320.7656407, worstAngleDeg: 0.16, worstDistancePct: 0.07 },
+  { name: "Nereid", planet: "Neptune", aKm: 5514540.6, e: 0.75, iDeg: 5.0654, nodeDeg: 319.5152, nodeRate: -6.53814e-05, periDeg: 256.5457, periRate: -3.82091e-05, LDeg: 112.3156, LRate: 0.9996985893, worstAngleDeg: 8.57, worstDistancePct: 11.16 },
+  { name: "Charon", planet: "Pluto", aKm: 19595.8, e: 0.0, iDeg: 112.8906, nodeDeg: 227.3917, nodeRate: 1.37246e-07, periDeg: 227.3917, periRate: 1.37246e-07, LDeg: 188.6424, LRate: 56.3625307, worstAngleDeg: 0.02, worstDistancePct: 0.02 },
+] as const;
