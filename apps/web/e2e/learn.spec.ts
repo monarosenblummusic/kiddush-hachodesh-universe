@@ -20,6 +20,8 @@ async function doStep(page: Page) {
   if (await press.count()) {
     const id = await step(page);
     while ((await step(page)) === id && (await press.count()) && (await press.isEnabled())) await press.click();
+    // After the last press the step waits for Next, so its last picture can be seen (PHASE3-AUDIT B1).
+    if ((await step(page)) === id && (await page.getByTestId("lesson-next").isEnabled())) await page.getByTestId("lesson-next").click();
     return;
   }
   const alt = page.getByTestId("lesson-alt");
@@ -91,6 +93,13 @@ test("the Rambam's nine stations light up one at a time, ending in his verdict",
     await page.getByTestId("lesson-press").click();
     if (i < 9) await expect(page.getByTestId(`station-${i}`)).toBeVisible();
   }
+  // PHASE3-AUDIT B1: the ninth station and the Rambam's verdict stay on screen until Next.
+  await expect(page.getByTestId("station-9")).toBeVisible();
+  await expect(page.getByTestId("stations-verdict")).toHaveText("It will be seen");
+  await expect(page.getByTestId("lesson-press")).toBeDisabled();
+  await page.waitForTimeout(500);
+  expect(await step(page)).toBe("stations");
+  await page.getByTestId("lesson-next").click();
   await waiting(page);
   expect(await step(page)).toBe("rules");
   await page.getByTestId("lesson-back").click();
@@ -125,4 +134,19 @@ test("the last step of Lesson 3 opens the Calculator on that evening", async ({ 
   await expect(page.getByTestId("calculator")).toBeVisible();
   await expect(page).toHaveURL(/mode=calculator/);
   await expect(page).toHaveURL(/hd=5788-1-30/);
+});
+
+test("PHASE3-AUDIT B1: the last press of a step leaves its picture on screen until Next", async ({ page }) => {
+  await page.goto("/learn/01-month?lang=en#half");
+  await waiting(page);
+  const press = page.getByTestId("lesson-press");
+  await press.click();
+  await press.click();
+  await page.waitForTimeout(500);
+  expect(await step(page)).toBe("half");
+  await expect(press).toBeDisabled();
+  await expect(page.getByTestId("lesson-next")).toBeEnabled();
+  await page.getByTestId("lesson-next").click();
+  await waiting(page);
+  expect(await step(page)).toBe("flags");
 });
