@@ -155,6 +155,11 @@ function bodyItem(id: BodyId, jd: number, data: Tag): HonestyItem {
 }
 
 /** What `s` showed, each with its tag (ARCHITECTURE 6.6's table, for the things U1 draws). */
+/** Saturn's ring reach in Saturn radii (render/rings.ts SATURN_RINGS, A ring outer edge 136,775 km ÷ 58,232 km). */
+import { RIM_MIN_PX, RIM_WORLDS } from "./air.ts";
+
+export const RING_REACH_SATURN = 136_775 / 58_232;
+
 export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   const auM = tree.get("SOLAR").unitMeters;
   const data: Tag = quality === "real" ? "real" : quality === "approximate" ? "approximate" : "illustration";
@@ -171,6 +176,11 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
     if (!onScreen(s, normalize(p.rel), Math.asin(Math.min(1, drawnM / (d * auM))))) continue;
     const enlarged = drawnM > radiusM(p.id) * 1.05;
     out.push(ground ? { id: p.id, tag: "illustration", why: "moonGround" } : enlarged ? { id: p.id, tag: "illustration", why: "enlarged" } : bodyItem(p.id, s.jd, data));
+    // Saturn's rings: their radii are sourced, how much light they let through is not yet (ARCHITECTURE 5.7).
+    const radiusPx = (drawnM / (d * auM)) * pixelsPerRadianOf(s);
+    if (p.id === "Saturn" && radiusPx * RING_REACH_SATURN >= 2) out.push({ id: "rings", tag: "illustration", why: "rings" });
+    // The `rim` glow of a world's air (ARCHITECTURE 5.6), drawn by eye.
+    if (RIM_WORLDS[p.id] && radiusPx >= RIM_MIN_PX) out.push({ id: p.id, tag: "illustration", why: "airGlow" });
   }
   // The ground of another world (U2): a plain sphere, the cloud tops of a giant, or a moon turned by assumption.
   if (standingOn && standingOn !== "Earth" && isBodyId(standingOn)) {

@@ -212,3 +212,15 @@ Every new user-facing string of U2, with its English. None is approved yet. No e
 | `settings.tierName.mid` | בינונית | Medium |
 | `settings.tierName.high` | מלאה | Full |
 | `settings.tierReload` | טען את הדף מחדש כדי להשתמש בה. | Reload the page to use it. |
+
+## Step 9: rings
+
+| Key | Hebrew | English |
+|---|---|---|
+| `hud.why.rings` | טבעות שבתאי: מידותיהן אמיתיות; כמה אור הן מעבירות מצויר לפי העין | Saturn's rings: their sizes are real; how much light they let through is drawn by eye |
+
+## Step 9: air glow
+
+| Key | Hebrew | English |
+|---|---|---|
+| `hud.why.airGlow` | {{names}}: זוהר האוויר בשוליים מצויר לפי העין | {{names}}: the glow of the air at the edge is drawn by eye |

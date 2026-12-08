@@ -17,18 +17,27 @@ import {
   PointLight,
   Points,
   PointsMaterial,
+  Quaternion,
+  RingGeometry,
   Scene,
+  ShaderMaterial,
   SphereGeometry,
+  DoubleSide,
   Vector3,
 } from "three";
 import { sub, toLayer, type Position, type Vec3 } from "@khu/frames";
-import { ORBITAL_PERIOD_DAYS, PLANETS, bodyPosition, type BodyId } from "@khu/ephemeris";
+import { BODY_TABLE, ORBITAL_PERIOD_DAYS, PLANETS, bodyPosition, type BodyId } from "@khu/ephemeris";
 import type { LayerItem } from "../../world/camera.ts";
 import { MIN_ALPHA, SOLAR_BODIES, solarPlacements } from "../../world/solar.ts";
 import i18n from "i18next";
 import { drawn, drawnPositionsAt, positionsAt, tree } from "../../world/world.ts";
 import { echoText, seenFrom } from "../../world/lightTime.ts";
 import { toThree } from "../toThree.ts";
+import { setEclipse, withEclipse, type EclipseUniforms } from "../materials/eclipse.ts";
+import { eclipseState } from "../shade.ts";
+import { RING_REACH, SATURN_RINGS, saturnRingNormal } from "../rings.ts";
+import { RIM_SCALE, rimMaterial } from "../materials/rim.ts";
+import { RIM_MIN_PX, RIM_WORLDS } from "../../world/air.ts";
 import type { LabelPoint } from "../labels.ts";
 
 const V1_COLOR: Record<string, string> = {
@@ -73,10 +82,19 @@ export type SolarCtx = {
 
 type Orbit = { line: LineLoop; jd0: number };
 
+/** Below this many pixels across, a body's eclipse factor is not worth computing. */
+const ECLIPSE_MIN_PX = 2;
+
+
 export class SolarLayer {
   readonly scene = new Scene();
   readonly camera = new PerspectiveCamera(45, 1, 1e-3, 1e2);
   private readonly meshes = new Map<BodyId, Mesh>();
+  private readonly eclipse = new Map<BodyId, EclipseUniforms>();
+  /** Saturn's rings, children of its mesh so they share its place, size and depth band; Saturn shadows them. */
+  private readonly rings: { mesh: Mesh; u: EclipseUniforms }[] = [];
+  /** `rim` air glows (ARCHITECTURE 5.6), children of their world's mesh. */
+  private readonly rims = new Map<BodyId, Mesh>();
   private readonly orbits = new Map<(typeof PLANETS)[number], Orbit>();
   private readonly light = new PointLight(0xffffff, 2.6, 0, 0);
   private readonly markers: Points;
@@ -96,10 +114,33 @@ export class SolarLayer {
         b === "Sun"
           ? new MeshBasicMaterial({ color: bodyColor("Sun") })
           : new MeshStandardMaterial({ color: bodyColor(b), roughness: 0.95, metalness: 0 });
+      // Eclipse shadows and planetshine (ARCHITECTURE 5.7) on every lit body.
+      if (mat instanceof MeshStandardMaterial) this.eclipse.set(b, withEclipse(mat));
       const m = new Mesh(sphere, mat);
       m.name = b;
       this.meshes.set(b, m);
       this.scene.add(m);
+    }
+    const saturn = this.meshes.get("Saturn")!;
+    const rS = BODY_TABLE.Saturn.radiusKm;
+    const pole = toThree(saturnRingNormal());
+    for (const r of SATURN_RINGS) {
+      const mat = new MeshStandardMaterial({ color: r.colour, roughness: 1, metalness: 0, side: DoubleSide, transparent: true, opacity: r.opacity, depthWrite: false });
+      const ring = new Mesh(new RingGeometry(r.innerKm / rS, r.outerKm / rS, 128, 1), mat);
+      ring.name = `Saturn.ring.${r.name}`;
+      // RingGeometry lies in its XY plane: turn its +Z onto Saturn's pole.
+      ring.quaternion.copy(new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), pole));
+      saturn.add(ring);
+      this.rings.push({ mesh: ring, u: withEclipse(mat) });
+    }
+    for (const [id, colour] of Object.entries(RIM_WORLDS)) {
+      const body = this.meshes.get(id as BodyId);
+      if (!body) continue;
+      const rim = new Mesh(sphere, rimMaterial(colour));
+      rim.name = `${id}.rim`;
+      rim.scale.setScalar(RIM_SCALE);
+      body.add(rim);
+      this.rims.set(id as BodyId, rim);
     }
     for (const p of PLANETS) {
       const g = new BufferGeometry();
@@ -199,9 +240,33 @@ export class SolarLayer {
       const mat = mesh.material as MeshStandardMaterial | MeshBasicMaterial;
       mat.transparent = alpha < 1;
       mat.opacity = alpha;
-      if (mesh.visible) items.push({ distance: dist, radius, object: mesh, rel });
+      // Saturn's depth item reaches to its rings' outer edge, so no band plane cuts them.
+      if (mesh.visible) items.push({ distance: dist, radius: b === "Saturn" ? radius * RING_REACH(BODY_TABLE.Saturn.radiusKm) : radius, object: mesh, rel });
 
       const px = (radius / Math.max(dist, 1e-30)) * ctx.pixelsPerRadian;
+      // Shadows only matter where the disc is big enough to show them.
+      const u = this.eclipse.get(b);
+      if (u && mesh.visible && px >= ECLIPSE_MIN_PX) {
+        const st = eclipseState(b, jd, mesh.position, radius / BODY_TABLE[b].radiusKm, this.light.intensity);
+        if (st) setEclipse(u, st);
+        else u.khuOccN.value = 0;
+      } else if (u) u.khuOccN.value = 0;
+      const rim = this.rims.get(b);
+      if (rim) {
+        const rm = rim.material as ShaderMaterial;
+        rm.uniforms.uSunDir!.value.copy(sunRel).sub(mesh.position).normalize();
+        rm.uniforms.uAlpha!.value = alpha;
+        rim.visible = px >= RIM_MIN_PX;
+      }
+      if (b === "Saturn") {
+        // Saturn's shadow on its rings (ARCHITECTURE 5.7): Saturn is the occulter, at the centre.
+        const st = mesh.visible && px >= ECLIPSE_MIN_PX ? eclipseState("Saturn", jd, mesh.position, radius / BODY_TABLE.Saturn.radiusKm, this.light.intensity) : null;
+        for (const r of this.rings) {
+          (r.mesh.material as MeshStandardMaterial).opacity = alpha * (SATURN_RINGS.find((x) => r.mesh.name.endsWith(x.name))?.opacity ?? 1);
+          if (st) setEclipse(r.u, { ...st, occulters: [{ centre: { x: 0, y: 0, z: 0 }, radiusKm: BODY_TABLE.Saturn.radiusKm }] });
+          else r.u.khuOccN.value = 0;
+        }
+      }
       const c = new Color(bodyColor(b));
       this.markerPos.set([v.x, v.y, v.z], i * 3);
       this.markerCol.set([c.r, c.g, c.b, px < MARKER_PX ? alpha : 0], i * 4);

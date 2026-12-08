@@ -1,0 +1,45 @@
+/**
+ * What the body shader needs each frame (ARCHITECTURE 5.7): the Sun and the occulters, relative to the body's true
+ * centre in km and turned into three's axes, and a moon's planetshine.
+ */
+import { Vector3 } from "three";
+import { length, type Vec3 } from "@khu/frames";
+import { BODY_TABLE, type BodyId } from "@khu/ephemeris";
+import { AU_KM, magnitudeToLux, sunMagnitude } from "@khu/sky";
+import { drawnPositionsAt, tree } from "../world/world.ts";
+import { occultersFor } from "../world/shadows.ts";
+import { luxAt } from "./eye.ts";
+import { toThree } from "./toThree.ts";
+import type { EclipseState } from "./materials/eclipse.ts";
+
+const t3 = (v: Vec3) => toThree(v, new Vector3());
+
+/**
+ * `centre`: the mesh's centre in the layer; `drawScale`: layer units per true km; `sunIntensity`: the light's
+ * irradiance, so planetshine is in the same units (lux at the moon from its planet ÷ lux from the Sun).
+ */
+export function eclipseState(id: BodyId, jd: number, centre: Vector3, drawScale: number, sunIntensity: number): EclipseState | null {
+  const pos = drawnPositionsAt(jd).bodies;
+  const o = occultersFor(id, jd, (b) => pos.get(b));
+  if (!o) return null;
+  const s: EclipseState = {
+    sun: t3(o.sun),
+    sunR: BODY_TABLE.Sun.radiusKm,
+    occulters: o.occulters.map((x) => ({ centre: t3(x.centre), radiusKm: x.radiusKm })),
+    centre,
+    drawScale,
+  };
+  const planet = BODY_TABLE[id].kind === "moon" ? BODY_TABLE[id].parent : null;
+  const me = pos.get(id);
+  const there = planet ? pos.get(planet) : undefined;
+  if (planet && me && there) {
+    const toPlanet = tree.relative(me, there, jd, "EARTH");
+    const lux = luxAt(planet, toPlanet, o.sun);
+    const sunLux = magnitudeToLux(sunMagnitude(length(o.sun) / AU_KM));
+    if (lux !== null) {
+      s.shineDir = t3(toPlanet);
+      s.shine = (sunIntensity * lux) / sunLux;
+    }
+  }
+  return s;
+}
