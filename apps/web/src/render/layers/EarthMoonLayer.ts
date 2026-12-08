@@ -3,7 +3,9 @@
  * always true scale (4.5). Phases come from real geometry: the Sun lights both.
  */
 import {
+  AdditiveBlending,
   AmbientLight,
+  NormalBlending,
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
@@ -20,7 +22,7 @@ import {
   SphereGeometry,
   Vector3,
 } from "three";
-import { length, normalize, type Position } from "@khu/frames";
+import { length, normalize, type Position, type Vec3 } from "@khu/frames";
 import { BODY_RADIUS_KM, JERUSALEM, moonGeocentric } from "@khu/ephemeris";
 import type { LayerItem } from "../../world/camera.ts";
 import { positionsAt, tree } from "../../world/world.ts";
@@ -71,7 +73,17 @@ function gridTexture(): CanvasTexture | null {
 }
 
 /** `standingOnEarth`: the observer stands on the Earth, so layer 2 does not draw the globe under it (ARCHITECTURE 4.3). */
-export type EarthMoonCtx = { jd: number; camera: Position; weight: number; pixelsPerRadian: number; standingOnEarth?: boolean };
+export type EarthMoonCtx = {
+  jd: number;
+  camera: Position;
+  weight: number;
+  pixelsPerRadian: number;
+  standingOnEarth?: boolean;
+  /** From the ground the Moon is drawn this many times larger (ARCHITECTURE 4.5); 1 by default. */
+  moonFactor?: number;
+  /** From the ground: refraction lifts the Moon as horizontal() does (ARCHITECTURE 5.6). Takes and gives EARTH-axis vectors. */
+  lift?: (v: Vec3) => Vec3;
+};
 
 export class EarthMoonLayer {
   readonly scene = new Scene();
@@ -85,6 +97,8 @@ export class EarthMoonLayer {
   private readonly markers: Points;
   private readonly markerPos = new Float32Array(6);
   private readonly markerCol = new Float32Array([0.29, 0.53, 0.83, 0, 0.78, 0.78, 0.78, 0]);
+  /** From the ground: a soft point of light on the Moon, so the young crescent can be found (Illustration, with the ×3 tag). */
+  private readonly glow: Points;
   private orbitJd = Number.NaN;
   private orbitRefreshMs = 0;
   labels: LabelPoint[] = [];
@@ -112,6 +126,15 @@ export class EarthMoonLayer {
     this.markers = new Points(mg, new PointsMaterial({ size: 6, sizeAttenuation: false, vertexColors: true, transparent: true, depthTest: false, depthWrite: false }));
     this.markers.frustumCulled = false;
     this.markers.renderOrder = 10;
+    const gg = new BufferGeometry();
+    gg.setAttribute("position", new BufferAttribute(new Float32Array(3), 3));
+    this.glow = new Points(
+      gg,
+      new PointsMaterial({ color: 0xfff4d6, size: 5, sizeAttenuation: false, transparent: true, opacity: 0.85, depthTest: false, depthWrite: false, blending: AdditiveBlending }),
+    );
+    this.glow.frustumCulled = false;
+    this.glow.renderOrder = 11;
+    this.scene.add(this.glow);
     this.scene.add(this.earth, this.moon, this.orbit, this.jerusalem, this.markers, this.sun, this.sun.target, new AmbientLight(0xffffff, 0.05));
   }
 
@@ -140,7 +163,9 @@ export class EarthMoonLayer {
     this.refreshOrbit(jd);
 
     const earthRel = tree.relative(camera, pos.bodies.get("Earth")!, jd, "EARTH");
-    const moonRel = tree.relative(camera, pos.bodies.get("Moon")!, jd, "EARTH");
+    const moonTrue = tree.relative(camera, pos.bodies.get("Moon")!, jd, "EARTH");
+    const moonRel = ctx.lift ? ctx.lift(moonTrue) : moonTrue;
+    const moonFactor = ctx.moonFactor ?? 1;
     const jerRel = tree.relative(camera, pos.jerusalem, jd, "EARTH");
     const e = toThree(new Float32Array([earthRel.x, earthRel.y, earthRel.z]));
     const m = toThree(new Float32Array([moonRel.x, moonRel.y, moonRel.z]));
@@ -148,9 +173,24 @@ export class EarthMoonLayer {
     const onEarth = ctx.standingOnEarth === true;
     this.earth.visible = !onEarth;
     this.jerusalem.visible = !onEarth;
+    this.orbit.visible = !onEarth;
+    // From the ground the Moon's light adds to the sky's: its night side hides nothing but a little earthshine.
+    const moonMat = this.moon.material as MeshStandardMaterial;
+    const blending = onEarth ? AdditiveBlending : NormalBlending;
+    if (moonMat.blending !== blending) {
+      moonMat.blending = blending;
+      moonMat.needsUpdate = true;
+    }
     this.earth.position.copy(e);
     quatToThree(pos.earthQ, this.earth.quaternion);
     this.moon.position.copy(m);
+    this.moon.scale.setScalar(moonFactor);
+    this.glow.visible = onEarth && moonFactor > 1;
+    // A young crescent is lit almost edge-on; from the ground the sunlight is turned up so its sliver shows (Illustration).
+    this.sun.intensity = onEarth ? 9 : 2.4;
+    const gpos = this.glow.geometry.getAttribute("position") as BufferAttribute;
+    (gpos.array as Float32Array).set([m.x, m.y, m.z]);
+    gpos.needsUpdate = true;
     this.moon.lookAt(e); // the near side faces the Earth
     this.orbit.position.copy(e);
 
@@ -181,7 +221,7 @@ export class EarthMoonLayer {
     const px = (r: number, d: number) => (r / Math.max(d, 1e-9)) * ctx.pixelsPerRadian;
     this.markerPos.set([e.x, e.y, e.z, m.x, m.y, m.z]);
     this.markerCol[3] = px(BODY_RADIUS_KM.Earth, length(earthRel)) < 3 ? weight : 0;
-    this.markerCol[7] = px(BODY_RADIUS_KM.Moon, length(moonRel)) < 3 ? weight : 0;
+    this.markerCol[7] = px(BODY_RADIUS_KM.Moon * moonFactor, length(moonRel)) < 3 ? weight : 0;
     this.markers.geometry.getAttribute("position").needsUpdate = true;
     this.markers.geometry.getAttribute("color").needsUpdate = true;
 
@@ -195,7 +235,7 @@ export class EarthMoonLayer {
     if (onEarth) this.markerCol[3] = 0;
     return [
       ...(onEarth ? [] : [{ distance: length(earthRel), radius: BODY_RADIUS_KM.Earth, object: this.earth, rel: earthRel }]),
-      { distance: length(moonRel), radius: BODY_RADIUS_KM.Moon, object: this.moon, rel: moonRel },
+      { distance: length(moonRel), radius: BODY_RADIUS_KM.Moon * moonFactor, object: this.moon, rel: moonRel },
       { distance: length(earthRel), radius: 4.1e5, rel: earthRel }, // keep the whole orbit line in range
     ];
   }

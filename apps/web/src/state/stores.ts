@@ -66,6 +66,8 @@ export type WorldView = {
   distanceMeters: number;
   quality: DataQuality;
   enlargement: number;
+  /** From the ground the Moon is drawn this many times larger (ARCHITECTURE 4.5); 1 otherwise. */
+  moonGround?: number;
   /** The observer's version 2 link fields (ARCHITECTURE 6.5); null before the first frame. */
   link: ViewV2 | null;
   /** The HUD's values (ARCHITECTURE 6.6), once a frame has been drawn. */
@@ -82,6 +84,7 @@ export const useWorldView = create<WorldView & { publish: (v: WorldView) => void
   distanceMeters: 1.6e9,
   quality: "real",
   enlargement: 1,
+  moonGround: 1,
   link: null,
   publish: (v) => set(v),
 }));

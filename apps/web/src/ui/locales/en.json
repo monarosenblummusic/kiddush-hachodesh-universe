@@ -47,10 +47,13 @@
     "Saturn": "Saturn",
     "Uranus": "Uranus",
     "Neptune": "Neptune",
-    "Jerusalem": "Jerusalem"
+    "Jerusalem": "Jerusalem",
+    "sky": "The sky",
+    "stars": "Stars"
   },
   "focus": {
-    "label": "Fly to"
+    "label": "Fly to",
+    "standJerusalem": "Stand in Jerusalem"
   },
   "tag": {
     "real": "Real data",
@@ -58,7 +61,8 @@
     "illustration": "Illustration",
     "enlarged": "Planets ×{{factor}}",
     "trueSize": "True scale",
-    "model": "Model"
+    "model": "Model",
+    "moonGround": "Moon ×3"
   },
   "settings": {
     "trueScale": "True scale",
@@ -285,7 +289,10 @@
     },
     "why": {
       "enlarged": "{{names}}, drawn larger than life",
-      "ephemeris": "{{names}}, placed by the ephemeris"
+      "ephemeris": "{{names}}, placed by the ephemeris",
+      "moonGround": "{{names}}, drawn 3 times larger than it looks",
+      "gradient": "{{names}}: the sky is painted by the Sun's height, not computed from the air",
+      "catalogue": "{{names}}: placed and brightened by the star catalogue"
     },
     "millionMi": "{{n}} million mi"
   },
@@ -296,5 +303,11 @@
       "mi": "Show distances in miles",
       "km": "Show distances in kilometres"
     }
+  },
+  "compass": {
+    "N": "N",
+    "E": "E",
+    "S": "S",
+    "W": "W"
   }
 }

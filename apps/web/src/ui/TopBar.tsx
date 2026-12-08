@@ -11,6 +11,7 @@ export function TopBar() {
   const setLang = useUi((s) => s.setLang);
   const quality = useWorldView((s) => s.quality);
   const factor = useWorldView((s) => s.enlargement);
+  const moonGround = useWorldView((s) => s.moonGround ?? 1);
   const mode = useUi((s) => s.mode);
   const setMode = useUi((s) => s.setMode);
   const next = lang === "he" ? "en" : "he";
@@ -36,6 +37,11 @@ export function TopBar() {
         {factor > 1.05 && (
           <span className="tag tag-model" data-testid="enlarged-tag">
             {t("tag.enlarged", { factor: Math.round(factor) })}
+          </span>
+        )}
+        {moonGround > 1 && (
+          <span className="tag tag-model" data-testid="moon-ground-tag">
+            {t("tag.moonGround")}
           </span>
         )}
       </div>

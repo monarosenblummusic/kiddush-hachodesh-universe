@@ -5,11 +5,11 @@
  */
 import { useEffect, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { PerspectiveCamera } from "three";
-import { normalize, type Position, type Vec3 } from "@khu/frames";
+import { PerspectiveCamera, type Scene } from "three";
+import { normalize, quatConjugate, quatRotate, type Position, type Quaternion, type Vec3 } from "@khu/frames";
 import { MAX_PASSES, alongSight, coverSpan, depthBands, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
 import { advance, writeClock } from "../world/clock.ts";
-import { cameraDistanceTo, frameManager, observerWorld, world } from "../world/world.ts";
+import { cameraDistanceTo, frameManager, observerWorld, positionsAt, tree, world } from "../world/world.ts";
 import { observerPose, settle, viewDistance } from "../world/observer.ts";
 import { observerFrames } from "../world/frames.ts";
 import { orbitSpan } from "../world/solar.ts";
@@ -19,6 +19,9 @@ import { FINGER_PX, MOUSE_PX, shown, tapTarget } from "../world/pick.ts";
 import { attachControls } from "./controls.ts";
 import { EarthMoonLayer } from "./layers/EarthMoonLayer.ts";
 import { SolarLayer } from "./layers/SolarLayer.ts";
+import { StarsLayer } from "./layers/StarsLayer.ts";
+import { GroundLayer } from "./layers/GroundLayer.ts";
+import { liftEcliptic, moonGroundFactor, starLimitMag } from "../world/sky.ts";
 import { placeLabels } from "./labels.ts";
 import { setAim } from "./aim.ts";
 
@@ -27,7 +30,10 @@ const MOTION_MS = 150;
 
 export function Sky() {
   const { gl, invalidate } = useThree();
-  const layers = useMemo(() => ({ solar: new SolarLayer(), earth: new EarthMoonLayer() }), []);
+  const layers = useMemo(
+    () => ({ solar: new SolarLayer(), earth: new EarthMoonLayer(), stars: new StarsLayer(() => world.invalidate()), ground: new GroundLayer() }),
+    [],
+  );
   const aim = useMemo(() => new PerspectiveCamera(), []);
   const state = useMemo(() => ({ lastLabelMs: 0, lastSweepMs: 0, pokedMs: -Infinity }), []);
   const publisher = useMemo(() => new Publisher((v) => useWorldView.getState().publish(v), useWorldView.getState()), []);
@@ -88,10 +94,36 @@ export function Sky() {
     const weight = earthMoonWeight(cameraDistanceTo("Earth", camera, jd));
     // Stand and "look from here" always use true sizes (ARCHITECTURE 4.5).
     const planetFactor = standingOnEarth ? 1 : enlargement(distanceMeters, settings.trueScale);
+    // Standing: the site's east-north-up axes, for the ground, the sky and refraction (ARCHITECTURE 4.3, 5.6).
+    const enuToEcliptic: Quaternion | null = standingOnEarth ? tree.get(camera.frame).rotationToParent(jd) : null;
+    const lift = enuToEcliptic ? (v: Vec3) => liftEcliptic(v, enuToEcliptic) : undefined;
+    const moonFactor = moonGroundFactor(standingOnEarth, fov);
+    let sunAltDeg: number | null = null;
+    if (enuToEcliptic) {
+      const sunEnu = normalize(quatRotate(quatConjugate(enuToEcliptic), tree.relative(camera, positionsAt(jd).bodies.get("Sun")!, jd, "EARTH")));
+      layers.ground.update({ enuToEcliptic, sunEnu });
+      sunAltDeg = layers.ground.sunAltDeg;
+    }
+    const observerPc = tree.toFrame(camera, "LOCAL", jd);
+    layers.stars.update({ observerPc, limitMag: starLimitMag(sunAltDeg), enuToEcliptic, jd });
 
     // What this frame shows, so that a tap can be turned into a ray without any work per frame (ARCHITECTURE 4.9).
     const factors = { earthMoonWeight: weight, planetFactor, sunFactor: sunEnlargement(planetFactor) };
-    shown.current = { eye: camera, look, up, fovDeg: fov, width, height, jd, factors, standingOnEarth, anchorDistanceM: distanceMeters };
+    shown.current = {
+      eye: camera,
+      look,
+      up,
+      fovDeg: fov,
+      width,
+      height,
+      jd,
+      factors,
+      standingOnEarth,
+      anchorDistanceM: distanceMeters,
+      moonGround: moonFactor,
+      skyGradient: standingOnEarth,
+      starsShown: layers.stars.shown > 0,
+    };
 
     const solarItems = layers.solar.update({
       jd,
@@ -100,8 +132,10 @@ export function Sky() {
       planetFactor,
       sunFactor: sunEnlargement(planetFactor),
       pixelsPerRadian,
+      ...(lift ? { lift } : {}),
+      standing: standingOnEarth,
     });
-    const earthItems = layers.earth.update({ jd, camera, weight, pixelsPerRadian, standingOnEarth });
+    const earthItems = layers.earth.update({ jd, camera, weight, pixelsPerRadian, standingOnEarth, moonFactor, ...(lift ? { lift } : {}) });
 
     // Depth bands (ARCHITECTURE 4.3): each layer splits when its contents span more than 100,000 : 1.
     // Layers far to near, each layer's bands far to near, the depth buffer cleared between passes.
@@ -116,6 +150,18 @@ export function Sky() {
     gl.setClearColor(0x000000, 1);
     gl.clear(true, true, true);
     let passes = 0;
+    // Far to near: the sky of the place you stand (layer 1's background), then the stars (layer 4).
+    const background = (scene: Scene, cam: PerspectiveCamera) => {
+      cam.quaternion.copy(aim.quaternion);
+      cam.position.set(0, 0, 0);
+      cam.fov = fov;
+      cam.aspect = width / height;
+      cam.updateProjectionMatrix();
+      cam.updateMatrixWorld();
+      gl.render(scene, cam);
+    };
+    if (standingOnEarth) background(layers.ground.skyScene, layers.ground.skyCamera);
+    background(layers.stars.scene, layers.stars.camera);
     for (const [layer, items, bands] of [
       [layers.solar, solarItems, solarBands],
       [layers.earth, earthItems, earthBands],
@@ -144,10 +190,17 @@ export function Sky() {
       });
     }
 
+    // Layer 1's ground, nearest of all, last: it hides what is below the horizon.
+    if (standingOnEarth) {
+      gl.clearDepth();
+      background(layers.ground.groundScene, layers.ground.groundCamera);
+    }
+
     if (now - state.lastLabelMs > 33) {
       state.lastLabelMs = now;
       // Earth–Moon labels first so they win over the Solar layer's duplicates.
-      placeLabels([...layers.earth.labels, ...layers.solar.labels], layers.solar.camera, width, height);
+      const compass = standingOnEarth ? layers.ground.labels : [];
+      placeLabels([...layers.earth.labels, ...layers.solar.labels, ...compass], layers.solar.camera, width, height);
     }
     const flying = world.observer.controller.kind === "flight";
     const moving = world.clock.playing || flying || now - state.pokedMs < MOTION_MS;

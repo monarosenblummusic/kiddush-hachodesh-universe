@@ -4,7 +4,7 @@
  * Moon's size from the ground (4.5). Pure functions; the layers draw what they return.
  */
 import { refraction } from "@khu/ephemeris";
-import type { Vec3 } from "@khu/frames";
+import { quatConjugate, quatRotate, type Quaternion, type Vec3 } from "@khu/frames";
 import type { Tag } from "./hud.ts";
 
 export type Rgb = readonly [number, number, number];
@@ -93,6 +93,11 @@ export function liftEnu(v: Vec3): Vec3 {
   const lifted = liftAltitude(alt) * DEG;
   const k = (r * Math.cos(lifted)) / h;
   return { x: v.x * k, y: v.y * k, z: r * Math.sin(lifted) };
+}
+
+/** The same lift for a vector in ecliptic axes, given the rotation from the site's east-north-up axes to the ecliptic. */
+export function liftEcliptic(v: Vec3, enuToEcliptic: Quaternion): Vec3 {
+  return quatRotate(enuToEcliptic, liftEnu(quatRotate(quatConjugate(enuToEcliptic), v)));
 }
 
 /** The faintest star shown: 6.5 under a dark sky or in space (`sunAltDeg` null); none by day (ARCHITECTURE 5.5's limit, before U2's exposure). */

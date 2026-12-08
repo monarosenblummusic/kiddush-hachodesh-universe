@@ -120,6 +120,12 @@ export type Shown = {
   factors: SolarFactors;
   standingOnEarth: boolean;
   anchorDistanceM: number;
+  /** How much larger than life the Moon is drawn from the ground (ARCHITECTURE 4.5); 1 or absent: true size. */
+  moonGround?: number;
+  /** The gradient sky was drawn (ARCHITECTURE 5.6). */
+  skyGradient?: boolean;
+  /** Stars of the home file were drawn. */
+  starsShown?: boolean;
 };
 export const shown: { current: Shown | null } = { current: null };
 

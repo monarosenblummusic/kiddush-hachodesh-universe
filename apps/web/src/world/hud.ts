@@ -129,11 +129,21 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
     if (!trueScale && p.alpha <= MIN_ALPHA) continue;
     const d = length(p.rel);
     if (d === 0) continue;
-    const drawnM = trueScale ? radiusM(p.id) : p.radius * auM;
+    const ground = p.id === "Moon" && (s.moonGround ?? 1) > 1;
+    const drawnM = (trueScale ? radiusM(p.id) : p.radius * auM) * (ground ? s.moonGround! : 1);
     if (!onScreen(s, normalize(p.rel), Math.asin(Math.min(1, drawnM / (d * auM))))) continue;
     const enlarged = drawnM > radiusM(p.id) * 1.05;
-    out.push(enlarged ? { id: p.id, tag: "illustration", why: "enlarged" } : { id: p.id, tag: data, why: "ephemeris" });
+    out.push(
+      ground
+        ? { id: p.id, tag: "illustration", why: "moonGround" }
+        : enlarged
+          ? { id: p.id, tag: "illustration", why: "enlarged" }
+          : { id: p.id, tag: data, why: "ephemeris" },
+    );
   }
+  // The sky of the ground view is version 1's gradient (ARCHITECTURE 5.6); a star's place today is Real data (6.6).
+  if (s.skyGradient) out.push({ id: "sky", tag: "illustration", why: "gradient" });
+  if (s.starsShown) out.push({ id: "stars", tag: "real", why: "catalogue" });
   return out;
 }
 
