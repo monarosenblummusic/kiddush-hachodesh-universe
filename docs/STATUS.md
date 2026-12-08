@@ -43,6 +43,22 @@ Fable's audit of pull request 7 is `docs/audits/PHASE3-AUDIT.md`: **NO-GO** as t
 
 Left for the owner: P3-1's wording (Fable recommends keeping 10° and 13.3° and saying "along the Sun's road"); the 23 changed or new Hebrew strings at the top of `docs/HEBREW-REVIEW-PHASE3.md`; STORYBOARDS' changed numbers in Lesson 3 (P3-2 and S1 together). Observation O4 (the panel covers the Moon in Lesson 3's first step on a 1280 × 800 screen) is not changed.
 
+### Owner decisions, 8 December 2026 (19:15 UTC)
+
+- **Pull request 4 (U1) merges to `main`**: approved by the owner.
+- **All Phase 3 Hebrew is approved**, including the 23 strings changed after the audit and the B2 correction (ז' ב' תתרס"ג).
+- **P3-1, the wording: "along the Sun's road"**, as Fable recommended. The numbers stay (10° and 13.3° are the Rambam's first longitude, the difference in longitude). Applied in Lesson 3 (`guess.say`, `shallow.say`, `latitude.say`) and the season panel's title; a test now refuses a number put plainly "from the Sun" in the English narration. STORYBOARDS 2 still calls the Prologue's 10.0° "elongation"; Fable suggests "longitude from the Sun" there, which is the owner's document to edit.
+- **Lesson 3's heights as the witness sees them (S1, and P3-2 with it)**: accepted. STORYBOARDS' Lesson 3 beat 3 numbers (9°–11°, 2°–8°) are superseded by the lesson's checked 8°–10° and 5°–8°.
+
+New Hebrew wording from the P3-1 decision, written as Fable recommended (the lessons' term for the ecliptic, דרך השמש):
+
+| Key | Hebrew | English |
+|---|---|---|
+| `03-seeing` `guess.say` | שני ערבים. 25 באפריל 2028: הלבנה בת 20½ שעות, 10° מן השמש לאורך דרך השמש. 30 באוקטובר 2027: בת 25 שעות, 13.3° לאורך הדרך. איזו לבנה תיראה? | Two evenings. 25 April 2028: the Moon is 20½ hours old, 10° from the Sun along the Sun's road. 30 October 2027: 25 hours old, 13.3° along the road. Which Moon will be seen? |
+| `03-seeing` `shallow.say` | כשהלבנה מסרטן עד קשת, הדרך שוכבת נמוך לאורך האופק. אותן 12° לאורך הדרך נותנות רק 5° עד 8° גובה. אותו מרחק מן השמש, גובה שונה מאוד. | With the Moon in Cancer through Sagittarius, the road lies low along the horizon. The same 12° along the road gives only 5° to 8° of height. Same distance from the Sun, very different height. |
+| `03-seeing` `latitude.say` | מסלול הלבנה עצמו נוטה 5° מגלגל המזלות. כשהלבנה מסרטן עד קשת, לבנה 12° לאורך הדרך גבוהה בממוצע 6°; 5° צפונה מן הדרך, 10°; 5° דרומה, פחות מ־3°. זהו הרוחב. | The Moon's own path tilts 5° to the ecliptic. With the Moon in Cancer through Sagittarius, a Moon 12° along the road stands 6° high on average; 5° north of the road, 10°; 5° south, under 3°. This is the latitude, the rochav. |
+| `overlay.season.title` | לבנה 12° לאורך דרך השמש | A Moon 12° along the Sun's road |
+
 ### Checks after the fixes, 8 December 2026
 
 | Check | Result |
@@ -367,7 +383,7 @@ Units in the menu (km, miles, feet, AU's number, minutes, hours) come from the b
 
 ## Next step
 
-- **Now:** Phase 3's audit findings (B1, B2, S1–S8) are fixed on pull request 7 (see "Phase 3 audit and fixes"). Waiting for the owner: the Hebrew in `docs/HEBREW-REVIEW-PHASE3.md` (B2 first), the wording of P3-1, and findings P3-1 to P3-9. The owner merges pull request 4 (U1); Phase 3 is then rebased onto `main`.
+- **Now:** Phase 3's audit findings are fixed and the owner's decisions of 8 December 19:15 UTC applied (see "Owner decisions" under "Phase 3 audit and fixes"). Pull request 7 moves onto `main` once pull request 4 is merged; the owner merges it. The owner merges pull request 4 (U1); Phase 3 is then rebased onto `main`.
 - **Then:** U2, U3, U4 (ARCHITECTURE 12.5).
 
 The Phase 2 list, as it was:
@@ -572,3 +588,4 @@ Any new mismatch between code and a spec goes here, with file and line, before a
 - 8 Dec 2026: Fable's Phase 2 audit returned PASS WITH FINDINGS. The calendar engine is correct: no wrong number, and every vector reproduced. Per the owner, F1–F3 are fixed on `phase-2` with regression tests written first, and F4–F9 are carried as flags. Stopped again at the Phase 2 gate. PR #2 is not merged, and Phase 3 is not started.
 - 8 Dec 2026: Phase 3 built on `claude/project-thread-i0uyer` (on top of `u1`), tests first, in ten steps: the crescent and Yallop, the bridge test, the home star file, the gradient sky with refraction, layer 1 and Stand in Jerusalem, the Hebrew-date jump, `packages/lessons`, Learn mode, the Prologue and Lessons 1–3, and version 1's quality tag retired (U1-A9). All checks pass. Stopped at the Phase 3 gate for the Fable audit.
 - 8 Dec 2026: Fable's Phase 3 audit (`docs/audits/PHASE3-AUDIT.md`) returned NO-GO with two small blockers. B1, B2 and S1–S8 fixed on pull request 7, tests first. All checks pass.
+- 8 Dec 2026: the owner approved the PR 4 merge and all Phase 3 Hebrew, chose "along the Sun's road" (P3-1) and accepted Lesson 3's heights as seen from Jerusalem. Applied on pull request 7.

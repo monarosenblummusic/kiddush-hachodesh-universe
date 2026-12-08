@@ -1,6 +1,6 @@
 # Phase 3 Hebrew strings, for the owner's review
 
-Every Hebrew string that Phase 3 adds or changes. Key, Hebrew, English. The English is written fresh (no Touger text). Nothing here is approved yet.
+Every Hebrew string that Phase 3 adds or changes. Key, Hebrew, English. The English is written fresh (no Touger text). **All of it was approved by the owner on 8 December 2026 (19:15 UTC).** Four strings changed afterwards for the owner's P3-1 decision ("along the Sun's road"); they are listed in STATUS under "Owner decisions", and the tables below show them as they now read.
 
 ## Changed or added after the Fable audit (23)
 
