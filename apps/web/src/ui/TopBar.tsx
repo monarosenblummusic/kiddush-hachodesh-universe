@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { type Credit, loadCredits } from "./credits.ts";
 import { useTranslation } from "react-i18next";
 import { HonestyTagButton } from "./Hud.tsx";
 import { useSettings, useUi, useWorldView } from "../state/stores.ts";
@@ -15,6 +16,7 @@ export function TopBar() {
   const setMode = useUi((s) => s.setMode);
   const next = lang === "he" ? "en" : "he";
   const [tagOpen, setTagOpen] = useState(false);
+  const [creditsOpen, setCreditsOpen] = useState(false);
   const units = useSettings((s) => s.units);
   const setUnits = useSettings((s) => s.setUnits);
   const otherUnits = units === "km" ? "mi" : "km";
@@ -50,6 +52,10 @@ export function TopBar() {
       >
         {t(`units.${units}`)}
       </button>
+      <button type="button" className="credits-open" data-testid="credits-open" onClick={() => setCreditsOpen(true)}>
+        {t("credits.open")}
+      </button>
+      {creditsOpen && <Credits onClose={() => setCreditsOpen(false)} />}
       <button
         type="button"
         className="lang"
@@ -64,5 +70,43 @@ export function TopBar() {
         {t("lang.switch")}
       </button>
     </header>
+  );
+}
+
+/** The credits page (ARCHITECTURE 9; PHASE3-AUDIT S5), read from the data manifest. */
+function Credits({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
+  const [credits, setCredits] = useState<Credit[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    loadCredits().then((c) => live && setCredits(c), () => live && setCredits([]));
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", esc);
+    return () => {
+      live = false;
+      window.removeEventListener("keydown", esc);
+    };
+  }, [onClose]);
+  return (
+    <div className="credits" role="dialog" aria-modal="true" aria-labelledby="credits-title" data-testid="credits">
+      <header>
+        <h2 id="credits-title">{t("credits.title")}</h2>
+        <button type="button" data-testid="credits-close" aria-label={t("credits.close")} onClick={onClose}>
+          ×
+        </button>
+      </header>
+      <p className="muted">{t("credits.intro")}</p>
+      <ul>
+        {(credits ?? []).map((c) => (
+          <li key={`${c.name}@${c.version}`}>
+            <strong>
+              <bdi dir="ltr">{c.name} {c.version}</bdi>
+            </strong>{" "}
+            · {t("credits.licence")} <bdi dir="ltr">{c.licence}</bdi>
+            <p dir="ltr" lang="en">{c.credit}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

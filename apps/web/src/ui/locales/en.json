@@ -421,5 +421,12 @@
       "moon": "True Moon",
       "note": "Longitude on the ecliptic of date, 20 minutes after sunset in Jerusalem."
     }
+  },
+  "credits": {
+    "open": "Credits",
+    "title": "Credits and licences",
+    "close": "Close",
+    "intro": "The data and software this app is built from, each with its licence. Each credit is given in its original words.",
+    "licence": "licence"
   }
 }

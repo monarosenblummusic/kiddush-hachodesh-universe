@@ -17,5 +17,14 @@
       },
       "builtBy": "data/build/home-stars.ts"
     }
+  ],
+  "libraries": [
+    {
+      "name": "astronomy-engine",
+      "version": "2.1.19",
+      "licence": "MIT",
+      "url": "https://github.com/cosinekitty/astronomy",
+      "credit": "Astronomy Engine by Don Cross, MIT License. Copyright (c) 2019-2023 Don Cross."
+    }
   ]
 }
