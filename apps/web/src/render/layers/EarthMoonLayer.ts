@@ -1,0 +1,197 @@
+/**
+ * Layer 2, Earth–Moon (ARCHITECTURE 4.3). Frame EARTH, units of kilometres,
+ * always true scale (4.5). Phases come from real geometry: the Sun lights both.
+ */
+import {
+  AmbientLight,
+  BufferAttribute,
+  BufferGeometry,
+  CanvasTexture,
+  DirectionalLight,
+  LineBasicMaterial,
+  LineLoop,
+  Mesh,
+  MeshStandardMaterial,
+  PerspectiveCamera,
+  Points,
+  PointsMaterial,
+  SRGBColorSpace,
+  Scene,
+  SphereGeometry,
+  Vector3,
+} from "three";
+import { length, normalize, type Position } from "@khu/frames";
+import { BODY_RADIUS_KM, JERUSALEM, moonGeocentric } from "@khu/ephemeris";
+import type { DepthItem } from "../../world/camera.ts";
+import { positionsAt, tree } from "../../world/world.ts";
+import { quatToThree, toThree } from "../toThree.ts";
+import type { LabelPoint } from "../labels.ts";
+
+const MOON_ORBIT_SAMPLES = 240;
+const SIDEREAL_MONTH = 27.321661;
+
+/** A schematic globe: a latitude–longitude grid, with Jerusalem marked. Real imagery waits for its licence check. */
+function gridTexture(): CanvasTexture | null {
+  if (typeof document === "undefined") return null;
+  const w = 1024;
+  const h = 512;
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d");
+  if (!g) return null;
+  g.fillStyle = "#1d4e89";
+  g.fillRect(0, 0, w, h);
+  for (let lon = -180; lon <= 180; lon += 15) {
+    const x = ((lon + 180) / 360) * w;
+    g.strokeStyle = lon === 0 ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.22)";
+    g.lineWidth = lon === 0 ? 2 : 1;
+    g.beginPath();
+    g.moveTo(x, 0);
+    g.lineTo(x, h);
+    g.stroke();
+  }
+  for (let lat = -75; lat <= 75; lat += 15) {
+    const y = ((90 - lat) / 180) * h;
+    g.strokeStyle = lat === 0 ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.22)";
+    g.lineWidth = lat === 0 ? 2 : 1;
+    g.beginPath();
+    g.moveTo(0, y);
+    g.lineTo(w, y);
+    g.stroke();
+  }
+  g.fillStyle = "#ffcc33";
+  g.beginPath();
+  g.arc(((JERUSALEM.lon + 180) / 360) * w, ((90 - JERUSALEM.lat) / 180) * h, 4, 0, Math.PI * 2);
+  g.fill();
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+export type EarthMoonCtx = { jd: number; camera: Position; weight: number; pixelsPerRadian: number };
+
+export class EarthMoonLayer {
+  readonly scene = new Scene();
+  readonly camera = new PerspectiveCamera(45, 1, 1, 1e5);
+  private readonly earth: Mesh;
+  private readonly moon: Mesh;
+  private readonly sun = new DirectionalLight(0xffffff, 2.4);
+  private readonly orbit: LineLoop;
+  private readonly jerusalem: Points;
+  /** Markers for the Earth and Moon when they are smaller than 3 pixels (ARCHITECTURE 4.5). */
+  private readonly markers: Points;
+  private readonly markerPos = new Float32Array(6);
+  private readonly markerCol = new Float32Array([0.29, 0.53, 0.83, 0, 0.78, 0.78, 0.78, 0]);
+  private orbitJd = Number.NaN;
+  private orbitRefreshMs = 0;
+  labels: LabelPoint[] = [];
+
+  constructor() {
+    const map = gridTexture();
+    this.earth = new Mesh(
+      new SphereGeometry(BODY_RADIUS_KM.Earth, 96, 48),
+      new MeshStandardMaterial({ color: map ? 0xffffff : 0x2b5fa8, map, roughness: 0.9, metalness: 0 }),
+    );
+    this.earth.name = "Earth";
+    this.moon = new Mesh(new SphereGeometry(BODY_RADIUS_KM.Moon, 64, 32), new MeshStandardMaterial({ color: 0xbdbdbd, roughness: 1, metalness: 0 }));
+    this.moon.name = "Moon";
+    const og = new BufferGeometry();
+    og.setAttribute("position", new BufferAttribute(new Float32Array(MOON_ORBIT_SAMPLES * 3), 3));
+    this.orbit = new LineLoop(og, new LineBasicMaterial({ color: 0x8899aa, transparent: true, opacity: 0.4, depthWrite: false }));
+    this.orbit.frustumCulled = false;
+    const jg = new BufferGeometry();
+    jg.setAttribute("position", new BufferAttribute(new Float32Array(3), 3));
+    this.jerusalem = new Points(jg, new PointsMaterial({ color: 0xffcc33, size: 7, sizeAttenuation: false, transparent: true }));
+    this.jerusalem.frustumCulled = false;
+    const mg = new BufferGeometry();
+    mg.setAttribute("position", new BufferAttribute(this.markerPos, 3));
+    mg.setAttribute("color", new BufferAttribute(this.markerCol, 4));
+    this.markers = new Points(mg, new PointsMaterial({ size: 6, sizeAttenuation: false, vertexColors: true, transparent: true, depthTest: false, depthWrite: false }));
+    this.markers.frustumCulled = false;
+    this.markers.renderOrder = 10;
+    this.scene.add(this.earth, this.moon, this.orbit, this.jerusalem, this.markers, this.sun, this.sun.target, new AmbientLight(0xffffff, 0.05));
+  }
+
+  private refreshOrbit(jd: number): void {
+    const now = performance.now();
+    if (Number.isFinite(this.orbitJd) && (Math.abs(jd - this.orbitJd) < 0.5 || now - this.orbitRefreshMs < 250)) return;
+    const attr = this.orbit.geometry.getAttribute("position") as BufferAttribute;
+    const arr = attr.array as Float32Array;
+    const v = new Vector3();
+    for (let i = 0; i < MOON_ORBIT_SAMPLES; i++) {
+      toThree(moonGeocentric(jd + SIDEREAL_MONTH * (i / MOON_ORBIT_SAMPLES - 0.5)), v);
+      arr.set([v.x, v.y, v.z], i * 3);
+    }
+    attr.needsUpdate = true;
+    this.orbitJd = jd;
+    this.orbitRefreshMs = now;
+  }
+
+  update(ctx: EarthMoonCtx): DepthItem[] {
+    const { jd, camera, weight } = ctx;
+    this.labels = [];
+    const visible = weight > 0.001;
+    this.scene.visible = visible;
+    if (!visible) return [];
+    const pos = positionsAt(jd);
+    this.refreshOrbit(jd);
+
+    const earthRel = tree.relative(camera, pos.bodies.get("Earth")!, jd, "EARTH");
+    const moonRel = tree.relative(camera, pos.bodies.get("Moon")!, jd, "EARTH");
+    const jerRel = tree.relative(camera, pos.jerusalem, jd, "EARTH");
+    const e = toThree(new Float32Array([earthRel.x, earthRel.y, earthRel.z]));
+    const m = toThree(new Float32Array([moonRel.x, moonRel.y, moonRel.z]));
+
+    this.earth.position.copy(e);
+    quatToThree(pos.earthQ, this.earth.quaternion);
+    this.moon.position.copy(m);
+    this.moon.lookAt(e); // the near side faces the Earth
+    this.orbit.position.copy(e);
+
+    // Jerusalem, lifted a hair above the surface so the globe hides it from behind.
+    const lifted = jerRel;
+    const jg = this.jerusalem.geometry.getAttribute("position") as BufferAttribute;
+    const jv = toThree(new Float32Array([
+      earthRel.x + (lifted.x - earthRel.x) * 1.003,
+      earthRel.y + (lifted.y - earthRel.y) * 1.003,
+      earthRel.z + (lifted.z - earthRel.z) * 1.003,
+    ]));
+    (jg.array as Float32Array).set([jv.x, jv.y, jv.z]);
+    jg.needsUpdate = true;
+
+    // Sunlight direction, from the Earth toward the Sun.
+    const toSun = normalize(tree.relative(pos.bodies.get("Earth")!, pos.bodies.get("Sun")!, jd, "EARTH"));
+    toThree(toSun, this.sun.position);
+    this.sun.target.position.set(0, 0, 0);
+
+    for (const mesh of [this.earth, this.moon]) {
+      const mat = mesh.material as MeshStandardMaterial;
+      mat.transparent = weight < 1;
+      mat.opacity = weight;
+    }
+    (this.orbit.material as LineBasicMaterial).opacity = 0.4 * weight;
+    (this.jerusalem.material as PointsMaterial).opacity = weight;
+
+    const px = (r: number, d: number) => (r / Math.max(d, 1e-9)) * ctx.pixelsPerRadian;
+    this.markerPos.set([e.x, e.y, e.z, m.x, m.y, m.z]);
+    this.markerCol[3] = px(BODY_RADIUS_KM.Earth, length(earthRel)) < 3 ? weight : 0;
+    this.markerCol[7] = px(BODY_RADIUS_KM.Moon, length(moonRel)) < 3 ? weight : 0;
+    this.markers.geometry.getAttribute("position").needsUpdate = true;
+    this.markers.geometry.getAttribute("color").needsUpdate = true;
+
+    const facing = new Vector3().subVectors(jv, e).dot(new Vector3().copy(jv).negate()) > 0;
+    if (weight > 0.5) {
+      this.labels.push({ id: "Earth", position: e.clone(), alpha: weight });
+      this.labels.push({ id: "Moon", position: m.clone(), alpha: weight });
+      if (facing && length(earthRel) < 1e5) this.labels.push({ id: "Jerusalem", position: jv.clone(), alpha: weight });
+    }
+
+    return [
+      { distance: length(earthRel), radius: BODY_RADIUS_KM.Earth },
+      { distance: length(moonRel), radius: BODY_RADIUS_KM.Moon },
+      { distance: length(earthRel), radius: 4.1e5 }, // keep the whole orbit line in range
+    ];
+  }
+}

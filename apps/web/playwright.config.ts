@@ -1,0 +1,29 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
+
+export default defineConfig({
+  testDir: "e2e",
+  timeout: 60_000,
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [["github"], ["list"]] : "list",
+  use: {
+    baseURL: "http://localhost:4173",
+    trace: "off",
+    launchOptions: {
+      ...(executablePath ? { executablePath } : {}),
+      // Software WebGL so headless runs draw the sky.
+      args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
+    },
+  },
+  projects: [
+    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
+    { name: "phone", use: { ...devices["Pixel 7"] } },
+  ],
+  webServer: {
+    command: "pnpm build && pnpm preview",
+    url: "http://localhost:4173",
+    reuseExistingServer: false,
+    timeout: 120_000,
+  },
+});

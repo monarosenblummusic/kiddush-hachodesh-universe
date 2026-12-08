@@ -1,0 +1,83 @@
+/** Drag to look around, wheel or pinch to zoom, arrow keys and +/− too (ARCHITECTURE 4.4). */
+import { zoom } from "../world/camera.ts";
+import { minDistance, world } from "../world/world.ts";
+
+const MAX_EL = (89 * Math.PI) / 180;
+
+function rotate(dx: number, dy: number): void {
+  const r = world.rig;
+  r.azimuth -= dx * 0.005;
+  r.elevation = Math.max(-MAX_EL, Math.min(MAX_EL, r.elevation + dy * 0.005));
+  world.invalidate();
+}
+
+function zoomBy(steps: number): void {
+  const r = world.rig;
+  if (r.flight) return;
+  r.distanceMeters = zoom(r.distanceMeters, steps, minDistance(r.focus));
+  world.invalidate();
+}
+
+export function attachControls(el: HTMLElement): () => void {
+  const pointers = new Map<number, { x: number; y: number }>();
+  let pinch = 0;
+
+  const down = (e: PointerEvent) => {
+    el.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  };
+  const move = (e: PointerEvent) => {
+    const prev = pointers.get(e.pointerId);
+    if (!prev) return;
+    const cur = { x: e.clientX, y: e.clientY };
+    pointers.set(e.pointerId, cur);
+    if (pointers.size === 1) {
+      rotate(cur.x - prev.x, cur.y - prev.y);
+    } else if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()] as [{ x: number; y: number }, { x: number; y: number }];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinch > 0) zoomBy(Math.log(pinch / d) / Math.log(1.15));
+      pinch = d;
+    }
+  };
+  const up = (e: PointerEvent) => {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinch = 0;
+  };
+  const wheel = (e: WheelEvent) => {
+    e.preventDefault();
+    zoomBy(Math.sign(e.deltaY) * Math.min(4, Math.abs(e.deltaY) / 50));
+  };
+  const key = (e: KeyboardEvent) => {
+    const map: Record<string, () => void> = {
+      ArrowLeft: () => rotate(-20, 0),
+      ArrowRight: () => rotate(20, 0),
+      ArrowUp: () => rotate(0, -20),
+      ArrowDown: () => rotate(0, 20),
+      "+": () => zoomBy(-1),
+      "=": () => zoomBy(-1),
+      "-": () => zoomBy(1),
+    };
+    const f = map[e.key];
+    if (f) {
+      e.preventDefault();
+      f();
+    }
+  };
+
+  el.addEventListener("pointerdown", down);
+  el.addEventListener("pointermove", move);
+  el.addEventListener("pointerup", up);
+  el.addEventListener("pointercancel", up);
+  el.addEventListener("wheel", wheel, { passive: false });
+  el.addEventListener("keydown", key);
+  el.style.touchAction = "none";
+  return () => {
+    el.removeEventListener("pointerdown", down);
+    el.removeEventListener("pointermove", move);
+    el.removeEventListener("pointerup", up);
+    el.removeEventListener("pointercancel", up);
+    el.removeEventListener("wheel", wheel);
+    el.removeEventListener("keydown", key);
+  };
+}
