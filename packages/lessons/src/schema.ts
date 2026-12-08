@@ -129,6 +129,8 @@ export const StepSchema = z
     /** The toy model's parameters arrive with packages/physics; until then only the real world. */
     world: z.union([z.literal("real"), z.record(z.string(), finite)]).optional(),
     act: InteractionSchema.optional(),
+    /** "hidden": no labels on the sky while the learner looks for something, until the hint (PHASE3-AUDIT S3). */
+    labels: z.enum(["hidden", "shown"]).optional(),
     check: z.array(AssertionSchema).optional(),
     next: z.enum(["auto", "tap", "goal"]),
   })

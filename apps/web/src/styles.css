@@ -188,3 +188,6 @@ select option { background: #111; }
 .credits h2 { margin: 0; font-size: 1.1rem; }
 .credits ul { padding-inline-start: 1.1rem; }
 .credits li p { margin: 0.2rem 0 0.6rem; font-size: 0.85rem; color: var(--muted); }
+
+/* A lesson step looking for a body hides the names on the sky, not the compass (PHASE3-AUDIT S3). */
+.labels-hidden .label:not(.label-compass) { visibility: hidden; }

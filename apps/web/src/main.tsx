@@ -8,6 +8,7 @@ import { world } from "./world/world.ts";
 import { observerFromView } from "./world/observer.ts";
 import { writeClock } from "./world/clock.ts";
 import { learnPath, startLesson } from "./modes/learn/runtime.ts";
+import { firstVisitLesson, markPrologueSeen, prologueSeen } from "./modes/learn/firstVisit.ts";
 import "./styles.css";
 
 const view = parseView(window.location.search, {
@@ -26,6 +27,14 @@ const learn = learnPath(window.location.pathname, window.location.hash);
 if (learn) {
   useUi.setState({ mode: "learn" });
   if (learn.lesson) startLesson(learn.lesson, learn.step ?? undefined);
+} else {
+  // A first visit plays the Prologue once (STORYBOARDS 2); "Exit" skips it.
+  const first = firstVisitLesson({ pathname: window.location.pathname, search: window.location.search, hash: window.location.hash, seen: prologueSeen() });
+  if (first) {
+    markPrologueSeen();
+    useUi.setState({ mode: "learn" });
+    startLesson(first);
+  }
 }
 
 createRoot(document.getElementById("root")!).render(

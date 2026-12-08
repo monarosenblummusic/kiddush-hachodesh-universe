@@ -21,6 +21,7 @@ export const lesson = {
       id: "find",
       say: "find.say",
       act: { kind: "tap", target: "Moon", hint: "find.hint", alt: "find.alt" },
+      labels: "hidden", // STORYBOARDS 2, beat 1: "No interface"; the hint after 20 seconds brings them back
       check: [
         { fn: "ephemeris.crescent", args: [EVENING], path: "deltaLonDeg", near: 10.0, tol: 0.05 },
         { fn: "ephemeris.crescent", args: [EVENING], path: "moonAltDeg", near: 9.2, tol: 0.05 },
