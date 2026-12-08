@@ -41,6 +41,7 @@ export const lesson = {
         { fn: "calendar.moladSign", args: [5787, 0], equals: "7-2-1063" },
         { fn: "calendar.molad", args: [5787, 0], equals: 54776713303 },
         { fn: "calendar.moladSign", args: [5787, 1], equals: "1-15-776" },
+        { fn: "calendar.monthSignWeeksDropped", equals: "1-12-793" },
       ],
       next: "goal",
     },

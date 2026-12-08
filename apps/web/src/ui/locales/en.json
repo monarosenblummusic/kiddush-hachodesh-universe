@@ -384,9 +384,9 @@
     },
     "season": {
       "title": "A Moon 12° from the Sun",
-      "text": "Tonight, a point on the ecliptic 12° east of the Sun stands {{alt}}° high at sunset.",
-      "north": "That point is in Capricorn through Gemini.",
-      "south": "That point is in Cancer through Sagittarius."
+      "text": "Tonight, a Moon 12° east of the Sun along its road, at its mean distance, stands {{alt}}° high at sunset, seen from Jerusalem.",
+      "north": "That Moon is in Capricorn through Gemini.",
+      "south": "That Moon is in Cancer through Sagittarius."
     },
     "stations": {
       "title": "The stations of the calculation: 2 Iyar 4938",

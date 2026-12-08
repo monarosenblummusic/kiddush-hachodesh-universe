@@ -10,7 +10,7 @@ import { chalakimFromJd, edayFromJd, jdFromChalakim, moladParts } from "@khu/tim
 import { useLesson, useWorldView } from "../state/stores.ts";
 import { JD_MIN } from "../world/clock.ts";
 import { formatAngle } from "../modes/calculator/format.ts";
-import { CHECKS, eclipticPointAltitude, jdOfIso } from "../modes/learn/checks.ts";
+import { CHECKS, jdOfIso, moonSeenAltitude, verdictOf } from "../modes/learn/checks.ts";
 import type { PANEL_OVERLAYS } from "../modes/learn/registry.ts";
 
 type PanelId = (typeof PANEL_OVERLAYS)[number];
@@ -192,7 +192,7 @@ const EVENINGS = ["2028-04-25", "2027-10-30"] as const;
 function TwoEvenings() {
   const { t, i18n } = useTranslation();
   const chosen = useLesson((s) => s.choice !== null);
-  const reports = useMemo(() => EVENINGS.map((d) => ({ d, r: crescent(jdOfIso(d), JERUSALEM) })), []);
+  const reports = useMemo(() => EVENINGS.map((d) => ({ d, r: crescent(jdOfIso(d), JERUSALEM), v: verdictOf(d) })), []);
   const date = (iso: string) => new Intl.DateTimeFormat(i18n.language, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
   return (
     <section className="overlay" data-testid="overlay-two-evenings">
@@ -235,9 +235,9 @@ function TwoEvenings() {
               </tr>
               <tr>
                 <th>{t("overlay.evenings.seen")}</th>
-                {reports.map(({ d }, i) => (
-                  <td key={d} className={i === 0 ? "verdict-VISIBLE" : "verdict-NOT_VISIBLE"}>
-                    {t(i === 0 ? "overlay.evenings.yes" : "overlay.evenings.no")}
+                {reports.map(({ d, v }) => (
+                  <td key={d} className={`verdict-${v}`} data-testid={`evening-seen-${d}`}>
+                    {t(v === "VISIBLE" ? "overlay.evenings.yes" : "overlay.evenings.no")}
                   </td>
                 ))}
               </tr>
@@ -258,7 +258,7 @@ function SeasonAltitude() {
   const v = useMemo(() => {
     if (jd <= JD_MIN) return null;
     const ss = sunset(day - 0.5 - JERUSALEM.lon / 360, JERUSALEM);
-    return ss === null ? null : eclipticPointAltitude(ss, 12, 0);
+    return ss === null ? null : moonSeenAltitude(ss, 12, 0);
   }, [day]);
   if (!v) return null;
   return (

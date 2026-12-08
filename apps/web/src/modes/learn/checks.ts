@@ -20,7 +20,7 @@ import {
   visibility,
   type VisibilityResult,
 } from "@khu/calendar";
-import { JERUSALEM, bodyPosition, crescent, eclipticOfDate, moonGeocentric, nextNewMoon, sunset, topoRotation } from "@khu/ephemeris";
+import { JERUSALEM, bodyPosition, crescent, eclipticOfDate, moonGeocentric, nextNewMoon, refraction, sunset, topoRotation } from "@khu/ephemeris";
 import { quatConjugate, quatRotate, vec3 } from "@khu/frames";
 import { edayFromJd, formatMoladSign, jdFromChalakim, jdFromCivil } from "@khu/time";
 import type { Assertion } from "@khu/lessons";
@@ -107,19 +107,40 @@ export function eclipticPointAltitude(jd: number, elong: number, lat: number): {
   return { altDeg: (Math.asin(enu.z) * 180) / Math.PI, northHalf: lonOfDate >= 270 || lonOfDate < 90 };
 }
 
+/** The Rambam's verdict for the evening that falls on a civil date: the Hebrew date it begins, then visibility(). */
+export function verdictOf(iso: string): string {
+  const h = edayToHebrew(edayFromJd(jdOfIso(iso) + 1));
+  return visibility(h.y, h.m, h.d).verdict;
+}
+
+/** The Moon's mean distance and the Earth's mean radius, km. */
+const MOON_MEAN_KM = 384_400;
+const EARTH_RADIUS_KM = 6371;
+
+/**
+ * A Moon `elong` degrees east of the Sun along the ecliptic and `lat` degrees off it, at its mean distance, as a
+ * witness in Jerusalem sees it: lowered by the parallax, lifted by the air (PHASE3-AUDIT S1).
+ */
+export function moonSeenAltitude(jd: number, elong: number, lat: number): { altDeg: number; northHalf: boolean } {
+  const p = eclipticPointAltitude(jd, elong, lat);
+  const h = (p.altDeg * Math.PI) / 180;
+  const geometric = (Math.atan2(MOON_MEAN_KM * Math.sin(h) - EARTH_RADIUS_KM, MOON_MEAN_KM * Math.cos(h)) * 180) / Math.PI;
+  return { altDeg: geometric + refraction(geometric), northHalf: p.northHalf };
+}
+
 /**
  * The altitude at sunset in Jerusalem of a point `elong` degrees east of the Sun along the ecliptic and `lat`
  * degrees off it, geometric (no refraction), on the 5th and the 20th of every month of a year. "spring" keeps
  * the evenings where that point is in Capricorn through Gemini, "autumn" those in Cancer through Sagittarius:
  * the two halves of the Rambam's quick rules (17:3–4).
  */
-function eclipticAltitude(season: string, elong: number, lat: number, year: number) {
+function eclipticAltitude(season: string, elong: number, lat: number, year: number, at = eclipticPointAltitude) {
   const alts: number[] = [];
   for (let month = 1; month <= 12; month++) {
     for (const day of [5, 20]) {
       const ss = sunset(jdFromCivil({ year, month, day }), JERUSALEM);
       if (ss === null) continue;
-      const p = eclipticPointAltitude(ss, elong, lat);
+      const p = at(ss, elong, lat);
       if ((season === "spring") !== p.northHalf) continue;
       alts.push(p.altDeg);
     }
@@ -172,6 +193,13 @@ export const CHECKS: Record<string, Fn> = {
   /** Every value of the Rambam's calculation for the evening that begins (y, m, d), as text. */
   "calendar.visibility": (y, m, d) => visibilityText(visibility(num(y, "y"), num(m, "m"), num(d, "d"))),
   /** The Hebrew date that begins on the evening of a civil date: "5788-1-30". */
+  /** A month with its whole weeks dropped, as days-hours-chalakim: "1-12-793" (SPEC-RAMBAM I1). */
+  "calendar.monthSignWeeksDropped": () => {
+    const s = splitChalakim(MONTH);
+    return `${s.day % 7}-${s.hours}-${s.chalakim}`;
+  },
+  /** The Rambam's verdict for the evening that begins on a civil date (PHASE3-AUDIT S8). */
+  "calendar.verdictOf": (iso) => verdictOf(str(iso, "date")),
   "calendar.eveningOf": (iso) => {
     const h = edayToHebrew(edayFromJd(jdOfIso(str(iso, "date")) + 1));
     return `${h.y}-${h.m}-${h.d}`;
@@ -244,6 +272,9 @@ export const CHECKS: Record<string, Fn> = {
     return stats(gaps);
   },
   "ephemeris.eclipticAltitude": (season, elong, lat, year) => eclipticAltitude(str(season, "season"), num(elong, "elong"), num(lat, "lat"), num(year, "year")),
+  /** The same evenings, for a Moon at its mean distance as a witness in Jerusalem sees it (PHASE3-AUDIT S1). */
+  "ephemeris.moonAltitude": (season, elong, lat, year) =>
+    eclipticAltitude(str(season, "season"), num(elong, "elong"), num(lat, "lat"), num(year, "year"), moonSeenAltitude),
   /** The Rambam against the modern sky over one Hebrew year (the bridge of ARCHITECTURE 8, for one year). */
   "ephemeris.rambamGap": (y) => rambamGap(num(y, "y")),
 };
