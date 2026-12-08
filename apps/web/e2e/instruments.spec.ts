@@ -89,3 +89,10 @@ test("U2-A16: Measure from here on a point in empty space starts the ruler there
   await page.getByTestId("action-measure").click();
   expect(await plain(page, "ruler-reading")).toMatch(/Earth: [\d.]+° apart on your sky · [\d,]+ km between them/);
 });
+
+test("the scale ladder's names, shown or faded, never catch a tap meant for the sky", async ({ page }) => {
+  await page.goto(`/?${J}&focus=Moon&dist=1.5e9&lang=en`);
+  const names = page.locator(".rung-name");
+  await expect(names.first()).toBeAttached();
+  for (const pe of await names.evaluateAll((els) => els.map((el) => getComputedStyle(el).pointerEvents))) expect(pe).toBe("none");
+});
