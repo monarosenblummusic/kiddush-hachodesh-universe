@@ -14,7 +14,7 @@ export type ActionId = (typeof ACTIONS)[number];
 export type MenuTarget =
   | { kind: "body"; id: string; surface?: { latDeg: number; lonDeg: number } }
   | { kind: "point"; direction: Vec3; distanceM: number };
-export type MenuItem = { id: ActionId; state: "offered" } | { id: ActionId; state: "greyed"; reason: string };
+export type MenuItem = { id: ActionId; state: "offered"; reason?: undefined } | { id: ActionId; state: "greyed"; reason: string };
 
 /** The ordered actions for a target (JOURNEYS 2.3, 2.4, 2.7). */
 export function menuFor(t: MenuTarget, mode: Mode, controller: "orbit" | "stand" | "flight"): MenuItem[] {
