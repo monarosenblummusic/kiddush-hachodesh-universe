@@ -1,0 +1,17 @@
+{
+  "name": "@khu/content",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "lessons/index.ts",
+  "types": "lessons/index.ts",
+  "exports": {
+    ".": "./lessons/index.ts"
+  },
+  "scripts": {
+    "typecheck": "node ../node_modules/typescript7/bin/tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@khu/lessons": "workspace:*"
+  }
+}

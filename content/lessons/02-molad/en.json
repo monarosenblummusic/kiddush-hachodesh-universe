@@ -1,0 +1,14 @@
+{
+  "title": "The molad",
+  "hour.say": "An hour has 1,080 chalakim, so one chelek is 3⅓ seconds. The number 1,080 divides evenly by 2, 3, 4, 5, 6, 8, 9 and 10: halves, thirds, quarters, all whole chalakim.",
+  "add.say": "The molad of Tishrei 5787 is Shabbat, 2 hours, 1,063 chalakim: 7-2-1063. A month, with the whole weeks dropped, is 1-12-793. Add it. What is the molad of Cheshvan?",
+  "add.a": "1-15-776",
+  "add.b": "7-14-776",
+  "add.c": "1-14-856",
+  "add.reveal": "1-15-776: Sunday, 15 hours, 776 chalakim. The same addition, again and again, gives every molad there will ever be.",
+  "baharad.say": "Count back 71,563 months from Tishrei 5787 and you reach the start of the count: BaHaRaD, day 2, 5 hours, 204 chalakim.",
+  "drift.say": "The silver marker moves at the molad's even pace. The real Moon runs ahead of it, falls behind, and comes back.",
+  "oval.say": "The Moon's path is an oval. Near the Earth it runs fast, far away it runs slow. The Sun's pace changes through the year too. So the true meeting wanders around the molad.",
+  "gaps.say": "In the ten years 5780 to 5789, the true new Moon came as much as 15½ hours before the molad, and as much as 12 hours after it.",
+  "two.say": "So the Rambam keeps two reckonings. Chapters 6 to 10 count the fixed calendar with the average, the emtza'i. Chapters 11 to 17 compute the true place, the amiti, to know whether the Moon will be seen."
+}

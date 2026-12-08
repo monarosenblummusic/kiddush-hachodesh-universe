@@ -35,12 +35,18 @@ importers:
       '@khu/calendar':
         specifier: workspace:*
         version: link:../../packages/calendar
+      '@khu/content':
+        specifier: workspace:*
+        version: link:../../content
       '@khu/ephemeris':
         specifier: workspace:*
         version: link:../../packages/ephemeris
       '@khu/frames':
         specifier: workspace:*
         version: link:../../packages/frames
+      '@khu/lessons':
+        specifier: workspace:*
+        version: link:../../packages/lessons
       '@khu/time':
         specifier: workspace:*
         version: link:../../packages/time
@@ -87,6 +93,12 @@ importers:
       vite:
         specifier: 8.4.1
         version: 8.4.1(@types/node@22.20.7)
+
+  content:
+    dependencies:
+      '@khu/lessons':
+        specifier: workspace:*
+        version: link:../packages/lessons
 
   packages/calendar:
     devDependencies:
