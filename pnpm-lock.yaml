@@ -111,6 +111,9 @@ importers:
       '@khu/frames':
         specifier: workspace:*
         version: link:../frames
+      '@khu/sky':
+        specifier: workspace:*
+        version: link:../sky
       '@khu/time':
         specifier: workspace:*
         version: link:../time

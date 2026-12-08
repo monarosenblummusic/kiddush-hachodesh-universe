@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@khu/frames": "workspace:*",
+    "@khu/sky": "workspace:*",
     "@khu/time": "workspace:*",
     "astronomy-engine": "2.1.19"
   }
