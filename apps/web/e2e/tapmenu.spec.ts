@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 // JOURNEYS 2 and ARCHITECTURE 4.9: a tap opens the menu for what is under it. U1 builds Fly to, Orbit and
 // Look from here (Earth sites), and Fly here for a point in empty space.
-const OBSERVER = process.env.VITE_KHU_OBSERVER === "observer";
+const OBSERVER = process.env.VITE_KHU_OBSERVER !== "rig"; // the default since the U1 gate
 const J = "jd=2461383.5";
 
 /** Where a body's label is anchored: the body's place on screen, in page pixels. */
