@@ -157,11 +157,15 @@ export function closeLesson() {
   if (useUi.getState().mode === "learn") writeAddress(null, null);
 }
 
-/** The step's goal is met: a choice waits for Next so its reveal can be read; anything else moves on. */
+/**
+ * The step's goal is met. A choice waits for Next so its reveal can be read, and a counted press waits so its last
+ * picture can be seen (PHASE3-AUDIT B1); anything else moves on.
+ */
 function meet() {
   const c = current();
   if (!c || useLesson.getState().phase !== "waiting") return;
-  if (c.step.act?.kind === "choose") useLesson.setState({ met: true });
+  const k = c.step.act?.kind;
+  if (k === "choose" || k === "press") useLesson.setState({ met: true });
   else {
     useLesson.setState({ met: true });
     dispatch({ type: "goal" });
@@ -236,7 +240,7 @@ export const ACTIONS: Record<ActionId, () => void> = {
 export function press() {
   const c = current();
   const a = c?.step.act;
-  if (a?.kind !== "press" || useLesson.getState().phase !== "waiting") return;
+  if (a?.kind !== "press" || useLesson.getState().phase !== "waiting" || useLesson.getState().met) return;
   const presses = useLesson.getState().presses + 1;
   useLesson.setState({ presses });
   world.invalidate();

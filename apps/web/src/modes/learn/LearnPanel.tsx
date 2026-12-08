@@ -104,7 +104,7 @@ export function LearnPanel() {
           )}
           {a?.kind === "press" && (
             <div className="learn-buttons">
-              <button type="button" data-testid="lesson-press" disabled={!waiting} onClick={press}>
+              <button type="button" data-testid="lesson-press" disabled={!waiting || play.met} onClick={press}>
                 {text(a.button)}
               </button>
               {a.count > 1 && <span className="muted">{t("learn.presses", { i: Math.min(play.presses, a.count), n: a.count })}</span>}

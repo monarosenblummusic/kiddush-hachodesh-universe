@@ -300,7 +300,7 @@ function Stations() {
           </li>
         ))}
       </ol>
-      {shown >= 9 && <p className={`verdict verdict-${r.verdict}`}>{t(`calc.verdict.${r.verdict}`)}</p>}
+      {shown >= 9 && <p className={`verdict verdict-${r.verdict}`} data-testid="stations-verdict">{t(`calc.verdict.${r.verdict}`)}</p>}
     </section>
   );
 }
