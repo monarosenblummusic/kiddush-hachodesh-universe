@@ -139,3 +139,44 @@ Every new user-facing string of U2, with its English. None is approved yet. No e
 | `card.fromSun` | מהשמש | From the Sun |
 | `trail.clear` | ניקוי השבלים | Clear the trails |
 | `settings.cones` | קונוסי הצל | Shadow cones |
+
+## Step 7: a calendar anywhere
+
+| Key | Hebrew | English |
+|---|---|---|
+| `menu.action.months` | חודשים ושנים כאן | Months and years here |
+| `cal.title` | חודשים ושנים ב{{world}} | Months and years on {{world}} |
+| `cal.open` | חודשים ושנים כאן | Months and years here |
+| `cal.close` | סגירה | Close |
+| `cal.ring.day` | יום | Day |
+| `cal.ring.month` | חודש | Month |
+| `cal.ring.year` | שנה | Year |
+| `cal.sentence` | בשנה אחת כאן יש {{days}} ימים ו־{{months}} חודשים. | In one year here there are {{days}} days and {{months}} months. |
+| `cal.sentenceNoMoon` | בשנה אחת כאן יש {{days}} ימים. אין ירח. אין חודש. | In one year here there are {{days}} days. No moon. No month. |
+| `cal.periods` | שנה {{year}} ימי ארץ · יום {{day}} שעות · חודש {{month}} ימי ארץ | Year {{year}} Earth days · day {{day}} hours · month {{month}} Earth days |
+| `cal.periodsNoMoon` | שנה {{year}} ימי ארץ · יום {{day}} ימי ארץ | Year {{year}} Earth days · day {{day}} Earth days |
+| `cal.meet` | לגרום להם להיפגש | Make them meet |
+| `cal.years` | שנים במחזור: {{n}} | Years in a cycle: {{n}} |
+| `cal.left` | {{months}} חודשים ב־{{years}} שנים: נותרו {{left}} ימים | {{months}} months in {{years}} years: {{left}} days left over |
+| `cal.short` | החודשים חסרים; חודש מעובר חסר | the months fall short; a leap month is owed |
+| `cal.over` | החודשים עודפים | the months run over |
+| `cal.best` | אחד המחזורים הטובים ביותר | One of the best cycles |
+| `cal.daysOnly` | ימים בלבד: {{days}} ימים ב־{{years}} שנים, נותרו {{left}} ימים | Days only: {{days}} days in {{years}} years, {{left}} days left over |
+| `cal.compare` | השוואה לבית | Compare with home |
+| `cal.home` | בבית: {{days}} ימים ו־{{months}} חודשים בשנה | At home: {{days}} days and {{months}} months in a year |
+| `cal.moon` | ירח | Moon |
+| `cal.monthTag` | מודל: כל חודש כאן מחושב ממסלולי הירחים המותאמים | Model: every month here comes from the fitted moon orbits |
+| `cal.foot` | זהו חשבון. אין זו הלכה. לוח התורה שייך לשמים אחד. | This is arithmetic. It is not halacha. The Torah's calendar belongs to one sky. |
+| `cal.lesson.Earth` | שנים עשר חודשים חסרים {{short12}} ימים משנה. בתשע עשרה שנים יש 235 חודשים, ונותרים {{left19}} של יום, כשעתיים. | Twelve months fall {{short12}} days short of a year. Nineteen years hold 235 months with {{left19}} of a day left over, about two hours. |
+| `cal.lesson.EarthDays` | 1,461 ימים ב־4 שנים הם שנה של 365¼ ימים: תקופת שמואל, שעליה נשענת ברכת החמה. הצעדים הבאים מדויקים יותר. | 1,461 days in 4 years is a year of 365¼ days: the year of Shmuel, used for Birkat HaChamah. The next steps are finer. |
+| `cal.lesson.MarsPhobos` | חודש קצר מיום: {{local}} של יום מאדים, {{perYear}} כאלה בשנה. חודש שאי אפשר למנות בימים אינו יכול לשאת לוח. | A month shorter than a day: {{local}} of a Mars day, {{perYear}} of them in a year. A month you cannot count by days cannot carry a calendar. |
+| `cal.lesson.MarsDeimos` | חודש של {{local}} ימי מאדים. בשש שנות מאדים יש 3,259 חודשים, בדיוק של {{left6}} של יום. ההתאמה טובה; החודש קצר מכדי לחיות לפיו. | A month of {{local}} Mars days. Six Mars years hold 3,259 months to within {{left6}} of a day. The fit is good; the month is too short to live by. |
+| `cal.lesson.MarsDays` | {{days}} ימים בשנה. לוח של מאדים צריך ימים מעוברים, כמו שלנו: 3,343 ימים ב־5 שנים מתאימים בדיוק של 0.0307 של יום. | {{days}} days in a year. A Mars calendar needs leap days, as ours does: 3,343 days in 5 years fits to 0.0307 of a day. |
+| `cal.lesson.Jupiter` | שלושה ירחים גדולים, שלושה חודשים, ואף אחד מהם אינו מתאים לשנה. במקום זה הם צועדים זה עם זה. | Three big moons, three months, none of them fitting the year. And they keep step with each other instead. |
+| `cal.lesson.SaturnTitan` | {{perYear}} חודשים בשנה. קראו לזה 673, והחודשים עודפים ב־{{over}} של יום בשנת שבתאי אחת. לטיטאן יש כמעט מה שחסר לארץ: שנה שהיא מספר שלם של חודשים. (טיטאן מקיף את שבתאי ב־{{orbit}} ימים; ממולד למולד {{month}}.) | {{perYear}} months in a year. Call it 673 and the months run over by {{over}} of a day in one Saturn year. Titan nearly has what the Earth lacks: a year that is a whole number of months. (Titan circles Saturn in {{orbit}} days; new moon to new moon is {{month}}.) |
+| `cal.lesson.UranusTitania` | כוכב הלכת שוכב על צדו, ומסלול הירח עומד כמעט זקוף ביחס למסלול כוכב הלכת סביב השמש: {{tilt}}°. "חודש" הוא כאן רק ממוצע. | The planet lies on its side, and the moon's orbit stands almost upright to the planet's path round the Sun: {{tilt}}°. "Month" is only an average here. |
+| `cal.lesson.NeptuneTriton` | ירח גדול שסובב בכיוון ההפוך. החודש שלו קצר מהקפתו. | A large moon going the wrong way round. Its month is shorter than its orbit. |
+| `cal.lesson.PlutoCharon` | החודש הוא בדיוק יום אחד. פלוטו מסתובב פעם אחת ב־{{spin}} ימים, וכארון מקיף אותו פעם אחת ב־{{orbit}} ימים. מהצד הפונה אליו, כארון תלוי במקום אחד ואינו שוקע לעולם. על פלוטו אין חודש למנות. | The month is exactly one day. Pluto turns once in {{spin}} days and Charon circles once in {{orbit}} days. From the side that faces it, Charon hangs in one place and never sets. On Pluto there is no month to count. |
+| `cal.lesson.Mercury` | היום ארוך שתי שנים. | The day is two years long. |
+| `cal.lesson.Venus` | פחות משני ימים בשנה. | Fewer than two days in a year. |
+| `cal.lesson.Moon` | היום של הירח הוא החודש שלנו: {{day}} ימי ארץ מזריחה לזריחה. בשנה יש {{perYear}} כאלה. לכן ללוח שנמנה על הירח בימים יש בדיוק את הבעיה שלנו, ובדיוק את התשובה שלנו: 235 ימים ב־19 שנים. | The Moon's day is our month: {{day}} Earth days from sunrise to sunrise. A year holds {{perYear}} of them. So a calendar kept on the Moon by days has exactly our problem, and exactly our answer: 235 days in 19 years. |

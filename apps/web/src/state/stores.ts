@@ -130,6 +130,8 @@ export type Instruments = {
   trails: string[];
   cones: boolean;
   card: string | null;
+  /** The world whose "Months and years here" panel is open (JOURNEYS 5.2). */
+  calendar: string | null;
   set: (p: Partial<Omit<Instruments, "set">>) => void;
 };
-export const useInstruments = create<Instruments>((set) => ({ ruler: null, trails: [], cones: false, card: null, set: (p) => set(p) }));
+export const useInstruments = create<Instruments>((set) => ({ ruler: null, trails: [], cones: false, card: null, calendar: null, set: (p) => set(p) }));

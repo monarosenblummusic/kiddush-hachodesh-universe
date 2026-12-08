@@ -4,7 +4,8 @@
  */
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { useLesson, useSettings, useTap, useUi, useWorldView } from "../state/stores.ts";
+import { useInstruments, useLesson, useSettings, useTap, useUi, useWorldView } from "../state/stores.ts";
+import { hasCalendar } from "../world/calendarHere.ts";
 import type { Where } from "../world/hud.ts";
 import { formatDistance, formatLightTime, type Units } from "./format.ts";
 
@@ -52,6 +53,7 @@ function openThread(e: React.MouseEvent<HTMLButtonElement>) {
 export function Hud() {
   const { t, i18n } = useTranslation();
   const hud = useWorldView((s) => s.hud);
+  const exploring = useUi((s) => s.mode === "explore");
   useSettings((s) => s.units); // read by hudDistance: draw again when it changes
   if (!hud) return null;
   const lang = i18n.language;
@@ -63,6 +65,14 @@ export function Hud() {
       {hud.speedC !== undefined && hud.speedC !== null && (
         <p className="hud-speed" data-testid="hud-speed">
           {t("hud.speed", { v: iso(formatSpeedC(hud.speedC, lang)) })}
+        </p>
+      )}
+      {exploring && (hud.where.key === "hud.where.site" || hud.where.key === "hud.where.latLon") && hud.where.world && hasCalendar(hud.where.world) && (
+        // Standing on a world: its "Months and years here" (JOURNEYS 5.2).
+        <p className="hud-calendar">
+          <button type="button" className="hud-home-open" data-testid="hud-calendar" onClick={() => useInstruments.getState().set({ calendar: hud.where.world! })}>
+            {t("cal.open")}
+          </button>
         </p>
       )}
       {hud.home && (

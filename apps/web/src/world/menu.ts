@@ -11,8 +11,9 @@ import { groundKind, isBodyId, rotationSource, surfaceLatLon, type BodyId } from
 import type { Mode } from "../url.ts";
 import { takeMeHome } from "./thread.ts";
 import { rideAngles } from "./instruments.ts";
+import { hasCalendar } from "./calendarHere.ts";
 
-export const ACTIONS = ["flyTo", "flyHere", "orbit", "lookFrom", "floatClouds", "landHere", "takeHome", "homeTime", "rideAlong", "measure", "trail", "card"] as const;
+export const ACTIONS = ["flyTo", "flyHere", "orbit", "lookFrom", "floatClouds", "landHere", "takeHome", "homeTime", "rideAlong", "measure", "trail", "card", "months"] as const;
 export type ActionId = (typeof ACTIONS)[number];
 
 export type MenuTarget =
@@ -45,6 +46,8 @@ export function menuFor(t: MenuTarget, mode: Mode, controller: "orbit" | "stand"
   // Then the instruments (U2 item 9): everything that moves can be ridden; the Sun cannot.
   if (t.id !== "Sun") items.push({ id: "rideAlong", state: "offered" });
   items.push({ id: "measure", state: "offered" }, { id: "trail", state: "offered" }, { id: "card", state: "offered" });
+  // A calendar anywhere (JOURNEYS 5): every world with ground or cloud tops.
+  if (hasCalendar(t.id)) items.push({ id: "months", state: "offered" });
   if (controller === "stand") {
     const i = items.findIndex((a) => a.id === "lookFrom" || a.id === "floatClouds");
     if (i > 0) items.unshift(...items.splice(i, 1));
@@ -105,6 +108,7 @@ export function applyAction(a: ActionId, t: MenuTarget, current: Observer, w: Ob
     case "measure":
     case "trail":
     case "card":
+    case "months":
       return current; // the Thread's own actions, above; the instruments draw and show, and move nothing
   }
 }

@@ -130,7 +130,7 @@ select option { background: #111; }
 .tapmenu .actions button.greyed { opacity: 0.5; }
 .tapmenu .why { margin: 0.4rem 0 0; font-size: 0.85rem; color: #ffb74d; }
 @media (max-width: 640px) {
-  .tapmenu { inset-inline: 0; inset-block-end: 0; inline-size: auto; border-radius: 14px 14px 0 0; }
+  .tapmenu { inset-inline: 0; inset-block-end: 0; inline-size: auto; border-radius: 14px 14px 0 0; max-block-size: 75%; overflow-y: auto; }
 }
 
 /* The HUD (JOURNEYS 3.1): where you are and the way home, under the top bar at the start edge. */
@@ -310,3 +310,30 @@ select option { background: #111; }
 .card dt { color: var(--muted); }
 .card dd { margin: 0; text-align: end; }
 .card-tag { color: var(--muted); font-size: 0.75rem; }
+
+/* "Months and years here" (JOURNEYS 5.2): a panel at the start edge, under the HUD, above the bottom bar. */
+.calendar-panel {
+  position: absolute; inset-inline-start: 0.9rem; inset-block-start: calc(var(--topbar-h, 3rem) + 3.6rem); z-index: 5;
+  inline-size: min(26rem, calc(100% - 4.5rem)); max-block-size: calc(100% - var(--topbar-h, 3rem) - var(--bottom-h, 9rem) - 4.4rem);
+  overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.8rem;
+  backdrop-filter: blur(6px); font-size: 0.88rem;
+}
+.calendar-panel header { position: relative; padding-inline-end: 2.6rem; }
+.calendar-panel h2 { margin: 0; font-size: 1.02rem; }
+.calendar-panel h3 { margin: 0.5rem 0 0.2rem; font-size: 0.9rem; }
+.calendar-panel .close { position: absolute; inset-block-start: -0.2rem; inset-inline-end: -0.2rem; min-block-size: 40px; min-inline-size: 40px; }
+.cal-top { display: flex; gap: 0.6rem; align-items: center; }
+.cal-ring { fill: none; stroke: var(--line); stroke-width: 2; }
+.cal-year .cal-dot { fill: #ffe9a0; }
+.cal-month .cal-dot { fill: #dfe6f2; }
+.cal-day .cal-dot { fill: #8fd3ff; }
+.cal-sentence { margin: 0; font-weight: 600; }
+.cal-periods, .cal-tag, .cal-foot { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.8rem; }
+.cal-lesson { margin: 0.5rem 0; }
+.cal-slider { display: flex; flex-direction: column; gap: 0.2rem; }
+.cal-slider input { inline-size: 100%; }
+.cal-left { margin: 0.3rem 0; font-variant-numeric: tabular-nums; }
+.cal-best { color: #e8c66a; }
+.cal-bar { block-size: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 3px; overflow: hidden; margin-block-end: 0.4rem; }
+.cal-bar span { display: block; block-size: 100%; background: #e8c66a; }
+.cal-foot { border-block-start: 1px solid var(--line); padding-block-start: 0.4rem; font-style: italic; }

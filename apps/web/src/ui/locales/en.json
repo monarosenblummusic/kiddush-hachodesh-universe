@@ -306,7 +306,8 @@
       "rideAlong": "Ride along",
       "measure": "Measure from here",
       "trail": "Trail",
-      "card": "Card"
+      "card": "Card",
+      "months": "Months and years here"
     },
     "kind": {
       "star": "star",
@@ -554,5 +555,46 @@
   },
   "trail": {
     "clear": "Clear the trails"
+  },
+  "cal": {
+    "title": "Months and years on {{world}}",
+    "open": "Months and years here",
+    "close": "Close",
+    "ring": {
+      "day": "Day",
+      "month": "Month",
+      "year": "Year"
+    },
+    "sentence": "In one year here there are {{days}} days and {{months}} months.",
+    "sentenceNoMoon": "In one year here there are {{days}} days. No moon. No month.",
+    "periods": "Year {{year}} Earth days · day {{day}} hours · month {{month}} Earth days",
+    "periodsNoMoon": "Year {{year}} Earth days · day {{day}} Earth days",
+    "meet": "Make them meet",
+    "years": "Years in a cycle: {{n}}",
+    "left": "{{months}} months in {{years}} years: {{left}} days left over",
+    "short": "the months fall short; a leap month is owed",
+    "over": "the months run over",
+    "best": "One of the best cycles",
+    "daysOnly": "Days only: {{days}} days in {{years}} years, {{left}} days left over",
+    "compare": "Compare with home",
+    "home": "At home: {{days}} days and {{months}} months in a year",
+    "moon": "Moon",
+    "monthTag": "Model: every month here comes from the fitted moon orbits",
+    "foot": "This is arithmetic. It is not halacha. The Torah's calendar belongs to one sky.",
+    "lesson": {
+      "Earth": "Twelve months fall {{short12}} days short of a year. Nineteen years hold 235 months with {{left19}} of a day left over, about two hours.",
+      "EarthDays": "1,461 days in 4 years is a year of 365¼ days: the year of Shmuel, used for Birkat HaChamah. The next steps are finer.",
+      "MarsPhobos": "A month shorter than a day: {{local}} of a Mars day, {{perYear}} of them in a year. A month you cannot count by days cannot carry a calendar.",
+      "MarsDeimos": "A month of {{local}} Mars days. Six Mars years hold 3,259 months to within {{left6}} of a day. The fit is good; the month is too short to live by.",
+      "MarsDays": "{{days}} days in a year. A Mars calendar needs leap days, as ours does: 3,343 days in 5 years fits to 0.0307 of a day.",
+      "Jupiter": "Three big moons, three months, none of them fitting the year. And they keep step with each other instead.",
+      "SaturnTitan": "{{perYear}} months in a year. Call it 673 and the months run over by {{over}} of a day in one Saturn year. Titan nearly has what the Earth lacks: a year that is a whole number of months. (Titan circles Saturn in {{orbit}} days; new moon to new moon is {{month}}.)",
+      "UranusTitania": "The planet lies on its side, and the moon's orbit stands almost upright to the planet's path round the Sun: {{tilt}}°. \"Month\" is only an average here.",
+      "NeptuneTriton": "A large moon going the wrong way round. Its month is shorter than its orbit.",
+      "PlutoCharon": "The month is exactly one day. Pluto turns once in {{spin}} days and Charon circles once in {{orbit}} days. From the side that faces it, Charon hangs in one place and never sets. On Pluto there is no month to count.",
+      "Mercury": "The day is two years long.",
+      "Venus": "Fewer than two days in a year.",
+      "Moon": "The Moon's day is our month: {{day}} Earth days from sunrise to sunrise. A year holds {{perYear}} of them. So a calendar kept on the Moon by days has exactly our problem, and exactly our answer: 235 days in 19 years."
+    }
   }
 }

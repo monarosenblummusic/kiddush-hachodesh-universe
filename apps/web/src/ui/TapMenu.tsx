@@ -125,6 +125,10 @@ export function TapMenu() {
     // What time is it at home? shows its two lines here and moves nothing.
     if (id === "homeTime") return setTimes(true);
     if (id === "card") return setCard(true);
+    if (id === "months" && target.kind === "body") {
+      useInstruments.getState().set({ calendar: target.id });
+      return close();
+    }
     if (id === "measure" || id === "trail") {
       instrument(id, target);
       world.invalidate();
@@ -139,8 +143,10 @@ export function TapMenu() {
   // Beside the tap, on the side with room, never over the thing tapped. Physical pixels from the canvas, so left/top.
   const wide = window.innerWidth > 640;
   const left = tap.x + 24 + PANEL_W < window.innerWidth ? tap.x + 24 : Math.max(8, tap.x - 24 - PANEL_W);
-  const top = Math.min(Math.max(8, tap.y - 40), window.innerHeight - 280);
-  const style = wide ? { left, top } : undefined;
+  // Never under the bottom bar: with "More" open the list can be long, so it scrolls inside (JOURNEYS 2.4).
+  const bottomBar = parseFloat(document.documentElement.style.getPropertyValue("--bottom-h")) || 0;
+  const top = Math.max(8, Math.min(tap.y - 40, window.innerHeight - 280, window.innerHeight - bottomBar - 208));
+  const style = wide ? { left, top, maxHeight: Math.max(200, window.innerHeight - bottomBar - top - 8), overflowY: "auto" as const } : undefined;
 
   return (
     <div className="tapmenu" role="dialog" aria-modal="false" aria-labelledby={titleId} data-testid="tapmenu" style={style}>
