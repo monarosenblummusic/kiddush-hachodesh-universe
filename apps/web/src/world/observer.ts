@@ -1,0 +1,282 @@
+/**
+ * The Observer (ARCHITECTURE 4.4): a place, a direction and a time. The place is an anchor plus an offset in
+ * metres; a controller (Orbit, Stand, Flight) moves it. Plain TypeScript: no three, no React.
+ * Every function here is pure apart from asking `ObserverWorld` for positions and frames.
+ */
+import {
+  add,
+  cross,
+  length,
+  normalize,
+  quatFromBasis,
+  quatRotate,
+  scale,
+  vec3,
+  type FrameId,
+  type FrameTree,
+  type Position,
+  type Quaternion,
+  type Vec3,
+} from "@khu/frames";
+import { cameraOffset, clampDistance, flyDuration, zoom, type Orbit } from "./camera.ts";
+import { DEFAULT_DISTANCE, minDistance } from "./bodies.ts";
+import type { FocusId, View } from "../url.ts";
+
+export type ObjectId = string;
+
+export type Anchor =
+  | { kind: "body"; id: ObjectId; axes: "inertial" | "orbit" }
+  | { kind: "site"; body: ObjectId; latDeg: number; lonDeg: number }
+  | { kind: "point"; position: Position }
+  | { kind: "path"; id: string };
+
+export type OrbitController = { kind: "orbit" } & Orbit;
+export type StandController = { kind: "stand"; lookAzDeg: number; lookAltDeg: number };
+export type FlightController = { kind: "flight"; from: Pose; fromDistanceM: number; to: Observer; startMs: number; durationS: number };
+export type Controller = OrbitController | StandController | FlightController;
+
+export type Observer = {
+  readonly anchor: Anchor;
+  /** Metres from the anchor, in the anchor's axes (J2000 ecliptic for a body or point; east, north, up for a site). */
+  readonly offsetM: Vec3;
+  /** Camera axes (x right, y up, −z forward) to J2000 ecliptic axes. */
+  readonly orientation: Quaternion;
+  readonly fovDeg: number;
+  readonly lightTime: "now" | "seen";
+  readonly controller: Controller;
+};
+
+/**
+ * Where the eye is and where it looks. `aim` is the look direction exactly as the renderer receives it (not
+ * normalized), so the Orbit view is bit-identical to the old rig's; `forward` is the same direction, normalized.
+ */
+export type Pose = { position: Position; aim: Vec3; forward: Vec3; up: Vec3; orientation: Quaternion };
+
+/** What the Observer needs from the world. */
+export type ObserverWorld = {
+  readonly tree: FrameTree;
+  bodyAt(id: ObjectId, jd: number): Position;
+  /** The frame to stand in at a place (attached on demand). */
+  site(body: ObjectId, latDeg: number, lonDeg: number): FrameId;
+};
+
+export const FOV_DEG = 45;
+export const EYE_HEIGHT_M = 1.7;
+export const DEFAULT_LOOK = { lookAzDeg: 270, lookAltDeg: 10 } as const;
+const MAX_EL = (89 * Math.PI) / 180;
+const MAX_ALT_DEG = 89.9;
+const MIN_FOV_DEG = 0.5;
+const MAX_FOV_DEG = 90;
+const DEG = Math.PI / 180;
+const NORTH: Vec3 = vec3(0, 0, 1);
+
+/** `settings.observer` (ARCHITECTURE 12.3 rule 3): a stored choice wins, then the build's, then "rig". */
+export type ObserverSwitch = "rig" | "observer";
+export function observerSwitch(fromBuild: string | undefined, stored: string | null): ObserverSwitch {
+  for (const v of [stored, fromBuild]) if (v === "rig" || v === "observer") return v;
+  return "rig";
+}
+
+/** Camera axes to ecliptic, looking along `forward` with `up` as near the top of the view as it can be. */
+export function orientationOf(forward: Vec3, up: Vec3): Quaternion {
+  const f = normalize(forward);
+  let r = normalize(cross(f, up));
+  if (length(r) === 0) r = normalize(cross(f, vec3(1, 0, 0)));
+  const u = cross(r, f);
+  return quatFromBasis(r, u, scale(f, -1));
+}
+
+/* ---------- making observers ---------- */
+
+export function orbitAt(id: ObjectId, orbit: Orbit, fovDeg = FOV_DEG): Observer {
+  const offsetM = cameraOffset(orbit);
+  return {
+    anchor: { kind: "body", id, axes: "inertial" },
+    offsetM,
+    orientation: orientationOf(length(offsetM) > 0 ? scale(offsetM, -1) : vec3(0, 1, 0), NORTH),
+    fovDeg,
+    lightTime: "now",
+    controller: { kind: "orbit", distanceMeters: orbit.distanceMeters, azimuth: orbit.azimuth, elevation: orbit.elevation },
+  };
+}
+
+export function standAt(body: ObjectId, latDeg: number, lonDeg: number, look: { lookAzDeg: number; lookAltDeg: number } = DEFAULT_LOOK, fovDeg = FOV_DEG): Observer {
+  return {
+    anchor: { kind: "site", body, latDeg, lonDeg },
+    offsetM: vec3(0, 0, EYE_HEIGHT_M),
+    orientation: orientationOf(enuLook(look.lookAzDeg, look.lookAltDeg), NORTH), // in east-north-up axes until posed
+    fovDeg,
+    lightTime: "now",
+    controller: { kind: "stand", lookAzDeg: look.lookAzDeg, lookAltDeg: look.lookAltDeg },
+  };
+}
+
+/** ARCHITECTURE 6.5 rule 1: a version 1 view becomes Orbit at `focus`, `dist`, azimuth −1.2, elevation 0.35, 45°. */
+export function observerFromV1(view: View, hasDist: boolean): Observer {
+  const focus = view.focus as FocusId;
+  const d = clampDistance(hasDist ? view.distanceMeters : DEFAULT_DISTANCE[focus], minDistance(focus));
+  return orbitAt(focus, { distanceMeters: d, azimuth: -1.2, elevation: 0.35 });
+}
+
+/** Look direction in east-north-up axes; azimuth from north toward east. */
+function enuLook(azDeg: number, altDeg: number): Vec3 {
+  const az = azDeg * DEG;
+  const alt = altDeg * DEG;
+  return vec3(Math.sin(az) * Math.cos(alt), Math.cos(az) * Math.cos(alt), Math.sin(alt));
+}
+
+/* ---------- where it is ---------- */
+
+/** The anchor's frame and the anchor's place in it. */
+function anchorPosition(a: Anchor, w: ObserverWorld, jd: number): Position {
+  switch (a.kind) {
+    case "body":
+      return w.bodyAt(a.id, jd);
+    case "site":
+      return { frame: w.site(a.body, a.latDeg, a.lonDeg), x: 0, y: 0, z: 0 };
+    case "point":
+      return a.position;
+    case "path":
+      throw new Error("path anchors arrive in U2");
+  }
+}
+
+/** The pose of an observer that is not in flight. */
+function restingPose(o: Observer, w: ObserverWorld, jd: number): Pose {
+  const p = anchorPosition(o.anchor, w, jd);
+  const off = scale(o.offsetM, 1 / w.tree.get(p.frame).unitMeters);
+  const position: Position = { frame: p.frame, x: p.x + off.x, y: p.y + off.y, z: p.z + off.z };
+  const c = o.controller;
+  if (c.kind === "stand") {
+    // East-north-up to ecliptic axes, through the site frame (EARTH has ecliptic axes).
+    const toEcl = (v: Vec3) => normalize(w.tree.vectorToFrame(v, p.frame, "EARTH", jd));
+    const forward = toEcl(enuLook(c.lookAzDeg, c.lookAltDeg));
+    const up = toEcl(NORTH);
+    return { position, aim: forward, forward, up, orientation: orientationOf(forward, up) };
+  }
+  // Orbit: look from the eye back at the anchor, ecliptic north up (version 1 behaviour, exactly).
+  if (length(o.offsetM) > 0) {
+    const aim = scale(o.offsetM, -1);
+    return { position, aim, forward: normalize(aim), up: NORTH, orientation: orientationOf(aim, NORTH) };
+  }
+  const forward = quatRotate(o.orientation, vec3(0, 0, -1));
+  return { position, aim: forward, forward, up: quatRotate(o.orientation, vec3(0, 1, 0)), orientation: o.orientation };
+}
+
+const smooth = (s: number) => s * s * (3 - 2 * s);
+
+/** Where the observer is and where it looks, at `jd` and real time `nowMs`. */
+export function observerPose(o: Observer, w: ObserverWorld, jd: number, nowMs: number): Pose {
+  const c = o.controller;
+  if (c.kind !== "flight") return restingPose(o, w, jd);
+  const s = c.durationS === 0 ? 1 : Math.min(1, Math.max(0, (nowMs - c.startMs) / (c.durationS * 1000)));
+  const end = restingPose(c.to, w, jd);
+  if (s >= 1) return end;
+  return flightPose(c.from, end, smooth(s), w, jd);
+}
+
+/**
+ * A point along a flight, `k` from 0 to 1. In the first half the eye is held relative to the start, in the second
+ * half relative to the end, so precision is best where things are close (ARCHITECTURE 4.4).
+ */
+function flightPose(from: Pose, to: Pose, k: number, w: ObserverWorld, jd: number): Pose {
+  const position = k < 0.5 ? along(from.position, to.position, k, w, jd) : along(to.position, from.position, 1 - k, w, jd);
+  const forward = normalize(add(scale(from.forward, 1 - k), scale(to.forward, k)));
+  const up = normalize(add(scale(from.up, 1 - k), scale(to.up, k)));
+  const f = length(forward) > 0 ? forward : to.forward;
+  return { position, aim: f, forward: f, up, orientation: orientationOf(f, up) };
+}
+
+/** The point a fraction `k` of the way from `a` to `b`, expressed in `a`'s frame. */
+function along(a: Position, b: Position, k: number, w: ObserverWorld, jd: number): Position {
+  const d = w.tree.relative(a, b, jd, a.frame);
+  return { frame: a.frame, x: a.x + d.x * k, y: a.y + d.y * k, z: a.z + d.z * k };
+}
+
+/**
+ * How far the eye is from what it looks at, in metres: the anchor distance, or during a flight the same
+ * log-interpolation the old rig used. Drives enlargement (ARCHITECTURE 4.5), a drawing decision only.
+ */
+export function viewDistance(o: Observer, nowMs: number): number {
+  const c = o.controller;
+  if (c.kind !== "flight") return length(o.offsetM);
+  const s = c.durationS === 0 ? 1 : Math.min(1, Math.max(0, (nowMs - c.startMs) / (c.durationS * 1000)));
+  const to = Math.max(length(c.to.offsetM), 1);
+  return Math.exp(Math.log(c.fromDistanceM) + (Math.log(to) - Math.log(c.fromDistanceM)) * smooth(s));
+}
+
+/** A finished flight becomes its target. Anything else is returned as it is. */
+export function settle(o: Observer, nowMs: number): Observer {
+  const c = o.controller;
+  if (c.kind === "flight" && nowMs >= c.startMs + c.durationS * 1000) return c.to;
+  return o;
+}
+
+/* ---------- moving it ---------- */
+
+export type Input = { kind: "drag"; dx: number; dy: number } | { kind: "zoom"; steps: number };
+
+function withOrbit(o: Observer, orbit: Orbit): Observer {
+  const offsetM = cameraOffset(orbit);
+  return {
+    ...o,
+    offsetM,
+    orientation: length(offsetM) > 0 ? orientationOf(scale(offsetM, -1), NORTH) : o.orientation,
+    controller: { kind: "orbit", distanceMeters: orbit.distanceMeters, azimuth: orbit.azimuth, elevation: orbit.elevation },
+  };
+}
+
+const anchorMin = (a: Anchor) => (a.kind === "body" && a.id in DEFAULT_DISTANCE ? minDistance(a.id as FocusId) : undefined);
+
+/** One input applied by the observer's controller (ARCHITECTURE 4.4). The same arithmetic as controls.ts. */
+export function stepObserver(o: Observer, input: Input, w: ObserverWorld): Observer {
+  void w;
+  const c = o.controller;
+  if (c.kind === "orbit") {
+    if (input.kind === "drag") {
+      return withOrbit(o, { ...c, azimuth: c.azimuth - input.dx * 0.005, elevation: Math.max(-MAX_EL, Math.min(MAX_EL, c.elevation + input.dy * 0.005)) });
+    }
+    return withOrbit(o, { ...c, distanceMeters: zoom(c.distanceMeters, input.steps, anchorMin(o.anchor)) });
+  }
+  if (c.kind === "stand") {
+    if (input.kind === "drag") {
+      const k = 0.1 * (o.fovDeg / FOV_DEG); // degrees per pixel, finer through the telescope
+      const lookAzDeg = (((c.lookAzDeg - input.dx * k) % 360) + 360) % 360;
+      const lookAltDeg = Math.max(-MAX_ALT_DEG, Math.min(MAX_ALT_DEG, c.lookAltDeg + input.dy * k));
+      return { ...o, controller: { kind: "stand", lookAzDeg, lookAltDeg }, orientation: orientationOf(enuLook(lookAzDeg, lookAltDeg), NORTH) };
+    }
+    return { ...o, fovDeg: Math.max(MIN_FOV_DEG, Math.min(MAX_FOV_DEG, o.fovDeg * 1.15 ** input.steps)) };
+  }
+  // In flight: a drag turns the view the flight will end in; a zoom waits for the end (as the old rig did).
+  if (input.kind === "zoom") return o;
+  return { ...o, controller: { ...c, to: stepObserver(c.to, input, w) } };
+}
+
+/** The observer's distance from its anchor, in metres. */
+const anchorDistance = (o: Observer) => length(o.offsetM);
+
+/** A flight from the observer's current pose to `target` (ARCHITECTURE 4.4; flag M3). */
+export function startFlight(current: Observer, target: Observer, w: ObserverWorld, jd: number, nowMs: number, reduceMotion: boolean): Observer {
+  const from = observerPose(current, w, jd, nowMs);
+  const to = restingPose(target, w, jd);
+  const sepM = length(w.tree.relative(from.position, to.position, jd, "EARTH")) * 1000;
+  const fromDist = Math.max(anchorDistance(current.controller.kind === "flight" ? current.controller.to : current), 1);
+  const toDist = Math.max(anchorDistance(target), 1);
+  const durationS = flyDuration(Math.min(toDist, fromDist), Math.max(toDist, fromDist, sepM), reduceMotion);
+  if (durationS === 0) return target;
+  return { ...target, controller: { kind: "flight", from, fromDistanceM: fromDist, to: target, startMs: nowMs, durationS } };
+}
+
+/** Fly to a body, keeping the present viewing angles, to the body's default distance (FocusBar, "Fly to"). */
+export function flyToBody(current: Observer, id: FocusId, w: ObserverWorld, jd: number, nowMs: number, reduceMotion: boolean): Observer {
+  const base = current.controller.kind === "flight" ? current.controller.to : current;
+  const angles = base.controller.kind === "orbit" ? base.controller : { azimuth: -1.2, elevation: 0.35 };
+  const target = orbitAt(id, { distanceMeters: clampDistance(DEFAULT_DISTANCE[id], minDistance(id)), azimuth: angles.azimuth, elevation: angles.elevation }, base.fovDeg);
+  return startFlight(current, target, w, jd, nowMs, reduceMotion);
+}
+
+/** Names that are used by tests and the HUD. */
+export const observerAnchorId = (o: Observer): ObjectId | null => {
+  const a = (o.controller.kind === "flight" ? o.controller.to : o).anchor;
+  return a.kind === "body" ? a.id : a.kind === "site" ? a.body : null;
+};

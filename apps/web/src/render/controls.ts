@@ -1,10 +1,21 @@
 /** Drag to look around, wheel or pinch to zoom, arrow keys and +/− too (ARCHITECTURE 4.4). */
 import { zoom } from "../world/camera.ts";
-import { minDistance, world } from "../world/world.ts";
+import { minDistance, observerWorld, world } from "../world/world.ts";
+import { stepObserver, type Input } from "../world/observer.ts";
+import { useSettings } from "../state/stores.ts";
+
+/** With the switch on "observer", input goes to the Observer's controller (ARCHITECTURE 4.4, 12.3 rule 3). */
+function toObserver(input: Input): boolean {
+  if (useSettings.getState().observer !== "observer") return false;
+  world.observer = stepObserver(world.observer, input, observerWorld);
+  world.invalidate();
+  return true;
+}
 
 const MAX_EL = (89 * Math.PI) / 180;
 
 function rotate(dx: number, dy: number): void {
+  if (toObserver({ kind: "drag", dx, dy })) return;
   const r = world.rig;
   r.azimuth -= dx * 0.005;
   r.elevation = Math.max(-MAX_EL, Math.min(MAX_EL, r.elevation + dy * 0.005));
@@ -12,6 +23,7 @@ function rotate(dx: number, dy: number): void {
 }
 
 function zoomBy(steps: number): void {
+  if (toObserver({ kind: "zoom", steps })) return;
   const r = world.rig;
   if (r.flight) return;
   r.distanceMeters = zoom(r.distanceMeters, steps, minDistance(r.focus));

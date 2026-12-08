@@ -1,6 +1,7 @@
 /** Zustand stores for React (ARCHITECTURE 6.1). The render loop never waits on these. */
 import { create } from "zustand";
 import type { DataQuality } from "../world/clock.ts";
+import { observerSwitch, type ObserverSwitch } from "../world/observer.ts";
 import type { FocusId, HebrewDate, Lang, Mode } from "../url.ts";
 
 export const useUi = create<{ mode: Mode; lang: Lang; setLang: (l: Lang) => void; setMode: (m: Mode) => void }>((set) => ({
@@ -19,11 +20,27 @@ export const useCalculator = create<{ hdate: HebrewDate | null; pin: PinState; s
   setPin: (pin) => set({ pin }),
 }));
 
+/** The build's choice (VITE_KHU_OBSERVER), overridden by localStorage "khu.observer" for trying both on a preview. */
+function initialObserverSwitch(): ObserverSwitch {
+  const env = (import.meta as { env?: Record<string, string | undefined> }).env;
+  const stored = (() => {
+    try {
+      return typeof localStorage === "undefined" ? null : localStorage.getItem("khu.observer");
+    } catch {
+      return null;
+    }
+  })();
+  return observerSwitch(env?.VITE_KHU_OBSERVER, stored);
+}
+
 export const useSettings = create<{
   trueScale: boolean;
   reduceMotion: boolean;
+  /** ARCHITECTURE 12.3 rule 3: the old camera rig or the Observer. */
+  observer: ObserverSwitch;
   set: (p: Partial<{ trueScale: boolean; reduceMotion: boolean }>) => void;
 }>((set) => ({
+  observer: initialObserverSwitch(),
   trueScale: false,
   reduceMotion: typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches,
   set: (p) => set(p),

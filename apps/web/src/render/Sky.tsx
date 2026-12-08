@@ -6,11 +6,13 @@
 import { useEffect, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera } from "three";
-import { scale } from "@khu/frames";
+import { scale, type Position, type Vec3 } from "@khu/frames";
 import { cameraOffset, depthRange, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
 import { advance, dataQuality } from "../world/clock.ts";
-import { cameraDistanceTo, cameraPosition, world } from "../world/world.ts";
+import { cameraDistanceTo, cameraPosition, frameManager, observerWorld, world } from "../world/world.ts";
+import { observerAnchorId, observerPose, settle, viewDistance } from "../world/observer.ts";
 import { useSettings, useWorldView } from "../state/stores.ts";
+import type { FocusId } from "../url.ts";
 import { attachControls } from "./controls.ts";
 import { EarthMoonLayer } from "./layers/EarthMoonLayer.ts";
 import { SolarLayer } from "./layers/SolarLayer.ts";
@@ -23,7 +25,7 @@ export function Sky() {
   const { gl, invalidate } = useThree();
   const layers = useMemo(() => ({ solar: new SolarLayer(), earth: new EarthMoonLayer() }), []);
   const aim = useMemo(() => new PerspectiveCamera(), []);
-  const state = useMemo(() => ({ lastLabelMs: 0, lastPublishMs: 0 }), []);
+  const state = useMemo(() => ({ lastLabelMs: 0, lastPublishMs: 0, lastSweepMs: 0 }), []);
 
   useEffect(() => {
     world.invalidate = invalidate;
@@ -40,21 +42,50 @@ export function Sky() {
     const now = performance.now();
     world.clock = advance(world.clock, dt);
     const { jd } = world.clock;
-    const camera = cameraPosition(jd, now);
     const rig = world.rig;
     const settings = useSettings.getState();
+    const useObserver = settings.observer === "observer";
 
-    // Orientation: look from the camera back at the focus, ecliptic north up.
-    const forward = toThree(scale(cameraOffset(rig), -1)).normalize();
+    // The eye: the old rig, or the Observer (ARCHITECTURE 12.3 rule 3). Both feed the same layers.
+    let camera: Position;
+    let look: Vec3;
+    let up: Vec3 | null = null; // null: ecliptic north, set exactly as the old rig set it
+    let fov = FOV;
+    let distanceMeters: number;
+    let standingOnEarth = false;
+    if (useObserver) {
+      world.observer = settle(world.observer, now);
+      const o = world.observer;
+      const pose = observerPose(o, observerWorld, jd, now);
+      camera = pose.position;
+      look = pose.aim;
+      if (!(pose.up.x === 0 && pose.up.y === 0 && pose.up.z === 1)) up = pose.up;
+      fov = o.fovDeg;
+      distanceMeters = viewDistance(o, now);
+      standingOnEarth = o.controller.kind === "stand" && o.anchor.kind === "site" && o.anchor.body === "Earth";
+      if (now - state.lastSweepMs > 1000) {
+        state.lastSweepMs = now;
+        frameManager.sweep(now);
+      }
+    } else {
+      camera = cameraPosition(jd, now);
+      look = scale(cameraOffset(rig), -1);
+      distanceMeters = rig.distanceMeters;
+    }
+
+    // Orientation: look from the camera along `look` (back at the focus, for Orbit), ecliptic north up.
+    const forward = toThree(look).normalize();
     aim.position.set(0, 0, 0);
-    aim.up.set(0, 1, 0);
+    if (up) toThree(up, aim.up);
+    else aim.up.set(0, 1, 0);
     aim.lookAt(forward);
 
     const width = gl.domElement.clientWidth || 1;
     const height = gl.domElement.clientHeight || 1;
-    const pixelsPerRadian = height / 2 / Math.tan(((FOV / 2) * Math.PI) / 180);
+    const pixelsPerRadian = height / 2 / Math.tan(((fov / 2) * Math.PI) / 180);
     const weight = earthMoonWeight(cameraDistanceTo("Earth", camera, jd));
-    const planetFactor = enlargement(rig.distanceMeters, settings.trueScale);
+    // Stand and "look from here" always use true sizes (ARCHITECTURE 4.5).
+    const planetFactor = standingOnEarth ? 1 : enlargement(distanceMeters, settings.trueScale);
 
     const solarItems = layers.solar.update({
       jd,
@@ -64,7 +95,7 @@ export function Sky() {
       sunFactor: sunEnlargement(planetFactor),
       pixelsPerRadian,
     });
-    const earthItems = layers.earth.update({ jd, camera, weight, pixelsPerRadian });
+    const earthItems = layers.earth.update({ jd, camera, weight, pixelsPerRadian, standingOnEarth });
 
     for (const [layer, items] of [
       [layers.solar, solarItems],
@@ -74,7 +105,7 @@ export function Sky() {
       const { near, far } = depthRange(items);
       cam.quaternion.copy(aim.quaternion);
       cam.position.set(0, 0, 0);
-      cam.fov = FOV;
+      cam.fov = fov;
       cam.aspect = width / height;
       cam.near = near;
       cam.far = far;
@@ -102,13 +133,14 @@ export function Sky() {
         jd,
         rate: world.clock.rate,
         playing: world.clock.playing,
-        focus: rig.flight ? rig.flight.to : rig.focus,
-        distanceMeters: rig.distanceMeters,
+        focus: useObserver ? ((observerAnchorId(world.observer) ?? "Earth") as FocusId) : rig.flight ? rig.flight.to : rig.focus,
+        distanceMeters: useObserver ? viewDistance(world.observer, now) : rig.distanceMeters,
         quality: dataQuality(jd),
         enlargement: weight < 1 ? planetFactor : 1,
       });
     }
-    if (world.clock.playing || rig.flight || layers.solar.busy) invalidate();
+    const flying = useObserver ? world.observer.controller.kind === "flight" : rig.flight !== null;
+    if (world.clock.playing || flying || layers.solar.busy) invalidate();
   }, 1);
 
   return null;

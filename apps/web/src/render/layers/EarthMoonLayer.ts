@@ -70,7 +70,8 @@ function gridTexture(): CanvasTexture | null {
   return t;
 }
 
-export type EarthMoonCtx = { jd: number; camera: Position; weight: number; pixelsPerRadian: number };
+/** `standingOnEarth`: the observer stands on the Earth, so layer 2 does not draw the globe under it (ARCHITECTURE 4.3). */
+export type EarthMoonCtx = { jd: number; camera: Position; weight: number; pixelsPerRadian: number; standingOnEarth?: boolean };
 
 export class EarthMoonLayer {
   readonly scene = new Scene();
@@ -144,6 +145,9 @@ export class EarthMoonLayer {
     const e = toThree(new Float32Array([earthRel.x, earthRel.y, earthRel.z]));
     const m = toThree(new Float32Array([moonRel.x, moonRel.y, moonRel.z]));
 
+    const onEarth = ctx.standingOnEarth === true;
+    this.earth.visible = !onEarth;
+    this.jerusalem.visible = !onEarth;
     this.earth.position.copy(e);
     quatToThree(pos.earthQ, this.earth.quaternion);
     this.moon.position.copy(m);
@@ -188,8 +192,9 @@ export class EarthMoonLayer {
       if (facing && length(earthRel) < 1e5) this.labels.push({ id: "Jerusalem", position: jv.clone(), alpha: weight });
     }
 
+    if (onEarth) this.markerCol[3] = 0;
     return [
-      { distance: length(earthRel), radius: BODY_RADIUS_KM.Earth },
+      ...(onEarth ? [] : [{ distance: length(earthRel), radius: BODY_RADIUS_KM.Earth }]),
       { distance: length(moonRel), radius: BODY_RADIUS_KM.Moon },
       { distance: length(earthRel), radius: 4.1e5 }, // keep the whole orbit line in range
     ];

@@ -4,7 +4,6 @@
  */
 import { add, length, scale, sub, type Position, type Quaternion, type Vec3 } from "@khu/frames";
 import {
-  BODY_RADIUS_KM,
   JERUSALEM,
   bodyPosition,
   earthOrientation,
@@ -15,6 +14,9 @@ import {
 } from "@khu/ephemeris";
 import { cameraOffset, clampDistance, flyDuration, type Orbit } from "./camera.ts";
 import { createClock, type Clock } from "./clock.ts";
+import { DEFAULT_DISTANCE, minDistance } from "./bodies.ts";
+import { FrameManager } from "./frames.ts";
+import { orbitAt, type Observer, type ObserverWorld } from "./observer.ts";
 import type { FocusId } from "../url.ts";
 
 export const tree = realFrameTree(JERUSALEM);
@@ -23,9 +25,13 @@ export type Flight = { from: FocusId; to: FocusId; fromDist: number; toDist: num
 
 export type Rig = Orbit & { focus: FocusId; flight: Flight | null };
 
+export const frameManager = new FrameManager(tree);
+
 export const world = {
   clock: createClock(2451545) as Clock,
   rig: { focus: "Earth", distanceMeters: 1.6e9, azimuth: -1.2, elevation: 0.35, flight: null } as Rig,
+  /** The Observer (ARCHITECTURE 4.4). Used when settings.observer is "observer"; the old rig otherwise. */
+  observer: orbitAt("Earth", { distanceMeters: 1.6e9, azimuth: -1.2, elevation: 0.35 }) as Observer,
   invalidate: () => {},
 };
 
@@ -55,20 +61,17 @@ export function positionsAt(jd: number): Cache {
 
 const UNIT_M: Record<string, number> = { SOLAR: 149_597_870_700, EARTH: 1000 };
 
-/** The closest the camera may come to a body's centre. */
-export const minDistance = (focus: FocusId) => BODY_RADIUS_KM[focus] * 1000 * 1.25;
+export { DEFAULT_DISTANCE, minDistance } from "./bodies.ts";
 
-export const DEFAULT_DISTANCE: Record<FocusId, number> = {
-  Sun: 1.5e12,
-  Mercury: 2.4e7,
-  Venus: 6e7,
-  Earth: 1.6e9,
-  Moon: 1.5e7,
-  Mars: 3.4e7,
-  Jupiter: 7e8,
-  Saturn: 6e8,
-  Uranus: 2.5e8,
-  Neptune: 2.5e8,
+/** What the Observer reads from the world: the frame tree, body positions (cached per jd), site frames. */
+export const observerWorld: ObserverWorld = {
+  tree,
+  bodyAt: (id, jd) => {
+    const p = positionsAt(jd).bodies.get(id as Body);
+    if (!p) throw new Error(`no position for ${id}`);
+    return p;
+  },
+  site: (body, latDeg, lonDeg) => frameManager.ensureSite(body, latDeg, lonDeg, typeof performance === "undefined" ? 0 : performance.now()),
 };
 
 function focusInSolar(focus: FocusId, jd: number): Vec3 {
