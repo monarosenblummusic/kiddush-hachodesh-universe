@@ -1,6 +1,28 @@
 # STATUS
 
-Last updated: 8 December 2026 (U1: the Fable audit's findings fixed and the old rig removed; pull request 4, "U1: Observer core")
+Last updated: 8 December 2026 (Phase 3 started on top of U1; see "Phase 3 build plan")
+
+## Phase 3 build plan (Moon and sky)
+
+Started 8 December 2026, on top of branch `u1` (pull request 4 is not merged yet; this work is rebased onto `main` once it is). Thread sessions push only their own branch, so Phase 3 lives on `claude/project-thread-i0uyer` and its pull request stands in for `phase-3`. The owner approved all U1 Hebrew strings and said to continue with Phase 3 as planned. No time box is set for Phase 3 in PLAN or ARCHITECTURE.
+
+What Phase 3 hands over (ARCHITECTURE 12.5): layer 1 ground view built as "Stand in Jerusalem"; the crescent drawn from real geometry; the `gradient` sky with refraction; the home star file; the bridge test; the lesson player with `ObserverCue`; the Prologue and Lessons 1–3 in both languages; then the Fable audit. Carried in from earlier phases: `ephemeris.crescent()` with the Yallop constants checked against NAO Technical Note 69, the Hebrew-date jump of PLAN's time machine, and retiring version 1's `quality-tag` (U1-A9).
+
+Each step is its tests in one commit, then its code in the next.
+
+| Step | What | Hand-over item |
+|---|---|---|
+| 1 | Yallop's constants checked against the paper; `ephemeris.crescent()`, `refraction()`; the Prologue and Lesson 3 evenings as tests | crescent from real geometry |
+| 2 | The bridge test of ARCHITECTURE 8 (Rambam against modern, every evening of 4938–4948 and 5780–5790) | bridge test |
+| 3 | `data/build/home-stars.ts` (HYG v4.1, pinned and hashed) → `public/data/stars/home.bin` and `manifest.json`; its decoder; the Stars layer drawing the home file | home star file |
+| 4 | The `Atmosphere` interface and `gradient`; refraction lifting bodies near the horizon, agreeing with `horizontal()` | `gradient` sky with refraction |
+| 5 | Layer 1: ground and horizon, the sky behind them, the Moon ×3 with its tag; "Stand in Jerusalem" in the app | layer 1 ground view |
+| 6 | The Hebrew-date jump in the clock panel | PLAN's time machine |
+| 7 | `packages/lessons`: schema, the player's state machine, `ObserverCue` and `TimeCue`; the check runner; lesson validation | lesson player |
+| 8 | Learn mode: lesson list, player panel, `/learn/<lesson>#<step>`, overlays the lessons use | lesson player |
+| 9 | The Prologue and Lessons 1–3, Hebrew and English, every number a `check` | Prologue, Lessons 1–3 |
+| 10 | Version 1's `quality-tag` retired: the three assertions of `app.spec.ts` move to `honesty-tag` in a commit that does nothing else, with a one-time guard exception | U1-A9 |
+| Gate | Gate table here; pull request for the Fable audit | |
 
 ## Design: universe upgrade — 8 December 2026
 
@@ -231,7 +253,7 @@ New or changed Hebrew strings in U1, for the owner to review. Key, Hebrew, Engli
 | `hud.why.enlarged` | {{names}}, מצוירים גדולים מכפי שהם | {{names}}, drawn larger than life |
 | `hud.why.ephemeris` | {{names}}, במקומם לפי לוח המיקומים (אפמריס) | {{names}}, placed by the ephemeris |
 
-New after the approval, for review (the miles switch, 8 December 2026):
+The miles switch, 8 December 2026 (approved by the owner the same day):
 
 | Key | Hebrew | English |
 |---|---|---|
@@ -258,7 +280,7 @@ Units in the menu (km, miles, feet, AU's number, minutes, hours) come from the b
 
 ## Next step
 
-- **Now:** the owner reviews the five new Hebrew strings of the miles switch and merges pull request 4 (U1). Then Phase 3 (ARCHITECTURE 12.5), whose gate also retires version 1's `quality-tag` (U1-A9).
+- **Now:** Phase 3 is being built (see "Phase 3 build plan"). The owner approved the five miles strings with the rest on 8 December 2026 and merges pull request 4 (U1).
 
 The Phase 2 list, as it was:
 
