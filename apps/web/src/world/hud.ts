@@ -5,7 +5,8 @@
 import { cross, dot, length, normalize, vec3, type Position, type Vec3 } from "@khu/frames";
 import { BODY_IDS, BODY_TABLE, JERUSALEM, bodyTag, groundKind, isBodyId, rotationSource, type BodyId } from "@khu/ephemeris";
 import { observerAnchorId, observerPose, type Observer, type ObserverWorld } from "./observer.ts";
-import { positionsAt, tree } from "./world.ts";
+import { drawnPositionsAt, positionsAt, tree } from "./world.ts";
+import { occultersFor } from "./shadows.ts";
 import { MIN_ALPHA, solarPlacements } from "./solar.ts";
 import { DEFAULT_DISTANCE } from "./bodies.ts";
 import type { DataQuality } from "./clock.ts";
@@ -120,19 +121,31 @@ export function honestyTag(items: readonly HonestyItem[]): HonestyTag {
   return { tag: list[0]?.tag ?? "real", list };
 }
 
-/** Is a direction (with an angular radius) inside the frame that `s` drew? */
+/**
+ * Does a disc (a direction and an angular radius) reach into the frame that `s` drew? Each of the four sides of the
+ * view is a plane through the eye; the disc is out only if it lies wholly outside one of them, or wholly behind the
+ * eye. A large disc off to one side, such as a world below you, counts as soon as its limb enters (U2-AUDIT B2).
+ * At a corner this can count a disc that just misses; for a tag that errs towards the weaker label.
+ */
 function onScreen(s: Shown, dir: Vec3, angularRadius: number): boolean {
   const f = normalize(s.look);
   let right = cross(f, s.up ?? vec3(0, 0, 1));
   if (length(right) < 1e-12) right = cross(f, vec3(1, 0, 0));
   right = normalize(right);
   const u = cross(right, f);
-  const z = dot(dir, f);
-  if (z <= -Math.sin(angularRadius)) return false;
-  const tanH = Math.tan(((s.fovDeg / 2) * Math.PI) / 180);
-  const slack = Math.tan(Math.min(angularRadius, 1.5));
-  const zz = Math.max(z, 1e-9);
-  return Math.abs(dot(dir, right) / zz) <= tanH * (s.width / s.height) + slack && Math.abs(dot(dir, u) / zz) <= tanH + slack;
+  const reach = Math.sin(Math.min(angularRadius, Math.PI / 2));
+  if (angularRadius >= Math.PI / 2) return true; // inside the sphere's horizon: it surrounds you
+  if (dot(dir, f) <= -reach) return false;
+  const v = Math.atan(Math.tan(((s.fovDeg / 2) * Math.PI) / 180));
+  const h = Math.atan(Math.tan(v) * (s.width / s.height));
+  const sides: Vec3[] = [];
+  for (const [axis, half] of [[right, h], [u, v]] as const) {
+    for (const sign of [1, -1]) {
+      const n = vec3(f.x * Math.sin(half) - sign * axis.x * Math.cos(half), f.y * Math.sin(half) - sign * axis.y * Math.cos(half), f.z * Math.sin(half) - sign * axis.z * Math.cos(half));
+      sides.push(n);
+    }
+  }
+  return sides.every((n) => dot(dir, n) >= -reach);
 }
 
 /** Overlays that are not real data: the molad's even Moon is a Model, the exaggerated oval an Illustration. */
@@ -160,6 +173,20 @@ import { RIM_MIN_PX, RIM_WORLDS } from "./air.ts";
 
 export const RING_REACH_SATURN = 136_775 / 58_232;
 
+/** A body is drawn with the eclipse factor and planetshine from this radius in pixels (render/layers). */
+export const ECLIPSE_MIN_PX = 2;
+
+/**
+ * Planetshine shows where a moon's night side faces the eye: at least a twentieth of the disc you see is unlit
+ * (phase angle over 26°). `rel`: eye to moon; `sun`: moon to Sun, both in EARTH axes.
+ */
+function nightSideShown(id: BodyId, rel: Vec3, sun: Vec3): boolean {
+  if (BODY_TABLE[id].kind !== "moon") return false;
+  const toEye = normalize(vec3(-rel.x, -rel.y, -rel.z));
+  const cosPhase = dot(toEye, normalize(sun));
+  return (1 - cosPhase) / 2 >= 0.05;
+}
+
 export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   const auM = tree.get("SOLAR").unitMeters;
   const data: Tag = quality === "real" ? "real" : quality === "approximate" ? "approximate" : "illustration";
@@ -181,6 +208,13 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
     if (p.id === "Saturn" && radiusPx * RING_REACH_SATURN >= 2) out.push({ id: "rings", tag: "illustration", why: "rings" });
     // The `rim` glow of a world's air (ARCHITECTURE 5.6), drawn by eye.
     if (RIM_WORLDS[p.id] && radiusPx >= RIM_MIN_PX) out.push({ id: p.id, tag: "illustration", why: "airGlow" });
+    // Eclipse shadows and planetshine are drawn on a body of 2 px or more (render/shade.ts); both are Models (6.6).
+    if (radiusPx >= ECLIPSE_MIN_PX) {
+      const pos = drawnPositionsAt(s.jd).bodies;
+      const o = occultersFor(p.id, s.jd, (b) => pos.get(b));
+      if (o && o.occulters.length > 0) out.push({ id: p.id, tag: "model", why: "eclipseShadow" });
+      if (o && nightSideShown(p.id, p.rel, o.sun)) out.push({ id: p.id, tag: "model", why: "planetshine" });
+    }
   }
   // The ground of another world (U2): a plain sphere, the cloud tops of a giant, or a moon turned by assumption.
   if (standingOn && standingOn !== "Earth" && isBodyId(standingOn)) {

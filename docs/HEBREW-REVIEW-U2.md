@@ -290,3 +290,10 @@ Written fresh from JOURNEYS 6, in both languages. Each number is checked in CI a
 | `j3-grand-tour: neptune.moons` | מאות לבנות מלאות | Hundreds of full Moons |
 | `j3-grand-tour: neptune.reveal` | רוחב השמש ‎1.06′, והיא עדיין בהירה כמו 447 לבנות מלאות. שנת נפטון היא 164.79 משלנו. | The Sun is 1.06′ wide and still as bright as 447 full Moons. Neptune's year is 164.79 of ours. |
 | `j3-grand-tour: home.say` | הביתה, אל המולד. יום שאפשר לחיות לפיו. חודש של 29½ ימים, ארוך דיו לספור, קצר דיו לשנים עשר בשנה. שמש ולבנה ברוחב אחד: שני המאורות הגדולים. | Home, at the molad. A day you can live by. A month of 29½ days, long enough to count, short enough for twelve in a year. A Sun and a Moon the same width: the two great lights. |
+
+## U2 audit fix B2: eclipse shadows and planetshine in the honesty tag
+
+| Key | Hebrew | English |
+|---|---|---|
+| `hud.why.eclipseShadow` | {{names}}: הצל עליו מחושב מגופים עגולים; צל כדור הארץ על הירח מצויר מעט גדול יותר, בגלל האוויר | {{names}}: the shadow on it is computed from round bodies; the Earth's shadow on the Moon is drawn a little larger, for the air |
+| `hud.why.planetshine` | {{names}}: צדו הלילי מואר באור כוכב הלכת שלו, המחושב מבהירותו | {{names}}: its night side is lit by its planet's light, worked out from the planet's brightness |

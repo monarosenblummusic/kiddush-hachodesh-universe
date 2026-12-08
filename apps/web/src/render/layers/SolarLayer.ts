@@ -35,6 +35,8 @@ import { echoText, seenFrom } from "../../world/lightTime.ts";
 import { toThree } from "../toThree.ts";
 import { setEclipse, withEclipse, type EclipseUniforms } from "../materials/eclipse.ts";
 import { eclipseState } from "../shade.ts";
+// Below this many pixels across, a body's eclipse factor is not worth computing; the honesty tag uses the same rule.
+import { ECLIPSE_MIN_PX } from "../../world/hud.ts";
 import { RING_REACH, SATURN_RINGS, saturnRingNormal } from "../rings.ts";
 import { RIM_SCALE, rimMaterial } from "../materials/rim.ts";
 import { RIM_MIN_PX, RIM_WORLDS } from "../../world/air.ts";
@@ -82,8 +84,6 @@ export type SolarCtx = {
 
 type Orbit = { line: LineLoop; jd0: number };
 
-/** Below this many pixels across, a body's eclipse factor is not worth computing. */
-const ECLIPSE_MIN_PX = 2;
 
 
 export class SolarLayer {

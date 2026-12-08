@@ -374,7 +374,9 @@
       "fasterThanLight": "{{names}}: faster than light, so this is a camera move, not a journey anything could make",
       "adapting": "your eyes adjusting: real eyes take many minutes in the dark; here it takes seconds",
       "rings": "Saturn's rings: their sizes are real; how much light they let through is drawn by eye",
-      "airGlow": "{{names}}: the glow of the air at the edge is drawn by eye"
+      "airGlow": "{{names}}: the glow of the air at the edge is drawn by eye",
+      "eclipseShadow": "{{names}}: the shadow on it is computed from round bodies; the Earth's shadow on the Moon is drawn a little larger, for the air",
+      "planetshine": "{{names}}: its night side is lit by its planet's light, worked out from the planet's brightness"
     },
     "millionMi": "{{n}} million mi",
     "speed": "Speed: {{v}} c",
