@@ -69,9 +69,13 @@ ${rows.join("\n")}
 /** Voyager 1 segments: steps fine enough for the Hermite curve to hold to well under the body's size. */
 const VOYAGER_SEGMENTS = [
   ["1977-09-08", "1979-02-25", "2d"],
-  ["1979-02-25", "1979-03-15", "3h"], // Jupiter, closest 5 March 1979
+  ["1979-02-25", "1979-03-03", "3h"],
+  ["1979-03-03", "1979-03-08", "30m"], // Jupiter, closest 5 March 1979
+  ["1979-03-08", "1979-03-15", "3h"],
   ["1979-03-15", "1980-11-05", "2d"],
-  ["1980-11-05", "1980-11-20", "3h"], // Saturn and Titan, 12 November 1980
+  ["1980-11-05", "1980-11-11", "3h"],
+  ["1980-11-11", "1980-11-14", "30m"], // Saturn and Titan, 12 November 1980
+  ["1980-11-14", "1980-11-20", "3h"],
   ["1980-11-20", "1982-01-01", "2d"],
   ["1982-01-01", "2040-01-01", "30d"],
 ] as const;
