@@ -75,9 +75,13 @@ test.describe("the tap menu", () => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(`/?${J}&focus=Earth&lang=en&v=2&ctl=stand&site=40,-74&look=250,20`);
-    await expect(page).toHaveURL(/ctl=stand/);
+    await expect(page.getByTestId("hud-where")).toContainText("74.00");
     const box = (await page.getByTestId("sky").boundingBox())!;
-    await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.3);
+    // Tap the sky until the first frames are drawn and the menu opens.
+    await expect(async () => {
+      await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.3);
+      await expect(page.getByTestId("action-flyHere")).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 20_000 });
     await page.getByTestId("action-flyHere").click();
     await expect(page.getByTestId("tapmenu")).toBeHidden();
     await expect(page).not.toHaveURL(/ctl=stand/, { timeout: 20_000 });
