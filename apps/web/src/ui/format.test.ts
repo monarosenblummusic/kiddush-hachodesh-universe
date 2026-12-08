@@ -37,3 +37,23 @@ describe("the HUD's distances (JOURNEYS 3.2: the number stays between 1 and 1,00
     expect(formatDistance(m, "en", au, { million: mkm, digits: 4 }).replace(/\s/g, " ")).toBe(want);
   });
 });
+
+describe("miles as well as kilometres (the owner's request, 8 December 2026)", () => {
+  const mmi = (n: string) => `${n} million mi`;
+  it.each([
+    [500, "1,640 ft"],
+    [1609.344, "1 mi"],
+    [384_400_000, "238,900 mi"],
+    [1.2e9, "745,600 mi"],
+    [2.5e10, "15.5 million mi"],
+    [2.673e11, au("1.787")],
+  ] as const)("%d m in miles", (m, want) => {
+    expect(formatDistance(m, "en", au, { million: mmi, digits: 4, units: "mi" }).replace(/\s/g, " ")).toBe(want);
+  });
+  it("kilometres stay the default", () => {
+    expect(formatDistance(384_400_000, "en", au)).toBe(formatDistance(384_400_000, "en", au, { units: "km" }));
+  });
+  it("Hebrew miles are Hebrew", () => {
+    expect(formatDistance(384_400_000, "he", au, { units: "mi" })).toMatch(/מייל|מיל/);
+  });
+});

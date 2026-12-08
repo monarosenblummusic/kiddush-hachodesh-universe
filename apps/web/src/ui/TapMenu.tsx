@@ -18,6 +18,7 @@ function kindOf(t: MenuTarget): "star" | "planet" | "moon" | "point" {
 
 export function TapMenu() {
   const { t, i18n } = useTranslation();
+  const units = useSettings((s) => s.units);
   const tap = useTap((s) => s.tap);
   const close = useTap((s) => s.close);
   const mode = useUi((s) => s.mode);
@@ -62,7 +63,7 @@ export function TapMenu() {
         <h2 id={titleId}>{name}</h2>
         <p className="kind">{t(`menu.kind.${kindOf(target)}`)}</p>
         <p className="dist">
-          <bdi dir="ltr">{formatDistance(tap.distanceM, lang, au)}</bdi> · {t("menu.light")} <bdi dir="ltr">{formatLightTime(tap.distanceM, lang)}</bdi>
+          <bdi dir="ltr">{formatDistance(tap.distanceM, lang, au, { units })}</bdi> · {t("menu.light")} <bdi dir="ltr">{formatLightTime(tap.distanceM, lang)}</bdi>
         </p>
         <button type="button" className="close" aria-label={t("menu.close")} onClick={close}>
           ×

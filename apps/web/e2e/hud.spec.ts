@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// ARCHITECTURE 6.6 and JOURNEYS 3: where you are, the thread home and the computed honesty tag, with both switch values.
+// ARCHITECTURE 6.6 and JOURNEYS 3: where you are, the thread home and the computed honesty tag.
 const J = "jd=2461383.5";
 /** The text as read, without the invisible marks that keep numbers left to right inside Hebrew. */
 const plain = (page: Page, id: string) => page.getByTestId(id).evaluate((el) => (el.textContent ?? "").replace(/[\u2066-\u2069]/g, ""));
@@ -36,4 +36,15 @@ test("in Hebrew the HUD reads right to left with its numbers left to right", asy
   await page.goto(`/?${J}&focus=Jupiter&dist=1.2e9&lang=he`);
   await expect(page.getByTestId("hud-where")).toContainText("מצדק");
   expect(await page.getByTestId("hud").evaluate((el) => getComputedStyle(el).direction)).toBe("rtl");
+});
+
+test("distances can be read in miles, and the choice is kept", async ({ page }) => {
+  await page.goto(`/?${J}&focus=Jupiter&dist=1.2e9&lang=en`);
+  await expect.poll(() => plain(page, "hud-where")).toBe("1.2 million km from Jupiter");
+  await page.getByTestId("units-switch").click();
+  await expect.poll(() => plain(page, "hud-where")).toBe("745,600 mi from Jupiter");
+  await page.reload();
+  await expect.poll(() => plain(page, "hud-where")).toBe("745,600 mi from Jupiter");
+  await page.getByTestId("units-switch").click();
+  await expect.poll(() => plain(page, "hud-where")).toBe("1.2 million km from Jupiter");
 });

@@ -35,25 +35,14 @@ test("M2: the Sun is on screen in a close view of Mars (ARCHITECTURE 12.4)", asy
   expect(await sunPixelsNear(page, 2294, 502, 14)).toBeGreaterThan(10);
 });
 
-test("the address bar: version 1 with the old rig, version 2 with the Observer (ARCHITECTURE 6.5)", async ({ page }) => {
+test("the address bar: the version 1 fields, then v=2 and the Observer's (ARCHITECTURE 6.5)", async ({ page }) => {
   await page.goto("/?jd=2461383.5&focus=Jupiter&lang=en");
-  const observer = (await page.locator("html").getAttribute("data-observer")) === "observer";
-  if (observer) {
-    await expect(page).toHaveURL(/focus=Jupiter&dist=[^&]+&lang=en&v=2&ctl=orbit&az=-1\.2&el=0\.35$/, { timeout: 5_000 });
-  } else {
-    await expect(page).toHaveURL(/focus=Jupiter&dist=[^&]+&lang=en$/, { timeout: 5_000 });
-  }
+  await expect(page).toHaveURL(/focus=Jupiter&dist=[^&]+&lang=en&v=2&ctl=orbit&az=-1\.2&el=0\.35$/, { timeout: 5_000 });
 });
 
-test("a version 2 link stands in Jerusalem with the Observer (ARCHITECTURE 6.5)", async ({ page }) => {
+test("a version 2 link stands in Jerusalem (ARCHITECTURE 6.5)", async ({ page }) => {
   await page.goto("/?jd=2461383.5&focus=Earth&lang=en&v=2&ctl=stand&site=31.7781,35.2354&look=250,4");
-  const observer = (await page.locator("html").getAttribute("data-observer")) === "observer";
-  if (observer) {
-    await expect(page).toHaveURL(/&v=2&ctl=stand&site=31\.7781%2C35\.2354&look=250%2C4/, { timeout: 5_000 });
-    // Standing on the Earth, the globe is not drawn around the eye.
-    await expect(page.locator('[data-label="Earth"]')).toBeHidden();
-  } else {
-    // The old rig has no Stand: the link opens the Earth in orbit, written as version 1.
-    await expect(page).toHaveURL(/focus=Earth&dist=[^&]+&lang=en$/, { timeout: 5_000 });
-  }
+  await expect(page).toHaveURL(/&v=2&ctl=stand&site=31\.7781%2C35\.2354&look=250%2C4/, { timeout: 5_000 });
+  // Standing on the Earth, the globe is not drawn around the eye.
+  await expect(page.locator('[data-label="Earth"]')).toBeHidden();
 });

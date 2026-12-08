@@ -20,6 +20,7 @@ import {
   type Vec3,
 } from "@khu/frames";
 import { cameraOffset, clampDistance, flyDuration, zoom, type Orbit } from "./camera.ts";
+import { BODY_RADIUS_KM } from "@khu/ephemeris";
 import { DEFAULT_DISTANCE, minDistance } from "./bodies.ts";
 import type { FocusId, View, ViewV2 } from "../url.ts";
 
@@ -71,16 +72,6 @@ const MAX_FOV_DEG = 90;
 const DEG = Math.PI / 180;
 const NORTH: Vec3 = vec3(0, 0, 1);
 
-/**
- * `settings.observer` (ARCHITECTURE 12.3 rule 3): a stored choice wins, then the build's, then "observer", the
- * default since the U1 gate. The old rig stays selectable until the gate audit has read the branch (rule 7).
- */
-export type ObserverSwitch = "rig" | "observer";
-export function observerSwitch(fromBuild: string | undefined, stored: string | null): ObserverSwitch {
-  for (const v of [stored, fromBuild]) if (v === "rig" || v === "observer") return v;
-  return "observer";
-}
-
 /** Camera axes to ecliptic, looking along `forward` with `up` as near the top of the view as it can be. */
 export function orientationOf(forward: Vec3, up: Vec3): Quaternion {
   const f = normalize(forward);
@@ -115,6 +106,18 @@ export function standAt(body: ObjectId, latDeg: number, lonDeg: number, look: { 
   };
 }
 
+/** Orbit at zero distance from a free point, looking the way the angles say (where "Fly here" ends). */
+export function atPoint(position: Position, azimuth: number, elevation: number, fovDeg = FOV_DEG): Observer {
+  return {
+    anchor: { kind: "point", position },
+    offsetM: vec3(0, 0, 0),
+    orientation: orientationOf(scale(cameraOffset({ distanceMeters: 1, azimuth, elevation }), -1), NORTH),
+    fovDeg,
+    lightTime: "now",
+    controller: { kind: "orbit", distanceMeters: 0, azimuth, elevation },
+  };
+}
+
 /** ARCHITECTURE 6.5 rule 1: a version 1 view becomes Orbit at `focus`, `dist`, azimuth −1.2, elevation 0.35, 45°. */
 export function observerFromV1(view: View, hasDist: boolean): Observer {
   const focus = view.focus as FocusId;
@@ -130,7 +133,9 @@ export function observerFromV1(view: View, hasDist: boolean): Observer {
 export function observerFromView(view: View, hasDist: boolean): Observer {
   if (view.v !== 2) return observerFromV1(view, hasDist);
   let o: Observer;
-  if (view.ctl === "stand" && view.site && view.focus === "Earth") {
+  if (view.point && (view.ctl ?? "orbit") === "orbit") {
+    o = atPoint(view.point, view.az ?? -1.2, view.el ?? 0.35, view.fov ?? FOV_DEG);
+  } else if (view.ctl === "stand" && view.site && view.focus === "Earth") {
     const look = view.look ? { lookAzDeg: view.look.az, lookAltDeg: view.look.alt } : DEFAULT_LOOK;
     o = standAt("Earth", view.site.lat, view.site.lon, look, view.fov ?? FOV_DEG);
   } else {
@@ -151,6 +156,10 @@ export function linkFields(o: Observer): ViewV2 {
   if (c.kind === "stand" && t.anchor.kind === "site") {
     return { v: 2, ctl: "stand", site: { lat: t.anchor.latDeg, lon: t.anchor.lonDeg }, look: { az: c.lookAzDeg, alt: c.lookAltDeg }, ...extra };
   }
+  if (c.kind === "orbit" && t.anchor.kind === "point") {
+    const { frame, x, y, z } = t.anchor.position;
+    return { v: 2, ctl: "orbit", point: { frame, x, y, z }, az: c.azimuth, el: c.elevation, ...extra };
+  }
   if (c.kind === "orbit") return { v: 2, ctl: "orbit", az: c.azimuth, el: c.elevation, ...extra };
   return { v: 2, ...extra };
 }
@@ -160,6 +169,26 @@ function enuLook(azDeg: number, altDeg: number): Vec3 {
   const az = azDeg * DEG;
   const alt = altDeg * DEG;
   return vec3(Math.sin(az) * Math.cos(alt), Math.cos(az) * Math.cos(alt), Math.sin(alt));
+}
+
+/* ---------- the home frame ---------- */
+
+/** Within this many radii of a body, a free point lives in the body's own frame (ARCHITECTURE 4.4). */
+export const HOME_RADII = 100;
+
+/**
+ * The home frame of a free point (ARCHITECTURE 4.4): the frame of the nearest thing, never a turning site frame.
+ * In U1 the only body with a frame of its own is the Earth (EARTH, ecliptic axes); everything else is SOLAR.
+ */
+export function homeFrame(p: Position, w: ObserverWorld, jd: number): FrameId {
+  const km = length(w.tree.relative(p, { frame: "EARTH", x: 0, y: 0, z: 0 }, jd, "EARTH")) * (w.tree.get("EARTH").unitMeters / 1000);
+  return km <= HOME_RADII * BODY_RADIUS_KM.Earth ? "EARTH" : "SOLAR";
+}
+
+/** A free point re-expressed in its home frame. */
+export function atHome(p: Position, w: ObserverWorld, jd: number): Position {
+  const home = homeFrame(p, w, jd);
+  return p.frame === home ? p : w.tree.toFrame(p, home, jd);
 }
 
 /* ---------- where it is ---------- */

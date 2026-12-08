@@ -5,6 +5,7 @@
  */
 import type { FrameId, FrameTree } from "@khu/frames";
 import { JERUSALEM, observerPosition, topoRotation } from "@khu/ephemeris";
+import type { Anchor, Observer } from "./observer.ts";
 
 export const UNHELD_TTL_MS = 10_000;
 export const MAX_RUNTIME_FRAMES = 64;
@@ -17,8 +18,27 @@ export function siteFrameId(body: string, latDeg: number, lonDeg: number): Frame
   return `SITE:${body}:${fmt(latDeg)},${fmt(lonDeg)}`;
 }
 
+/** The run-time-relevant frames an anchor lives in (a body's frame is in the spine, so it needs none). */
+function anchorFrames(a: Anchor): FrameId[] {
+  if (a.kind === "site") return [siteFrameId(a.body, a.latDeg, a.lonDeg)];
+  if (a.kind === "point") return [a.position.frame];
+  return [];
+}
+
+/**
+ * Every frame an observer uses: its anchor's, and during a flight the start pose's frame and the target's
+ * (ARCHITECTURE 4.7: "the observer holds its anchor's frame"). No duplicates, in a stable order.
+ */
+export function observerFrames(o: Observer): FrameId[] {
+  const out: FrameId[] = [...anchorFrames(o.anchor)];
+  const c = o.controller;
+  if (c.kind === "flight") out.push(c.from.position.frame, ...observerFrames(c.to));
+  return [...new Set(out)];
+}
+
 export class FrameManager {
   private readonly lastWanted = new Map<FrameId, number>();
+  private readonly held = new Map<string, Map<FrameId, () => void>>();
   constructor(readonly tree: FrameTree) {}
 
   /** Make sure the site's frame exists. Does not hold it. */
@@ -51,6 +71,23 @@ export class FrameManager {
   hold(id: FrameId, nowMs: number): () => void {
     if (this.lastWanted.has(id)) this.lastWanted.set(id, nowMs);
     return this.tree.hold(id);
+  }
+
+  /**
+   * Hold exactly `ids` for `owner` (the observer, a lesson): new ones are held, ones no longer named are
+   * released and left to the sweep. Frames that do not exist (yet) are skipped.
+   */
+  retain(owner: string, ids: readonly FrameId[], nowMs: number): void {
+    const mine = this.held.get(owner) ?? new Map<FrameId, () => void>();
+    this.held.set(owner, mine);
+    const want = new Set(ids.filter((id) => this.tree.has(id)));
+    for (const [id, release] of mine) {
+      if (want.has(id)) continue;
+      release();
+      mine.delete(id);
+      if (this.lastWanted.has(id)) this.lastWanted.set(id, nowMs);
+    }
+    for (const id of want) if (!mine.has(id)) mine.set(id, this.hold(id, nowMs));
   }
 
   /** Detach run-time frames nobody holds and nobody has wanted for 10 seconds, leaves first. */

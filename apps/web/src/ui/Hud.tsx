@@ -4,13 +4,14 @@
  */
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { useWorldView } from "../state/stores.ts";
+import { useSettings, useWorldView } from "../state/stores.ts";
 import type { Where } from "../world/hud.ts";
-import { formatDistance, formatLightTime } from "./format.ts";
+import { formatDistance, formatLightTime, type Units } from "./format.ts";
 
 /** A distance as the HUD writes it: metres, km, millions of km, AU. Numbers stay left to right. */
-export function hudDistance(m: number, lang: string, t: TFunction): string {
-  return formatDistance(m, lang, (n) => t("menu.au", { n }), { million: (n) => t("hud.millionKm", { n }), digits: 4 });
+export function hudDistance(m: number, lang: string, t: TFunction, units: Units = useSettings.getState().units): string {
+  const million = (n: string) => t(units === "mi" ? "hud.millionMi" : "hud.millionKm", { n });
+  return formatDistance(m, lang, (n) => t("menu.au", { n }), { million, digits: 4, units });
 }
 
 const LTR = "⁦"; // left-to-right isolate, so a number keeps its order inside Hebrew
@@ -37,6 +38,7 @@ export function whereText(w: Where, lang: string, t: TFunction): string {
 export function Hud() {
   const { t, i18n } = useTranslation();
   const hud = useWorldView((s) => s.hud);
+  useSettings((s) => s.units); // read by hudDistance: draw again when it changes
   if (!hud) return null;
   const lang = i18n.language;
   return (

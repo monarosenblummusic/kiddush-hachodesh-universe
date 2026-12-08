@@ -7,6 +7,7 @@ import { BODY_RADIUS_KM, JERUSALEM, type Body } from "@khu/ephemeris";
 import { observerAnchorId, observerPose, type Observer, type ObserverWorld } from "./observer.ts";
 import { positionsAt, tree } from "./world.ts";
 import { MIN_ALPHA, solarPlacements } from "./solar.ts";
+import { DEFAULT_DISTANCE } from "./bodies.ts";
 import type { DataQuality } from "./clock.ts";
 import type { Shown } from "./pick.ts";
 import type { Mode } from "../url.ts";
@@ -18,6 +19,11 @@ export const HOME_RADIUS_M = 1000;
 const ABOVE_RADII = 10;
 /** "Inside a planet's system" while closer to it than this share of its distance from the Sun (about the Earth's Hill sphere; flag U1-A8). */
 const SYSTEM_SHARE = 0.01;
+/**
+ * The body you orbit is named while you are within this many times its default viewing distance, even outside
+ * its system by SYSTEM_SHARE (audit S2: the opening view, the Earth at 1.6 million km, is outside 0.01 AU).
+ */
+const ANCHOR_REACH = 2;
 /** A site within this of Jerusalem's, in degrees (about a kilometre), is the named site. */
 const SITE_DEG = 0.01;
 
@@ -39,15 +45,17 @@ const distM = (eye: Position, id: string, jd: number) =>
 /** Where the eye at `eye` is, told from `anchorId` where that makes sense (JOURNEYS 3.2). */
 export function whereFrom(anchorId: string | null, eye: Position, jd: number): Where {
   const sunDist = (id: string) => distM(positionsAt(jd).bodies.get((id === "Moon" ? "Earth" : id) as Body)!, "Sun", jd);
-  const describe = (id: string): Where | null => {
+  const describe = (id: string, anchored = false): Where | null => {
     if (!(id in BODY_RADIUS_KM)) return null;
     const d = distM(eye, id, jd);
     const r = radiusM(id);
     if (d - r < ABOVE_RADII * r) return { key: "hud.where.above", world: id, distanceM: Math.max(0, d - r) };
-    if (id !== "Sun" && d < SYSTEM_SHARE * sunDist(id)) return { key: "hud.where.from", world: id, distanceM: d };
+    if (id === "Sun") return null;
+    const reach = Math.max(SYSTEM_SHARE * sunDist(id), anchored ? ANCHOR_REACH * (DEFAULT_DISTANCE[id as keyof typeof DEFAULT_DISTANCE] ?? 0) : 0);
+    if (d < reach) return { key: "hud.where.from", world: id, distanceM: d };
     return null;
   };
-  const fromAnchor = anchorId ? describe(anchorId) : null;
+  const fromAnchor = anchorId ? describe(anchorId, true) : null;
   if (fromAnchor) return fromAnchor;
   // Near nothing you were anchored to: the nearest world that you are close to or inside the system of, else the Sun.
   let best: Where | null = null;

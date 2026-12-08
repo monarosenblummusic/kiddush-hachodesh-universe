@@ -12,7 +12,6 @@ import {
   FOV_DEG,
   observerFromV1,
   observerPose,
-  observerSwitch,
   orbitAt,
   settle,
   standAt,
@@ -25,21 +24,6 @@ import { DEFAULT_DISTANCE, minDistance, observerWorld, positionsAt, tree } from 
 const JD = 2461383.5;
 const W = observerWorld;
 const near = (a: Vec3, b: Vec3, tol: number) => expect(length(sub(a, b))).toBeLessThanOrEqual(tol);
-
-describe("the switch (ARCHITECTURE 12.3 rule 3)", () => {
-  it('is "observer" by default since the U1 gate, and "rig" only when asked', () => {
-    // Before the gate this test read "rig" by default (ARCHITECTURE 12.3 rule 3). The owner's U1 prompt: switch the
-    // default to "observer" at the gate, when every check passes, and keep the old rig until the audit.
-    expect(observerSwitch(undefined, null)).toBe("observer");
-    expect(observerSwitch("observer", null)).toBe("observer");
-    expect(observerSwitch(undefined, "observer")).toBe("observer");
-    expect(observerSwitch("rig", null)).toBe("rig");
-    expect(observerSwitch(undefined, "rig")).toBe("rig");
-    expect(observerSwitch("observer", "rig")).toBe("rig");
-    expect(observerSwitch("rig", "observer")).toBe("observer");
-    expect(observerSwitch("banana", "nonsense")).toBe("observer");
-  });
-});
 
 describe("Orbit (ARCHITECTURE 4.4)", () => {
   const o = orbitAt("Mars", { distanceMeters: 3.4e7, azimuth: -1.2, elevation: 0.35 });

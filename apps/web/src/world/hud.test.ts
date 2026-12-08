@@ -130,3 +130,25 @@ describe("the honesty tag (ARCHITECTURE 6.6, JOURNEYS 3.5)", () => {
     expect(MIN_ALPHA).toBeGreaterThan(0);
   });
 });
+
+describe("S2: the body you orbit is named out to its default distance (audit U1-AUDIT)", () => {
+  const DATES = [2451545.0, 2460000.5, 2461383.5, 2461650.25, 2462000.75];
+  const FOCI = ["Mercury", "Venus", "Earth", "Moon", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"] as const;
+
+  it("the opening view (the Earth at 1.6 million km) says it is from the Earth, on every date", () => {
+    for (const d of DATES) {
+      const w = whereAmI(orbitAt("Earth", { distanceMeters: 1.6e9, azimuth: -1.2, elevation: 0.35 }), W, d, 0);
+      expect(w, `jd ${d}`).toMatchObject({ key: "hud.where.from", world: "Earth" });
+      expect(w.distanceM).toBeCloseTo(1.6e9, -1);
+    }
+  });
+
+  it("each body, at its own default distance, is the one named", async () => {
+    const { DEFAULT_DISTANCE } = await import("./bodies.ts");
+    for (const id of FOCI)
+      for (const d of DATES) {
+        const w = whereAmI(orbitAt(id, { distanceMeters: DEFAULT_DISTANCE[id], azimuth: -1.2, elevation: 0.35 }), W, d, 0);
+        expect(w.world, `${id} at jd ${d}`).toBe(id);
+      }
+  });
+});

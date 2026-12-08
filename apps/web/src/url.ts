@@ -33,6 +33,11 @@ export type ViewV2 = {
   /** Where to look when standing: azimuth from north toward east, altitude, degrees. */
   look?: { az: number; alt: number };
   fov?: number;
+  /**
+   * A free point as the focus, `focus=@<frame>:<x>,<y>,<z>` (ARCHITECTURE 6.5 object ids): where "Fly here"
+   * ends. With it, `focus` keeps its version 1 value (what a version 1 reader opens) and `dist` is not written.
+   */
+  point?: { frame: string; x: number; y: number; z: number };
   /** For Fly: a position in a frame, at full precision, and the orientation (x, y, z, w). */
   pos?: { frame: string; x: number; y: number; z: number };
   q?: [number, number, number, number];
@@ -117,6 +122,17 @@ const v2fields = {
     return ids;
   }),
 };
+/** Frames a link may name a point in. U1: the spine frames a point's home frame can be (ARCHITECTURE 4.4). */
+export const POINT_FRAMES = ["EARTH", "SOLAR", "LOCAL", "GALAXY", "COSMOS"] as const;
+function parsePoint(raw: string | null): ViewV2["point"] {
+  if (raw === null || !raw.startsWith("@")) return undefined;
+  const i = raw.indexOf(":");
+  const frame = raw.slice(1, i);
+  const n = i > 0 ? numbers(raw.slice(i + 1), 3) : null;
+  if (!n || !(POINT_FRAMES as readonly string[]).includes(frame)) return undefined;
+  return { frame, x: n[0]!, y: n[1]!, z: n[2]! };
+}
+
 const V2_KEYS = ["ctl", "az", "el", "site", "look", "fov", "pos", "q", "lt", "dy", "ov"] as const;
 
 function pick<T>(schema: z.ZodType<T>, raw: string | null, fallback: T): T {
@@ -144,6 +160,8 @@ export function parseView(search: string, defaults: View): View {
     const r = (v2fields[k] as z.ZodType).safeParse(raw);
     if (r.success) v2[k] = r.data; // rule 2: a bad field falls back alone
   }
+  const point = parsePoint(p.get("focus"));
+  if (point) v2.point = point;
   return { ...view, ...(v2 as ViewV2) };
 }
 
@@ -171,6 +189,11 @@ export function serializeView(v: View): string {
     dist: String(v.distanceMeters),
     lang: v.lang,
   });
+  // A free point is the focus; it has no distance from itself (audit S3).
+  if (v.v === 2 && v.point) {
+    p.set("focus", `@${v.point.frame}:${v.point.x},${v.point.y},${v.point.z}`);
+    p.delete("dist");
+  }
   if (v.hdate) p.set("hd", `${v.hdate.y}-${v.hdate.m}-${v.hdate.d}`);
   // Rule 4: the version 1 fields first, exactly as before; then v=2 and the new fields.
   writeV2(p, v);

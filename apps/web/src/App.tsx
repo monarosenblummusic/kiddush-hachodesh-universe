@@ -37,7 +37,8 @@ function useUrlMirror() {
       const search = serializeView({
         mode: ui.mode,
         jd: Number(v.jd.toFixed(6)),
-        focus: v.focus,
+        // At a free point the link's focus is the point (v.link.point); "Earth" is only what a version 1 reader opens.
+        focus: v.focus ?? "Earth",
         distanceMeters: Number(v.distanceMeters.toPrecision(6)),
         lang: ui.lang,
         ...(hdate ? { hdate } : {}),

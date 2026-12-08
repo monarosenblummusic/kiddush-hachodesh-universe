@@ -356,7 +356,7 @@ A 64-bit float holds 53 binary digits. The size of one step depends on how big t
 | 8,200 (the Sun, in GALAXY) | parsec | 56 km |
 | 100 | megaparsec | 440,000 km |
 
-**The guarantee (unchanged from version 1, now stated in full).** If two positions each lie within 15,000 AU of the origin of their own frame, and so does every frame origin on the way up to their common ancestor, then `relative(a, b)` is right to 1 metre.
+**The guarantee (stated in full; the bounds decided by the owner on 8 December 2026, flag U1-A1).** If two positions each lie within 15,000 AU of the origin of their own frame, and so does every frame origin on the way up to their common ancestor, then `relative(a, b)` is right to 2 metres; within 5,000 AU, to 1 metre. (One step at 15,000 AU is 0.27 m and `relative()` rounds several times; the measured worst case is 1.08 m.)
 
 **The homing rule (new).** Anything the observer can come close to must live in a frame whose origin is within 15,000 AU of it. That is why a visited star gets a `SYS` frame, a visited world a `BODY` frame, and a standing place a `SITE` frame. Far things may stay in LOCAL, GALAXY or COSMOS: their positions are coarse by the amounts in the table, and from far away that is nothing: 56 km seen from one parsec is 2×10⁻¹² of a radian.
 
@@ -368,7 +368,7 @@ A 64-bit float holds 53 binary digits. The size of one step depends on how big t
 | T-F4 | A planet 1 AU from a star 1,000 parsecs away, with a camera 10,000 km above it: `relative()` is right to 1 m through `SYS` and `BODY` frames. A second test shows that subtracting in LOCAL misses by more than 100 m, so the first test has teeth. | New, U1 |
 | T-F5 | Re-homing: carrying the observer from SOLAR to LOCAL to a `SYS` frame moves it by less than 10⁻⁹ of its distance to the nearest object | New, U1 |
 | T-F6 | `detach` refuses a spine frame, a frame with children and a held frame. `attach` refuses a duplicate id and an unknown parent. | New, U1 |
-| T-F7 | For 10,000 random pairs in random trees without rotation, whose origins are whole numbers of millimetres, `relative()` agrees to 1 m with exact integer arithmetic | New, U1 |
+| T-F7 | For 10,000 random pairs in random trees without rotation, whose origins are whole numbers of millimetres, `relative()` agrees with exact integer arithmetic to 1 m within 5,000 AU, and to 2 m within 15,000 AU | New, U1 |
 
 ### 4.9 Picking, at every scale and in empty space
 
@@ -863,7 +863,7 @@ These are binding from the first commit of U1.
 
 1. **No test is deleted or loosened.** On every `u*` and `phase-*` branch a CI job compares the test suite with `main`: every test title on `main` must still exist, and no `expect` line inside an existing test may change or disappear. A test file may move with the code it tests. New tests are welcome.
 2. **The calendar is frozen.** The same job fails if any file under `packages/calendar/`, `docs/SPEC-RAMBAM.md`, `docs/reference/rambam_ref.py` or `docs/reference/rambam-vectors.json` differs from `main`. A CODEOWNERS entry requires the owner's review for those paths.
-3. **The Observer arrives behind a switch.** `settings.observer` is `"rig"` (the default) or `"observer"`. Both run from the same inputs. A parity suite compares them: for each of the ten bodies, at three distances and three dates, with the default angles and after a fixed list of drags and zooms, the camera position and direction must be bit-identical. For flights, the end state must be identical; the path is allowed to differ, because the old path is the bug (M3).
+3. **The Observer arrives behind a switch.** `settings.observer` is `"rig"` (the default until the U1 gate) or `"observer"`. Both run from the same inputs. A parity suite compares them: for each of the ten bodies, at three distances and three dates, with the default angles and after a fixed list of drags and zooms, the camera position and direction must be bit-identical. For flights, the end state must be identical; the path is allowed to differ, because the old path is the bug (M3).
 4. **The whole end-to-end suite runs twice**, once with each switch value, on every pull request of U1. Both must pass. `app.spec.ts` may gain tests. Its existing tests are not edited.
 5. **The Calculator is touched in one place.** `CalculatorPanel.tsx` changes only where it writes the clock: `pinClock` calls `lockClock`. `pin.ts`, `model.ts`, `format.ts` and their tests do not change. The tests "the Calculator shows 11°11′ for 2 Iyar 4938", "F1", and both "F3" tests pass unedited with both switch values.
 6. **Pictures.** Any screenshot baselines that exist must match with the Observer on, before any HDR code is merged. When U2 turns HDR on, pictures change by design: the baselines are re-recorded in a commit that changes nothing else, and the owner looks at them.

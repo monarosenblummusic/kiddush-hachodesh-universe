@@ -286,6 +286,15 @@
     "why": {
       "enlarged": "{{names}}, drawn larger than life",
       "ephemeris": "{{names}}, placed by the ephemeris"
+    },
+    "millionMi": "{{n}} million mi"
+  },
+  "units": {
+    "km": "km",
+    "mi": "mi",
+    "switchTo": {
+      "mi": "Show distances in miles",
+      "km": "Show distances in kilometres"
     }
   }
 }

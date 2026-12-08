@@ -1,4 +1,4 @@
-/** Per-body camera limits shared by the old rig and the Observer (ARCHITECTURE 4.4). */
+/** Per-body camera limits, as version 1 had them (ARCHITECTURE 4.4). */
 import { BODY_RADIUS_KM } from "@khu/ephemeris";
 import type { FocusId } from "../url.ts";
 

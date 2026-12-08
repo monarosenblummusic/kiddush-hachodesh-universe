@@ -167,3 +167,45 @@ describe("links written from the Observer", () => {
     }
   });
 });
+
+describe("S3: a free point in a link (ARCHITECTURE 6.5 object ids; audit U1-AUDIT S3)", () => {
+  const jd = 2461383.5;
+  const here = orbitAt("Earth", { distanceMeters: 1.6e9, azimuth: -1.2, elevation: 0.35 });
+
+  it("focus=@<frame>:<x>,<y>,<z> parses to a point with v=2, and is ignored without it", () => {
+    const v = parseView("?focus=@EARTH:1.5,-2.25,3e5&v=2&ctl=orbit&az=0.5&el=-0.25", D);
+    expect(v.point).toEqual({ frame: "EARTH", x: 1.5, y: -2.25, z: 3e5 });
+    expect(v.focus).toBe(D.focus);
+    expect(parseView("?focus=@EARTH:1.5,-2.25,3e5", D)).toStrictEqual(parseView("", D));
+  });
+
+  it("a point in a frame U1 does not know, or a malformed one, falls back alone", () => {
+    expect(parseView("?focus=@SITE:Earth:40,-74:1,2,3&v=2", D).point).toBeUndefined();
+    expect(parseView("?focus=@EARTH:1,2&v=2", D).point).toBeUndefined();
+    expect(parseView("?focus=@EARTH:1,2,x&v=2", D).point).toBeUndefined();
+  });
+
+  it("the writer writes the point as the focus, and no dist", () => {
+    const s = serializeView({ ...D, v: 2, ctl: "orbit", az: 0.5, el: -0.25, point: { frame: "SOLAR", x: 1.25, y: -0.5, z: 0.001 } });
+    const p = new URLSearchParams(s);
+    expect(p.get("focus")).toBe("@SOLAR:1.25,-0.5,0.001");
+    expect(p.has("dist")).toBe(false);
+    expect(parseView(s, D).point).toEqual({ frame: "SOLAR", x: 1.25, y: -0.5, z: 0.001 });
+  });
+
+  it("after Fly here the link names the point, and reopens at it, looking the same way", async () => {
+    const { applyAction } = await import("./world/menu.ts");
+    const { normalize, vec3 } = await import("@khu/frames");
+    const flown = applyAction("flyHere", { kind: "point", direction: normalize(vec3(0.2, 0.9, -0.1)), distanceM: 4e8 }, here, W, jd, 0, true);
+    const link = linkFields(flown);
+    expect(link.point?.frame).toBe("SOLAR");
+    const s = serializeView({ ...D, jd, ...link });
+    expect(new URLSearchParams(s).has("dist")).toBe(false);
+    const reopened = observerFromView(parseView(s, D), false);
+    expect(reopened.anchor).toEqual(flown.anchor);
+    const a = observerPose(flown, W, jd, 0);
+    const b = observerPose(reopened, W, jd, 0);
+    expect(W.tree.relative(a.position, b.position, jd, "EARTH")).toEqual(vec3(0, 0, 0));
+    for (const k of ["x", "y", "z"] as const) expect(b.forward[k]).toBeCloseTo(a.forward[k], 12);
+  });
+});

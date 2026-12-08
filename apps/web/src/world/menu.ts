@@ -5,7 +5,7 @@
 import { length, scale, type Vec3 } from "@khu/frames";
 import { clampDistance } from "./camera.ts";
 import { minDistance } from "./bodies.ts";
-import { DEFAULT_LOOK, flyToBody, observerPose, orbitAt, orientationOf, standAt, startFlight, type Observer, type ObserverWorld } from "./observer.ts";
+import { DEFAULT_LOOK, atHome, flyToBody, observerPose, orbitAt, orientationOf, standAt, startFlight, type Observer, type ObserverWorld } from "./observer.ts";
 import type { FocusId, Mode } from "../url.ts";
 
 export const ACTIONS = ["flyTo", "flyHere", "orbit", "lookFrom"] as const;
@@ -44,7 +44,9 @@ export function applyAction(a: ActionId, t: MenuTarget, current: Observer, w: Ob
     const p = w.tree.vectorToFrame(scale(t.direction, t.distanceM / kmM), "EARTH", eye.frame, jd);
     const d = t.direction;
     const target: Observer = {
-      anchor: { kind: "point", position: { frame: eye.frame, x: eye.x + p.x, y: eye.y + p.y, z: eye.z + p.z } },
+      // Stored in its home frame (ARCHITECTURE 4.4), never in the frame the eye happens to be in: a site frame
+      // turns with the Earth, and nothing holds it once the eye has left (audit B1).
+      anchor: { kind: "point", position: atHome({ frame: eye.frame, x: eye.x + p.x, y: eye.y + p.y, z: eye.z + p.z }, w, jd) },
       offsetM: { x: 0, y: 0, z: 0 },
       orientation: orientationOf(d, { x: 0, y: 0, z: 1 }),
       fovDeg: current.fovDeg,

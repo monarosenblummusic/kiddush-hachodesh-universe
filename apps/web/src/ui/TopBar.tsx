@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { HonestyTagButton } from "./Hud.tsx";
-import { useUi, useWorldView } from "../state/stores.ts";
+import { useSettings, useUi, useWorldView } from "../state/stores.ts";
 import { MODES } from "../url.ts";
 import { setLanguage } from "./i18n.ts";
 
@@ -15,6 +15,9 @@ export function TopBar() {
   const setMode = useUi((s) => s.setMode);
   const next = lang === "he" ? "en" : "he";
   const [tagOpen, setTagOpen] = useState(false);
+  const units = useSettings((s) => s.units);
+  const setUnits = useSettings((s) => s.setUnits);
+  const otherUnits = units === "km" ? "mi" : "km";
   return (
     <header className="topbar">
       <h1 className="title">{t("app.title")}</h1>
@@ -36,6 +39,15 @@ export function TopBar() {
           </span>
         )}
       </div>
+      <button
+        type="button"
+        className="units"
+        aria-label={t(`units.switchTo.${otherUnits}`)}
+        data-testid="units-switch"
+        onClick={() => setUnits(otherUnits)}
+      >
+        {t(`units.${units}`)}
+      </button>
       <button
         type="button"
         className="lang"

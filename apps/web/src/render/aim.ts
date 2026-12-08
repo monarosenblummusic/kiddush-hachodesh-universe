@@ -1,14 +1,10 @@
 /**
- * Pointing the camera, shared by the old rig and the Observer so that both give the renderer the same numbers
- * (ARCHITECTURE 12.3 rule 3). The look direction is in J2000 ecliptic axes and need not be normalized.
+ * Pointing the camera exactly as version 1 did, so the Observer gives the renderer the numbers the golden
+ * files hold (ARCHITECTURE 12.3 rule 7). The look direction is in J2000 ecliptic axes and need not be normalized.
  */
 import type { Object3D } from "three";
-import { scale, type Vec3 } from "@khu/frames";
-import { cameraOffset, type Orbit } from "../world/camera.ts";
+import type { Vec3 } from "@khu/frames";
 import { toThree } from "./toThree.ts";
-
-/** The old rig looks from the camera back at its focus. */
-export const rigLook = (orbit: Orbit): Vec3 => scale(cameraOffset(orbit), -1);
 
 const isNorth = (v: Vec3) => v.x === 0 && v.y === 0 && v.z === 1;
 
