@@ -6,27 +6,23 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { JDN_OF_EDAY_0, isLeap, monthLength, monthOrder, splitChalakim, type Month, type VisibilityResult } from "@khu/calendar";
-import { JERUSALEM, sunset } from "@khu/ephemeris";
 import { civilFromJd, civilFromJdn, formatHebrewNumber } from "@khu/time";
 import { useCalculator, useUi } from "../../state/stores.ts";
-import { JD_MAX, JD_MIN } from "../../world/clock.ts";
 import { world } from "../../world/world.ts";
 import { parseDateInput } from "../../ui/dateInput.ts";
 import type { HebrewDate } from "../../url.ts";
 import { formatAngle, formatChalakimTime } from "./format.ts";
-import { calculatorModel, eveningSearchStartJd, hebrewFromCivil, signOf, type Step } from "./model.ts";
+import { calculatorModel, hebrewFromCivil, signOf, type CalculatorModel, type Step } from "./model.ts";
+import { pinTarget, type Pin } from "./pin.ts";
 
-const MINUTES_AFTER_SUNSET = 20;
 const p2 = (n: number) => String(n).padStart(2, "0");
 
-/** Pin the clock to 20 minutes after sunset in Jerusalem on the evening that begins the date. */
-function pinClock(eday: number) {
-  const start = eveningSearchStartJd(eday);
-  if (start < JD_MIN || start > JD_MAX) return;
-  const s = sunset(start, JERUSALEM);
-  if (s === null) return;
-  world.clock = { ...world.clock, jd: s + MINUTES_AFTER_SUNSET / 1440, playing: false };
+/** Pin the clock to 20 minutes after sunset in Jerusalem on the evening that begins the date, and stop it. */
+function pinClock(eday: number): Pin["kind"] {
+  const p = pinTarget(eday);
+  world.clock = { ...world.clock, playing: false, ...(p.kind === "pinned" ? { jd: p.jd } : {}) };
   world.invalidate();
+  return p.kind;
 }
 
 function todayHebrew(): HebrewDate {
@@ -38,22 +34,44 @@ export function CalculatorPanel() {
   const lang = useUi((s) => s.lang);
   const hdate = useCalculator((s) => s.hdate);
   const setDate = useCalculator((s) => s.setDate);
+  const pin = useCalculator((s) => s.pin);
+  const setPin = useCalculator((s) => s.setPin);
 
   useEffect(() => {
     if (!hdate) setDate(todayHebrew());
   }, [hdate, setDate]);
 
-  const model = useMemo(() => (hdate ? calculatorModel(hdate) : null), [hdate]);
+  // A date the model cannot build must not take the whole app down (Phase 2 audit F1).
+  const model = useMemo((): CalculatorModel | "failed" | null => {
+    if (!hdate) return null;
+    try {
+      return calculatorModel(hdate);
+    } catch {
+      return "failed";
+    }
+  }, [hdate]);
   useEffect(() => {
-    if (model) pinClock(model.date.eday);
-  }, [model]);
+    if (model && model !== "failed") setPin(pinClock(model.date.eday));
+    else setPin(null);
+  }, [model, setPin]);
+  useEffect(() => () => setPin(null), [setPin]);
 
   if (!model || !hdate) return null;
+  if (model === "failed") {
+    return (
+      <aside className="calc" data-testid="calculator" aria-label={t("mode.calculator")}>
+        <DateForm hdate={hdate} onDate={setDate} monthName={(y, m) => t(m === 12 && isLeap(y) ? "calc.month.12leap" : `calc.month.${m}`)} />
+        <p role="alert" className="error">
+          {t("calc.failed")}
+        </p>
+      </aside>
+    );
+  }
 
   /* ---------- formatting with i18n ---------- */
   const num = (n: number) => (lang === "he" ? formatHebrewNumber(n) : String(n));
   const monthName = (y: number, m: number) => t(m === 12 && isLeap(y) ? "calc.month.12leap" : `calc.month.${m}`);
-  const hebrewDate = (h: HebrewDate) => `${num(h.d)} ${monthName(h.y, h.m)} ${num(h.y)}`;
+  const hebrewDate = (h: HebrewDate | null) => (h ? `${num(h.d)} ${monthName(h.y, h.m)} ${num(h.y)}` : t("calc.beforeYear1"));
   const weekday = (eday: number) => t(`calc.weekday.${((eday % 7) + 7) % 7}`);
   const civil = (jdn: number) => {
     const c = civilFromJdn(jdn);
@@ -79,6 +97,11 @@ export function CalculatorPanel() {
         <p className="muted">
           {t("calc.beginsEvening", { date: civil(model.date.jdn - 1) })} · {t("calc.daytime", { date: civil(model.date.jdn) })}
         </p>
+        {pin && (
+          <p data-testid="calc-pin" className={pin === "pinned" ? "muted" : "warn"} role={pin === "pinned" ? undefined : "status"}>
+            {t(`calc.pin.${pin}`)}
+          </p>
+        )}
       </section>
 
       <section>

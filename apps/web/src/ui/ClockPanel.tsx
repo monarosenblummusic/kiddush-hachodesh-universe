@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { civilFromJd, formatCivilDate, jdFromDate } from "@khu/time";
 import { RATES, clampJd, setRate } from "../world/clock.ts";
 import { world } from "../world/world.ts";
-import { useSettings, useWorldView } from "../state/stores.ts";
+import { useSettings, useUi, useWorldView } from "../state/stores.ts";
 import { formatDateInput, parseDateInput } from "./dateInput.ts";
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
@@ -17,6 +17,8 @@ export function ClockPanel() {
   const { t } = useTranslation();
   const { jd, rate, playing } = useWorldView();
   const settings = useSettings();
+  // In the Calculator the sky is pinned to the evening being calculated (ARCHITECTURE 6.4).
+  const pinned = useUi((s) => s.mode) === "calculator";
   const [text, setText] = useState<string | null>(null);
   const [bad, setBad] = useState(false);
 
@@ -25,6 +27,7 @@ export function ClockPanel() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    if (pinned) return;
     const v = parseDateInput(text ?? formatDateInput(jd));
     if (v === null) {
       setBad(true);
@@ -50,25 +53,42 @@ export function ClockPanel() {
         </span>
         {rate < 0 && <span className="backwards"> · {t("clock.backwards")}</span>}
       </div>
+      {pinned && (
+        <p className="pinned" data-testid="clock-pinned">
+          {t("clock.pinned")}
+        </p>
+      )}
       <div className="row">
         <button
           type="button"
           data-testid="clock-direction"
+          disabled={pinned}
           aria-pressed={rate < 0}
           onClick={() => changeClock((k) => ({ ...k, rate: -k.rate }))}
         >
           {rate < 0 ? t("clock.forward") : t("clock.reverse")}
         </button>
-        <button type="button" data-testid="clock-play" onClick={() => changeClock((k) => ({ ...k, playing: !k.playing }))}>
+        <button
+          type="button"
+          data-testid="clock-play"
+          disabled={pinned}
+          onClick={() => changeClock((k) => ({ ...k, playing: !k.playing }))}
+        >
           {playing ? t("clock.pause") : t("clock.play")}
         </button>
-        <button type="button" data-testid="clock-now" onClick={() => changeClock((k) => ({ ...k, jd: jdFromDate(new Date()) }))}>
+        <button
+          type="button"
+          data-testid="clock-now"
+          disabled={pinned}
+          onClick={() => changeClock((k) => ({ ...k, jd: jdFromDate(new Date()) }))}
+        >
           {t("clock.now")}
         </button>
         <label className="speed">
           <span>{t("clock.speed")}</span>
           <select
             data-testid="clock-speed"
+            disabled={pinned}
             value={RATES[rateIndex]!.id}
             onChange={(e) => {
               const r = RATES.find((x) => x.id === e.target.value)!;
@@ -88,6 +108,7 @@ export function ClockPanel() {
           <span>{t("clock.date")}</span>
           <input
             data-testid="clock-input"
+            disabled={pinned}
             dir="ltr"
             inputMode="numeric"
             title={t("clock.dateHint")}
@@ -103,7 +124,7 @@ export function ClockPanel() {
             }}
           />
         </label>
-        <button type="submit" data-testid="clock-go">
+        <button type="submit" data-testid="clock-go" disabled={pinned}>
           {t("clock.go")}
         </button>
         {bad && (

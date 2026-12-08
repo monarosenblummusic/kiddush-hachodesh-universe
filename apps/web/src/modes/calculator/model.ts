@@ -38,7 +38,8 @@ export type Step = {
   source: string;
 };
 
-export type Tekufah = { q: Quarter; sign: string; eday: number; hebrew: HebrewDate; jd: number; regaim?: number };
+/** `hebrew` is null for a tekufah before 1 Tishrei of year 1 (tekufat Tishrei of year 1 is one). */
+export type Tekufah = { q: Quarter; sign: string; eday: number; hebrew: HebrewDate | null; jd: number; regaim?: number };
 
 export type CalculatorModel = {
   input: HebrewDate;
@@ -100,7 +101,7 @@ export function visibilitySteps(r: VisibilityResult): Step[] {
 
 function tekufah(q: Quarter, t: number, regaim?: number): Tekufah {
   const eday = Math.floor(t / DAY);
-  return { q, sign: formatChalakimTime(t), eday, hebrew: edayToHebrew(eday), jd: jdFromChalakim(t), ...(regaim === undefined ? {} : { regaim }) };
+  return { q, sign: formatChalakimTime(t), eday, hebrew: eday >= 1 ? edayToHebrew(eday) : null, jd: jdFromChalakim(t), ...(regaim === undefined ? {} : { regaim }) };
 }
 
 export function calculatorModel(input: HebrewDate): CalculatorModel {

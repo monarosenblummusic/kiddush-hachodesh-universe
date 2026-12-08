@@ -23,7 +23,8 @@
     "jd": "JD",
     "julian": "Julian calendar",
     "gregorian": "Gregorian calendar",
-    "backwards": "running backwards"
+    "backwards": "running backwards",
+    "pinned": "In the Calculator the sky is pinned to the evening being calculated. Switch to Explore to run the clock."
   },
   "rate": {
     "realtime": "Real time",
@@ -232,6 +233,13 @@
       "arc": "Arc of vision (keshet hare'iyah)",
       "stage": "Decided by",
       "verdict": "Result"
+    },
+    "failed": "This date could not be calculated.",
+    "beforeYear1": "before 1 Tishrei of year 1",
+    "pin": {
+      "pinned": "The sky shows this evening, 20 minutes after sunset in Jerusalem.",
+      "outOfRange": "The real sky for this evening cannot be shown: it is outside the range of real data (3000 BCE to 3000 CE). The sky behind this panel is not this evening.",
+      "noSunset": "No sunset was found for this evening, so the real sky cannot be shown. The sky behind this panel is not this evening."
     }
   }
 }

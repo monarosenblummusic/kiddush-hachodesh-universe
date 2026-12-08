@@ -64,26 +64,31 @@ export function meanPositions(n: number): { meanSun: number; apogee: number; mea
 /* ---------- tables, in whole minutes ---------- */
 
 /** 13:3, every 10° from 0° to 180°. */
-export const SUN_EQ = [0, 20, 40, 58, 75, 89, 101, 111, 117, 119, 118, 113, 105, 93, 79, 61, 42, 21, 0] as const;
+export const SUN_EQ = Object.freeze([0, 20, 40, 58, 75, 89, 101, 111, 117, 119, 118, 113, 105, 93, 79, 61, 42, 21, 0] as const);
 /** 15:6, every 10° from 0° to 180°, with the corrected readings of SPEC section 7 (120°, 150°, 170°). */
-export const MOON_EQ = [0, 50, 98, 144, 186, 224, 256, 281, 300, 305, 308, 299, 280, 251, 213, 168, 116, 59, 0] as const;
+export const MOON_EQ = Object.freeze([0, 50, 98, 144, 186, 224, 256, 281, 300, 305, 308, 299, 280, 251, 213, 168, 116, 59, 0] as const);
 /** 16:9, every 10° from 0° to 90°. */
-export const LATITUDE = [0, 52, 103, 150, 193, 230, 260, 282, 295, 300] as const;
+export const LATITUDE = Object.freeze([0, 52, 103, 150, 193, 230, 260, 282, 295, 300] as const);
 /** Chapter 17, by sign (0 = Aries). Cancer 52′ and Aquarius 27′ are the corrected readings (SPEC 7). */
-export const LONGITUDE_PARALLAX = [59, 60, 58, 52, 43, 37, 34, 34, 36, 44, 53, 58] as const;
-export const LATITUDE_PARALLAX = [9, 10, 16, 27, 38, 44, 46, 45, 44, 36, 27, 12] as const;
-const f = (num: number, den: number): Fraction => ({ num, den });
+export const LONGITUDE_PARALLAX = Object.freeze([59, 60, 58, 52, 43, 37, 34, 34, 36, 44, 53, 58] as const);
+export const LATITUDE_PARALLAX = Object.freeze([9, 10, 16, 27, 38, 44, 46, 45, 44, 36, 27, 12] as const);
+const f = (num: number, den: number): Fraction => Object.freeze({ num, den });
+/** Freeze a table and each of its rows, so no caller can change the engine (Phase 2 audit F2). */
+function frozen<T extends readonly unknown[]>(rows: T): T {
+  for (const r of rows) if (typeof r === "object" && r !== null) Object.freeze(r);
+  return Object.freeze(rows);
+}
 /** Chapter 17, by the sign the moon is in (decision D6). */
-export const FOURTH_FRACTION: readonly Fraction[] = [f(1, 6), f(1, 5), f(1, 6), f(0, 1), f(-1, 5), f(-1, 3), f(-1, 3), f(-1, 5), f(0, 1), f(1, 6), f(1, 5), f(1, 6)];
+export const FOURTH_FRACTION: readonly Fraction[] = frozen([f(1, 6), f(1, 5), f(1, 6), f(0, 1), f(-1, 5), f(-1, 3), f(-1, 3), f(-1, 5), f(0, 1), f(1, 6), f(1, 5), f(1, 6)]);
 /** Chapter 17: [upper bound in degrees (excluded), fraction], for p = moon mod 180°. */
-export const CIRCUIT_FRACTION: readonly (readonly [number, Fraction])[] = [
+export const CIRCUIT_FRACTION: readonly (readonly [number, Fraction])[] = frozen([
   [20, f(2, 5)], [40, f(1, 3)], [50, f(1, 4)], [60, f(1, 5)], [70, f(1, 6)], [80, f(1, 12)], [85, f(1, 24)], [95, f(0, 1)],
   [100, f(1, 24)], [110, f(1, 12)], [120, f(1, 6)], [130, f(1, 5)], [140, f(1, 4)], [160, f(1, 3)], [180, f(2, 5)],
-];
+] as const);
 /** 15:3: [highest double elongation in whole degrees, degrees added to the course] (decision D4). */
-export const COURSE_ADD = [[5, 0], [11, 1], [18, 2], [24, 3], [31, 4], [38, 5], [45, 6], [51, 7], [59, 8], [63, 9]] as const;
+export const COURSE_ADD = frozen([[5, 0], [11, 1], [18, 2], [24, 3], [31, 4], [38, 5], [45, 6], [51, 7], [59, 8], [63, 9]] as const);
 /** 14:5–6: [upper bound of the mean sun in degrees (excluded), minutes added] (decision D3). */
-export const SEASONAL = [[15, 0], [60, 15], [120, 30], [165, 15], [195, 0], [240, -15], [300, -30], [345, -15], [360, 0]] as const;
+export const SEASONAL = frozen([[15, 0], [60, 15], [120, 30], [165, 15], [195, 0], [240, -15], [300, -30], [345, -15], [360, 0]] as const);
 
 /* ---------- rounding (SPEC 1.1, decision D2) ---------- */
 
@@ -265,10 +270,10 @@ export function visibilityForN(n: number): VisibilityResult {
     ...base, status: "OK", stage, verdict,
     dblElong, dblElongDeg, courseAdd, correctCourse, correctCourseDeg, moonEq, trueMoon, trueMoonMin,
     meanNode, node, nodeMin, latCourse, latCourseDeg: c, lat1,
-    long1, moonSign, long2, lat2, circuitFraction, circuit, long3, fourthFraction, adj4, long4, geo, arc,
+    long1, moonSign, long2, lat2, circuitFraction: { ...circuitFraction }, circuit, long3, fourthFraction: { ...fourthFraction }, adj4, long4, geo, arc,
   };
 }
 
 /** The limits of kitzei hare'iyah (chapter 17), for display: arc above `arcAbove`° needs long1 ≥ `long1AtLeast`°. */
-export const LIMITS = [0, 1, 2, 3, 4].map((k) => ({ arcAbove: 9 + k, long1AtLeast: 13 - k }));
+export const LIMITS = frozen([0, 1, 2, 3, 4].map((k) => ({ arcAbove: 9 + k, long1AtLeast: 13 - k })));
 

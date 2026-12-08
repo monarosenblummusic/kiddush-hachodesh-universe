@@ -93,6 +93,9 @@ select option { background: #111; }
 .calc-form label > span { color: var(--muted); font-size: 0.85rem; }
 .calc-form input { inline-size: auto; }
 .verdict { font-weight: 600; }
+.calc .warn { color: #ffb74d; font-size: 0.85rem; }
+.pinned { margin: 0; color: var(--accent); font-size: 0.82rem; }
+.clock button:disabled, .clock select:disabled, .clock input:disabled { opacity: 0.45; cursor: not-allowed; }
 .verdict-VISIBLE { color: #9be59b; }
 .verdict-NOT_VISIBLE { color: #ff8a80; }
 

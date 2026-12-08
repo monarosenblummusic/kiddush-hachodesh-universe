@@ -1,10 +1,10 @@
 # STATUS
 
-Last updated: 8 December 2026 (Phase 2)
+Last updated: 8 December 2026 (Phase 2, after audit)
 
 ## Where things stand
 
-**Phase 2 (Calendar core) is built on branch `phase-2` and waiting at its gate.** Phase 1 was merged to `main` (PR #1). `packages/calendar` passes every golden vector and the @hebcal/core cross-check for years 1–6000. The Calculator shows each step of the spec. Next is the Fable audit of the Phase 2 pull request. M2–M4 from the Phase 1 audit are still open and untouched, as the owner decided (see Flags). The Phase 0 documents still wait for the owner's approval (below). Phase 2 was built against them as written.
+**Phase 2 (Calendar core) is built on branch `phase-2` and waiting at its gate.** Phase 1 was merged to `main` (PR #1). `packages/calendar` passes every golden vector and the @hebcal/core cross-check for years 1–6000. The Calculator shows each step of the spec. Fable's Phase 2 audit returned **PASS WITH FINDINGS**. It found no wrong number in `packages/calendar` and reproduced every vector independently. Per the owner, findings F1–F3 are fixed on `phase-2`, each with regression tests, and F4–F9 are carried as flags (see Flags). M2–M4 from the Phase 1 audit are still open and untouched, as the owner decided. The Phase 0 documents still wait for the owner's approval (below). Phase 2 was built against them as written.
 
 | Document | State |
 |---|---|
@@ -15,8 +15,8 @@ Last updated: 8 December 2026 (Phase 2)
 
 ## Next step
 
-1. Fable audits the Phase 2 pull request against SPEC-RAMBAM and ARCHITECTURE.
-2. Owner reviews the Vercel preview of `phase-2` and merges.
+1. ~~Fable audits the Phase 2 pull request.~~ Done: PASS WITH FINDINGS. F1–F3 fixed on `phase-2`. F4–F9 flagged.
+2. Owner reviews the updated preview of `phase-2` and merges PR #2.
 3. Then Phase 3, Moon and sky, on branch `phase-3`. M2–M4 stay flagged until the owner schedules them.
 
 ## Phase 2 gate (ARCHITECTURE 12)
@@ -25,11 +25,17 @@ Last updated: 8 December 2026 (Phase 2)
 |---|---|---|
 | `calendar` passes every vector | Done. Every value of all five lists in `rambam-vectors.json` (21 calendar, 14 dates, 19 tekufot, 12 mean positions, 16 visibility with every step), plus the identities I1–I9 and the Rambam's own figures of SPEC 8.7 | `packages/calendar/src/vectors.test.ts`, `calendar.test.ts` |
 | Cross-check | Done. Rosh Hashanah, leap years, year lengths and every month length agree with `@hebcal/core` 6.17.1 for years 1–6000, with zero mismatches. The molad of Tishrei agrees for years 2–6000 | `packages/calendar/src/crosscheck.test.ts` |
-| Calculator shows each step of the spec | Done. Hebrew or civil date in. Out: the date and its evening, the month's molad, the year's structure (Rosh Hashanah, dechiyot, type, every month with its first day and molad), the tekufot of Shmuel and Rav Ada, tal u'matar, Birkat HaChamah, and all 34 values of SPEC 4.10 with their chapter and halacha. Hebrew and English. The sky is pinned to 20 minutes after sunset in Jerusalem that evening. Views are links (`mode=calculator&hd=4938-2-2`) | `apps/web/src/modes/calculator/` |
+| Calculator shows each step of the spec | Done. Hebrew or civil date in. Out: the date and its evening, the month's molad, the year's structure (Rosh Hashanah, dechiyot, type, every month with its first day and molad), the tekufot of Shmuel and Rav Ada, tal u'matar, Birkat HaChamah, and all 34 values of SPEC 4.10 with their chapter and halacha. Hebrew and English. The sky is pinned to 20 minutes after sunset in Jerusalem that evening, and the clock controls are disabled in Calculator mode. If an evening cannot be pinned, the panel says so (fixed after audit finding F3). Views are links (`mode=calculator&hd=4938-2-2`) | `apps/web/src/modes/calculator/` |
 | E2E: Calculator shows 11°11′ for 2 Iyar 4938 | Done, on desktop and phone | `apps/web/e2e/app.spec.ts` |
-| Fable audit clean | Waiting | |
+| Fable audit clean | PASS WITH FINDINGS. F1–F3 fixed with regression tests. F4–F9 carried as flags, per the owner | see Flags |
 
-### Checks, as run on 8 Dec 2026 (Phase 2)
+### Checks, as run on 8 Dec 2026 (Phase 2, after the F1–F3 fixes)
+
+- `pnpm lint`, `pnpm typecheck` (TypeScript 7.0.2): clean.
+- `pnpm test`: 363 tests in 16 files pass. 6 of them are new regression tests: 2 for F1, 2 for F2 and 2 for F3.
+- `pnpm e2e`: 31 pass, 1 skipped (wheel zoom on the phone). That includes three new tests, each run on desktop and phone: F1 (`hd=1-7-1` opens), F3 (the clock controls are disabled while pinned and come back in Explore) and F3 (`hd=9999-1-1` says the sky cannot be shown).
+
+### Checks, as first run on 8 Dec 2026 (Phase 2, before the audit)
 
 - `pnpm lint`: clean. `packages/calendar` is under `khu/calendar-integers`: every division sits inside `Math.floor`, no float literals.
 - `pnpm typecheck` (TypeScript 7.0.2): clean in all five workspaces.
@@ -157,15 +163,48 @@ No golden-vector expected value was changed. The earlier claim here that "no cod
       - No float literals, `parseFloat`, `Number()`, `Number.EPSILON` and friends, typed float arrays, or `toFixed`, `toPrecision` and `toExponential`.
   - **Tests:** `tests/lint/boundaries.test.ts` grew from 28 to 89 cases, one or more per hole.
 
+- **F1: Hebrew year 1 blanked the whole app.** Fixed on `phase-2`.
+  - **What Fable found:** tekufat Tishrei of year 1 falls before eday 0, so its time is negative, and the formatter threw "t must be non-negative, got -301320". Typing year 1 or opening `hd=1-7-1` left an empty page. The throw was at `apps/web/src/modes/calculator/model.ts:103` (the catch at `:116-117` covered only visibility), from `packages/time/src/index.ts:153`.
+  - **The fix:**
+    - The Calculator formats calendar moments with `calendar.splitChalakim`, which floors the day, so negative moments are valid (`formatChalakimTime`).
+    - A tekufah before 1 Tishrei of year 1 shows "before 1 Tishrei of year 1" in place of a Hebrew date.
+    - The panel also catches any failure to build its model and shows a message instead of unmounting the app.
+    - `packages/time` is unchanged.
+  - **Tests:** `model.test.ts` (2) and an end-to-end test.
+- **F2: a caller could corrupt the engine's tables.** Fixed on `phase-2`.
+  - **What Fable found:** `visibility()` returned `circuitFraction` and `fourthFraction` as the table objects themselves, and the tables were read-only in types only (`packages/calendar/src/rambam.ts:241`, `:245`; tables at `:77`, `:79`).
+  - **The fix:**
+    - Every table in `rambam.ts`, and each of its rows and fractions, is frozen.
+    - `visibility()` returns copies of the two fractions.
+  - **Tests:** `calendar.test.ts` (2). One mutates a result and recomputes. The other asserts every table is frozen.
+- **F3: the sky was not pinned in Calculator mode (ARCHITECTURE 6.4).** Fixed on `phase-2`.
+  - **What Fable found:**
+    - The clock controls stayed live, so after pressing play the sky moved while the panel still showed the chosen date.
+    - For dates outside the clock's range the pin was skipped silently: `hd=9999-1-1` showed today's sky, tagged "Real data".
+    - Places: `apps/web/src/App.tsx:66-69` and `apps/web/src/modes/calculator/CalculatorPanel.tsx:23-27`.
+  - **The fix:**
+    - `modes/calculator/pin.ts` (`pinTarget`) gives 20 minutes after sunset in Jerusalem on the chosen evening, or says why it cannot.
+    - The clock is stopped and set there.
+    - In Calculator mode every clock control is disabled, with a note saying the sky is pinned. They come back in Explore.
+    - When an evening cannot be pinned (outside 3000 BCE–3000 CE, or no sunset found), the panel says so and says that the sky behind it is not this evening.
+  - **Tests:** `pin.test.ts` (2) and two end-to-end tests.
+
 ### Open, carried as found (owner: do not fix now)
 
-Phase 2 changed none of the code named below and did not need to. M2–M4 stay open.
+Phase 2 changed none of the code named in M2–M4 and did not need to. M2–M4 stay open. F4–F9 are from Fable's Phase 2 audit, with the file and line references exactly as Fable gave them. The F1–F3 fixes may have moved those lines a little.
+
+- **F4: Hebrew shows Rambam references reversed (missing LTR isolation).** `apps/web/src/modes/calculator/CalculatorPanel.tsx:95`, `:108`, `:115`, `:172`.
+- **F5: wrong source tag on tal u'matar.** It says "Rambam 9:3, 10:3" for a rule whose source is the Gemara. The tekufot table and Birkat HaChamah carry no tag. `CalculatorPanel.tsx:172`, `:175`.
+- **F6: a hardcoded "r" regaim suffix bypasses i18n.** `CalculatorPanel.tsx:162`.
+- **F7: civil-date entry escapes the year cap and breaks the link.** The parser rejects `hd=13759-9-19`. `CalculatorPanel.tsx:284` vs `:259`; `apps/web/src/url.ts:23`.
+- **F8: no upper bound or input checks on the year in the engine.** `isLeap(2.5)` returns false, and huge years lose exactness silently. `packages/calendar/src/fixed.ts:18`, `:23-31`; `tekufot.ts:23-34`; `arith.ts:26`.
+- **F9: the package exports more than the SPEC 5 surface.** `packages/calendar/src/index.ts:5-8`.
 
 - **M2: bodies vanish beyond the far plane when zoomed in.** `apps/web/src/world/camera.ts:43` sets far = near × 100,000. At `apps/web/src/render/layers/SolarLayer.ts:94-97`, turning depth testing off does not stop far-plane clipping. The Sun vanishes at Mars focus, and Saturn, Uranus and Neptune are clipped at Mercury distance. This contradicts the note under "Notes from Phase 1" that farther bodies still show as markers.
 - **M3: `flyTo` during a flight jumps back to the old body.** `apps/web/src/world/world.ts:110` and `:88-90`.
 - **M4: the React store is updated every frame while paused.** `apps/web/src/render/Sky.tsx:99`. ARCHITECTURE 3 says at most 10 times a second.
 
-Any new mismatch between code and a spec goes here, with file and line, before any fix. Phase 2 found none. No expected value in `rambam-vectors.json` was changed, and every one passed the first time it was run against the implementation.
+Any new mismatch between code and a spec goes here, with file and line, before any fix. *Corrected after the audit:* this file used to say Phase 2 found none. That no longer holds. Fable's Phase 2 audit found F1–F9 above. No expected value in `rambam-vectors.json` was changed, and every one passed the first time it was run against the implementation.
 
 ## Log
 
@@ -173,3 +212,4 @@ Any new mismatch between code and a spec goes here, with file and line, before a
 - 8 Dec 2026: Phase 1 built on `phase-1`, tests first: time, frames, ephemeris, lint boundaries, then apps/web with layers 2–3, clock controls, fly-to, labels, Hebrew/English and URL views. The TypeScript 7 check is resolved (above). Stopped at the Phase 1 gate.
 - 8 Dec 2026: Fable's Phase 1 audit returned PASS WITH FINDINGS, with every reported check reproduced. Per the owner: M1 fixed (lint boundaries rebuilt as `tools/eslint-plugin-khu.js`, 89 lint tests) and M5 fixed (this file: live link and flags). M2–M4 carried as flags. Owner set up the Vercel project. Stopped again at the Phase 1 gate; Phase 2 not started, PR #1 not merged.
 - 8 Dec 2026: Phase 2 built on `phase-2`, tests first: golden vectors, identities and the Hebcal cross-check were committed before `packages/calendar`. The Calculator's tests (model, formats, URL, end to end) were committed before its code. All checks pass. Stopped at the Phase 2 gate for the Fable audit.
+- 8 Dec 2026: Fable's Phase 2 audit returned PASS WITH FINDINGS. The calendar engine is correct: no wrong number, and every vector reproduced. Per the owner, F1–F3 are fixed on `phase-2` with regression tests written first, and F4–F9 are carried as flags. Stopped again at the Phase 2 gate. PR #2 is not merged, and Phase 3 is not started.

@@ -1,6 +1,5 @@
 /** Number formats for the Calculator: degrees, minutes, seconds and thirds as the Rambam writes them. */
-import type { Fraction } from "@khu/calendar";
-import { formatMoladSign } from "@khu/time";
+import { splitChalakim, type Fraction } from "@khu/calendar";
 
 const MINUS = "−";
 const p2 = (n: number) => String(n).padStart(2, "0");
@@ -27,5 +26,11 @@ export function formatFraction(f: Fraction): string {
   return `${f.num < 0 ? MINUS : ""}${Math.abs(f.num)}/${f.den}`;
 }
 
-/** Chalakim since eday 0 → the siman "weekday-hours-chalakim". */
-export const formatChalakimTime = (t: number) => formatMoladSign(t);
+/**
+ * Chalakim since eday 0 → the siman "weekday-hours-chalakim". Works for moments before eday 0 too
+ * (tekufat Tishrei of year 1 is one), with the day floored (Phase 2 audit F1).
+ */
+export function formatChalakimTime(t: number): string {
+  const s = splitChalakim(t);
+  return `${s.weekday}-${s.hours}-${s.chalakim}`;
+}

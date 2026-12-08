@@ -11,9 +11,12 @@ export const useUi = create<{ mode: Mode; lang: Lang; setLang: (l: Lang) => void
 }));
 
 /** The Calculator's date: the Hebrew date whose evening is calculated. */
-export const useCalculator = create<{ hdate: HebrewDate | null; setDate: (d: HebrewDate) => void }>((set) => ({
+export type PinState = "pinned" | "outOfRange" | "noSunset" | null;
+export const useCalculator = create<{ hdate: HebrewDate | null; pin: PinState; setDate: (d: HebrewDate) => void; setPin: (p: PinState) => void }>((set) => ({
   hdate: null,
+  pin: null,
   setDate: (hdate) => set({ hdate }),
+  setPin: (pin) => set({ pin }),
 }));
 
 export const useSettings = create<{
