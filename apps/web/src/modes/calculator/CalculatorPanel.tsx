@@ -9,6 +9,7 @@ import { JDN_OF_EDAY_0, isLeap, monthLength, monthOrder, splitChalakim, type Mon
 import { civilFromJd, civilFromJdn, formatHebrewNumber } from "@khu/time";
 import { useCalculator, useUi } from "../../state/stores.ts";
 import { world } from "../../world/world.ts";
+import { lockClock, unlockClock } from "../../world/clock.ts";
 import { parseDateInput } from "../../ui/dateInput.ts";
 import type { HebrewDate } from "../../url.ts";
 import { formatAngle, formatChalakimTime } from "./format.ts";
@@ -17,10 +18,13 @@ import { pinTarget, type Pin } from "./pin.ts";
 
 const p2 = (n: number) => String(n).padStart(2, "0");
 
-/** Pin the clock to 20 minutes after sunset in Jerusalem on the evening that begins the date, and stop it. */
+/**
+ * Pin the clock to 20 minutes after sunset in Jerusalem on the evening that begins the date, stop it, and hold
+ * it there (ARCHITECTURE 3.1). With no evening to pin, it is held where it is.
+ */
 function pinClock(eday: number): Pin["kind"] {
   const p = pinTarget(eday);
-  world.clock = { ...world.clock, playing: false, ...(p.kind === "pinned" ? { jd: p.jd } : {}) };
+  lockClock("calculator", p.kind === "pinned" ? p.jd : world.clock.jd);
   world.invalidate();
   return p.kind;
 }
@@ -55,6 +59,7 @@ export function CalculatorPanel() {
     else setPin(null);
   }, [model, setPin]);
   useEffect(() => () => setPin(null), [setPin]);
+  useEffect(() => () => unlockClock("calculator"), []);
 
   if (!model || !hdate) return null;
   if (model === "failed") {

@@ -281,7 +281,34 @@ const calendarIntegers = {
   },
 };
 
+/** The name of a non-computed or string-literal member property, or null. */
+const propName = (/** @type {any} */ m) =>
+  m.type !== "MemberExpression" ? null : m.computed ? (m.property.type === "Literal" ? String(m.property.value) : null) : m.property.type === "Identifier" ? m.property.name : null;
+/** `world.clock`, or anything inside it such as `world.clock.jd`. */
+const isWorldClock = (/** @type {any} */ n) => {
+  for (let m = n; m && m.type === "MemberExpression"; m = m.object) {
+    if (propName(m) === "clock" && m.object.type === "Identifier" && m.object.name === "world") return true;
+  }
+  return false;
+};
+
+/** @type {import("eslint").Rule.RuleModule} */
+const clockGate = {
+  meta: { type: "problem", schema: [], docs: { description: "Only the gate in clock.ts assigns world.clock (ARCHITECTURE 3.1)" } },
+  create(context) {
+    const message = "Change the clock through writeClock, lockClock or unlockClock in world/clock.ts (ARCHITECTURE 3.1).";
+    return {
+      AssignmentExpression(node) {
+        if (isWorldClock(node.left)) context.report({ node, message });
+      },
+      UpdateExpression(node) {
+        if (isWorldClock(node.argument)) context.report({ node, message });
+      },
+    };
+  },
+};
+
 export default {
   meta: { name: "eslint-plugin-khu" },
-  rules: { boundaries, "no-dom": noDom, "calendar-integers": calendarIntegers },
+  rules: { boundaries, "no-dom": noDom, "calendar-integers": calendarIntegers, "clock-gate": clockGate },
 };

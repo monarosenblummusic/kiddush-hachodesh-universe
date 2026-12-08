@@ -43,3 +43,45 @@ export function dataQuality(jd: number): DataQuality {
   if (jd >= JD_MIN && jd <= JD_MAX) return "approximate";
   return "illustration";
 }
+
+/* ---------- the gate (ARCHITECTURE 3.1) ---------- */
+
+/** Who asks to change the clock. */
+export type Writer = "loop" | "panel" | "url" | "lesson" | "journey" | "observer" | "calculator";
+type LockOwner = "calculator";
+
+let holder: { clock: Clock } | null = null;
+let lockOwner: LockOwner | null = null;
+
+/** world.ts hands its world over once; from then on only this gate assigns its clock. */
+export function bindClock(world: { clock: Clock }): void {
+  holder = world;
+  lockOwner = null;
+}
+
+function bound(): { clock: Clock } {
+  if (!holder) throw new Error("the clock is not bound to a world");
+  return holder;
+}
+
+/** Change the clock. False, and nothing changes, if another writer holds the lock. */
+export function writeClock(patch: Partial<Clock>, by: Writer): boolean {
+  const h = bound();
+  if (lockOwner !== null && by !== lockOwner) return false;
+  h.clock = { ...h.clock, ...patch };
+  return true;
+}
+
+/** Set jd, stop play, and refuse every other writer until unlockClock. Time is locked; place is free. */
+export function lockClock(owner: LockOwner, jd: number): void {
+  const h = bound();
+  h.clock = { ...h.clock, jd, playing: false };
+  lockOwner = owner;
+}
+
+export function unlockClock(owner: LockOwner): void {
+  if (lockOwner === owner) lockOwner = null;
+}
+
+/** Who holds the lock, if anyone. */
+export const clockLock = (): LockOwner | null => lockOwner;

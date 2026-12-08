@@ -8,7 +8,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera } from "three";
 import type { Position, Vec3 } from "@khu/frames";
 import { MAX_PASSES, depthBands, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
-import { advance } from "../world/clock.ts";
+import { advance, writeClock } from "../world/clock.ts";
 import { cameraDistanceTo, cameraPosition, frameManager, observerWorld, world } from "../world/world.ts";
 import { observerPose, settle, viewDistance } from "../world/observer.ts";
 import { Publisher, worldViewAt } from "../state/publisher.ts";
@@ -48,7 +48,8 @@ export function Sky() {
 
   useFrame((_, dt) => {
     const now = performance.now();
-    world.clock = advance(world.clock, dt);
+    // The loop advances time only through the gate; while the Calculator holds the clock it is refused.
+    if (world.clock.playing) writeClock(advance(world.clock, dt), "loop");
     const { jd } = world.clock;
     const rig = world.rig;
     const settings = useSettings.getState();

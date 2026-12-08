@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { civilFromJd, formatCivilDate, jdFromDate } from "@khu/time";
-import { RATES, clampJd, setRate } from "../world/clock.ts";
+import { RATES, clampJd, setRate, writeClock } from "../world/clock.ts";
 import { world } from "../world/world.ts";
 import { useSettings, useUi, useWorldView } from "../state/stores.ts";
 import { formatDateInput, parseDateInput } from "./dateInput.ts";
@@ -9,8 +9,7 @@ import { formatDateInput, parseDateInput } from "./dateInput.ts";
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
 function changeClock(f: (c: typeof world.clock) => typeof world.clock) {
-  world.clock = f(world.clock);
-  world.invalidate();
+  if (writeClock(f(world.clock), "panel")) world.invalidate();
 }
 
 export function ClockPanel() {

@@ -7,13 +7,14 @@ import { DEFAULT_VIEW, parseView } from "./url.ts";
 import { clampDistance } from "./world/camera.ts";
 import { DEFAULT_DISTANCE, minDistance, world } from "./world/world.ts";
 import { observerFromV1 } from "./world/observer.ts";
+import { writeClock } from "./world/clock.ts";
 import "./styles.css";
 
 const view = parseView(window.location.search, {
   ...DEFAULT_VIEW,
   lang: navigator.language?.toLowerCase().startsWith("he") ? "he" : "en",
 });
-world.clock = { ...world.clock, jd: view.jd };
+writeClock({ jd: view.jd }, "url");
 world.rig.focus = view.focus;
 const hasDist = new URLSearchParams(window.location.search).has("dist");
 world.rig.distanceMeters = clampDistance(hasDist ? view.distanceMeters : DEFAULT_DISTANCE[view.focus], minDistance(view.focus));

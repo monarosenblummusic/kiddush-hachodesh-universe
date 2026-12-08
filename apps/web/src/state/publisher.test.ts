@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { PUBLISH_INTERVAL_MS, Publisher, worldViewAt } from "./publisher.ts";
 import { useSettings, useWorldView, type WorldView } from "./stores.ts";
 import { world } from "../world/world.ts";
+import { writeClock } from "../world/clock.ts";
 import { orbitAt } from "../world/observer.ts";
 import { rotate, zoomBy } from "../render/controls.ts";
 
@@ -64,7 +65,7 @@ describe("Publisher", () => {
 
 describe("M4: paused and dragging (ARCHITECTURE 12.4)", () => {
   beforeEach(() => {
-    world.clock = { ...world.clock, jd: 2461383.5, playing: false };
+    writeClock({ jd: 2461383.5, playing: false }, "panel");
     world.rig = { focus: "Earth", distanceMeters: 1.6e9, azimuth: -1.2, elevation: 0.35, flight: null };
     world.observer = orbitAt("Earth", { distanceMeters: 1.6e9, azimuth: -1.2, elevation: 0.35 });
   });

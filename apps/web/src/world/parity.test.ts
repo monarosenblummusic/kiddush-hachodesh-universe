@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { PerspectiveCamera } from "three";
 import { BODIES } from "@khu/ephemeris";
 import { clampDistance } from "./camera.ts";
+import { writeClock } from "./clock.ts";
 import { DEFAULT_DISTANCE, cameraPosition, flyTo, minDistance, observerWorld, world } from "./world.ts";
 import { flyToBody, observerPose, orbitAt, settle, stepObserver, type Input } from "./observer.ts";
 import { rigLook, setAim } from "../render/aim.ts";
@@ -100,7 +101,7 @@ describe("parity of flights: the end state is identical (ARCHITECTURE 12.3 rule 
       const d = DEFAULT_DISTANCE[from as keyof typeof DEFAULT_DISTANCE];
       world.rig = { focus: from as never, distanceMeters: d, azimuth: -1.2, elevation: 0.35, flight: null };
       world.observer = orbitAt(from, { distanceMeters: d, azimuth: -1.2, elevation: 0.35 });
-      world.clock = { ...world.clock, jd };
+      writeClock({ jd }, "panel");
       flyTo(to as never, false, 1000);
       world.observer = flyToBody(world.observer, to as never, observerWorld, jd, 1000, false);
       // Half-way, both are somewhere (the paths may differ), and a drag turns both.

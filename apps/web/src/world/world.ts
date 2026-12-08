@@ -13,7 +13,7 @@ import {
   type Body,
 } from "@khu/ephemeris";
 import { cameraOffset, clampDistance, flyDuration, type Orbit } from "./camera.ts";
-import { createClock, type Clock } from "./clock.ts";
+import { bindClock, createClock, type Clock } from "./clock.ts";
 import { DEFAULT_DISTANCE, minDistance } from "./bodies.ts";
 import { FrameManager } from "./frames.ts";
 import { orbitAt, type Observer, type ObserverWorld } from "./observer.ts";
@@ -34,6 +34,9 @@ export const world = {
   observer: orbitAt("Earth", { distanceMeters: 1.6e9, azimuth: -1.2, elevation: 0.35 }) as Observer,
   invalidate: () => {},
 };
+
+// Only the gate in clock.ts assigns world.clock from here on (ARCHITECTURE 3.1).
+bindClock(world);
 
 /* ---------- positions, cached per jd ---------- */
 
