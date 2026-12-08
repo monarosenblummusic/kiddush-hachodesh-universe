@@ -10,6 +10,7 @@ import { CHECKS, runCheck } from "./checks.ts";
 import { JOURNEY_CHECKS } from "./journeyChecks.ts";
 import { ACTION_IDS, GOAL_IDS, OVERLAY_IDS } from "./registry.ts";
 import { learnPath } from "./runtime.ts";
+import { contextAt, resolveTime, targetObserver } from "./cues.ts";
 
 type Entry = { id: string; value: unknown; tolerance: number | number[] };
 const NUMBERS = (JSON.parse(readFileSync(new URL("../../../../../docs/reference/journeys-numbers.json", import.meta.url), "utf8")) as { numbers: Entry[] }).numbers;
@@ -55,6 +56,18 @@ describe("the Journeys of U2", () => {
         const hill = (s: (typeof steps)[number]) => s.observer?.ctl === "stand" && s.observer.site === "jerusalem";
         expect(hill(steps[0]!)).toBe(true);
         expect(hill(steps[steps.length - 1]!)).toBe(true);
+      });
+      it("each beat that stands on a world and faces a body has that body above the ground (U2-AUDIT B3)", () => {
+        const steps = parseLesson(f.lesson).steps;
+        for (const [i, step] of steps.entries()) {
+          const cue = step.observer;
+          if (!cue || cue.ctl !== "stand" || !cue.look || !("body" in cue.look)) continue;
+          const ctx = contextAt(parseLesson(f.lesson), i);
+          const jd = resolveTime(ctx.time!, 0).jd!;
+          const o = targetObserver(cue, jd);
+          expect(o.controller.kind).toBe("stand");
+          if (o.controller.kind === "stand") expect(o.controller.lookAltDeg, `${step.id}: ${cue.look.body}`).toBeGreaterThan(5);
+        }
       });
       const lesson = parseLesson(f.lesson);
       for (const step of lesson.steps) {

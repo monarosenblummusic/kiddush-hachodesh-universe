@@ -83,3 +83,23 @@ for (const [id, beats] of [
     await expect.poll(() => plain(page, "hud-where")).not.toMatch(/^On (?!Earth)/);
   });
 }
+
+for (const lang of ["en", "he"] as const) {
+  for (const [beat, body] of [
+    ["mercury", "Sun"],
+    ["mars", "Earth"],
+    ["phobos", "Phobos"],
+  ] as const) {
+    test(`U2-AUDIT B3: Journey 3's ${beat} beat shows ${body}, clear of the panel (${lang})`, async ({ page, isMobile }) => {
+      test.skip(isMobile, "on a phone the panel takes the lower part of the screen");
+      await page.goto(`/journey/j3-grand-tour?lang=${lang}#${beat}`);
+      await waiting(page);
+      const label = page.locator(`[data-label="${body}"]`);
+      await expect(label).toBeVisible({ timeout: 10_000 });
+      const m = (await label.boundingBox())!;
+      const p = (await page.getByTestId("learn").boundingBox())!;
+      const apart = m.x + m.width < p.x || m.x > p.x + p.width || m.y > p.y + p.height || m.y + m.height < p.y;
+      expect(apart).toBe(true);
+    });
+  }
+}
