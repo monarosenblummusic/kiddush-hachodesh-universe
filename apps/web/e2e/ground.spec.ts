@@ -66,3 +66,12 @@ test("through the telescope the Moon is true size: no ×3 tag", async ({ page })
   await expect.poll(() => plain(page, "hud-where")).toBe("On Earth, Jerusalem");
   await expect(page.getByTestId("moon-ground-tag")).toHaveCount(0);
 });
+
+test("PHASE3-AUDIT S4: the young Moon's dark side is no lighter than the sky around it", async ({ page }) => {
+  // Through the telescope (true size), centred on the Moon of the Prologue's evening.
+  await page.goto(`/?${PROLOGUE}&v=2&ctl=stand&focus=Earth&site=31.778,35.2354&look=291.124,5.436&fov=2&lang=en`, { waitUntil: "networkidle" });
+  await page.waitForTimeout(1500);
+  const darkSide = await brightness(page, [0.47, 0.4, 0.53, 0.46]);
+  const skyBeside = await brightness(page, [0.2, 0.4, 0.26, 0.46]);
+  expect(darkSide).toBeLessThanOrEqual(skyBeside + 1);
+});
