@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 9 December 2026 (U3 started: plan below; U2 step 12 is in Fable's re-audit as pull request 10)
+Last updated: 9 December 2026 (U3 under way: plan and progress below; U2 is complete, pull request 10 merged to main after Fable's GO)
 
 ## U3 build plan (The stars)
 
@@ -30,6 +30,23 @@ Flags for the owner:
 - **U3-A3: COL-14's input is rounded, its expected value is not.** `sky_ref.py` writes the input as `V_SUN_1AU` rounded to 4 decimals (−26.7421) but computes the expected 126,382 lux from the unrounded −26.742126; the rounded input gives 126,378.7, outside the 1 lux tolerance, in the Python reference too. No expected value was changed. The test runs the vector as it was generated (the Sun at 1 AU, `magnitudeToLux(V_SUN_1AU)`) and checks that the input is that number rounded. This line of the test was written after it first failed, for this reason only. For the owner or the spec's author: either the input should carry more decimals or the tolerance should be 4 lux.
 - **U3-A4: a link made beside a star opens the default view.** A star's SYS frame is made at run time from the tiles, and a link may name a point only in a spine frame (U1), so `focus=@SYS:hyg:32263:…` is not read and the default view opens; nothing breaks. Making it reopen needs a star focus id (`focus=star:hyg:32263`) that waits for the tiles, and a distance in the link (U1-A11). Recommendation: build it with step 8 (Journeys start from links), unless Fable says otherwise.
 - **U3-A2: HYG has moved.** The HYG repository on GitHub now says HYG lives on Codeberg. The pinned v4.1 file is still served at the GitHub URL in the manifest and its SHA-256 still matches (checked 9 December 2026). Codeberg could not be reached from the build session. The pin stays.
+
+## U2 step 12 re-audit and fixes
+
+Fable re-audited pull request 10 at `b7167ea`: B1 fixed, NO-GO on one new blocker (addendum in docs/audits/U2-SCATTERING-AUDIT.md, merged into this branch). Tests first: the new end-to-end tests failed on `b7167ea` in 7 of 12 cases (mid and high), as Fable saw.
+
+| Item | What was done | Tests |
+|---|---|---|
+| **B2** in a dark sky the Moon was not drawn on mid and high, and in late twilight it flooded the view white | The ground view's scale had no ceiling, so at night it and the Moon's colour ran past what the half-float buffer holds. Now `SCALE_MAX` = the scale for a zenith of 0.001 cd/m² (`SCALE_FLOOR_CD_M2`, about the darkest moonless sky): the eye adapts no further. The Moon's lit face is drawn by `moonDisplay`, held to `MOON_DRAWN_MAX` = 1.5, about what the low tier draws (colour 0xbdbdbd under the ground light, 1.46); the bloom shows its glare. It stays above twice `SKY_MAX`, so the dusk crescent still shows | `air.test.ts` "re-audit B2": the scale is finite and at most `SCALE_MAX` for the Sun from 12° to 90° down; the Moon's drawn value is finite and at most `MOON_DRAWN_MAX` at any scale; the Lesson 3 contrast test now uses the drawn (capped) Moon. New `e2e/moonNight.spec.ts`, low, mid and high, desktop and phone: Fable's four scenes (a nearly full Moon 57° up on 24 December 2026 at 20:00 UT; the half Moon of 16 December at 15:50, 16:48 and 18:00 UT): the disc is drawn (peak above 150), no white flood (under 1% of the view above 200), and stars still show away from the Moon |
+| **U2-A24** the red ring | Owner accepted Fable's recommendation (9 December 2026). Journey 2's beat 7 and its words are unchanged. JOURNEYS.md's builder note to beat 7 and the row in its table of honest limits now say the ring comes out of the `scattering` air only in a view close to the Earth; from the Moon's distance it is under a pixel and is not seen, and the eclipsed Moon's red stays decision S11's numbers. No close view is added | none (wording) |
+
+**Not done here, recorded for later (Fable's notes, not blockers):**
+- **R3.** On the mid tier, with no anti-aliasing, Lesson 3's one-pixel crescent and dotted outline mostly drop out (the same on `main`). `lessonTiers.spec.ts` can pass on the marker square alone. To do: draw the crescent and outline at least a pixel wide on mid, and make the test measure something the marker cannot satisfy.
+- `lighttime.spec.ts` flaked once under load on Fable's machine (passed 3 of 3 alone); not touched by this pull request.
+
+**Time box.** The glow's two sessions (U2-A1) are used up with this pass. If the next re-audit finds another blocker in the air, the fallback stands: `gradient` with a simple limb glow, `scattering` moves to Phase 7.
+
+**Checks.** Lint, typecheck, guard clean; 1,308 unit tests pass in 81 files; e2e 269 pass, 23 skipped (desktop 145 and 1 skipped, phone 124 and 22 skipped). No new Hebrew strings. Back to Fable for a re-audit.
 
 ## U2 step 12 audit and fixes
 

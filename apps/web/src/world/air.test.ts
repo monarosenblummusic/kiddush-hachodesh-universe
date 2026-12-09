@@ -1,6 +1,6 @@
 /** U2-AUDIT S4: the `rim` air glow stays at the limb of a world seen whole, and fades out as the world fills the view. */
 import { describe, expect, it } from "vitest";
-import { AIR_STEPS, EARTH_SHELL_KM, MOON_CD_M2, RIM_FADE, SKY_DAY_CD_M2, SKY_KEY, SKY_MAX, GLOW_MAX, MOON_SHOWS, glowMax, SUN_CD_M2, earthAir, groundDisplayScale, rimFade, skyDisplayScale, skyGlowDirs, spaceDisplayScale, sunDisplay } from "./air.ts";
+import { AIR_STEPS, EARTH_SHELL_KM, MOON_CD_M2, RIM_FADE, SKY_DAY_CD_M2, SKY_KEY, SKY_MAX, SCALE_MAX, MOON_DRAWN_MAX, moonDisplay, GLOW_MAX, MOON_SHOWS, glowMax, SUN_CD_M2, earthAir, groundDisplayScale, rimFade, skyDisplayScale, skyGlowDirs, spaceDisplayScale, sunDisplay } from "./air.ts";
 import { SCATTERING, horizonTint } from "./scattering.ts";
 
 describe("rimFade", () => {
@@ -126,7 +126,7 @@ describe("U2-SCATTERING-AUDIT B1: the sky, the Moon and the Sun on one drawing s
           if (moon <= 3 * sky) continue; // the air hides it (a Moon low beside the Sun by day): nothing to draw
           const where = `Sun ${sunAlt}°, Moon ${moonAlt}° up, ${dAz}° along`;
           expect(sky * s, where).toBeLessThanOrEqual(SKY_MAX + 1e-9);
-          expect(moon * s, where).toBeGreaterThan(2 * sky * s);
+          expect(Math.min(moon * s, MOON_DRAWN_MAX), where).toBeGreaterThan(2 * sky * s);
         }
     expect(lesson3).toBe(8);
   });
@@ -139,5 +139,37 @@ describe("U2-SCATTERING-AUDIT B1: the sky, the Moon and the Sun on one drawing s
       const near = SCATTERING.skyLuminance(enu(sunAlt + 1, 250), sun, 2);
       for (let c = 0; c < 3; c++) expect(Math.min(sunDisplay(s, t)[c]!, 1), `Sun ${sunAlt}°`).toBeGreaterThanOrEqual(Math.min(near[c]! * s, 1));
     }
+  });
+});
+
+describe("U2-SCATTERING-AUDIT re-audit B2: the Moon and the scale stay finite in a dark sky", () => {
+  const DEG = Math.PI / 180;
+  const enu = (alt: number, az: number) => ({ x: Math.cos(alt * DEG) * Math.sin(az * DEG), y: Math.cos(alt * DEG) * Math.cos(az * DEG), z: Math.sin(alt * DEG) });
+  const Y = (c: readonly number[]) => 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+
+  it("the drawing scale has a ceiling, whatever the Sun's depth", () => {
+    for (const sunAlt of [-90, -60, -30, -18, -15, -12]) {
+      const sun = enu(sunAlt, 250);
+      const zen = Y(SCATTERING.skyLuminance(enu(90, 0), sun, 2));
+      const glow = Math.max(...skyGlowDirs(sun).flatMap((d) => SCATTERING.skyLuminance(d, sun, 2)));
+      const s = groundDisplayScale(sunAlt, zen, glow);
+      expect(Number.isFinite(s), `Sun ${sunAlt}°`).toBe(true);
+      expect(s, `Sun ${sunAlt}°`).toBeLessThanOrEqual(SCALE_MAX);
+    }
+    expect(groundDisplayScale(-60, 0, 0)).toBe(SCALE_MAX);
+  });
+
+  it("the Moon is drawn no brighter than MOON_DRAWN_MAX, about what the low tier draws, and always finite", () => {
+    for (const s of [0, 1e-6, 1e-4, 1e-2, 1, SCALE_MAX, 1e9]) {
+      const m = moonDisplay(s, [1, 1, 1]);
+      for (const v of m) {
+        expect(Number.isFinite(v)).toBe(true);
+        expect(v).toBeLessThanOrEqual(MOON_DRAWN_MAX);
+      }
+    }
+    // In a dark sky the Moon is at its ceiling: as bright as the low tier draws it, not more.
+    expect(moonDisplay(SCALE_MAX, [1, 1, 1])[0]).toBe(MOON_DRAWN_MAX);
+    // The ceiling still leaves it more than twice the brightest sky allowed behind a Moon that shows (SKY_MAX).
+    expect(MOON_DRAWN_MAX).toBeGreaterThan(2 * SKY_MAX);
   });
 });
