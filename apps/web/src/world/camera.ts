@@ -8,8 +8,13 @@ export const MAX_DISTANCE_M = 1e14; // about 670 AU
  * ladder's star rungs and the climb reach past MAX_DISTANCE_M; once there, a scroll moves on from where you are.
  */
 export const STAR_MAX_DISTANCE_M = 1.5e19;
-/** U4: how far a link may put the eye from a free point it orbits: past the edge of the observable universe (4.4e26 m). */
-export const POINT_MAX_DISTANCE_M = 1e27;
+/**
+ * U4: the farthest an Orbit about a free point goes, and how far a link may put the eye from one: more than
+ * three times as far as the edge of the observable universe (LAD-universe, 4.37 × 10²⁶ m), so the whole edge fits in a view even on an upright phone.
+ */
+export const POINT_MAX_DISTANCE_M = 1.5e27;
+/** A distance out past 670 AU about a free point (U4): kept between MAX_DISTANCE_M and POINT_MAX_DISTANCE_M. */
+export const clampFarDistance = (d: number) => Math.min(POINT_MAX_DISTANCE_M, Math.max(MAX_DISTANCE_M, d));
 /** A distance kept between MAX_DISTANCE_M and STAR_MAX_DISTANCE_M (out among the stars). */
 export const clampStarDistance = (d: number) => Math.min(STAR_MAX_DISTANCE_M, Math.max(MAX_DISTANCE_M, d));
 export const ZOOM_FACTOR = 1.15;

@@ -397,7 +397,8 @@
       "exoplanets": "planets of another star: their orbits' size and shape are measured; how the orbits are turned, where each planet is along its orbit, and how it looks are drawn by assumption",
       "milkyWay": "the Milky Way: a model built from measurements made inside it (a disc, a bar and four arms); nobody has seen it from outside",
       "galaxyCatalogues": "the galaxies: directions and brightness from the 2MASS redshift survey, distances from Cosmicflows-4 and the Local Group table where measured",
-      "redshiftPlaces": "where a galaxy has no measured distance, it is placed by its redshift (Hubble constant 70 km/s per megaparsec), so its place is a model"
+      "redshiftPlaces": "where a galaxy has no measured distance, it is placed by its redshift (Hubble constant 70 km/s per megaparsec), so its place is a model",
+      "universeEdge": "the edge of the observable universe: how far light has come to us since the beginning, 46 billion light-years by the Planck satellite's measurements, so it is a model"
     },
     "millionMi": "{{n}} million mi",
     "speed": "Speed: {{v}} c",
@@ -574,7 +575,10 @@
       "lightday": "One light-day",
       "acen": "Sun to Alpha Centauri",
       "eye": "Nine in ten naked-eye stars are nearer than this",
-      "centre": "Sun to the centre of the Galaxy"
+      "centre": "Sun to the centre of the Galaxy",
+      "andromeda": "Sun to the Andromeda Galaxy",
+      "web": "Nine in ten mapped galaxies are nearer than this",
+      "universe": "The edge of the observable universe"
     },
     "dark": "{{rung}}: not drawn yet",
     "up": "Climb (hold)",
@@ -777,7 +781,8 @@
     "Vul": "Vulpecula"
   },
   "zone": {
-    "notMapped": "Not mapped here (hidden behind the Milky Way)"
+    "notMapped": "Not mapped here (hidden behind the Milky Way)",
+    "edge": "The edge of what can be seen from the Earth"
   },
   "galaxy": {
     "Andromeda": "Andromeda Galaxy",

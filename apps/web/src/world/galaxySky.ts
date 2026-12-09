@@ -13,7 +13,8 @@ export const GALAXIES_FROM_PC = 1000;
 /** "Not mapped here" is written on the galactic equator, this far from the Sun (Mpc), at longitudes 90° and 270°. */
 const NOT_MAPPED_MPC = 100;
 
-export type GalaxySky = { count: number; dir: Float32Array; kEye: Float32Array; dist: Float64Array };
+/** `maxK`: the faintest Ks from the eye that is drawn (the tier's cap, ARCHITECTURE 11); fainter ones cannot be picked. */
+export type GalaxySky = { count: number; dir: Float32Array; kEye: Float32Array; dist: Float64Array; maxK?: number };
 
 export function galaxySky(file: GalaxyFile, eyeMpc: readonly [number, number, number]): GalaxySky {
   const n = file.count;
@@ -46,6 +47,7 @@ export function pickGalaxy(s: GalaxySky, ray: Vec3, radiusRad: number): number |
   for (let i = 0; i < s.count; i++) {
     const dot = s.dir[i * 3]! * ray[0] + s.dir[i * 3 + 1]! * ray[1] + s.dir[i * 3 + 2]! * ray[2];
     if (dot < c) continue;
+    if (s.maxK !== undefined && s.kEye[i]! > s.maxK) continue;
     if (best === null || s.kEye[i]! < s.kEye[best]!) best = i;
   }
   return best;
@@ -78,3 +80,29 @@ export function notMappedPlaces(): Vec3[] {
 }
 
 export const galaxiesShown = (eyeFromSunPc: number, overlays: readonly string[]): boolean => eyeFromSunPc > GALAXIES_FROM_PC || overlays.includes("galaxies");
+
+/**
+ * The edge of the observable universe (U4, LAD-universe): how far light has come since the beginning, 4.37 × 10²⁶ m
+ * (Planck 2018, a Model), in megaparsecs. It is centred on the Earth (on the Sun, at this scale).
+ */
+export const UNIVERSE_EDGE_MPC = 4.37e26 / 3.085677581491367e22;
+
+/**
+ * Where that edge shows from the eye (`eyeMpc` from the Sun): the direction of its centre and the angle from it to the
+ * edge's outline (the sphere's silhouette, asin(R / D)). Null inside it, where it is all round and not drawn.
+ */
+export function universeEdge(eyeMpc: readonly [number, number, number]): { centre: [number, number, number]; angleRad: number } | null {
+  const d = Math.hypot(eyeMpc[0], eyeMpc[1], eyeMpc[2]);
+  if (d <= UNIVERSE_EDGE_MPC) return null;
+  return { centre: [-eyeMpc[0] / d, -eyeMpc[1] / d, -eyeMpc[2] / d], angleRad: Math.asin(UNIVERSE_EDGE_MPC / d) };
+}
+
+/** ARCHITECTURE 11's tier table: galaxies drawn at once (the brightest from the eye); high draws every one. */
+export const GALAXIES_DRAWN: Record<"low" | "mid" | "high", number> = { low: 10_000, mid: 43_533, high: Number.POSITIVE_INFINITY };
+
+/** The faintest Ks from the eye among the `cap` brightest (+∞ when all are drawn). */
+export function brightestCut(kEye: Float32Array, cap: number): number {
+  if (cap >= kEye.length) return Number.POSITIVE_INFINITY;
+  const sorted = Float32Array.from(kEye).sort();
+  return sorted[cap - 1]!;
+}

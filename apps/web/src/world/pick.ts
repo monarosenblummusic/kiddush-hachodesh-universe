@@ -157,6 +157,8 @@ export type Shown = {
   /** U4: the galaxies drawn, for picking; "placesModel" when some are placed by their redshift away from home. */
   galaxySky?: GalaxySky;
   galaxies?: "real" | "placesModel";
+  /** U4: the edge of the observable universe is drawn (a Model). */
+  universeEdge?: boolean;
   /** U4: the Milky Way model drawn (a Model, ARCHITECTURE 9). */
   milkyWay?: boolean;
   /** U3: exoplanet orbits drawn (an Illustration, ARCHITECTURE 9). */

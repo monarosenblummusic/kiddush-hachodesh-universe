@@ -10,7 +10,8 @@ import { starMaterial } from "../materials/stars.ts";
 import type { Tier } from "../tier.ts";
 
 /** Particles by tier. */
-export const MW_PARTICLES: Record<Tier, number> = { low: 12_000, mid: 30_000, high: 60_000 };
+/** ARCHITECTURE 11's tier table: Milky Way particles. */
+export const MW_PARTICLES: Record<Tier, number> = { low: 30_000, mid: 100_000, high: 250_000 };
 /** Seed of the drawn model: fixed, so every visit sees the same Galaxy. */
 export const MW_SEED = 1;
 /** Beyond this from the Sun (parsecs) home is marked and the Sun's lap is drawn. */

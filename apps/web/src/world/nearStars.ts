@@ -10,6 +10,8 @@ import type { Vec3 } from "@khu/sky";
 export const NEAR_COUNT = 32;
 export const SYS_RADIUS_AU = 15000;
 export const LOCAL_RADIUS_PC = 1000;
+/** U4: past 1 Mpc from the Sun (outside the Milky Way and its satellites) a free point lives in COSMOS, in megaparsecs. */
+export const GALAXY_RADIUS_PC = 1e6;
 const J2000 = 2451545;
 const PC_PER_AU = AU_M / PC_M;
 
@@ -85,5 +87,5 @@ export function homeFrameAmongStars(p: Position, near: readonly NearStar[], tree
     }
   }
   if (host) return frames.ensureStar(host, nowMs);
-  return fromSunPc <= LOCAL_RADIUS_PC ? "LOCAL" : "GALAXY";
+  return fromSunPc <= LOCAL_RADIUS_PC ? "LOCAL" : fromSunPc <= GALAXY_RADIUS_PC ? "GALAXY" : "COSMOS";
 }

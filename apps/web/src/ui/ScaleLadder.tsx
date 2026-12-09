@@ -12,10 +12,13 @@ import { useSettings, useUi, useWorldView } from "../state/stores.ts";
 
 /** The ladder's span, in powers of ten of metres: a little below a person to a little above the Galaxy's centre. */
 const LO = -0.5;
-const HI = 21;
+const HI = 27;
 const at = (power: number) => `${(100 * (HI - Math.min(HI, Math.max(LO, power)))) / (HI - LO)}%`;
 const power = (r: Rung) => Math.log10(r.meters);
 const lit = new Set(litRungs(BUILT).map((r) => r.id));
+
+/** The world and the instant, so the climb keeps the eye in place when its anchor changes (U4). */
+const climbAt = () => ({ w: observerWorld, jd: world.clock.jd, nowMs: performance.now() });
 
 function useClimb() {
   const held = useRef<{ sign: 1 | -1; last: number; raf: number } | null>(null);
@@ -24,7 +27,7 @@ function useClimb() {
     if (h) {
       cancelAnimationFrame(h.raf);
       // The time since the last frame counts too, so the climb matches how long the hold lasted.
-      world.observer = climb(world.observer, h.sign, climbStepS(h.last, performance.now()));
+      world.observer = climb(world.observer, h.sign, climbStepS(h.last, performance.now()), climbAt());
       world.invalidate();
     }
     held.current = null;
@@ -36,7 +39,7 @@ function useClimb() {
       if (!h) return;
       const dt = climbStepS(h.last, now);
       h.last = now;
-      world.observer = climb(world.observer, sign, dt);
+      world.observer = climb(world.observer, sign, dt, climbAt());
       world.invalidate();
       h.raf = requestAnimationFrame(tick);
     };

@@ -336,7 +336,7 @@ export function Sky() {
     const fromSunPc = Math.hypot(observerPc.x, observerPc.y, observerPc.z);
     const galaxiesOn = uiMode !== "calculator" && galaxiesShown(fromSunPc, overlaysOn as readonly string[]);
     if (galaxiesOn) void loadGalaxies(() => world.invalidate());
-    layers.cosmic.update(galaxyFile(), [observerPc.x / 1e6, observerPc.y / 1e6, observerPc.z / 1e6], galaxiesOn, localGroupNames());
+    layers.cosmic.update(galaxyFile(), [observerPc.x / 1e6, observerPc.y / 1e6, observerPc.z / 1e6], galaxiesOn, localGroupNames(), (gl.domElement.dataset.tier ?? "low") as Tier);
     layers.stars.update({ observerPc, limitMag, enuToEcliptic, jd: starJd, tint: airOn ? horizonTint : undefined, pxPerRad: height / 2 / Math.tan((fov * Math.PI) / 360), lines: allLines, figures, ...(turn ? { turn } : {}) });
 
     layers.overlays.update({ jd, camera, active: overlaysOn, refJd: lesson.refJd, forward: normalize(look), stage: lesson.presses, ...(lift ? { lift } : {}) });
@@ -373,6 +373,7 @@ export function Sky() {
       starsShown: layers.stars.shown > 0,
       ...(layers.galaxy.shown > 0 || layers.galaxy.homeMarked ? { milkyWay: true } : {}),
       ...(layers.cosmic.sky ? { galaxySky: layers.cosmic.sky, galaxies: layers.cosmic.redshiftPlaces ? "placesModel" : "real" } : {}),
+      ...(layers.cosmic.edgeShown ? { universeEdge: true } : {}),
       starDisc: layers.stars.discTag,
       ...(layers.stars.fromTiles ? { starTiles: true } : {}),
       ...(layers.stars.fromTiles && starField.sky ? { starSky: starField.sky } : {}),
@@ -434,6 +435,7 @@ export function Sky() {
     background(layers.galaxy.scene, layers.galaxy.camera);
     // For the tests: how many of the Milky Way's particles were drawn with any light, and whether home is marked.
     gl.domElement.dataset.galaxies = String(layers.cosmic.shown);
+    gl.domElement.dataset.universeEdge = layers.cosmic.edgeShown ? "1" : "0";
     gl.domElement.dataset.milkyWay = `${layers.galaxy.shown}${layers.galaxy.homeMarked ? " home" : ""}`;
     background(layers.stars.scene, layers.stars.camera);
     // For the tests (Fable's U3 audit, B2): how many of Journey 5's lines and rings are on screen.

@@ -14,6 +14,7 @@ const COMPASS = ["compass.N", "compass.E", "compass.S", "compass.W"] as const;
 const COSMIC = [
   ["zone.notMapped", "zone.notMapped"],
   ["zone.notMapped2", "zone.notMapped"],
+  ["zone.edge", "zone.edge"],
   ...NAMED_GALAXIES.map((n) => [`galaxy.${n}`, `galaxy.${n}`] as const),
 ] as const;
 

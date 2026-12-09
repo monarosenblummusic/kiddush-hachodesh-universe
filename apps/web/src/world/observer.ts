@@ -24,7 +24,7 @@ import {
   type Quaternion,
   type Vec3,
 } from "@khu/frames";
-import { MAX_DISTANCE_M, ZOOM_FACTOR, cameraOffset, clampDistance, clampStarDistance, flyDuration, zoom, type Orbit } from "./camera.ts";
+import { MAX_DISTANCE_M, STAR_MAX_DISTANCE_M, ZOOM_FACTOR, cameraOffset, clampDistance, clampFarDistance, clampStarDistance, flyDuration, zoom, type Orbit } from "./camera.ts";
 import { BODY_RADIUS_KM, groundKind, isBodyId, type BodyId } from "@khu/ephemeris";
 import type { SiteFollow } from "./frames.ts";
 import { DEFAULT_DISTANCE, minDistance } from "./bodies.ts";
@@ -79,7 +79,9 @@ export const FOV_DEG = 45;
 export const EYE_HEIGHT_M = 1.7;
 export const DEFAULT_LOOK = { lookAzDeg: 270, lookAltDeg: 10 } as const;
 const MAX_EL = (89 * Math.PI) / 180;
-const MAX_ALT_DEG = 89.9;
+export const MAX_ALT_DEG = 89.9;
+/** A Stand's orientation from where it looks (east-north-up axes until posed). */
+export const standOrientation = (lookAzDeg: number, lookAltDeg: number) => orientationOf(enuLook(lookAzDeg, lookAltDeg), NORTH);
 const MIN_FOV_DEG = 0.5;
 const MAX_FOV_DEG = 90;
 const DEG = Math.PI / 180;
@@ -139,6 +141,17 @@ export function atPoint(position: Position, azimuth: number, elevation: number, 
     lightTime: "now",
     controller: { kind: "orbit", distanceMeters, azimuth, elevation },
   };
+}
+
+/**
+ * U4: an Orbit handed from a body to the body's place as a free point in LOCAL, at the same angles, `distanceMeters`
+ * out (past the stars' farthest). At the same distance the eye does not move: only the anchor changes.
+ */
+export function farOrbit(o: Observer, distanceMeters: number, w: ObserverWorld, jd: number): Observer {
+  const c = o.controller.kind === "orbit" ? o.controller : { azimuth: -1.2, elevation: 0.35 };
+  const id = o.anchor.kind === "body" ? o.anchor.id : o.anchor.kind === "site" ? o.anchor.body : "Sun";
+  const position = o.anchor.kind === "point" ? o.anchor.position : w.tree.toFrame(w.bodyAt(id, jd), "LOCAL", jd);
+  return { ...atPoint(position, c.azimuth, c.elevation, o.fovDeg, clampFarDistance(distanceMeters)), lightTime: o.lightTime };
 }
 
 /** Fly at rest at a free point, with the orientation as a link writes it: [x, y, z, w], camera axes to ecliptic. */
@@ -390,15 +403,19 @@ export function turnCamera(q: Quaternion, yawRad: number, pitchRad: number, roll
 }
 
 /** One input applied by the observer's controller (ARCHITECTURE 4.4). The same arithmetic as controls.ts. */
-export function stepObserver(o: Observer, input: Input, w: ObserverWorld): Observer {
-  void w;
+export function stepObserver(o: Observer, input: Input, w: ObserverWorld, jd?: number): Observer {
   const c = o.controller;
   if (c.kind === "orbit") {
     if (input.kind === "drag") {
       return withOrbit(o, { ...c, azimuth: c.azimuth - input.dx * 0.005, elevation: Math.max(-MAX_EL, Math.min(MAX_EL, c.elevation + input.dy * 0.005)) });
     }
     // Out among the stars (past 670 AU, U3) a scroll moves on from where you are, down to 670 AU at most.
-    const d = c.distanceMeters > MAX_DISTANCE_M ? clampStarDistance(c.distanceMeters * ZOOM_FACTOR ** input.steps) : zoom(c.distanceMeters, input.steps, anchorMin(o.anchor));
+    const want = c.distanceMeters * ZOOM_FACTOR ** input.steps;
+    // U4: about a free point it goes on out to the edge of the observable universe; about a body it stops at the
+    // stars' farthest, and a scroll out from there hands the anchor to the body's place as a free point (the eye stays).
+    if (c.distanceMeters > MAX_DISTANCE_M && o.anchor.kind === "point") return withOrbit(o, { ...c, distanceMeters: clampFarDistance(want) }, c.ride);
+    if (c.distanceMeters >= STAR_MAX_DISTANCE_M && want > STAR_MAX_DISTANCE_M && jd !== undefined) return farOrbit(o, want, w, jd);
+    const d = c.distanceMeters > MAX_DISTANCE_M ? clampStarDistance(want) : zoom(c.distanceMeters, input.steps, anchorMin(o.anchor));
     return withOrbit(o, { ...c, distanceMeters: d }, c.ride);
   }
   if (c.kind === "stand") {
@@ -420,7 +437,7 @@ export function stepObserver(o: Observer, input: Input, w: ObserverWorld): Obser
   }
   // In flight: a drag turns the view the flight will end in; a zoom waits for the end (as the old rig did).
   if (input.kind === "zoom") return o;
-  return { ...o, controller: { ...c, to: stepObserver(c.to, input, w) } };
+  return { ...o, controller: { ...c, to: stepObserver(c.to, input, w, jd) } };
 }
 
 /** The observer's distance from its anchor, in metres. */

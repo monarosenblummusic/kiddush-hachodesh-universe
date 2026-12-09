@@ -283,6 +283,7 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   // U4: the galaxies' directions are catalogue data; away from home, the places of those found by redshift are a Model.
   if (s.galaxies) out.push({ id: "galaxies", tag: "real", why: "galaxyCatalogues" });
   if (s.galaxies === "placesModel") out.push({ id: "galaxies", tag: "model", why: "redshiftPlaces" });
+  if (s.universeEdge) out.push({ id: "universeEdge", tag: "model", why: "universeEdge" });
   // U4: the Milky Way is a seeded model; nobody has seen it from outside (ARCHITECTURE 9).
   if (s.milkyWay) out.push({ id: "milkyWay", tag: "model", why: "milkyWay" });
   // Deep time: the stars' straight lines and the long-term precession, Model to ±100,000 years (ARCHITECTURE 3.2).
