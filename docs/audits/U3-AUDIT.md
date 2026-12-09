@@ -82,3 +82,58 @@ The pull request adds 28 MB of binary tiles to the repository in 1,744 files. Th
 ## Evidence kept out of the repository
 
 Scratch files, not committed: three scratch unit tests that decode the tiles (nearest stars, pairs within 30″, Gaia-only stars brighter than 6.5 with their nearest HYG star) and two browser scripts (each Journey beat with a picture; the Credits page, the opening view's requests and the mid-tier crescent). Each can be rebuilt from the steps above.
+
+---
+
+# Re-audit after the fix pass (9 December 2026, head bde47a3)
+
+**Verdict: NO-GO, one blocker, and it is small.** Both first blockers are fixed and I checked each myself. The new blocker (B3) is an error that fires on every frame while the view rests beside a star on the mid and high picture tiers, which is every real phone and computer. It is one line to fix. It was already there at the first audit and I missed it: I read its symptom (the HUD saying 4.31 light-years beside Alpha Centauri) as a rounding mismatch and filed it as S4. Not merged.
+
+The owner approved the U3 Hebrew strings on 9 December 2026 (07:06 UTC), so nothing of the owner's is open; only B3 holds the merge.
+
+## Checks rerun here at bde47a3
+
+Guard, lint and typecheck clean. 1,649 unit tests in 103 files pass. End to end, desktop and phone: 327 passed, 39 skipped, 0 failed, in 24.8 minutes (slow because my probes shared the machine). The guard's new `REPLACED_U3` holds exactly the one approved line in `journeys.test.ts`; the `thread.spec.ts` change keeps its expect lines and only moves `acen` and `eye` to the lit loop, as approved under U3-A5.
+
+On GitHub, no end-to-end job has finished on any commit of the fix pass: each run was cancelled by the next push (the workflow cancels a run in progress). Guard and check were green on bde47a3. The head has since moved to f2d321f, which changes two documents only (the Hebrew approval); its run was in progress when I wrote this. A merge needs one full green run on the final head.
+
+## Blocker
+
+### B3. Beside a star, the frame loop throws on every frame and the HUD freezes (mid and high tiers)
+
+- **What happens.** Journey 4, beats "acen", "turn" and "sirius2" (the stops beside Alpha Centauri and Sirius), with `khu.tier` set to `high` or `mid`: once the flight lands, the page throws `TypeError: Do not know how to serialize a BigInt` about twelve times a second for as long as the view rests there (over 200 errors in half a minute). The HUD stays on its last line from the flight, "4.32 light-years from the Sun, toward Centaurus", and never says "115 AU from Rigil Kentaurus". The honesty tag and the link are published by the same call, so they freeze with it. I expect the same in Explore for any star reached by the ladder or "Fly here"; I did not test that path.
+- **Why.** `whereAmI` (`world/hud.ts`, the `hud.where.fromStar` branch) puts the star's `id`, a `bigint`, into the HUD view. `sameView` (`state/publisher.ts`) compares HUD views with `JSON.stringify`, which cannot write a `bigint`. `sameView` checks the plain fields first, so while anything is moving it never reaches the `stringify`. At rest it does, and throws. The low tier stops asking for frames once the view is still, so it almost never gets there (it did throw 90 times on the low tier on the way out of the Sirius stop). The mid and high tiers keep drawing, so they throw without end.
+- **Why no test saw it.** All end-to-end tests run on a software renderer, which gets the low tier; `starJourneys.spec.ts` reads "AU from Rigil Kentaurus" there. The new `starTiers.spec.ts` covers the two "find" steps and three Journey 5 beats on mid and high, none of them beside a star. No test fails on a page error.
+- **Why it blocks.** Visiting a star is what U3 is for, and on every real device the visit throws on every frame and shows a stale HUD and a frozen honesty tag (CLAUDE.md: the tag is computed from what is on screen).
+- **To pass.** Keep the `bigint` out of the published view (the id as a string) or compare without `stringify`. A unit test of `sameView` with a `fromStar` place. An end-to-end test on mid and high at Journey 4 "acen" and "sirius2" that the HUD reads "AU from …" and that no page error was thrown. Better still, make every end-to-end test fail on an uncaught page error.
+
+## The first audit's items
+
+| Item | Result | What I checked |
+| --- | --- | --- |
+| **B1** stars twice | Fixed, with a remainder (R1) | Decoded every tile of both trees in a scratch test. Gaia stars brighter than 6.5 from the Sun: 0 (was 79). My first net (30″, 10% in distance, 0.4 magnitude, inside 25 pc): 2, the two real pairs the new test names (was 509). The Gaia row of Wolf 359 is gone. 1,239 Gaia stars were removed and none added; of those, 983 lie within 10″ of an HYG star, 254 lie 10″ to 60″ from one with matching brightness and distance, and 2 have no HYG star within 60″ (one is brighter than 6.5; both acceptable). I found no sign of real companions lost in number. |
+| **B2** Journey 5 drew nothing | Fixed on a computer | Walked all seven beats on high and mid: Orion's lines, the violet ghost of the home shape, the green rings, the Dipper, and the stick figures with the Sun's road are drawn and move as the words say. Picture attached to the thread. |
+| **S1** labels in the "find" steps | Fixed, one thing left (R3) | No names are drawn in beats "sirius" and "acen". |
+| **S2** 57 Gaia tiles from home | Fixed | The opening view now asks for 53 data files, 1 of them Gaia (was 111 and 57). The bound in `nodeNeed` is sound: a star no nearer the Sun than `sunR` can look at most `5·log10(1 − o/sunR)` brighter from a point `o` away. |
+| **S3** no picture test for the star Journeys | Done in part | `starTiers.spec.ts` and `starFigures.spec.ts` are real picture tests. They miss the stops beside a star (B3). |
+| **S4** 4.32 against 4.31 | Wrong diagnosis, mine | The HUD at that stop should read "115 AU from Rigil Kentaurus" and does on the low tier. The 4.31 I reported was B3's frozen HUD. Moving the stop to 4.316 light-years is harmless and can stay. |
+
+## Not blocking
+
+- **R1. About 130 faint stars are still in twice.** A wider net finds them: 92 Gaia stars lie within 5″ of an HYG star of the same brightness (most within 0.1 magnitude) but at a distance that differs by 15% or more, in a few cases several times over, and about 40 more inside 25 pc lie 5″ to 115″ from an HYG star with the same brightness and a distance 15% to 20% off. Nearly all are HYG rows with no Hipparcos number, whose distances are rough. All are fainter than magnitude 7.2 and most fainter than 11, so none shows from home, and the two copies sit parsecs apart, so no one sees a pair. It makes the manifest's "not already in HYG" slightly untrue (0.04%). The new test's net (30″, 10%, 0.4 magnitude) is the one the fix was tuned to; add the wider net when this is fixed. Do it with the next catalogue rebuild, not as a rebuild of its own (see the star files, below).
+- **R2. Journey 5 on an upright phone.** The builder's stated limit is real and a little worse than stated: in beat 1 the whole of Orion is behind the lesson panel, and in beats 3 to 7 about half of each figure is. The phone test counts a line as shown when it is inside the canvas, even under the panel. Fix with the phone layout in U4, and make the test count only what is clear of the panel.
+- **R3. The gold Thread gives the "find the Sun" answer away.** In Journey 4's two "find" steps the Thread runs straight to the Sun and ends in a ring on it. Hide the Thread until the hint, as the names are.
+- **R4. HYG 82472** sits 3.70 pc from the Sun in HYG and 62.8 pc in Gaia (same place, same brightness). HYG's distance looks wrong, and the star would count among the nearest. Worth a look when R1 is done.
+
+## The 28 MB of star files: recommendation
+
+**Keep the built tiles in git.** The owner has said this recommendation is taken, so for the builder:
+
+1. The tiles stay committed under `apps/web/public/data/stars`, hash-pinned in the manifest and tested as built files. Deploys stay a plain build, with no download from ESA or GitHub at deploy time and no Git LFS.
+2. Rebuild only when the catalogue rule changes, and at most once in a phase. Collect catalogue changes (R1, R4) and make them in one rebuild at the start of U4's data work. B3 needs no rebuild.
+3. Keep the build deterministic, so a rebuild that changes nothing changes no file.
+4. Look again if the data folder passes 100 MB or the repository passes 500 MB (U4's galaxies may do it). At that point move the tiles to a release asset fetched at build time against the pinned hashes.
+
+## For the owner
+
+Nothing needs a decision before the merge. Later, and already known: U3-A3 (the spec's author regenerates COL-14's input; no expected value changes); the star link (U3-A4, A8) and the phone layout of Journey 5 are owed in U4 before public release; Gaia's tiles are non-commercial, so a paid or school version must be built without them (`KHU_NO_GAIA=1`).
