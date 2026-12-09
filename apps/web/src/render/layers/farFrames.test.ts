@@ -5,9 +5,9 @@
  * when the eye rests and at most every REMAKE_MS while it moves.
  */
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { decodeGalaxies } from "@khu/catalog";
-import { CosmicLayer, REMAKE_MS } from "./CosmicLayer.ts";
+import { CosmicLayer, REMAKE_FRAMES, REMAKE_MS } from "./CosmicLayer.ts";
 import { GalaxyLayer } from "./GalaxyLayer.ts";
 import { GALAXIES_DRAWN } from "../../world/galaxySky.ts";
 
@@ -45,5 +45,37 @@ describe("the far layers while the eye moves", () => {
     expect((performance.now() - t0) / 20).toBeLessThan(5);
     g.update(ctx(21000));
     expect(g.shown).toBeGreaterThan(5000);
+  });
+  // GitHub's phone run (PR 12 at 214ac62): frames slower than REMAKE_MS made every frame a remake, and the remake
+  // made the frames slower. While the eye moves the picture also waits REMAKE_FRAMES frames.
+  it("on a slow machine (300 ms frames) the CPU's picture is still remade only every REMAKE_FRAMES frames while the eye moves", () => {
+    expect(REMAKE_FRAMES).toBe(8);
+    let now = 0;
+    const clock = vi.spyOn(performance, "now").mockImplementation(() => now);
+    try {
+      const c = new CosmicLayer();
+      c.update(file, [0, 0, 1], true, [], "low");
+      let skies = 0;
+      let last = c.sky;
+      for (let k = 1; k <= 24; k++) {
+        now += 300;
+        c.update(file, [0, 0, 1 + 0.5 * k], true, [], "low");
+        if (c.sky !== last) skies++;
+        last = c.sky;
+      }
+      expect(skies).toBeLessThanOrEqual(24 / REMAKE_FRAMES);
+      const g = new GalaxyLayer();
+      const remake = vi.spyOn(g as unknown as { remake: () => void }, "remake");
+      const ctx = (z: number) => ({ eye: [-8000, 0, z] as const, limitMag: 6.5, tier: "low" as const, deepYears: 0, allowed: true });
+      g.update(ctx(20000));
+      remake.mockClear();
+      for (let k = 1; k <= 24; k++) {
+        now += 300;
+        g.update(ctx(20000 + 50 * k));
+      }
+      expect(remake.mock.calls.length).toBeLessThanOrEqual(24 / REMAKE_FRAMES);
+    } finally {
+      clock.mockRestore();
+    }
   });
 });
