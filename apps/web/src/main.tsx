@@ -7,6 +7,7 @@ import { DEFAULT_VIEW, parseView } from "./url.ts";
 import { world } from "./world/world.ts";
 import { observerFromView } from "./world/observer.ts";
 import { writeClock } from "./world/clock.ts";
+import { writeDeepYears } from "./world/deepTime.ts";
 import { learnPath, startLesson } from "./modes/learn/runtime.ts";
 import { firstVisitLesson, markPrologueSeen, prologueSeen } from "./modes/learn/firstVisit.ts";
 import "./styles.css";
@@ -16,6 +17,7 @@ const view = parseView(window.location.search, {
   lang: navigator.language?.toLowerCase().startsWith("he") ? "he" : "en",
 });
 writeClock({ jd: view.jd }, "url");
+if (view.dy) writeDeepYears(view.dy, "url");
 const hasDist = new URLSearchParams(window.location.search).has("dist");
 world.observer = observerFromView(view, hasDist);
 useUi.setState({ mode: view.mode, lang: view.lang });

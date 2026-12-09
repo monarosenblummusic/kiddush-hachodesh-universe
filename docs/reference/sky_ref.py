@@ -164,6 +164,39 @@ def gaia_to_johnson(g_mag, bp_rp):
         else: hi = mid
     return v, 0.5 * (lo + hi)
 
+# ---------------------------------------------------------------- 3.7 how big a star is (added in U3)
+# Flower (1996) bolometric correction as a function of temperature, coefficients as corrected and
+# republished by Torres (2010), AJ 140, 1158, Table 1 (arXiv:1008.3913, read 9 December 2026).
+_BC_FLOWER = (
+    (-0.190537291496456e+05, 0.155144866764412e+05, -0.421278819301717e+04, 0.381476328422343e+03),
+    (-0.370510203809015e+05, 0.385672629965804e+05, -0.150651486316025e+05, 0.261724637119416e+04,
+     -0.170623810323864e+03),
+    (-0.118115450538963e+06, 0.137145973583929e+06, -0.636233812100225e+05, 0.147412923562646e+05,
+     -0.170587278406872e+04, 0.788731721804990e+02))
+T_SUN_K = 5772.0                    # IAU 2015 B3 nominal effective temperature
+
+def bolometric_correction(t_kelvin):
+    """BC_V = a + b x + c x^2 + ..., x = log10 T (three ranges split at 3.70 and 3.90)."""
+    x = log10(t_kelvin)
+    c = _BC_FLOWER[0] if x < 3.70 else _BC_FLOWER[1] if x < 3.90 else _BC_FLOWER[2]
+    return sum(k * x ** i for i, k in enumerate(c))
+
+def star_luminosity(abs_mag, t_kelvin):
+    """L / L_sun from M_V and T. The Sun's BC comes from the same table (Torres 2010, section 3),
+    so no bolometric magnitude of the Sun is assumed."""
+    return 10.0 ** (-0.4 * ((abs_mag + bolometric_correction(t_kelvin)) - (M_V_SUN + bolometric_correction(T_SUN_K))))
+
+def star_radius(abs_mag, bv):
+    """R / R_sun = sqrt(L / L_sun) * (T_sun / T)^2, T from B-V by section 3.4."""
+    t = bv_to_temperature(bv)
+    return sqrt(star_luminosity(abs_mag, t)) * (T_SUN_K / t) ** 2
+
+def star_radius_tag(abs_mag, bv):
+    """Model for 4,000-12,000 K and M_V >= -2 (where the radius vectors agree with measurement to about 10%);
+    Illustration otherwise (red dwarfs, supergiants, the hottest stars)."""
+    t = bv_to_temperature(bv)
+    return "model" if 4000.0 <= t <= 12000.0 and abs_mag >= -2.0 else "illustration"
+
 # ---------------------------------------------------------------- 4. the Sun and any sunlit ball
 def sun_magnitude(distance_au):
     return V_SUN_1AU + 5.0 * log10(distance_au)
@@ -1491,5 +1524,61 @@ def main():
     print("%d vectors, %s, %d failed checks" % (total, counts, bad))
     return 1 if bad else 0
 
+def build_radius_vectors():
+    """Vectors for section 3.7, written to sky-radius-vectors.json (sky-vectors.json keeps its 108)."""
+    out = []
+    def add(vid, what, fn, inp, expected, tol, check):
+        out.append({"id": vid, "what": what, "fn": fn, "input": inp, "expected": expected, "tolerance": tol, "check": check})
+    def pub(value, tol, source, status="verified", note=None):
+        c = {"published": value, "tolerance": tol, "source": source, "status": status}
+        if note: c["note"] = note
+        return c
+    add("RAD-01", "bolometric correction of the Sun (5772 K)", "bolometric_correction", {"t_kelvin": T_SUN_K},
+        _r(bolometric_correction(T_SUN_K), 4), 1e-4,
+        pub(-0.08, 0.01, "Torres (2010) section 3: Flower's table implies BC_V,sun = -0.080"))
+    for vid, T in (("RAD-02", 3500.0), ("RAD-03", 6000.0), ("RAD-04", 15000.0)):
+        add(vid, "bolometric correction at %d K (branch %s)" % (T, "x<3.70" if log10(T) < 3.70 else "3.70-3.90" if log10(T) < 3.90 else "x>3.90"),
+            "bolometric_correction", {"t_kelvin": T}, _r(bolometric_correction(T), 4), 1e-4, {"status": "computed-only"})
+    cases = (
+        ("RAD-05", "Sol", M_V_SUN, 1.0, 0.01, "NASA NSSDC Sun Fact Sheet (by definition 1 solar radius)", "verified", None),
+        ("RAD-06", "Sirius", None, 1.7144, 0.05, "Wikipedia 'Sirius' starbox: 1.7144 +/- 0.0090 (Bond et al.)", "verified", None),
+        ("RAD-07", "Vega", None, 2.572, 0.2, "Wikipedia 'Vega' starbox: 2.726 equatorial, 2.418 polar (Monnier et al. 2012); midpoint", "verified", None),
+        ("RAD-08", "Arcturus", None, 25.4, 3.0, "Wikipedia 'Arcturus' starbox: 25.4 +/- 0.2 (Ramirez & Allende Prieto 2011)", "verified", "the rule gives 10% too large"),
+        ("RAD-09", "Rigil Kentaurus", None, 1.223, 0.15, "Wikipedia 'Alpha Centauri' starbox, A: 1.223 +/- 0.001", "verified", "the rule gives 10% too large"),
+        ("RAD-10", "Barnard's Star", None, 0.1937, None, "Wikipedia 'Barnard's Star' starbox: 0.1937 +/- 0.0068", "disagrees", "the rule gives about half: B-V gives 3,691 K for a 3,200 K star; tagged Illustration"),
+        ("RAD-11", "Betelgeuse", None, 764.0, None, "Wikipedia 'Betelgeuse' starbox: about 640 to 764 (Joyce et al. 2020)", "disagrees", "the rule gives two thirds; supergiant, tagged Illustration"))
+    for vid, name, m_override, pv, ptol, src, status, note in cases:
+        st = STARS[name]
+        m = st["absmag"] if m_override is None else m_override
+        r = star_radius(m, st["ci"])
+        chk = pub(pv, ptol, src, "verified", note) if status == "verified" else {"status": "computed-only", "reference": pv, "source": src, "note": note}
+        add(vid, name + ": radius from M_V and B-V, solar radii", "star_radius", {"abs_mag": m, "bv": st["ci"]},
+            {"radius": _r(r, 4), "tag": star_radius_tag(m, st["ci"])}, 1e-4, chk)
+    return out
+
+def radius_main():
+    vectors = build_radius_vectors()
+    bad = 0
+    for v in vectors:
+        f = _within(v["expected"]["radius"] if isinstance(v["expected"], dict) else v["expected"], v["check"])
+        if f:
+            bad += 1
+            print("CHECK FAILED", v["id"], f)
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sky-radius-vectors.json")
+    doc = {"meta": {"spec": "docs/SPEC-SKY.md section 3.7", "generator": "docs/reference/sky_ref.py --radius",
+                    "note": "expected = output of the reference implementation. check.published = an outside value it was compared with.",
+                    "total": len(vectors)}, "radius": vectors}
+    if "--write" in sys.argv:
+        with open(path, "w") as fh:
+            json.dump(doc, fh, indent=1, ensure_ascii=False)
+            fh.write("\n")
+        print("wrote", path)
+    elif os.path.exists(path):
+        same = json.load(open(path)) == json.loads(json.dumps(doc))
+        print("sky-radius-vectors.json matches the reference:", same)
+        if not same: bad += 1
+    print("%d radius vectors, %d failed checks" % (len(vectors), bad))
+    return 1 if bad else 0
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(radius_main() if "--radius" in sys.argv else main())

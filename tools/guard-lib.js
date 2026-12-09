@@ -203,6 +203,22 @@ export const REPLACED_U2 = [
 ];
 
 /**
+ * U3's replacements (owner decision U3-A5, 9 Dec 2026, taken on Fable's U3 audit under the owner's standing
+ * instruction). U2 pinned what it had not built: the Journey list of three and the dark star rungs. The second
+ * change (thread.spec.ts "the scale ladder…": acen and eye move from the disabled loop to the enabled loop) keeps
+ * every expect line's text, so the guard cannot see it; it is recorded in STATUS (U3 fix pass) instead.
+ */
+export const REPLACED_U3 = [
+  {
+    file: "journeys.test.ts",
+    test: "the Journeys of U2 › are Journeys 1–3, in order, each a lesson of kind journey",
+    from: `expect(JOURNEYS.map((f) => f.lesson.id)).toEqual(["j1-beam", "j2-molad-moon", "j3-grand-tour"]);`,
+    to: `expect(JOURNEYS.map((f) => f.lesson.id)).toEqual(["j1-beam", "j2-molad-moon", "j3-grand-tour", "j4-sun-as-star", "j5-orion"]);`,
+    why: "Owner decision U3-A5 (9 Dec 2026): U3 adds Journeys 4 and 5 (JOURNEYS 6) to the one Journey list; Fable's U3 audit recommended joining the lists",
+  },
+];
+
+/**
  * Compare the test suite on main with the suite on the branch. Returns one message per violation.
  * @param {{ path: string, source: string }[]} mainFiles
  * @param {{ path: string, source: string }[]} branchFiles

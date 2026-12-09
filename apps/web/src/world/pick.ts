@@ -3,6 +3,8 @@
  * `pick` is pure; `bodyCandidates` lists what the layers show, relative to the eye.
  */
 import { add, cross, dot, length, normalize, quatConjugate, quatRotate, scale, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
+import { pickStar, starCard, type StarSky } from "./starSky.ts";
+import { PC_LY } from "@khu/sky";
 import { BODY_RADIUS_KM, BODY_TABLE, earthOrientation, isBodyId, rotationSource, surfaceLatLon, type BodyId } from "@khu/ephemeris";
 import type { MenuTarget } from "./menu.ts";
 import { drawnPositionsAt, tree } from "./world.ts";
@@ -149,6 +151,18 @@ export type Shown = {
   earthAir?: boolean;
   /** Stars of the home file were drawn. */
   starsShown?: boolean;
+  /** U3: exoplanet orbits drawn (an Illustration, ARCHITECTURE 9). */
+  exoplanets?: boolean;
+  /** U3: deep time, years (ARCHITECTURE 3.2); planets and moons are hidden while it is not zero. */
+  deepYears?: number;
+  /** U3: a star drawn at its true width shows its radius, with this tag (SPEC-SKY 3.7). */
+  starDisc?: "model" | "illustration" | null;
+  /** U3: the tile sky drawn, for picking stars. */
+  starSky?: StarSky;
+  /** U3: the stars drawn were the tiles of both catalogues, not the home file. */
+  starTiles?: boolean;
+  /** U3: stars brighter than the limit left out because nobody knows where they are (ARCHITECTURE 9.2). */
+  starsNoDistance?: number;
   /** In Fly: the speed of the last step, in units of the speed of light (ARCHITECTURE 6.6). */
   speedC?: number;
   /** The lesson's overlays on screen (ARCHITECTURE 6.3). */
@@ -179,9 +193,19 @@ export function tapTarget(s: Shown, x: number, y: number, radiusPx: number): { t
   // Inside the Solar System the reference plane is the plane of the planets, through the Sun.
   const auM = tree.get("SOLAR").unitMeters;
   const planeHeightM = tree.relative(pos.bodies.get("Sun")!, s.eye, s.jd, "SOLAR").z * auM;
-  const candidates = bodyCandidates(s.eye, s.jd, { ...s.factors, pixelsPerRadian }, s.standingOn ?? s.standingOnEarth);
+  // Under deep time only the Sun of the Solar System is drawn, so only the Sun can be tapped (ARCHITECTURE 3.2).
+  const candidates = bodyCandidates(s.eye, s.jd, { ...s.factors, pixelsPerRadian }, s.standingOn ?? s.standingOnEarth).filter((c) => !s.deepYears || c.id === "Sun");
   const hit = pick(ray, candidates, { radiusPx, pixelsPerRadian, anchorDistanceM: s.anchorDistanceM, planeHeightM });
-  if (hit.kind === "point") return { target: hit, distanceM: hit.distanceM };
+  if (hit.kind === "point") {
+    // U3: nothing of the Solar System there; a star, if one is drawn within reach of the tap.
+    const star = s.starSky ? pickStar(s.starSky, ray, radiusPx / pixelsPerRadian) : null;
+    if (star) {
+      const o = tree.toFrame(s.eye, "LOCAL", s.jd);
+      const c = starCard(star, [o.x, o.y, o.z], s.jd);
+      return { target: { kind: "star", ref: star }, distanceM: (c.distanceLy / PC_LY) * tree.get("LOCAL").unitMeters };
+    }
+    return { target: hit, distanceM: hit.distanceM };
+  }
   if (hit.id !== "Earth") {
     // Another world that turns: where on it, as drawn (Land here). A tap beside it takes the nearest point of its rim.
     const c = candidates.find((x) => x.id === hit.id);

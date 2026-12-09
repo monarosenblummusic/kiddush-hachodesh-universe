@@ -13,6 +13,9 @@ import { LESSON_IDLE, useCalculator, useLesson, useSettings, useTap, useUi } fro
 import { clampJd, writeClock } from "../../world/clock.ts";
 import { observerWorld, world } from "../../world/world.ts";
 import { startFlight } from "../../world/observer.ts";
+import { writeDeepYears } from "../../world/deepTime.ts";
+import { starCatalogueLoaded } from "../../world/starCatalogue.ts";
+import { loadConstellations } from "../../data/constellations.ts";
 import { contextAt, goalMet, goalTarget, resolveTime, targetObserver, type ClockPatch } from "./cues.ts";
 import type { ActionId, GoalId } from "./registry.ts";
 
@@ -65,6 +68,14 @@ function applyClock(patch: ClockPatch) {
 
 function applyObserver(step: Step | undefined, cue = step ? observerOf(step) : undefined) {
   if (!cue) return;
+  if (cue.ctl === "space" && !starCatalogueLoaded()) {
+    // A place among the stars needs the named stars: load them, then fly, if the step is still the same.
+    const at = useLesson.getState().index;
+    void loadConstellations().then((c) => {
+      if (c && starCatalogueLoaded() && useLesson.getState().index === at) applyObserver(step, cue);
+    });
+    return;
+  }
   const { reduceMotion } = useSettings.getState();
   const target = targetObserver(cue, world.clock.jd);
   let o = startFlight(world.observer, target, observerWorld, world.clock.jd, performance.now(), reduceMotion);
@@ -89,6 +100,9 @@ function enter(l: LoadedLesson, index: number, fromPrevious: boolean) {
     for (const o of step.show ?? []) if (!overlays.includes(o)) overlays.push(o);
   }
   if (time) applyClock(resolveTime(time, world.clock.jd));
+  // Deep time (Journeys only, 7.6): this step's own, or none when the scene is rebuilt from the steps before.
+  if (time?.deepYears !== undefined) writeDeepYears(time.deepYears, "journey");
+  else if (!fromPrevious) writeDeepYears(0, "journey");
   // The moment goals count from: where the clock was set last (the flags are planted there).
   const refJd = time && (time.civil || time.hebrew || time.jd !== undefined || time.at) ? world.clock.jd : fromPrevious ? before.refJd : world.clock.jd;
   useLesson.setState({ overlays, refJd, presses: 0, choice: null, met: false, hint: false });
@@ -156,7 +170,9 @@ export function startLesson(id: string, stepId?: string) {
 /** Leave the lesson for the list. */
 export function closeLesson() {
   clearTimers();
+  writeDeepYears(0, "journey"); // a Journey's deep time ends with it
   useLesson.setState(LESSON_IDLE);
+  world.invalidate();
   if (useUi.getState().mode === "learn") writeAddress(null, null);
 }
 
@@ -204,8 +220,11 @@ export function doItForMe() {
   const a = c?.step.act;
   if (!c || !a || useLesson.getState().phase !== "waiting") return;
   if (a.kind === "tap") {
-    // Turn to face it, then count it as found.
-    applyObserver(undefined, { ctl: "stand", site: "jerusalem", look: { body: a.target }, fov: world.observer.fovDeg });
+    // Turn to face it, then count it as found. A star ("star:hyg:<id>") is faced from the step's place in space.
+    const star = /^star:hyg:(\d+)$/.exec(a.target)?.[1];
+    const here = contextAt(c.l.lesson, useLesson.getState().index).observer;
+    if (star && here?.ctl === "space") applyObserver(undefined, { ...here, look: { star }, fov: world.observer.fovDeg, durationS: 2 });
+    else if (!star) applyObserver(undefined, { ctl: "stand", site: "jerusalem", look: { body: a.target }, fov: world.observer.fovDeg });
     later(useSettings.getState().reduceMotion ? 0 : 2500, meet);
   } else if (a.kind === "stop") {
     const { refJd } = useLesson.getState();

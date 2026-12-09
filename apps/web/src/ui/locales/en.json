@@ -27,7 +27,12 @@
     "pinned": "In the Calculator the sky is pinned to the evening being calculated. Switch to Explore to run the clock.",
     "hebrewDate": "Hebrew date",
     "hebrewHint": "Goes to the evening the date begins: 20 minutes after sunset in Jerusalem",
-    "hebrewOutOfRange": "That evening is outside the real sky's range"
+    "hebrewOutOfRange": "That evening is outside the real sky's range",
+    "deep": "Deep time (stars only)",
+    "deepToday": "today",
+    "deepAhead": "{{n}} years ahead",
+    "deepAgo": "{{n}} years ago",
+    "deepReset": "Today's stars"
   },
   "rate": {
     "realtime": "Real time",
@@ -117,7 +122,8 @@
       "mid": "Medium",
       "high": "Full"
     },
-    "tierReload": "Reload the page to use it."
+    "tierReload": "Reload the page to use it.",
+    "lines": "Constellation lines"
   },
   "help": {
     "controls": "Drag to look around. Scroll or pinch to zoom."
@@ -353,7 +359,9 @@
       "latLon": "On {{world}}, {{lat}} {{lon}}",
       "above": "{{distance}} above {{world}}",
       "from": "{{distance}} from {{world}}",
-      "fromSun": "{{distance}} from the Sun"
+      "fromSun": "{{distance}} from the Sun",
+      "fromStar": "{{distance}} from {{star}}",
+      "toward": "{{distance}} from the Sun, toward {{constellation}}"
     },
     "why": {
       "enlarged": "{{names}}, drawn larger than life",
@@ -378,11 +386,16 @@
       "eclipseShadow": "{{names}}: the shadow on it is computed from round bodies; the Earth's shadow on the Moon is drawn a little larger, for the air",
       "planetshine": "{{names}}: its night side is lit by its planet's light, worked out from the planet's brightness",
       "lightRide": "Riding the light: the view at that speed would be bent, and it is not drawn",
-      "scattering": "{{names}}: the air is worked out from how air, haze and ozone scatter and absorb sunlight (Hillaire, 2020)"
+      "scattering": "{{names}}: the air is worked out from how air, haze and ozone scatter and absorb sunlight (Hillaire, 2020)",
+      "starTiles": "stars from the HYG and Gaia catalogues, seen from where you are",
+      "starRadius": "a nearby star drawn at its size: its radius from its brightness and colour",
+      "deepTime": "deep time: the stars moved along straight lines and the sky turned by precession; planets and moons hidden",
+      "exoplanets": "planets of another star: their orbits' size and shape are measured; how the orbits are turned, where each planet is along its orbit, and how it looks are drawn by assumption"
     },
     "millionMi": "{{n}} million mi",
     "speed": "Speed: {{v}} c",
-    "homeSeen": "Home: {{distance}} · light {{light}} · as seen"
+    "homeSeen": "Home: {{distance}} · light {{light}} · as seen",
+    "noDistance": "{{n}} stars hidden: nobody knows how far they are"
   },
   "units": {
     "km": "km",
@@ -574,7 +587,22 @@
     "fromYou": "From you",
     "lightFromYou": "Its light reaches you in",
     "fromHome": "From home",
-    "fromSun": "From the Sun"
+    "fromSun": "From the Sun",
+    "star": {
+      "distance": "From you",
+      "light": "Its light left it",
+      "colour": "Colour index (B−V)",
+      "temperature": "Surface temperature",
+      "magHere": "Brightness from here (magnitude)",
+      "magHome": "Brightness from home (magnitude)",
+      "radius": "Size",
+      "ly": "{{n}} light-years",
+      "years": "{{n}} years ago",
+      "kelvin": "about {{n}} K",
+      "radiusValue": "{{n}} times the Sun's radius",
+      "planets": "Known planets",
+      "planetsValue": "{{n}}: {{names}}"
+    }
   },
   "trail": {
     "clear": "Clear the trails"
@@ -628,9 +656,105 @@
       "daySky": "daylight",
       "ground": "sunlit ground",
       "Sun": "the Sun",
-      "body": "the light of {{name}}"
+      "body": "the light of {{name}}",
+      "star": "the light of a nearby star"
     },
     "shade": "Shade your eyes",
     "unshade": "Lower your hand"
+  },
+  "star": {
+    "hip": "HIP {{n}}",
+    "gaia": "Gaia DR3 {{n}}",
+    "hyg": "HYG star {{n}}"
+  },
+  "constellation": {
+    "And": "Andromeda",
+    "Ant": "Antlia",
+    "Aps": "Apus",
+    "Aqr": "Aquarius",
+    "Aql": "Aquila",
+    "Ara": "Ara",
+    "Ari": "Aries",
+    "Aur": "Auriga",
+    "Boo": "Boötes",
+    "Cae": "Caelum",
+    "Cam": "Camelopardalis",
+    "Cnc": "Cancer",
+    "CVn": "Canes Venatici",
+    "CMa": "Canis Major",
+    "CMi": "Canis Minor",
+    "Cap": "Capricornus",
+    "Car": "Carina",
+    "Cas": "Cassiopeia",
+    "Cen": "Centaurus",
+    "Cep": "Cepheus",
+    "Cet": "Cetus",
+    "Cha": "Chamaeleon",
+    "Cir": "Circinus",
+    "Col": "Columba",
+    "Com": "Coma Berenices",
+    "CrA": "Corona Austrina",
+    "CrB": "Corona Borealis",
+    "Crv": "Corvus",
+    "Crt": "Crater",
+    "Cru": "Crux",
+    "Cyg": "Cygnus",
+    "Del": "Delphinus",
+    "Dor": "Dorado",
+    "Dra": "Draco",
+    "Equ": "Equuleus",
+    "Eri": "Eridanus",
+    "For": "Fornax",
+    "Gem": "Gemini",
+    "Gru": "Grus",
+    "Her": "Hercules",
+    "Hor": "Horologium",
+    "Hya": "Hydra",
+    "Hyi": "Hydrus",
+    "Ind": "Indus",
+    "Lac": "Lacerta",
+    "Leo": "Leo",
+    "LMi": "Leo Minor",
+    "Lep": "Lepus",
+    "Lib": "Libra",
+    "Lup": "Lupus",
+    "Lyn": "Lynx",
+    "Lyr": "Lyra",
+    "Men": "Mensa",
+    "Mic": "Microscopium",
+    "Mon": "Monoceros",
+    "Mus": "Musca",
+    "Nor": "Norma",
+    "Oct": "Octans",
+    "Oph": "Ophiuchus",
+    "Ori": "Orion",
+    "Pav": "Pavo",
+    "Peg": "Pegasus",
+    "Per": "Perseus",
+    "Phe": "Phoenix",
+    "Pic": "Pictor",
+    "Psc": "Pisces",
+    "PsA": "Piscis Austrinus",
+    "Pup": "Puppis",
+    "Pyx": "Pyxis",
+    "Ret": "Reticulum",
+    "Sge": "Sagitta",
+    "Sgr": "Sagittarius",
+    "Sco": "Scorpius",
+    "Scl": "Sculptor",
+    "Sct": "Scutum",
+    "Ser": "Serpens Caput",
+    "Sex": "Sextans",
+    "Tau": "Taurus",
+    "Tel": "Telescopium",
+    "Tri": "Triangulum",
+    "TrA": "Triangulum Australe",
+    "Tuc": "Tucana",
+    "UMa": "Ursa Major",
+    "UMi": "Ursa Minor",
+    "Vel": "Vela",
+    "Vir": "Virgo",
+    "Vol": "Volans",
+    "Vul": "Vulpecula"
   }
 }

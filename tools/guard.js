@@ -8,7 +8,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { REPLACED, REPLACED_U2, compareSuites, frozenViolations, isTestFile } from "./guard-lib.js";
+import { REPLACED, REPLACED_U2, REPLACED_U3, compareSuites, frozenViolations, isTestFile } from "./guard-lib.js";
 
 const git = (/** @type {string[]} */ ...args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 1 << 28 });
 
@@ -32,7 +32,7 @@ const changed = [
   ...git("ls-files", "--others", "--exclude-standard").split("\n"),
 ].filter(Boolean);
 
-const violations = [...frozenViolations(changed), ...compareSuites(mainFiles, branchFiles, [...REPLACED, ...REPLACED_U2])];
+const violations = [...frozenViolations(changed), ...compareSuites(mainFiles, branchFiles, [...REPLACED, ...REPLACED_U2, ...REPLACED_U3])];
 console.log(`guard: compared ${mainFiles.length} test files at ${mergeBase.slice(0, 7)} (${ref}) with ${branchFiles.length} on this branch`);
 if (violations.length > 0) {
   for (const v of violations) console.error(`  ✗ ${v}`);

@@ -121,3 +121,11 @@ describe("U2-AUDIT S1: the Thread in the Journeys", () => {
     expect(threadDrawn("learn", null)).toBe(false);
   });
 });
+
+describe("U3 re-audit R3: the Thread waits for the hint in a find step", () => {
+  it("is not drawn while a Journey step asks the learner to find something, and is drawn again after", () => {
+    expect(threadDrawn("learn", "j4-sun-as-star", true)).toBe(false);
+    expect(threadDrawn("learn", "j4-sun-as-star", false)).toBe(true);
+    expect(threadDrawn("learn", "j4-sun-as-star")).toBe(true);
+  });
+});

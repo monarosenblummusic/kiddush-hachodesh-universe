@@ -391,3 +391,4 @@ export function libration(jd: number): { lonDeg: number; latDeg: number } {
   const l = A.Libration(time(jd));
   return { lonDeg: l.elon, latDeg: l.elat };
 }
+export * from "./constellation.ts";

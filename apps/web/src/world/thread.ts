@@ -80,8 +80,13 @@ export function takeMeHome(current: Observer, w: ObserverWorld, jd: number, nowM
  * Whether the gold Thread home is drawn (ARCHITECTURE 6.3, JOURNEYS 1.2 rule 1): always outside the Calculator; in
  * Learn only during a Journey, since a lesson draws its own thread (U2-A14). Journey ids are `j<n>-…` (lesson schema).
  */
-export function threadDrawn(mode: string, lessonId: string | null): boolean {
+/**
+ * `finding`: a Journey step that asks the learner to find something, before its hint. The Thread would point at the
+ * answer (Journey 4's "find the Sun"), so it waits for the hint, as the names do (U3 re-audit R3).
+ */
+export function threadDrawn(mode: string, lessonId: string | null, finding = false): boolean {
   if (mode === "calculator") return false;
+  if (finding) return false;
   if (mode === "learn") return lessonId !== null && /^j\d-/.test(lessonId);
   return true;
 }

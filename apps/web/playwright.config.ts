@@ -4,7 +4,10 @@ const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
 
 export default defineConfig({
   testDir: "e2e",
-  timeout: 60_000,
+  // On GitHub's runners the mid and high tiers draw in software at a frame or two a second, and since U3 the high
+  // tier's 120,000 stars push its picture tests past a minute there (they take 20–50 s on a desktop machine). The
+  // limit is time only: no assertion changes (STATUS, U3 re-audit, CI note).
+  timeout: process.env.CI ? 150_000 : 60_000,
   retries: process.env.CI ? 1 : 0,
   // A test.only left in a spec would skip the rest of the suite in CI (audit S4).
   forbidOnly: !!process.env.CI,

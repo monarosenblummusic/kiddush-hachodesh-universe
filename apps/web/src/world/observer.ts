@@ -3,6 +3,8 @@
  * metres; a controller (Orbit, Stand, Flight) moves it. Plain TypeScript: no three, no React.
  * Every function here is pure apart from asking `ObserverWorld` for positions and frames.
  */
+import { homeFrameAmongStars, type NearStar } from "./nearStars.ts";
+import type { StarRef } from "./starSky.ts";
 import {
   add,
   cross,
@@ -22,7 +24,7 @@ import {
   type Quaternion,
   type Vec3,
 } from "@khu/frames";
-import { cameraOffset, clampDistance, flyDuration, zoom, type Orbit } from "./camera.ts";
+import { MAX_DISTANCE_M, ZOOM_FACTOR, cameraOffset, clampDistance, clampStarDistance, flyDuration, zoom, type Orbit } from "./camera.ts";
 import { BODY_RADIUS_KM, groundKind, isBodyId, type BodyId } from "@khu/ephemeris";
 import type { SiteFollow } from "./frames.ts";
 import { DEFAULT_DISTANCE, minDistance } from "./bodies.ts";
@@ -68,6 +70,9 @@ export type ObserverWorld = {
   bodyAt(id: ObjectId, jd: number): Position;
   /** The frame to stand in at a place (attached on demand). */
   site(body: ObjectId, latDeg: number, lonDeg: number, follow?: SiteFollow): FrameId;
+  /** U3: the frame of a star (attached on demand), and the nearest stars for the home-frame rule. */
+  starFrame?(s: Pick<StarRef, "source" | "id" | "pos" | "vel">): FrameId;
+  nearStars?(): readonly NearStar[];
 };
 
 export const FOV_DEG = 45;
@@ -170,7 +175,9 @@ export function observerFromView(view: View, hasDist: boolean): Observer {
     o = standAt(view.body ?? view.focus, view.site.lat, view.site.lon, look, view.fov ?? FOV_DEG);
   } else {
     const focus: BodyId = view.body ?? view.focus;
-    const d = clampDistance(hasDist ? view.distanceMeters : DEFAULT_DISTANCE[focus], minDistance(focus));
+    const want = hasDist ? view.distanceMeters : DEFAULT_DISTANCE[focus];
+    // A link made out among the stars (U3) reopens there.
+    const d = want > MAX_DISTANCE_M ? clampStarDistance(want) : clampDistance(want, minDistance(focus));
     o = orbitAt(focus, { distanceMeters: d, azimuth: view.az ?? -1.2, elevation: view.el ?? 0.35 }, view.fov ?? FOV_DEG);
   }
   return view.lt === true && view.mode !== "calculator" ? { ...o, lightTime: "seen" } : o;
@@ -223,7 +230,11 @@ export const HOME_RADII = 100;
  */
 export function homeFrame(p: Position, w: ObserverWorld, jd: number): FrameId {
   const km = length(w.tree.relative(p, { frame: "EARTH", x: 0, y: 0, z: 0 }, jd, "EARTH")) * (w.tree.get("EARTH").unitMeters / 1000);
-  return km <= HOME_RADII * BODY_RADIUS_KM.Earth ? "EARTH" : "SOLAR";
+  if (km <= HOME_RADII * BODY_RADIUS_KM.Earth) return "EARTH";
+  // U3: among the stars, SOLAR within 15,000 AU of the Sun, a star's SYS within 15,000 AU of it, then LOCAL, GALAXY.
+  const starFrame = w.starFrame;
+  if (!starFrame || !w.nearStars) return "SOLAR";
+  return homeFrameAmongStars(p, w.nearStars(), w.tree, { ensureStar: (s) => starFrame(s) }, jd, 0);
 }
 
 /** A free point re-expressed in its home frame. */
@@ -382,7 +393,9 @@ export function stepObserver(o: Observer, input: Input, w: ObserverWorld): Obser
     if (input.kind === "drag") {
       return withOrbit(o, { ...c, azimuth: c.azimuth - input.dx * 0.005, elevation: Math.max(-MAX_EL, Math.min(MAX_EL, c.elevation + input.dy * 0.005)) });
     }
-    return withOrbit(o, { ...c, distanceMeters: zoom(c.distanceMeters, input.steps, anchorMin(o.anchor)) }, c.ride);
+    // Out among the stars (past 670 AU, U3) a scroll moves on from where you are, down to 670 AU at most.
+    const d = c.distanceMeters > MAX_DISTANCE_M ? clampStarDistance(c.distanceMeters * ZOOM_FACTOR ** input.steps) : zoom(c.distanceMeters, input.steps, anchorMin(o.anchor));
+    return withOrbit(o, { ...c, distanceMeters: d }, c.ride);
   }
   if (c.kind === "stand") {
     if (input.kind === "drag") {

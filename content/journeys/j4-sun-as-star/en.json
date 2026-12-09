@@ -1,0 +1,22 @@
+{
+  "title": "The Sun as a star",
+  "noon.say": "Noon on the hilltop, 1 Tishrei 5787. The Sun shines at magnitude −26.74. Every star is a sun. So how far must we go before our Sun is just one more star?",
+  "noon.neptune": "Out to Neptune",
+  "noon.thousand": "A thousand times as far as the Earth",
+  "noon.years": "Nearly two light-years",
+  "noon.reveal": "Nearly two light-years. Let us fly out and watch it happen.",
+  "out.say": "Fly straight out and watch the Sun fade: −19.35 at Neptune's distance, −16.74 at 100 AU, −11.74 at 1,000 AU, −6.74 at 10,000 AU. Ten times as far, five magnitudes fainter. Every time.",
+  "sirius.say": "Stop at 1.82 light-years, 0.557 parsecs. Here the Sun is exactly as bright as Sirius looks from home, magnitude −1.44. We are not yet halfway to the nearest star. Find the Sun.",
+  "sirius.hint": "The Sun is the bright star in the middle of the view. Tap it.",
+  "sirius.alt": "Show me the Sun",
+  "acen.say": "Alpha Centauri, 4.32 light-years out. Look back: there is home. The Sun shines at +0.44, one more star in Cassiopeia. Nothing marks it as special. Can you find it?",
+  "acen.hint": "The Sun is the bright new star just beside Cassiopeia's W. Tap it.",
+  "acen.alt": "Show me the Sun",
+  "turn.say": "Turn round. Sirius, at −1.22, has moved 27.0° into Orion and stands 1.4° from Betelgeuse; from home they are 27.1° apart. Orion itself has moved less than 0.5°. The near stars jump. The far ones stay.",
+  "turn.hint": "Tap the bright star right beside Betelgeuse.",
+  "turn.alt": "Show me Sirius",
+  "time.say": "Light takes 4.32 years to get here. Look home on 1 Tishrei 5787 and you see the light of Iyar 5782. From here, home is always about four years and four months ago.",
+  "sirius2.say": "On to Sirius, 8.6 light-years from home. Look back: the Sun is a faint star of magnitude +1.94, in Hercules.",
+  "fade.say": "Out to 70.4 light-years, 21.6 parsecs. The Sun has faded to magnitude 6.5, the faintest a keen eye can find. Beyond this no eye could find the Sun at all.",
+  "home.say": "Back down the Thread to the hilltop at noon. Shnat hachamah, the year of the Sun, is one lap round this one star. From seventy light-years away, nobody could see that the star is there."
+}

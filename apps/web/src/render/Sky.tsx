@@ -26,10 +26,12 @@ import { attachControls } from "./controls.ts";
 import { EarthMoonLayer } from "./layers/EarthMoonLayer.ts";
 import { SolarLayer, bodyColor } from "./layers/SolarLayer.ts";
 import { StarsLayer } from "./layers/StarsLayer.ts";
+import { starField } from "../data/starField.ts";
+import { deepTurn, deepYears } from "../world/deepTime.ts";
 import { GroundLayer } from "./layers/GroundLayer.ts";
 import { OverlayLayer } from "./layers/OverlayLayer.ts";
 import { useLesson, useUi } from "../state/stores.ts";
-import { tapped } from "../modes/learn/runtime.ts";
+import { findLesson, tapped } from "../modes/learn/runtime.ts";
 import { liftEcliptic, moonGroundFactor, starLimitMag } from "../world/sky.ts";
 import { ADAPT_MAX_DT_S, adaptation, settled, starLimit, stepAdaptation } from "./exposure.ts";
 import { eyeScene } from "./eye.ts";
@@ -39,6 +41,9 @@ import { AirLuts } from "./materials/atmosphere.ts";
 import { AIR_STEPS, earthAir } from "../world/air.ts";
 import { horizonTint } from "../world/scattering.ts";
 import { placeLabels, placeThreadMarker } from "./labels.ts";
+
+/** 1,000 AU in parsecs: beyond it, the Solar System's labels that sit on the Sun's are not drawn. */
+const CROWD_FROM_PC = 1000 / 206264.806;
 import { threadHome } from "../world/hud.ts";
 import { EDGE_PX, threadDrawn, threadLine, threadMarker, threadShown } from "../world/thread.ts";
 import { TRAIL_POINTS, coneLines, trailSpanDays, rideAngles, rulerPosition, telescopeGain, trail } from "../world/instruments.ts";
@@ -180,6 +185,11 @@ export function Sky() {
       const target = under;
       // In a lesson, tapping what the step asks for is the step's goal (ARCHITECTURE 7.6), not a menu.
       if (target.target.kind === "body" && useUi.getState().mode === "learn" && tapped(target.target.id)) return;
+      // A star is asked for as "star:<source>:<id>" (Journeys 4 and 5); the Sun, seen from afar, as "Sun".
+      if (target.target.kind === "star" && useUi.getState().mode === "learn") {
+        const r = target.target.ref;
+        if (tapped(r.source === "sun" ? "Sun" : `star:${r.source}:${r.id}`)) return;
+      }
       tap.open({ ...target, x, y });
     };
     const detach = attachControls(gl.domElement, onTap);
@@ -265,7 +275,7 @@ export function Sky() {
       limitMag = starLimitMag(sunAltDeg) + telescopeGain(fov);
       eye.luminance = 0;
     } else {
-      const sceneNow = eyeScene({ eye: camera, jd, look, fovDeg: fov, aspect: width / height, heightPx: height, standingOn: standingOn && isBodyId(standingOn) ? standingOn : null, enuToEcliptic });
+      const sceneNow = eyeScene({ eye: camera, jd, look, fovDeg: fov, aspect: width / height, heightPx: height, standingOn: standingOn && isBodyId(standingOn) ? standingOn : null, enuToEcliptic, stars: starField.near, eyePc: [observerPc.x, observerPc.y, observerPc.z] });
       const target = adaptation(sceneNow, useEye.getState().shade);
       eye.luminance = stepAdaptation(eye.luminance, target.luminance, Math.min(dt, ADAPT_MAX_DT_S));
       eye.adapting = !settled(eye.luminance, target.luminance);
@@ -280,15 +290,28 @@ export function Sky() {
     const airTint = zen
       ? (rel: Vec3) => horizonTint((Math.asin(Math.max(-1, Math.min(1, dot(normalize(rel), zen)))) * 180) / Math.PI)
       : undefined;
-    layers.stars.update({ observerPc, limitMag, enuToEcliptic, jd, tint: airOn ? horizonTint : undefined });
-
-    // The lesson's overlays (ARCHITECTURE 6.3): only in Learn mode.
+    // U3: the star tiles of both catalogues, asked for from where the eye is (ARCHITECTURE 9.2).
+    const tierNow = (gl.domElement.dataset.tier ?? "low") as Tier;
+    starField.start(tierNow, () => world.invalidate());
+    // Deep time (ARCHITECTURE 3.2) moves the stars along their lines and, from the ground, turns the sky by precession.
+    const deep = deepYears();
+    const starJd = jd + deep * 365.25;
+    starField.update([observerPc.x, observerPc.y, observerPc.z], limitMag, starJd, now, tierNow);
+    const nowYear = 2000 + (jd - 2451545) / 365.25;
+    const turn = deep !== 0 && enuToEcliptic ? deepTurn(nowYear, nowYear + deep) : undefined;
+    // The lesson's overlays (ARCHITECTURE 6.3): only in Learn mode. Journey 5's figures go with the stars.
     const lesson = useLesson.getState();
     const overlaysOn = useUi.getState().mode === "learn" && lesson.id ? lesson.overlays : [];
+    const named = (prefix: string) => (["orion", "dipper"] as const).filter((n) => overlaysOn.includes(`${prefix}-${n}` as never));
+    const figures = { lines: named("figure"), ghosts: named("ghost"), marks: named("marks"), nowJd: jd };
+    const allLines = (uiMode === "explore" && useSettings.getState().lines) || overlaysOn.includes("figures");
+    layers.stars.update({ observerPc, limitMag, enuToEcliptic, jd: starJd, tint: airOn ? horizonTint : undefined, pxPerRad: height / 2 / Math.tan((fov * Math.PI) / 360), lines: allLines, figures, ...(turn ? { turn } : {}) });
+
     layers.overlays.update({ jd, camera, active: overlaysOn, refJd: lesson.refJd, forward: normalize(look), stage: lesson.presses, ...(lift ? { lift } : {}) });
     // The Thread home (ARCHITECTURE 6.3): always on outside the Calculator and in a Journey; a lesson draws its own.
     threadShown.dir = null;
-    if (threadDrawn(useUi.getState().mode, lesson.id)) {
+    const finding = lesson.id !== null && !lesson.hint && findLesson(lesson.id)?.lesson.steps[lesson.index]?.labels === "hidden";
+    if (threadDrawn(useUi.getState().mode, lesson.id, finding)) {
       const h = threadHome(camera, jd, drawn.seenFrom ? "seen" : "now");
       threadShown.distanceM = h.distanceM;
       if (!h.atHome) threadShown.dir = tree.relative(camera, h.home, jd, "EARTH");
@@ -310,14 +333,21 @@ export function Sky() {
       standingOnEarth,
       standingOn,
       anchorDistanceM: distanceMeters,
-      moonGround: moonFactor,
+      // Under deep time the Moon is hidden, so nothing is drawn larger than life.
+      moonGround: deep !== 0 ? 1 : moonFactor,
       skyGradient: standingOnEarth && !layers.ground.airShown,
       skyScattering: standingOnEarth && layers.ground.airShown,
       earthAir: layers.earth.shellShown,
       starsShown: layers.stars.shown > 0,
+      starDisc: layers.stars.discTag,
+      ...(layers.stars.fromTiles ? { starTiles: true } : {}),
+      ...(layers.stars.fromTiles && starField.sky ? { starSky: starField.sky } : {}),
+      ...(starField.hidden > 0 ? { starsNoDistance: starField.hidden } : {}),
       overlays: overlaysOn,
       ...(o.controller.kind === "fly" ? { speedC: speedInC(speedMS) } : {}),
       ...(eye.adapting ? { adapting: true } : {}),
+      ...(deep !== 0 ? { deepYears: deep } : {}),
+      ...(layers.stars.exoShown ? { exoplanets: true } : {}),
     };
 
     const solarItems = layers.solar.update({
@@ -331,10 +361,11 @@ export function Sky() {
       ...(lift ? { lift } : {}),
       standing: standingOn !== null,
       standingOn,
+      onlySun: deep !== 0,
       airTint,
       ...(airTint ? { airScale: layers.ground.displayScale } : {}),
     });
-    const earthItems = layers.earth.update({ jd, camera, weight, pixelsPerRadian, standingOnEarth, standingOnMoon: standingOn === "Moon", moonFactor, ...(lift ? { lift } : {}), airTint, ...(airTint ? { airScale: layers.ground.displayScale } : {}) });
+    const earthItems = layers.earth.update({ jd, camera, weight: deep !== 0 ? 0 : weight, pixelsPerRadian, standingOnEarth, standingOnMoon: standingOn === "Moon", moonFactor, ...(lift ? { lift } : {}), airTint, ...(airTint ? { airScale: layers.ground.displayScale } : {}) });
 
     // Depth bands (ARCHITECTURE 4.3): each layer splits when its contents span more than 100,000 : 1.
     // Layers far to near, each layer's bands far to near, the depth buffer cleared between passes.
@@ -366,6 +397,9 @@ export function Sky() {
       background(layers.ground.skyScene, layers.ground.skyCamera);
     }
     background(layers.stars.scene, layers.stars.camera);
+    // For the tests (Fable's U3 audit, B2): how many of Journey 5's lines and rings are on screen.
+    const fig = layers.stars.figuresOnScreen();
+    gl.domElement.dataset.figures = `lines:${fig.lines} ghosts:${fig.ghosts} marks:${fig.marks} all:${fig.all}`;
     for (const [layer, items, bands] of [
       [layers.solar, solarItems, solarBands],
       [layers.earth, earthItems, earthBands],
@@ -423,7 +457,9 @@ export function Sky() {
         const zenith = toThree(quatRotate(enuToEcliptic, vec3(0, 0, 1)));
         bodies = bodies.filter((l) => l.position.dot(zenith) >= -0.02 * l.position.length());
       }
-      placeLabels([...bodies, ...compass], layers.solar.camera, width, height);
+      // Out among the stars the planets' names pile on the Sun's: drawn only where they part (Fable's U3 audit, S1).
+      const farOut = Math.hypot(observerPc.x, observerPc.y, observerPc.z) > CROWD_FROM_PC;
+      placeLabels([...bodies, ...compass], layers.solar.camera, width, height, farOut);
       threadShown.marker = threadShown.dir && shown.current ? threadMarker(shown.current, threadShown.dir, freeSky()) : null;
       placeThreadMarker(threadShown.marker);
       publishEye();

@@ -35,6 +35,9 @@ importers:
       '@khu/calendar':
         specifier: workspace:*
         version: link:../../packages/calendar
+      '@khu/catalog':
+        specifier: workspace:*
+        version: link:../../packages/catalog
       '@khu/content':
         specifier: workspace:*
         version: link:../../content
@@ -114,6 +117,12 @@ importers:
       '@hebcal/core':
         specifier: 6.17.1
         version: 6.17.1
+
+  packages/catalog:
+    dependencies:
+      '@khu/sky':
+        specifier: workspace:*
+        version: link:../sky
 
   packages/ephemeris:
     dependencies:

@@ -1,0 +1,207 @@
+{
+ "meta": {
+  "spec": "docs/SPEC-SKY.md section 3.7",
+  "generator": "docs/reference/sky_ref.py --radius",
+  "note": "expected = output of the reference implementation. check.published = an outside value it was compared with.",
+  "total": 11
+ },
+ "radius": [
+  {
+   "id": "RAD-01",
+   "what": "bolometric correction of the Sun (5772 K)",
+   "fn": "bolometric_correction",
+   "input": {
+    "t_kelvin": 5772.0
+   },
+   "expected": -0.081,
+   "tolerance": 0.0001,
+   "check": {
+    "published": -0.08,
+    "tolerance": 0.01,
+    "source": "Torres (2010) section 3: Flower's table implies BC_V,sun = -0.080",
+    "status": "verified"
+   }
+  },
+  {
+   "id": "RAD-02",
+   "what": "bolometric correction at 3500 K (branch x<3.70)",
+   "fn": "bolometric_correction",
+   "input": {
+    "t_kelvin": 3500.0
+   },
+   "expected": -2.3046,
+   "tolerance": 0.0001,
+   "check": {
+    "status": "computed-only"
+   }
+  },
+  {
+   "id": "RAD-03",
+   "what": "bolometric correction at 6000 K (branch 3.70-3.90)",
+   "fn": "bolometric_correction",
+   "input": {
+    "t_kelvin": 6000.0
+   },
+   "expected": -0.0449,
+   "tolerance": 0.0001,
+   "check": {
+    "status": "computed-only"
+   }
+  },
+  {
+   "id": "RAD-04",
+   "what": "bolometric correction at 15000 K (branch x>3.90)",
+   "fn": "bolometric_correction",
+   "input": {
+    "t_kelvin": 15000.0
+   },
+   "expected": -1.239,
+   "tolerance": 0.0001,
+   "check": {
+    "status": "computed-only"
+   }
+  },
+  {
+   "id": "RAD-05",
+   "what": "Sol: radius from M_V and B-V, solar radii",
+   "fn": "star_radius",
+   "input": {
+    "abs_mag": 4.83,
+    "bv": 0.656
+   },
+   "expected": {
+    "radius": 1.0067,
+    "tag": "model"
+   },
+   "tolerance": 0.0001,
+   "check": {
+    "published": 1.0,
+    "tolerance": 0.01,
+    "source": "NASA NSSDC Sun Fact Sheet (by definition 1 solar radius)",
+    "status": "verified"
+   }
+  },
+  {
+   "id": "RAD-06",
+   "what": "Sirius: radius from M_V and B-V, solar radii",
+   "fn": "star_radius",
+   "input": {
+    "abs_mag": 1.454,
+    "bv": 0.009
+   },
+   "expected": {
+    "radius": 1.7016,
+    "tag": "model"
+   },
+   "tolerance": 0.0001,
+   "check": {
+    "published": 1.7144,
+    "tolerance": 0.05,
+    "source": "Wikipedia 'Sirius' starbox: 1.7144 +/- 0.0090 (Bond et al.)",
+    "status": "verified"
+   }
+  },
+  {
+   "id": "RAD-07",
+   "what": "Vega: radius from M_V and B-V, solar radii",
+   "fn": "star_radius",
+   "input": {
+    "abs_mag": 0.604,
+    "bv": -0.001
+   },
+   "expected": {
+    "radius": 2.4856,
+    "tag": "model"
+   },
+   "tolerance": 0.0001,
+   "check": {
+    "published": 2.572,
+    "tolerance": 0.2,
+    "source": "Wikipedia 'Vega' starbox: 2.726 equatorial, 2.418 polar (Monnier et al. 2012); midpoint",
+    "status": "verified"
+   }
+  },
+  {
+   "id": "RAD-08",
+   "what": "Arcturus: radius from M_V and B-V, solar radii",
+   "fn": "star_radius",
+   "input": {
+    "abs_mag": -0.307,
+    "bv": 1.239
+   },
+   "expected": {
+    "radius": 27.9783,
+    "tag": "model"
+   },
+   "tolerance": 0.0001,
+   "check": {
+    "published": 25.4,
+    "tolerance": 3.0,
+    "source": "Wikipedia 'Arcturus' starbox: 25.4 +/- 0.2 (Ramirez & Allende Prieto 2011)",
+    "status": "verified",
+    "note": "the rule gives 10% too large"
+   }
+  },
+  {
+   "id": "RAD-09",
+   "what": "Rigil Kentaurus: radius from M_V and B-V, solar radii",
+   "fn": "star_radius",
+   "input": {
+    "abs_mag": 4.379,
+    "bv": 0.71
+   },
+   "expected": {
+    "radius": 1.3483,
+    "tag": "model"
+   },
+   "tolerance": 0.0001,
+   "check": {
+    "published": 1.223,
+    "tolerance": 0.15,
+    "source": "Wikipedia 'Alpha Centauri' starbox, A: 1.223 +/- 0.001",
+    "status": "verified",
+    "note": "the rule gives 10% too large"
+   }
+  },
+  {
+   "id": "RAD-10",
+   "what": "Barnard's Star: radius from M_V and B-V, solar radii",
+   "fn": "star_radius",
+   "input": {
+    "abs_mag": 13.235,
+    "bv": 1.57
+   },
+   "expected": {
+    "radius": 0.1091,
+    "tag": "illustration"
+   },
+   "tolerance": 0.0001,
+   "check": {
+    "status": "computed-only",
+    "reference": 0.1937,
+    "source": "Wikipedia 'Barnard's Star' starbox: 0.1937 +/- 0.0068",
+    "note": "the rule gives about half: B-V gives 3,691 K for a 3,200 K star; tagged Illustration"
+   }
+  },
+  {
+   "id": "RAD-11",
+   "what": "Betelgeuse: radius from M_V and B-V, solar radii",
+   "fn": "star_radius",
+   "input": {
+    "abs_mag": -5.469,
+    "bv": 1.5
+   },
+   "expected": {
+    "radius": 509.4647,
+    "tag": "illustration"
+   },
+   "tolerance": 0.0001,
+   "check": {
+    "status": "computed-only",
+    "reference": 764.0,
+    "source": "Wikipedia 'Betelgeuse' starbox: about 640 to 764 (Joyce et al. 2020)",
+    "note": "the rule gives two thirds; supergiant, tagged Illustration"
+   }
+  }
+ ]
+}

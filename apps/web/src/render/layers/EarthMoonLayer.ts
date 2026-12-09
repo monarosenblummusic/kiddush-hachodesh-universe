@@ -10,6 +10,7 @@ import {
   BufferGeometry,
   CanvasTexture,
   DirectionalLight,
+  Line,
   LineBasicMaterial,
   LineLoop,
   Mesh,
@@ -34,6 +35,8 @@ import type { LabelPoint } from "../labels.ts";
 import { setShellInside, shellMaterial, type AirLuts } from "../materials/atmosphere.ts";
 import { EARTH_SHELL_KM, RIM_MIN_PX, moonDisplay, spaceDisplayScale } from "../../world/air.ts";
 
+/** Points along the lit edge (R3). */
+const LIMB_POINTS = 49;
 const MOON_ORBIT_SAMPLES = 240;
 const SIDEREAL_MONTH = 27.321661;
 
@@ -112,6 +115,13 @@ export class EarthMoonLayer {
   private readonly markerCol = new Float32Array([0.29, 0.53, 0.83, 0, 0.78, 0.78, 0.78, 0]);
   /** From the ground: a soft point of light on the Moon, so the young crescent can be found (Illustration, with the ×3 tag). */
   private readonly glow: Points;
+  /**
+   * From the ground: the young crescent's lit edge as a line one pixel wide, when the sliver itself is thinner than a
+   * pixel and would break into loose dots without anti-aliasing, as on the mid tier (U2-SCATTERING-AUDIT R3).
+   */
+  private readonly limb: Line;
+  /** Whether the lit edge is drawn this frame (tests read it). */
+  limbShown = false;
   /** A little light on the night sides in space; none from the ground, where the dark side must not outshine the sky (PHASE3-AUDIT S4). */
   private readonly ambient = new AmbientLight(0xffffff, 0.05);
   private orbitJd = Number.NaN;
@@ -167,6 +177,13 @@ export class EarthMoonLayer {
     );
     this.glow.frustumCulled = false;
     this.glow.renderOrder = 11;
+    const lg = new BufferGeometry();
+    lg.setAttribute("position", new BufferAttribute(new Float32Array(LIMB_POINTS * 3), 3));
+    this.limb = new Line(lg, new LineBasicMaterial({ color: 0xffffff, transparent: true, depthTest: false, depthWrite: false, blending: AdditiveBlending }));
+    this.limb.frustumCulled = false;
+    this.limb.renderOrder = 11;
+    this.limb.visible = false;
+    this.scene.add(this.limb);
     this.scene.add(this.glow);
     this.scene.add(this.earth, this.moon, this.orbit, this.jerusalem, this.markers, this.sun, this.sun.target, this.ambient);
   }
@@ -210,6 +227,8 @@ export class EarthMoonLayer {
     // From the ground the Moon's light adds to the sky's: its night side hides nothing but a little earthshine.
     const moonMat = this.moon.material as MeshStandardMaterial;
     moonMat.color.set(0xbdbdbd);
+    /** The lit surface facing the Sun, as drawn from the ground (the colour the lit edge takes). */
+    let lit: readonly [number, number, number] = [0.74, 0.74, 0.74];
     if (ctx.airTint) {
       const t = ctx.airTint(moonRel);
       // On the sky's scale: the lit surface's luminance (world/air.ts) times the drawing scale. The sunlight from the
@@ -218,7 +237,11 @@ export class EarthMoonLayer {
         const m = moonDisplay(ctx.airScale, t);
         const k = Math.PI / this.groundSun;
         moonMat.color.setRGB(k * m[0], k * m[1], k * m[2]);
-      } else moonMat.color.setRGB(t[0], t[1], t[2]);
+        lit = m;
+      } else {
+        moonMat.color.setRGB(t[0], t[1], t[2]);
+        lit = [(t[0] * this.groundSun) / Math.PI, (t[1] * this.groundSun) / Math.PI, (t[2] * this.groundSun) / Math.PI];
+      }
     }
     const blending = onEarth ? AdditiveBlending : NormalBlending;
     if (moonMat.blending !== blending) {
@@ -263,6 +286,30 @@ export class EarthMoonLayer {
     const gpos = this.glow.geometry.getAttribute("position") as BufferAttribute;
     (gpos.array as Float32Array).set([limb.x, limb.y, limb.z]);
     gpos.needsUpdate = true;
+
+    // The lit edge (R3): half a circle round the side toward the Sun, half a pixel inside the disc, while the sliver
+    // at its widest (2 k R for a lit fraction k) is under 1.5 pixels.
+    const rKm = BODY_RADIUS_KM.Moon * moonFactor;
+    const rPx = (rKm / Math.max(length(moonRel), 1e-9)) * ctx.pixelsPerRadian;
+    const litFraction = (1 - this.sun.position.clone().normalize().dot(view)) / 2;
+    this.limbShown = onEarth && this.moon.visible && across.lengthSq() > 0.5 && rPx >= 3 && litFraction < 0.5 && 2 * litFraction * rPx < 1.5;
+    this.limb.visible = this.limbShown;
+    if (this.limbShown) {
+      const side = new Vector3().crossVectors(view, across).normalize();
+      const r = rKm * (1 - 0.5 / rPx);
+      const lpos = this.limb.geometry.getAttribute("position") as BufferAttribute;
+      const arr = lpos.array as Float32Array;
+      for (let i = 0; i < LIMB_POINTS; i++) {
+        const a = Math.PI * (i / (LIMB_POINTS - 1) - 0.5);
+        arr[i * 3] = m.x + r * (Math.cos(a) * across.x + Math.sin(a) * side.x);
+        arr[i * 3 + 1] = m.y + r * (Math.cos(a) * across.y + Math.sin(a) * side.y);
+        arr[i * 3 + 2] = m.z + r * (Math.cos(a) * across.z + Math.sin(a) * side.z);
+      }
+      lpos.needsUpdate = true;
+      const mat = this.limb.material as LineBasicMaterial;
+      mat.color.setRGB(lit[0], lit[1], lit[2]);
+      mat.opacity = weight;
+    }
 
     const earthShade = eclipseState("Earth", jd, this.earth.position, 1, this.sun.intensity);
     if (earthShade) setEclipse(this.earthEclipse, earthShade);

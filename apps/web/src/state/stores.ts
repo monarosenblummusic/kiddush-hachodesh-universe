@@ -41,8 +41,11 @@ export const useSettings = create<{
   /** Kilometres or miles, for every distance shown (the owner's request, 8 December 2026). */
   units: Units;
   setUnits: (u: Units) => void;
-  set: (p: Partial<{ trueScale: boolean; reduceMotion: boolean }>) => void;
+  /** U3: the constellations' stick figures, in Explore (on by default). */
+  lines: boolean;
+  set: (p: Partial<{ trueScale: boolean; reduceMotion: boolean; lines: boolean }>) => void;
 }>((set) => ({
+  lines: true,
   units: initialUnits(storedUnits()),
   setUnits: (units) => {
     try {
@@ -73,6 +76,8 @@ export type WorldView = {
   link: ViewV2 | null;
   /** The HUD's values (ARCHITECTURE 6.6), once a frame has been drawn. */
   hud?: HudView;
+  /** Deep time, years (ARCHITECTURE 3.2); 0 by default. */
+  deepYears?: number;
 };
 
 /** `speedC`: in Fly, the speed in units of the speed of light (JOURNEYS 3.1); null otherwise. */

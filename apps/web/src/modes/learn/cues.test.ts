@@ -1,5 +1,9 @@
 /** Turning a step's cues into a clock and an Observer (ARCHITECTURE 4.4: a cue builds a target and starts a Flight). */
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { PC_AU, PC_LY } from "@khu/sky";
+import { parseConstellations } from "../../world/constellationLines.ts";
+import { ALPHA_CEN, ORION, namedStar, starAt, useStarCatalogue } from "../../world/starCatalogue.ts";
 import { hebrewToEday, molad } from "@khu/calendar";
 import { JERUSALEM, horizontal, nextNewMoon, sunset } from "@khu/ephemeris";
 import { jdFromChalakim } from "@khu/time";
@@ -92,5 +96,48 @@ describe("goals", () => {
     expect(goalMet("new-moon", ref, t + 0.4, false)).toBe(true);
     expect(goalMet("new-moon", ref, t + 0.4, true)).toBe(false); // still running
     expect(goalMet("new-moon", ref, t - 0.6, false)).toBe(false);
+  });
+});
+
+describe("targetObserver: a place among the stars (U3, Journeys 4 and 5)", () => {
+  useStarCatalogue(parseConstellations(JSON.parse(readFileSync(new URL("../../../public/data/constellations.json", import.meta.url), "utf8"))));
+  const jd = jdOfIso("2026-09-12");
+  const years = (jd - 2451545) / 365.25;
+  const forward = (o: ReturnType<typeof targetObserver>) => {
+    const q = o.orientation;
+    // Camera −z through the quaternion.
+    const [x, y, z, w] = [q.x, q.y, q.z, q.w];
+    return { x: -(2 * (x * z + w * y)), y: -(2 * (y * z - w * x)), z: -(1 - 2 * (x * x + y * y)) };
+  };
+  const unit = (v: { x: number; y: number; z: number }) => {
+    const n = Math.hypot(v.x, v.y, v.z);
+    return { x: v.x / n, y: v.y / n, z: v.z / n };
+  };
+  it("stands 4.31 light-years toward Alpha Centauri, a free point in LOCAL, and faces the Sun", () => {
+    const o = targetObserver({ ctl: "space", toward: ALPHA_CEN, ly: 4.31, look: { star: "Sun" } }, jd);
+    expect(o.anchor.kind).toBe("point");
+    if (o.anchor.kind !== "point") return;
+    const p = o.anchor.position;
+    expect(p.frame).toBe("LOCAL");
+    expect(Math.hypot(p.x, p.y, p.z) * PC_LY).toBeCloseTo(4.31, 6);
+    const a = starAt(namedStar(ALPHA_CEN), years);
+    const u = unit(a);
+    expect(unit(p).x).toBeCloseTo(u.x, 9);
+    const f = forward(o);
+    const back = unit({ x: -p.x, y: -p.y, z: -p.z });
+    expect(f.x * back.x + f.y * back.y + f.z * back.z).toBeGreaterThan(1 - 1e-9);
+  });
+  it("adds AU to light-years; across Orion is at right angles to the belt and faces Alnilam", () => {
+    const o = targetObserver({ ctl: "space", toward: ALPHA_CEN, au: 1000, look: { star: "Sun" } }, jd);
+    if (o.anchor.kind === "point") expect(Math.hypot(o.anchor.position.x, o.anchor.position.y, o.anchor.position.z) * PC_AU).toBeCloseTo(1000, 6);
+    const s = targetObserver({ ctl: "space", toward: "orion-side", ly: 500, look: { star: ORION.Alnilam } }, jd);
+    if (s.anchor.kind !== "point") throw new Error("a point");
+    const p = s.anchor.position;
+    const belt = unit(namedStar(ORION.Alnilam).p);
+    expect(Math.abs(unit(p).x * belt.x + unit(p).y * belt.y + unit(p).z * belt.z)).toBeLessThan(0.02);
+    const al = starAt(namedStar(ORION.Alnilam), years);
+    const want = unit({ x: al.x - p.x, y: al.y - p.y, z: al.z - p.z });
+    const f = forward(s);
+    expect(f.x * want.x + f.y * want.y + f.z * want.z).toBeGreaterThan(1 - 1e-9);
   });
 });

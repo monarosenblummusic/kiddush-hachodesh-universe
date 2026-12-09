@@ -94,6 +94,26 @@ describe("Lesson", () => {
     expect(LessonSchema.safeParse(lesson([step({ time: { deepYears: -2000 } })], { kind: "journey" })).success).toBe(true);
   });
 
+  it("a space cue (U3, Journeys only) goes some light-years toward a star, or across Orion, and faces a star", () => {
+    const space = { ctl: "space", toward: "71456", ly: 4.31, look: { star: "Sun" }, durationS: 6 };
+    expect(StepSchema.safeParse(step({ observer: space })).success).toBe(true);
+    expect(StepSchema.safeParse(step({ observer: { ctl: "space", toward: "orion-side", ly: 500, look: { star: "26246" } } })).success).toBe(true);
+    expect(StepSchema.safeParse(step({ observer: { ctl: "space", toward: "71456", au: 1000, look: { star: "Sun" } } })).success).toBe(true);
+    // A place needs a distance, a star is named by its HYG id, and it faces a star, not a compass direction.
+    expect(StepSchema.safeParse(step({ observer: { ctl: "space", toward: "71456", look: { star: "Sun" } } })).success).toBe(false);
+    expect(StepSchema.safeParse(step({ observer: { ctl: "space", toward: "Sirius", ly: 1, look: { star: "Sun" } } })).success).toBe(false);
+    expect(StepSchema.safeParse(step({ observer: { ctl: "space", toward: "71456", ly: 1, look: { az: 10, alt: 0 } } })).success).toBe(false);
+    expect(LessonSchema.safeParse(lesson([step({ observer: space })])).success).toBe(false);
+    expect(LessonSchema.safeParse(lesson([step({ observer: space })], { kind: "journey" })).success).toBe(true);
+  });
+
+  it("a check may name a journeys-numbers.json id with a decimal point, as J4-sun-30.07, and nothing looser", () => {
+    const c = (id: string) => step({ check: [{ id, fn: "sky.sunMagnitude", args: [30.07], near: -19.35, tol: 0.01 }] });
+    expect(StepSchema.safeParse(c("J4-sun-30.07")).success).toBe(true);
+    expect(StepSchema.safeParse(c("J5-side-4.32")).success).toBe(true);
+    for (const bad of ["J4.", "J4-sun-30.07.1", "J4 sun", ".J4"]) expect(StepSchema.safeParse(c(bad)).success, bad).toBe(false);
+  });
+
   it("refuses two steps with one id, and a goal step with nothing to do", () => {
     expect(LessonSchema.safeParse(lesson([step(), step()])).success).toBe(false);
     expect(LessonSchema.safeParse(lesson([step({ next: "goal" })])).success).toBe(false);

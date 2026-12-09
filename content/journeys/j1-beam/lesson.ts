@@ -66,6 +66,8 @@ export const lesson = {
         // The app's own Voyager 1 table at the stated date gives what the words say (U2-AUDIT S6).
         { fn: "ephemeris.lightHoursToEarth", args: ["Voyager1", "2026-12-08"], near: 24.03, tol: 0.005 },
         { id: "J1-lightday", fn: "sky.lightDayAu", near: 173.14, tol: 0.01 },
+        // The nearest star, from the catalogue the sky draws (U3; HYG 71456, Alpha Centauri A).
+        { id: "J1-AlphaCen", fn: "catalog.distance", args: ["71456"], path: "ly", near: 4.32, tol: 0.01 },
       ],
       next: "tap",
     },
