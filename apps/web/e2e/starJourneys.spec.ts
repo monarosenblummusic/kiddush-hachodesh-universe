@@ -88,3 +88,21 @@ test("Journey 5: 500 light-years to the side, the HUD names the distance from th
   await page.getByTestId("honesty-tag").click();
   await expect(page.getByTestId("honesty-list")).not.toContainText(/deep time/);
 });
+
+// Fable's U3 re-audit, R5: from "acen" to "turn" (two beats at one place) the view swung out about five light-years
+// and back. The tap alternative of "find the Sun" flew home to face it; out among the stars it now turns in place.
+test("Journey 4 at Alpha Centauri: Show me turns in place to the Sun, and on to Sirius, never leaving the star", async ({ page, isMobile }) => {
+  test.skip(isMobile, "one view is enough: the move is the same");
+  test.setTimeout(90_000);
+  await page.goto("/journey/j4-sun-as-star?lang=en#acen");
+  await waiting(page);
+  await expect.poll(() => plain(page, "hud-where"), { timeout: 20_000 }).toMatch(/^\d{3}(\.\d)? AU from Rigil Kentaurus$/);
+  await page.getByTestId("lesson-alt").click();
+  const seen = new Set<string>();
+  for (let i = 0; i < 40; i++) {
+    seen.add(await plain(page, "hud-where"));
+    await page.waitForTimeout(250);
+  }
+  await expect(page.getByTestId("learn")).toHaveAttribute("data-step", "turn");
+  expect([...seen].filter((s) => !/AU from Rigil Kentaurus$/.test(s))).toEqual([]);
+});
