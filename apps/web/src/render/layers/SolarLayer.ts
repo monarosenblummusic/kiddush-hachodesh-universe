@@ -80,6 +80,8 @@ export type SolarCtx = {
   focusId?: string | null;
   /** The world stood on: it is the ground (layer 1), so this layer does not draw it (ARCHITECTURE 4.3). */
   standingOn?: string | null;
+  /** Where the air is drawn by `scattering`: how it dims and reddens a body in this direction (ARCHITECTURE 5.6). */
+  airTint?: ((rel: Vec3) => readonly [number, number, number]) | undefined;
 };
 
 type Orbit = { line: LineLoop; jd0: number };
@@ -238,6 +240,13 @@ export class SolarLayer {
       if (b === ctx.standingOn) return;
       mesh.visible = alpha > MIN_ALPHA;
       const mat = mesh.material as MeshStandardMaterial | MeshBasicMaterial;
+      if (b === "Sun") {
+        mat.color.set(bodyColor("Sun"));
+        if (ctx.airTint) {
+          const t = ctx.airTint(rel);
+          mat.color.setRGB(mat.color.r * t[0], mat.color.g * t[1], mat.color.b * t[2]);
+        }
+      }
       mat.transparent = alpha < 1;
       mat.opacity = alpha;
       // Saturn's depth item reaches to its rings' outer edge, so no band plane cuts them.

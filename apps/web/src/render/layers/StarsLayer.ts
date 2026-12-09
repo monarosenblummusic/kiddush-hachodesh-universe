@@ -4,7 +4,7 @@
  * lifted by refraction like every other body (5.6), and the sky's brightness sets which stars show.
  */
 import { BufferAttribute, BufferGeometry, PerspectiveCamera, Points, Scene } from "three";
-import type { Quaternion } from "@khu/frames";
+import { quatRotate, vec3, type Quaternion } from "@khu/frames";
 import { homeSky, loadHome, type HomeStars } from "../../data/homeStars.ts";
 import { liftEcliptic, starPoint } from "../../world/sky.ts";
 import { starColour } from "../starColour.ts";
@@ -19,6 +19,8 @@ export type StarsCtx = {
   enuToEcliptic: Quaternion | null;
   /** Changes whenever enuToEcliptic does (the clock). */
   jd: number;
+  /** Where the air is drawn by `scattering`: how it dims and reddens a star at an apparent altitude (ARCHITECTURE 5.6). */
+  tint?: ((altDeg: number) => readonly [number, number, number]) | undefined;
 };
 
 export class StarsLayer {
@@ -59,7 +61,7 @@ export class StarsLayer {
     if (!h) return;
     this.points ??= this.build(h);
     const o = ctx.observerPc;
-    const key = [o.x.toPrecision(6), o.y.toPrecision(6), o.z.toPrecision(6), ctx.limitMag.toFixed(2), ctx.enuToEcliptic ? ctx.jd : "space"].join("|");
+    const key = [o.x.toPrecision(6), o.y.toPrecision(6), o.z.toPrecision(6), ctx.limitMag.toFixed(2), ctx.enuToEcliptic ? ctx.jd : "space", ctx.tint ? "air" : ""].join("|");
     if (key === this.key) return;
     this.key = key;
     const sky = homeSky(h, o);
@@ -69,6 +71,7 @@ export class StarsLayer {
     const size = g.getAttribute("aSize").array as Float32Array;
     const alpha = g.getAttribute("aAlpha").array as Float32Array;
     let shown = 0;
+    const zenith = ctx.enuToEcliptic ? quatRotate(ctx.enuToEcliptic, vec3(0, 0, 1)) : null;
     for (let i = 0; i < sky.mag.length; i++) {
       let d = { x: sky.dir[3 * i]!, y: sky.dir[3 * i + 1]!, z: sky.dir[3 * i + 2]! };
       if (ctx.enuToEcliptic) d = liftEcliptic(d, ctx.enuToEcliptic);
@@ -76,8 +79,17 @@ export class StarsLayer {
       pos[3 * i] = d.x;
       pos[3 * i + 1] = d.z;
       pos[3 * i + 2] = -d.y;
-      const pt = starPoint(sky.mag[i]!, ctx.limitMag);
-      const c = starColour(sky.ci[i]!);
+      let mag = sky.mag[i]!;
+      let c = starColour(sky.ci[i]!);
+      if (ctx.tint && zenith) {
+        // The air takes light out on the way down: fainter (its green transmittance in magnitudes) and redder.
+        const r = Math.hypot(d.x, d.y, d.z) || 1;
+        const t = ctx.tint((Math.asin(Math.max(-1, Math.min(1, (d.x * zenith.x + d.y * zenith.y + d.z * zenith.z) / r))) * 180) / Math.PI);
+        mag -= 2.5 * Math.log10(Math.max(t[1], 1e-6));
+        const k = Math.max(t[1], 1e-6);
+        c = [c[0] * Math.min(1, t[0] / k), c[1], c[2] * (t[2] / k)];
+      }
+      const pt = starPoint(mag, ctx.limitMag);
       col.set(c, 3 * i);
       size[i] = pt.sizePx;
       alpha[i] = pt.alpha * sky.alpha[i]!;

@@ -275,9 +275,31 @@ export const SCATTERING: Atmosphere = {
     return [r[0] * SUN_LUX_1AU, r[1] * SUN_LUX_1AU, r[2] * SUN_LUX_1AU];
   },
   transmittance(viewDir, heightM) {
-    const v = norm(viewDir);
-    const out = [0, 0, 0];
-    sunTransmittance(A.bottomKm + Math.max(0.001, heightM / 1000), v[2], out);
-    return out as unknown as Rgb;
+    return transmittanceToTop(Math.max(0.001, heightM / 1000), norm(viewDir)[2]);
   },
 };
+
+/** The air's transmittance from a site 2 m up toward an altitude, relative to the zenith's, every quarter degree. */
+let tintTable: Float64Array | null = null;
+const TINT_STEP = 0.25;
+/**
+ * How the air dims and reddens the Sun, the Moon and the stars at `altDeg` (apparent altitude), relative to overhead:
+ * the bodies' drawn colours already stand for how they look high in the sky (ARCHITECTURE 5.6).
+ */
+export function horizonTint(altDeg: number): Rgb {
+  if (!tintTable) {
+    const n = Math.round(90 / TINT_STEP) + 1;
+    tintTable = new Float64Array(n * 3);
+    const zen = SCATTERING.transmittance({ x: 0, y: 0, z: 1 }, 2);
+    for (let i = 0; i < n; i++) {
+      const a = (i * TINT_STEP * PI) / 180;
+      const t = SCATTERING.transmittance({ x: 0, y: Math.cos(a), z: Math.sin(a) }, 2);
+      for (let c = 0; c < 3; c++) tintTable[i * 3 + c] = Math.min(1, t[c]! / zen[c]!);
+    }
+  }
+  const x = Math.min(90, Math.max(0, altDeg)) / TINT_STEP;
+  const i = Math.min(Math.floor(x), Math.round(90 / TINT_STEP) - 1);
+  const f = x - i;
+  const g = (c: number) => tintTable![i * 3 + c]! * (1 - f) + tintTable![(i + 1) * 3 + c]! * f;
+  return [g(0), g(1), g(2)];
+}

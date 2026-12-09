@@ -86,6 +86,8 @@ export type EarthMoonCtx = {
   standingOnEarth?: boolean;
   /** Standing on the Moon (U2): the Moon is the ground, so this layer does not draw it. */
   standingOnMoon?: boolean;
+  /** Where the air is drawn by `scattering`: how it dims and reddens a body in this direction (ARCHITECTURE 5.6). */
+  airTint?: ((rel: Vec3) => readonly [number, number, number]) | undefined;
   /** From the ground the Moon is drawn this many times larger (ARCHITECTURE 4.5); 1 by default. */
   moonFactor?: number;
   /** From the ground: refraction lifts the Moon as horizontal() does (ARCHITECTURE 5.6). Takes and gives EARTH-axis vectors. */
@@ -203,6 +205,11 @@ export class EarthMoonLayer {
     this.orbit.visible = !onEarth && ctx.standingOnMoon !== true; // the real sky has no orbit lines
     // From the ground the Moon's light adds to the sky's: its night side hides nothing but a little earthshine.
     const moonMat = this.moon.material as MeshStandardMaterial;
+    moonMat.color.set(0xbdbdbd);
+    if (ctx.airTint) {
+      const t = ctx.airTint(moonRel);
+      moonMat.color.setRGB(moonMat.color.r * t[0], moonMat.color.g * t[1], moonMat.color.b * t[2]);
+    }
     const blending = onEarth ? AdditiveBlending : NormalBlending;
     if (moonMat.blending !== blending) {
       moonMat.blending = blending;

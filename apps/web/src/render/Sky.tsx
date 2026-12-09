@@ -6,7 +6,7 @@
 import { useEffect, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera, type Scene } from "three";
-import { add, normalize, quatConjugate, quatRotate, scale, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
+import { add, dot, normalize, quatConjugate, quatRotate, scale, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
 import { BODY_TABLE, isBodyId, type BodyId } from "@khu/ephemeris";
 import { toThree } from "./toThree.ts";
 import { MAX_PASSES, alongSight, coverSpan, depthBands, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
@@ -37,6 +37,7 @@ import { Hdr, canHalfFloat } from "./hdr.ts";
 import { TIERS, chooseTier, isSoftwareRenderer, type Tier } from "./tier.ts";
 import { AirLuts } from "./materials/atmosphere.ts";
 import { AIR_STEPS, earthAir } from "../world/air.ts";
+import { horizonTint } from "../world/scattering.ts";
 import { placeLabels, placeThreadMarker } from "./labels.ts";
 import { threadHome } from "../world/hud.ts";
 import { EDGE_PX, threadDrawn, threadLine, threadMarker, threadShown } from "../world/thread.ts";
@@ -272,7 +273,13 @@ export function Sky() {
       limitMag = Math.round(starLimit(eye.luminance, telescopeGain(fov)) * 20) / 20;
     }
     eye.limitMag = limitMag;
-    layers.stars.update({ observerPc, limitMag, enuToEcliptic, jd });
+    // The Earth's air by scattering dims and reddens what is low in the sky (ARCHITECTURE 5.6).
+    const airOn = standingOnEarth && layers.ground.airShown && enuToEcliptic !== null;
+    const zen = airOn ? quatRotate(enuToEcliptic!, vec3(0, 0, 1)) : null;
+    const airTint = zen
+      ? (rel: Vec3) => horizonTint((Math.asin(Math.max(-1, Math.min(1, dot(normalize(rel), zen)))) * 180) / Math.PI)
+      : undefined;
+    layers.stars.update({ observerPc, limitMag, enuToEcliptic, jd, tint: airOn ? horizonTint : undefined });
 
     // The lesson's overlays (ARCHITECTURE 6.3): only in Learn mode.
     const lesson = useLesson.getState();
@@ -323,8 +330,9 @@ export function Sky() {
       ...(lift ? { lift } : {}),
       standing: standingOn !== null,
       standingOn,
+      airTint,
     });
-    const earthItems = layers.earth.update({ jd, camera, weight, pixelsPerRadian, standingOnEarth, standingOnMoon: standingOn === "Moon", moonFactor, ...(lift ? { lift } : {}) });
+    const earthItems = layers.earth.update({ jd, camera, weight, pixelsPerRadian, standingOnEarth, standingOnMoon: standingOn === "Moon", moonFactor, ...(lift ? { lift } : {}), airTint });
 
     // Depth bands (ARCHITECTURE 4.3): each layer splits when its contents span more than 100,000 : 1.
     // Layers far to near, each layer's bands far to near, the depth buffer cleared between passes.
