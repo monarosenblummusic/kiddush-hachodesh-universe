@@ -6,7 +6,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BUILT, RUNGS, climb, flyToScale, litRungs, type Rung } from "../world/ladder.ts";
+import { BUILT, RUNGS, climb, climbStepS, flyToScale, litRungs, type Rung } from "../world/ladder.ts";
 import { observerWorld, world } from "../world/world.ts";
 import { useSettings, useUi, useWorldView } from "../state/stores.ts";
 
@@ -20,7 +20,13 @@ const lit = new Set(litRungs(BUILT).map((r) => r.id));
 function useClimb() {
   const held = useRef<{ sign: 1 | -1; last: number; raf: number } | null>(null);
   const stop = () => {
-    if (held.current) cancelAnimationFrame(held.current.raf);
+    const h = held.current;
+    if (h) {
+      cancelAnimationFrame(h.raf);
+      // The time since the last frame counts too, so the climb matches how long the hold lasted.
+      world.observer = climb(world.observer, h.sign, climbStepS(h.last, performance.now()));
+      world.invalidate();
+    }
     held.current = null;
   };
   const start = (sign: 1 | -1) => {
@@ -28,7 +34,7 @@ function useClimb() {
     const tick = (now: number) => {
       const h = held.current;
       if (!h) return;
-      const dt = Math.min(0.25, (now - h.last) / 1000); // a slow frame still climbs at its pace; a long pause does not jump
+      const dt = climbStepS(h.last, now);
       h.last = now;
       world.observer = climb(world.observer, sign, dt);
       world.invalidate();

@@ -65,6 +65,11 @@ export function flyToScale(o: Observer, r: Rung, w: ObserverWorld, jd: number, n
 
 /** Hold to climb: one power of ten a second, up (+1) or down (−1), in Orbit about the same anchor. */
 export const CLIMB_DECADES_PER_S = 1;
+/** The longest step one frame may take; a slow frame climbs its whole time, a long pause (a hidden tab) does not jump. */
+export const CLIMB_MAX_STEP_S = 1;
+export function climbStepS(lastMs: number, nowMs: number): number {
+  return Math.min(CLIMB_MAX_STEP_S, Math.max(0, (nowMs - lastMs) / 1000));
+}
 export function climb(o: Observer, sign: 1 | -1, dtS: number): Observer {
   const id = ladderAnchor(o);
   const d = clampDistance(viewDistance(o, 0) * 10 ** (sign * CLIMB_DECADES_PER_S * dtS), isBodyId(id) ? minDistance(id) : undefined);
