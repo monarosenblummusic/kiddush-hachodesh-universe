@@ -106,7 +106,10 @@ export const SCALE_MAX = skyDisplayScale(SCALE_FLOOR_CD_M2);
  */
 export const MOON_DRAWN_MAX = 1.5;
 export function moonDisplay(scale: number, tint: readonly [number, number, number]): [number, number, number] {
-  return [0, 1, 2].map((c) => Math.min(MOON_DRAWN_MAX, MOON_CD_M2 * Math.max(0, scale) * tint[c]!)) as [number, number, number];
+  // The ceiling is on the brightness, not on each colour, so the air's tint survives it (U2-SCATTERING-AUDIT R4).
+  const v = [0, 1, 2].map((c) => MOON_CD_M2 * Math.max(0, scale) * tint[c]!);
+  const k = Math.min(1, MOON_DRAWN_MAX / Math.max(v[0]!, v[1]!, v[2]!, 1e-30));
+  return [v[0]! * k, v[1]! * k, v[2]! * k];
 }
 /** The Moon's sunlit surface facing the Sun: geometric albedo (NSSDC, the body table) ÷ π × the sunlight. */
 export const MOON_CD_M2 = ((BODY_TABLE.Moon.albedo ?? 0.12) / Math.PI) * SUN_LUX_1AU;
