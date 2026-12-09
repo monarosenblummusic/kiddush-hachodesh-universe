@@ -171,7 +171,10 @@ export function equinox(year: number, which: Season): number {
 /** Distance of the Sun from the galactic centre, parsecs (model; ARCHITECTURE 9). */
 export const SUN_GALACTOCENTRIC_PC = 8200;
 
-/** Direction to the galactic centre in the J2000 ecliptic (Sgr A*: RA 266.40499°, Dec −28.93617°). */
+/**
+ * Direction to the galactic centre in the J2000 ecliptic: the zero of galactic coordinates, l = 0, b = 0
+ * (RA 266.40499°, Dec −28.93617°; SPEC-SKY 17, GAL-03). Sgr A* itself is 0.07° from it (GAL-04).
+ */
 const GALACTIC_CENTRE_DIR: Vec3 = (() => {
   const ra = 266.40499 * DEG;
   const dec = -28.93617 * DEG;
