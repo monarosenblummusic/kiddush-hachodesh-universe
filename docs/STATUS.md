@@ -1,6 +1,32 @@
 # STATUS
 
-Last updated: 9 December 2026 (U3 at its gate for Fable's audit: see "U3 gate" below; U2 is complete)
+Last updated: 9 December 2026 (U4 being built: see "U4 build plan"; U3 is complete, merged at f6d919b)
+
+## U4 build plan (Galaxy and beyond)
+
+Started 9 December 2026 on branch `claude/project-thread-m67olf`, from `main` at `f6d919b` (U3 merged). Its pull request stands in for `u4`. It merges after Fable's GO and one finished green GitHub run (guard, check, e2e) on the final head (owner's standing instruction).
+
+**Time box.** None is set for U4 in PLAN, ARCHITECTURE or UNIVERSE-PLAN. As in U2 and U3, STATUS says after each step how far the work has got.
+
+| Step | What | Hand-over item |
+|---|---|---|
+| 0 | Owed from U3: Fable's last two U3 audit addenda onto the branch; the Journey 5 tier test's race (U4-A1) | — |
+| 1 | Owed from U3, the catalogue: R1 (about 130 faint stars in both trees, with Fable's wider net as a test on the built files) and R4 (HYG 82472) in **one** rebuild of the star tiles (star-files rule) | — |
+| 2 | Owed from U3, the app: R2 (Journey 5 on an upright phone: the figures clear of the lesson panel, and the phone test counts only what is clear of it); R5 (Journey 4 "acen" to "turn": a move between two beats at one place is a turn in place); a link beside a star (U3-A4, A8: `focus=star:<source>:<id>` that waits for the tiles, with its distance) | — |
+| 3 | SPEC-SKY: the Galaxy's frame (the north galactic pole and the zero of longitude, confirmed against the published definition, JOURNEYS 7), the Sun's place and speed round the centre (sourced), the Sun's lap; new vectors `GAL-*` in their own file, the 108 and RAD untouched | 1 |
+| 4 | `data/build/galaxies.ts`: the 2MASS Redshift Survey and Cosmicflows-4 (VizieR, pinned by hash), merged once per galaxy, Cosmicflows-4's distance where it has one, else redshift at H₀ = 70; the Local Group table (McConnachie 2012, sources in the file); `catalog.countInBand`; licences in the manifest | 2 |
+| 5 | The Galaxy layer: the seeded Milky Way model (bar, bulge, four arms; Model) drawn from inside (the band on the sky) and outside; the Sun's path round the centre under deep time (Model); the HUD "above the plane of the Milky Way" | 1 |
+| 6 | The cosmic layer: the galaxies from anywhere, the Local Group named, the zone of avoidance left empty and labelled "Not mapped here"; picking a galaxy, its card | 2, 3 |
+| 7 | The scale ladder complete: `LAD-centre` lit, the far rungs computed (nearest large galaxy, the cosmic web, the observable universe) and lit; Orbit and the climb out to them; one unbroken flight from the hilltop to the cosmic web and back, its place continuous through every frame change (T-F5), at the frame rate of section 11 | 3, 4 |
+| 8 | Journeys 6 "Inside the Milky Way" and 7 "Where the galaxies hide", every number a check (the galaxy counts from `countInBand`) | 5 |
+| 9 | The attribution page complete (Credits from the manifest); the mid and high picture tests in their own CI job (Fable's U3 note); STATUS at the gate; new Hebrew in `docs/HEBREW-REVIEW-U4.md`; pull request for Fable's audit | 6 |
+
+**Progress.** Step 0 done (6c9152d): `docs/audits/U3-AUDIT.md` now has Fable's second re-audit and the note on 32533cb; the patch saved at the U3 merge is applied to `e2e/starTiers.spec.ts` (lines, ghosts and rings polled in one predicate, bounds unchanged).
+
+Flags for the owner:
+
+- **U4-A1 (taken under the standing instruction, 9 December 2026): the Journey 5 tier test's three reads become one polled predicate.** Fable's note at the U3 GO found the race. The three `expect` lines are recorded for the guard as `REPLACED_U4` in `tools/guard-lib.js`, with a guard test that pins them.
+- **U4-A2: the galaxy catalogues' host.** CDS in Strasbourg (VizieR, the CDS archive, SIMBAD) has been degraded since a security incident in November 2026. The catalogues are read from the official VizieR mirror at the Center for Astrophysics (`vizier.cfa.harvard.edu`), which serves the same tables; the owner allowed the hosts on 9 December 2026. The download is pinned by its SHA-256 as for the stars.
 
 ## U3 build plan (The stars)
 
