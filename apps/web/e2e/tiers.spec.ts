@@ -68,6 +68,26 @@ for (const tier of ["mid", "high"] as const) {
       expect(r, "reddened near the setting Sun").toBeGreaterThan(b);
     });
 
+    for (const [when, jd, look] of [
+      ["at midday", NOON, "180,34"],
+      ["low in the west", "jd=2461384.0972", "243,5"],
+    ] as const) {
+      test(`U2-SCATTERING-AUDIT B1: the Sun's disc is not darker than the sky round it, ${when}`, async ({ page }) => {
+        await page.goto(`/?${jd}&${SITE}&look=${look}&lang=en`);
+        await expect(page.locator("canvas").first()).toHaveAttribute("data-tier", tier);
+        const label = page.locator('[data-label="Sun"]');
+        await expect(label).toBeVisible();
+        const b = (await label.boundingBox())!;
+        const c = (await page.locator("canvas").first().boundingBox())!;
+        const fx = (b.x - c.x) / c.width;
+        const fy = (b.y + b.height / 2 - c.y) / c.height;
+        const disc = await meanRgb(page, [fx - 0.004, fy - 0.006, fx + 0.004, fy + 0.006]);
+        const halo = await meanRgb(page, [fx + 0.03, fy - 0.03, fx + 0.06, fy + 0.03]);
+        const l = (v: number[]) => (v[0]! + v[1]! + v[2]!) / 3;
+        expect(l(disc), `disc ${disc.map(Math.round)} against ${halo.map(Math.round)}`).toBeGreaterThanOrEqual(l(halo));
+      });
+    }
+
     test("at night the sky is all but black", async ({ page }) => {
       await page.goto(`/?${NIGHT}&${SITE}&look=0,60&lang=en`);
       await expect(page.locator("canvas").first()).toHaveAttribute("data-tier", tier);
