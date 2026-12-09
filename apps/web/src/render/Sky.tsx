@@ -41,6 +41,9 @@ import { AirLuts } from "./materials/atmosphere.ts";
 import { AIR_STEPS, earthAir } from "../world/air.ts";
 import { horizonTint } from "../world/scattering.ts";
 import { placeLabels, placeThreadMarker } from "./labels.ts";
+
+/** 1,000 AU in parsecs: beyond it, the Solar System's labels that sit on the Sun's are not drawn. */
+const CROWD_FROM_PC = 1000 / 206264.806;
 import { threadHome } from "../world/hud.ts";
 import { EDGE_PX, threadDrawn, threadLine, threadMarker, threadShown } from "../world/thread.ts";
 import { TRAIL_POINTS, coneLines, trailSpanDays, rideAngles, rulerPosition, telescopeGain, trail } from "../world/instruments.ts";
@@ -453,7 +456,9 @@ export function Sky() {
         const zenith = toThree(quatRotate(enuToEcliptic, vec3(0, 0, 1)));
         bodies = bodies.filter((l) => l.position.dot(zenith) >= -0.02 * l.position.length());
       }
-      placeLabels([...bodies, ...compass], layers.solar.camera, width, height);
+      // Out among the stars the planets' names pile on the Sun's: drawn only where they part (Fable's U3 audit, S1).
+      const farOut = Math.hypot(observerPc.x, observerPc.y, observerPc.z) > CROWD_FROM_PC;
+      placeLabels([...bodies, ...compass], layers.solar.camera, width, height, farOut);
       threadShown.marker = threadShown.dir && shown.current ? threadMarker(shown.current, threadShown.dir, freeSky()) : null;
       placeThreadMarker(threadShown.marker);
       publishEye();

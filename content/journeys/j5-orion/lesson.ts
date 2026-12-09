@@ -88,7 +88,8 @@ export const lesson = {
       time: { ...SPRING, deepYears: 100000 },
       // The Dipper as it will stand, over today's Dipper as a ghost.
       hide: ["marks-dipper"],
-      observer: { ctl: "stand", site: "jerusalem", look: { az: 10, alt: 50 }, durationS: 6 },
+      // Facing the Dipper's middle, so an upright phone holds it too.
+      observer: { ctl: "stand", site: "jerusalem", look: { az: 357, alt: 53 }, durationS: 6 },
       check: [
         { id: "J5-dipper-time", fn: "catalog.gapAt", args: [DIPPER.Dubhe, DIPPER.Alkaid, 0], near: 25.709, tol: 0.005 },
         { id: "J5-dipper-time", fn: "catalog.gapAt", args: [DIPPER.Dubhe, DIPPER.Alkaid, 100000], near: 27.177, tol: 0.005 },

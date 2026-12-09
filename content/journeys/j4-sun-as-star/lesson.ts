@@ -43,6 +43,8 @@ export const lesson = {
       id: "sirius",
       say: "sirius.say",
       observer: OUT(ACEN, { ly: 1.82 }),
+      // A find step: no names on the sky until the hint (Fable's U3 audit, S1), as the Prologue does for the Moon.
+      labels: "hidden",
       act: { kind: "tap", target: "Sun", hint: "sirius.hint", alt: "sirius.alt" },
       check: [
         { id: "J4-as-sirius", fn: "sky.sunDistanceForMagnitude", args: [-1.44], path: "ly", near: 1.82, tol: 0.01 },
@@ -53,8 +55,10 @@ export const lesson = {
     {
       id: "acen",
       say: "acen.say",
-      // 0.01 light-years (630 AU) short of the star, on the Sun's side, looking home.
-      observer: OUT(ACEN, { ly: 4.31 }),
+      // 4.316 light-years: a few hundred AU short of the star (4.3202), on the Sun's side, looking home. The HUD's
+      // distance rounds to the 4.32 the words say (Fable's U3 audit, S4).
+      observer: OUT(ACEN, { ly: 4.316 }),
+      labels: "hidden",
       act: { kind: "tap", target: "Sun", hint: "acen.hint", alt: "acen.alt" },
       check: [
         ACEN_LY,
@@ -68,7 +72,7 @@ export const lesson = {
     {
       id: "turn",
       say: "turn.say",
-      observer: OUT(ACEN, { ly: 4.31 }, SIRIUS),
+      observer: OUT(ACEN, { ly: 4.316 }, SIRIUS),
       act: { kind: "tap", target: `star:hyg:${SIRIUS}`, hint: "turn.hint", alt: "turn.alt" },
       check: [
         { id: "J4-sirius-from-acen", fn: "catalog.magnitudeFrom", args: [SIRIUS, ACEN], near: -1.22, tol: 0.005 },
@@ -83,7 +87,7 @@ export const lesson = {
     {
       id: "time",
       say: "time.say",
-      observer: OUT(ACEN, { ly: 4.31 }),
+      observer: OUT(ACEN, { ly: 4.316 }),
       check: [
         ACEN_LY,
         // The day in Jerusalem whose light arrives here at 00:00 UT on 12 September 2026; the words name the month (JOURNEYS 6, note on beat 6).
