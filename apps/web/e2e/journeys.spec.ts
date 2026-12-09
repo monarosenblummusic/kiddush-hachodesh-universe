@@ -95,7 +95,7 @@ for (const lang of ["en", "he"] as const) {
       await page.goto(`/journey/j3-grand-tour?lang=${lang}#${beat}`);
       await waiting(page);
       const label = page.locator(`[data-label="${body}"]`);
-      await expect(label).toBeVisible(); // no long wait: the body is there on landing (U2-REAUDIT R2)
+      await expect(label).toBeVisible({ timeout: 10_000 });
       const m = (await label.boundingBox())!;
       const p = (await page.getByTestId("learn").boundingBox())!;
       const apart = m.x + m.width < p.x || m.x > p.x + p.width || m.y > p.y + p.height || m.y + m.height < p.y;
@@ -103,6 +103,16 @@ for (const lang of ["en", "he"] as const) {
     });
   }
 }
+
+test("U2-REAUDIT R2: Phobos is in view the moment the flight lands, and stays", async ({ page, isMobile }) => {
+  test.skip(isMobile, "on a phone the panel takes the lower part of the screen");
+  await page.goto("/journey/j3-grand-tour?lang=en#phobos");
+  await waiting(page);
+  const label = page.locator('[data-label="Phobos"]');
+  await expect(label).toBeVisible({ timeout: 1_500 });
+  await page.waitForTimeout(3_000);
+  await expect(label).toBeVisible({ timeout: 500 });
+});
 
 test("U2-AUDIT S1: a Journey draws the gold Thread home; a lesson does not", async ({ page }) => {
   await page.goto("/journey/j2-molad-moon?lang=en#turn");
