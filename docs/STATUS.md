@@ -54,7 +54,7 @@ Checks after the fix pass (9 December 2026): `pnpm lint`, `pnpm typecheck` clean
 
 Known limit, new: on an upright phone the view is narrow and the lesson panel covers its top, so Journey 5's far beats show about half of each figure there (the test asks at least half on the phone, all on the desktop). Recommended for U4, with the phone layout.
 
-Flags after Fable's views: U3-A3 is the spec author's to regenerate (owner's call, not blocking). U3-A4 and A8 are accepted for this gate; the star focus id is built in U4, before public release. U3-A5 is done as above. U3-A6 stands as built. U3-A7: the simplifications stand, the figures are now drawn (B2). Size: the tiles add about 28 MB to git and this rebuild adds its weight again; whether built tiles stay in git is for the owner before U4.
+Flags after Fable's views: U3-A3 is the spec author's to regenerate (owner's call, not blocking). U3-A4 and A8 are accepted for this gate; the star focus id is built in U4, before public release. U3-A5 is done as above. U3-A6 stands as built. U3-A7: the simplifications stand, the figures are now drawn (B2). Size: the tiles add about 28 MB to git and this rebuild adds its weight again; the owner (9 December, 07:06 UTC) will follow Fable's recommendation on whether built tiles stay in git, to be given in the re-audit.
 
 ## U3 gate (ARCHITECTURE 12.5)
 
@@ -78,7 +78,7 @@ Flags after Fable's views: U3-A3 is the spec author's to regenerate (owner's cal
 - `pnpm lint`, `pnpm typecheck`: clean. `pnpm guard`: no test deleted or loosened, frozen paths unchanged (101 test files on `main`, 126 on this branch). No U1, Phase 3 or U2 test line was changed; `journeys.test.ts` still lists J1-AlphaCen as not stated, a reason now out of date (the check exists), left as it is with U3-A5.
 - `pnpm test`: 1,558 tests in 101 files pass.
 - End to end, desktop and phone: 302 passed, 28 skipped (desktop-only tests on the phone project), 0 failed, in 16.1 minutes.
-- New Hebrew: 152 new strings and 1 changed, in `docs/HEBREW-REVIEW-U3.md`, for the owner.
+- New Hebrew: 152 new strings and 1 changed, in `docs/HEBREW-REVIEW-U3.md`: all approved by the owner on 9 December 2026, 07:06 UTC.
 - For the owner: U3-A5 (decision card), U3-A3, U3-A6.
 
 ## U2 step 12 re-audit and fixes

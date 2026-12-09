@@ -1,6 +1,6 @@
 # New Hebrew in U3, for the owner's review
 
-Every new user-facing string of U3, with its English, made from the difference between this branch and `main`. None is approved yet.
+Every new user-facing string of U3, with its English, made from the difference between this branch and `main`. **All approved by the owner on 9 December 2026 (07:06 UTC).** The fix pass added none.
 
 **152 new strings and 1 changed.** The Journeys write star names in Hebrew for the first time (בטלגז, ריגל, אלנילם, סיריוס, אלפא קנטאורי, דובהה, אלקאיד …); the star card still shows the catalogue's names in Latin letters.
 
