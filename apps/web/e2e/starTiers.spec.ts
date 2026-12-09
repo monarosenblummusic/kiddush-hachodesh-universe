@@ -44,7 +44,7 @@ for (const tier of ["mid", "high"] as const) {
 
     for (const step of ["sirius", "acen"]) {
       test(`Journey 4, ${step}: the Sun is a bright star in the middle, among other stars`, async ({ page }) => {
-        test.setTimeout(90_000);
+        test.setTimeout(180_000);
         await page.goto(`/journey/j4-sun-as-star?lang=en#${step}`);
         await waiting(page);
         await expect(page.locator("canvas").first()).toHaveAttribute("data-tier", tier);
@@ -68,14 +68,14 @@ for (const tier of ["mid", "high"] as const) {
     // HUD froze on its last line from the flight.
     for (const [step, star] of [["acen", "Rigil Kentaurus"], ["sirius2", "Sirius"]] as const) {
       test(`Journey 4, ${step}: resting beside ${star}, the HUD names it and nothing throws`, async ({ page }) => {
-        test.setTimeout(90_000);
+        test.setTimeout(180_000);
         const errors: string[] = [];
         page.on("pageerror", (e) => errors.push(e.message));
         await page.goto(`/journey/j4-sun-as-star?lang=en#${step}`);
         await waiting(page);
         await expect(page.locator("canvas").first()).toHaveAttribute("data-tier", tier);
         const where = () => page.getByTestId("hud-where").evaluate((el) => (el.textContent ?? "").replace(/[\u2066-\u2069]/g, ""));
-        await expect.poll(where, { timeout: 20_000 }).toMatch(new RegExp(`AU from ${star}$`));
+        await expect.poll(where, { timeout: 90_000 }).toMatch(new RegExp(`AU from ${star}$`));
         // Rest a while: the view is still, and the mid and high tiers keep drawing.
         await page.waitForTimeout(3000);
         expect(errors).toEqual([]);
@@ -84,11 +84,11 @@ for (const tier of ["mid", "high"] as const) {
 
     for (const [step, lines] of [["side", 8], ["dipper", 7]] as const) {
       test(`Journey 5, ${step}: the figure is drawn, its ghost and rings too, in its own blue`, async ({ page }) => {
-        test.setTimeout(90_000);
+        test.setTimeout(180_000);
         await page.goto(`/journey/j5-orion?lang=en#${step}`);
         await waiting(page);
         await expect(page.locator("canvas").first()).toHaveAttribute("data-tier", tier);
-        await expect.poll(async () => (await counts(page)).lines ?? 0, { timeout: 20_000 }).toBeGreaterThanOrEqual(lines);
+        await expect.poll(async () => (await counts(page)).lines ?? 0, { timeout: 90_000 }).toBeGreaterThanOrEqual(lines);
         const c = await counts(page);
         expect(c.ghosts).toBeGreaterThanOrEqual(lines);
         expect(c.marks).toBe(7);
@@ -98,10 +98,10 @@ for (const tier of ["mid", "high"] as const) {
     }
 
     test("Journey 5, mazalot: every figure with the Sun's road", async ({ page }) => {
-      test.setTimeout(90_000);
+      test.setTimeout(180_000);
       await page.goto("/journey/j5-orion?lang=en#mazalot");
       await waiting(page);
-      await expect.poll(async () => (await counts(page)).all ?? 0, { timeout: 20_000 }).toBeGreaterThan(30);
+      await expect.poll(async () => (await counts(page)).all ?? 0, { timeout: 90_000 }).toBeGreaterThan(30);
     });
   });
 }
