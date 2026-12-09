@@ -8,7 +8,7 @@ import { BODY_RADIUS_KM } from "@khu/ephemeris";
 import numbers from "../../../../docs/reference/journeys-numbers.json";
 import { orbitAt, settle, standAt } from "./observer.ts";
 import { observerWorld as W } from "./world.ts";
-import { RUNGS, climb, flyToScale, ladderMarkers, litRungs, nearestRung } from "./ladder.ts";
+import { CLIMB_MAX_STEP_S, RUNGS, climb, climbStepS, flyToScale, ladderMarkers, litRungs, nearestRung } from "./ladder.ts";
 
 const mars = 2461295.5; // 12 September 2026
 type Num = { value: [number, number]; tolerance: number | [number, number] };
@@ -66,3 +66,16 @@ describe("moving on the ladder", () => {
     expect(down.controller.kind === "orbit" && down.controller.distanceMeters).toBeCloseTo(1e7, -2);
   });
 });
+
+describe("climbStepS: a hold climbs by the clock, not by frames (U2-AUDIT B1)", () => {
+  it("a slow frame climbs its whole time, so a slow computer climbs as far in the same hold", () => {
+    expect(climbStepS(1000, 1400)).toBeCloseTo(0.4, 9);
+    expect(climbStepS(1000, 1900)).toBeCloseTo(0.9, 9);
+  });
+  it("a long pause (a hidden tab) does not jump, and time never runs backwards", () => {
+    expect(climbStepS(0, 60_000)).toBe(CLIMB_MAX_STEP_S);
+    expect(CLIMB_MAX_STEP_S).toBe(1);
+    expect(climbStepS(2000, 1000)).toBe(0);
+  });
+});
+
