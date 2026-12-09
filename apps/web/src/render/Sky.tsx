@@ -29,7 +29,7 @@ import { SYS_RADIUS_AU } from "../world/nearStars.ts";
 import { GalaxyLayer } from "./layers/GalaxyLayer.ts";
 import { CosmicLayer } from "./layers/CosmicLayer.ts";
 import { galaxyFile, loadGalaxies, localGroupNames } from "../data/galaxies.ts";
-import { galaxiesShown, milkyWayAllowed } from "../world/galaxySky.ts";
+import { featureScale, galaxiesShown, milkyWayAllowed } from "../world/galaxySky.ts";
 import { StarsLayer } from "./layers/StarsLayer.ts";
 import { starField } from "../data/starField.ts";
 import { deepTurn, deepYears } from "../world/deepTime.ts";
@@ -340,7 +340,7 @@ export function Sky() {
     const fromSunPc = Math.hypot(observerPc.x, observerPc.y, observerPc.z);
     const galaxiesOn = uiMode !== "calculator" && galaxiesShown(fromSunPc, overlaysOn as readonly string[]);
     if (galaxiesOn) void loadGalaxies(() => world.invalidate());
-    layers.cosmic.update(galaxyFile(), [observerPc.x / 1e6, observerPc.y / 1e6, observerPc.z / 1e6], galaxiesOn, localGroupNames(), (gl.domElement.dataset.tier ?? "low") as Tier, (overlaysOn as readonly string[]).includes("galaxies"));
+    layers.cosmic.update(galaxyFile(), [observerPc.x / 1e6, observerPc.y / 1e6, observerPc.z / 1e6], galaxiesOn, localGroupNames(), (gl.domElement.dataset.tier ?? "low") as Tier, (overlaysOn as readonly string[]).includes("galaxies") ? featureScale(width, height) : 0);
     layers.stars.update({ observerPc, limitMag, enuToEcliptic, jd: starJd, tint: airOn ? horizonTint : undefined, pxPerRad: height / 2 / Math.tan((fov * Math.PI) / 360), lines: allLines, figures, ...(turn ? { turn } : {}) });
 
     layers.overlays.update({ jd, camera, active: overlaysOn, refJd: lesson.refJd, forward: normalize(look), stage: lesson.presses, ...(lift ? { lift } : {}) });

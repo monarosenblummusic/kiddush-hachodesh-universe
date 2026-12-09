@@ -175,7 +175,7 @@ export class CosmicLayer {
   }
 
   /** `eyeMpc`: the eye from the Sun, J2000 ecliptic, megaparsecs. `on`: whether the map is wanted at all. */
-  update(f: GalaxyFile | null, eyeMpc: readonly [number, number, number], on: boolean, ids: readonly (string | null)[], tier: Tier = "high", featured = false): void {
+  update(f: GalaxyFile | null, eyeMpc: readonly [number, number, number], on: boolean, ids: readonly (string | null)[], tier: Tier = "high", featured = 0): void {
     if (!f || !on) {
       if (this.points) this.points.visible = false;
       this.shown = 0;
@@ -193,7 +193,9 @@ export class CosmicLayer {
     // The eye, for the GPU, every frame.
     const u = (this.points!.material as ReturnType<typeof galaxyMaterial>).uniforms;
     (u.uEye!.value as Vector3).set(eyeMpc[0], eyeMpc[2], -eyeMpc[1]);
-    u.uFeature!.value = featured ? 1 : 0;
+    // `featured`: 0, or the blots' size for this screen (a Journey's "galaxies" overlay, U4 audit B2).
+    u.uFeature!.value = featured > 0 ? 1 : 0;
+    u.uFeatureScale!.value = featured > 0 ? featured : 1;
     // The CPU's picture follows: at once when the eye is at rest, else at most every REMAKE_MS while it moves (the
     // cut and the brightness scale change slowly; a tap remakes it first, Sky.tsx).
     const key = eyeMpc.map((x) => x.toPrecision(5)).join("|") + tier;

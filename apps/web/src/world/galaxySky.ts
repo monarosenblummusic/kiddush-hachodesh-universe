@@ -81,6 +81,9 @@ export function notMappedPlaces(): Vec3[] {
 
 export const galaxiesShown = (eyeFromSunPc: number, overlays: readonly string[]): boolean => eyeFromSunPc > GALAXIES_FROM_PC || overlays.includes("galaxies");
 
+/** The featured galaxies' size on a screen of this size (CSS px): full from 800 px on the shorter side, half on a phone. */
+export const featureScale = (width: number, height: number): number => Math.min(1, Math.max(0.5, Math.min(width, height) / 800));
+
 /**
  * Where the Milky Way's glow may be drawn (U4-A4, as Fable's audit S1 has it). Explore: wherever the stars are, in
  * Orbit and Fly as well as standing (dimmed by the eye's limit as the stars are). The Calculator: never (its sky is

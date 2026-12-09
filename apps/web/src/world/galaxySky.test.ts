@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { decodeGalaxies } from "@khu/catalog";
 import { eclToGalactic, galacticToEcl } from "@khu/sky";
-import { galaxySky, pickGalaxy, galaxyCard, notMappedPlaces, galaxiesShown, milkyWayAllowed, MLY_PER_MPC, GALAXIES_FROM_PC } from "./galaxySky.ts";
+import { galaxySky, pickGalaxy, galaxyCard, notMappedPlaces, galaxiesShown, milkyWayAllowed, featureScale, MLY_PER_MPC, GALAXIES_FROM_PC } from "./galaxySky.ts";
 
 const b = readFileSync(new URL("../../public/data/galaxies/galaxies.bin", import.meta.url));
 const file = decodeGalaxies(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
@@ -98,5 +98,14 @@ describe("where the Milky Way's glow is drawn (U4-A4, Fable's view, audit S1)", 
     expect(at("learn", true, false)).toBe(true);
     expect(at("learn", true, false, ["milky-way-off"])).toBe(false);
     expect(at("explore", true, false, ["milky-way-off"])).toBe(false);
+  });
+});
+
+describe("the featured galaxies' size for the screen (U4 audit B2)", () => {
+  it("full on a desktop, half on a phone, never under half", () => {
+    expect(featureScale(1280, 800)).toBe(1);
+    expect(featureScale(390, 844)).toBe(0.5);
+    expect(featureScale(600, 1000)).toBe(0.75);
+    expect(featureScale(200, 300)).toBe(0.5);
   });
 });

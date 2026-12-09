@@ -134,7 +134,8 @@ for (const tier of ["low", "mid", "high"] as const) {
 }
 
 for (const tier of ["mid", "high"] as const) {
-  test(`the other U4 pictures on the ${tier} tier: Journey 6's centre and above, Journey 7's wedges`, async ({ page }) => {
+  test(`the other U4 pictures on the ${tier} tier: Journey 6's centre and above, Journey 7's wedges`, async ({ page, isMobile }) => {
+    test.skip(isMobile, "desktop: the phone's high tier draws these at a frame every few seconds here; Journey 7's beats run on the phone above");
     test.setTimeout(240_000);
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));
