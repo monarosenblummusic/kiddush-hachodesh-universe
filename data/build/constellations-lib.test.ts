@@ -14,4 +14,9 @@ describe("constellation line places", () => {
     expect(matchPlaces([[10.04, 10], [10, 10.01], [-310, -20]], stars, 0.3)).toEqual(["b", "a", "c"]);
     expect(() => matchPlaces([[100, 0]], stars, 0.3)).toThrow(/100, 0/);
   });
+  it("of two stars within 0.05° of each other at a line end, takes the brighter (Alpha Centauri A, not B)", () => {
+    const at = (lon: number, lat: number, id: string, mag: number): Candidate => ({ id, dir: placeDir([lon, lat]), mag });
+    const stars = [at(219.9, -60.83, "A", -0.01), at(219.9 + 0.003, -60.835, "B", 1.35), at(219.9, -60.6, "far", -2)];
+    expect(matchPlaces([[219.9025, -60.835]], stars, 0.3)).toEqual(["A"]);
+  });
 });
