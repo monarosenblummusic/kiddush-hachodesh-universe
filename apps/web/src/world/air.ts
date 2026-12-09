@@ -57,10 +57,16 @@ export const spaceDisplayScale = (0.7 * Math.PI) / 0.3;
 // ---------------------------------------------------------------- one drawing scale (U2-SCATTERING-AUDIT B1)
 /**
  * The ground sky, the Moon and the Sun are drawn on one scale, display value per cd/m². The sky adapts partly to its
- * zenith (skyDisplayScale), but its brightest part near the horizon is never drawn above SKY_MAX, so that what the
- * air says is brighter than its sky (the young crescent, the Sun's disc) is drawn brighter, not lost in white.
+ * zenith (skyDisplayScale), with two limits so that what the air says is brighter than its sky (the young crescent, the
+ * Sun's disc) is drawn brighter, not lost in white. The brightest sky near the horizon is never drawn above glowMax:
+ * SKY_MAX, below white, from sunset on (the lessons' evenings, where the crescent and its outline must show), rising to
+ * GLOW_MAX, a few times white, once the Sun is GLOW_SUN_DEG up (by day a white horizon hides nothing the air does not).
+ * And where the Moon outshines its sky (MOON_SHOWS times or more), the sky behind it is never drawn above SKY_MAX.
  */
 export const SKY_MAX = 0.5;
+export const GLOW_MAX = 4;
+export const GLOW_SUN_DEG = 10;
+export const MOON_SHOWS = 3;
 type Dir = { x: number; y: number; z: number };
 /** Where the sky near the horizon is brightest: toward the Sun, 3° up and 10° above the Sun, and 5° and 10° to either side. */
 export function skyGlowDirs(sun: Dir): Dir[] {
@@ -75,9 +81,17 @@ export function skyGlowDirs(sun: Dir): Dir[] {
     }),
   );
 }
-/** `glowCdM2`: the brightest channel of the sky over skyGlowDirs. */
-export function groundDisplayScale(zenithCdM2: number, glowCdM2: number): number {
-  return Math.min(skyDisplayScale(zenithCdM2), SKY_MAX / Math.max(glowCdM2, 1e-9));
+export function glowMax(sunAltDeg: number): number {
+  return SKY_MAX + (GLOW_MAX - SKY_MAX) * Math.min(1, Math.max(0, sunAltDeg / GLOW_SUN_DEG));
+}
+/**
+ * `sunAltDeg`: the Sun's height (airless). `glowCdM2`: the brightest channel of the sky over skyGlowDirs. `atMoon`, when the Moon is up: its lit face as the air
+ * passes it (`moonCdM2`) and the brightest channel of the sky where it stands (`skyCdM2`).
+ */
+export function groundDisplayScale(sunAltDeg: number, zenithCdM2: number, glowCdM2: number, atMoon?: { moonCdM2: number; skyCdM2: number }): number {
+  let s = Math.min(skyDisplayScale(zenithCdM2), glowMax(sunAltDeg) / Math.max(glowCdM2, 1e-9));
+  if (atMoon && atMoon.moonCdM2 >= MOON_SHOWS * atMoon.skyCdM2) s = Math.min(s, SKY_MAX / Math.max(atMoon.skyCdM2, 1e-9));
+  return s;
 }
 /** The Moon's sunlit surface facing the Sun: geometric albedo (NSSDC, the body table) ÷ π × the sunlight. */
 export const MOON_CD_M2 = ((BODY_TABLE.Moon.albedo ?? 0.12) / Math.PI) * SUN_LUX_1AU;

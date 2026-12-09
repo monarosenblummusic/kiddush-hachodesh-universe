@@ -1,6 +1,26 @@
 # STATUS
 
-Last updated: 9 December 2026 (U2 step 12, the Earth's air, at its gate; see "U2 step 12")
+Last updated: 9 December 2026 (U2 step 12: Fable's audit B1 and S1–S4 handled, A22 split, A23 accepted; back to Fable; see "U2 step 12 audit and fixes")
+
+## U2 step 12 audit and fixes
+
+Fable audited pull request 10 at `70867a3`: NO-GO, one blocker (docs/audits/U2-SCATTERING-AUDIT.md, now merged into this branch). Under the owner's standing instruction all of Fable's recommendations are taken. Tests were written first and each new test was seen to fail on `70867a3` before the fix.
+
+| Item | What was done | Tests |
+|---|---|---|
+| **B1** the sky drawn brighter than the Moon and the Sun | One drawing scale for the ground view (`air.ts`). The eye still adapts three quarters of the way to the zenith (`skyDisplayScale`), with two limits. (1) The brightest near-horizon sky (`skyGlowDirs`: 3° up and the Sun's height + 10°, ±10° round the Sun's azimuth, brightest channel) is drawn at most `glowMax`: `SKY_MAX` = 0.5, below white, from sunset on, rising to `GLOW_MAX` = 4 once the Sun is 10° up. A first try held it at 0.5 by day too and made the midday sky dull (mean 46 of 255 in `tiers.spec.ts`), so by day the horizon may go white, where it hides nothing the air does not. (2) Where the Moon is up and outshines its sky 3 times or more, the sky behind it is drawn at most `SKY_MAX`. A daytime Moon the air hides changes nothing. The Moon and the Sun are drawn on that same scale from their sourced luminances: the Moon's lit face `MOON_CD_M2` = albedo 0.12 / π × the Sun's illuminance (about 4,830 cd/m²), the Sun's disc `SUN_CD_M2` = illuminance / its solid angle (about 1.9 × 10⁹ cd/m²), capped at 64 before tone mapping (`sunDisplay`). `GroundLayer` computes the scale when the Sun or the Moon moves; `EarthMoonLayer` and `SolarLayer` use it. | `air.test.ts` "one drawing scale": the glow never passes `glowMax`, and from sunset on never `SKY_MAX`; by day the zenith stays near `SKY_KEY`; a hidden daytime Moon does not darken the sky; wherever the Moon is physically more than 3× its sky (the eight Lesson 3 cases among them) the drawn Moon is more than 2× the drawn sky; the Sun's disc is not below the sky 1° above it. `e2e/tiers.spec.ts`: the Sun's disc is not darker than the sky round it, at noon and low in the west, mid and high. Before the fix: crescent 240 vs sky 229, disc 225 vs 228. |
+| **S1** lessons on the tiers people get | New `e2e/lessonTiers.spec.ts`, mid and high: Lesson 3 steps `spring`, `autumn`, `stations`, `compare`, the crescent's brightest pixels beat the sky beside it by more than 40; the Prologue's `find`, the Moon stands out of its sky. | as described |
+| **S2** violet twilight | Kept as sourced. With three colours the model's ozone takes green, so the twilight zenith comes out violet where a real one is blue. Known limit, recorded here; not tuned by eye. A spectral or more-colour sky would fix it and belongs with A22's Phase 4 work. | none (no change) |
+| **S3** orange ground glow at sunset | Gone: it was the over-bright sky lighting the ground through the same scale. With B1's cap the ground at sunset is dark on mid and high, as on low. Checked by eye at sunset on high. | covered by B1's cap test |
+| **S4** the red ring round a night-side Earth | Not drawn visibly: the air shell is 100 km thick, about 0.9′ seen from the Moon, under one pixel at the default field of view. Journey 2's words do not promise it (`eclipses.say` names only the sizes); the promise is in JOURNEYS.md's builder note to beat 7 and in its table of honest limits. **Flag U2-A24** below. | none |
+
+**U2-A22, split as Fable recommends.** Now: the sky, the Moon and the Sun in the ground view share one drawing scale (B1). Phase 4: the eye adapts to the computed sky, with the exposure constants of ARCHITECTURE 5.5 set again against the three scenes. Always: which stars show, and everything the Calculator and the Rambam's verdict say, stay on SPEC-SKY's rule; the computed sky changes how the picture looks, never what is counted as visible.
+
+**U2-A23, accepted as sourced.** Clean air, black ground, a day zenith near 1,000 cd/m². A hazier or brighter air needs its own source and goes with A22's Phase 4 work.
+
+**U2-A24 (new, for the owner).** JOURNEYS.md's builder note to Journey 2 beat 7 says the ring of red light round the eclipsed Earth "is drawn by the `scattering` atmosphere". At the beat's distance it is under a pixel, so it is not seen. The Journey's own words make no claim, so nothing a learner reads is wrong. Recommendation: leave the beat as it is and change the builder note to say the ring shows only close to the Earth (or in a later step add a close view, with a test). Not changed here because JOURNEYS.md is the owner's.
+
+**Checks.** Lint, typecheck, guard clean; 1,306 unit tests pass in 81 files; e2e 245 pass, 23 skipped (desktop 133 and 1 skipped, phone 112 and 22 skipped). No new Hebrew strings. Back to Fable for a re-audit.
 
 ## U2 step 12: the Earth's air (`scattering`) and Fable's R1, R2
 

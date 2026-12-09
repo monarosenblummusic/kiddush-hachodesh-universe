@@ -25,8 +25,8 @@ import {
 import type { Quaternion, Vec3 } from "@khu/frames";
 import { EYE_HEIGHT_M } from "../../world/observer.ts";
 import { GRADIENT, liftAltitude } from "../../world/sky.ts";
-import { SCATTERING, SUN_LUX_1AU } from "../../world/scattering.ts";
-import { groundDisplayScale, skyGlowDirs } from "../../world/air.ts";
+import { SCATTERING, SUN_LUX_1AU, horizonTint } from "../../world/scattering.ts";
+import { MOON_CD_M2, groundDisplayScale, skyGlowDirs } from "../../world/air.ts";
 import { groundSkyMaterial, groundSkyMesh, type AirLuts } from "../materials/atmosphere.ts";
 import { quatToThree } from "../toThree.ts";
 import type { LabelPoint } from "../labels.ts";
@@ -44,6 +44,8 @@ export type GroundCtx = {
   enuToEcliptic: Quaternion;
   /** The Sun's direction in east-north-up axes, airless (unit). */
   sunEnu: Vec3;
+  /** The Moon's direction in east-north-up axes (unit), so the sky behind a Moon that shows stays below white. */
+  moonEnu?: Vec3;
   /** Another world: its mean radius, its colour, and that its sky is drawn without air. Absent: the Earth. */
   world?: { id: string; radiusM: number; color: number | string };
 };
@@ -192,15 +194,20 @@ export class GroundLayer {
       const u = (this.air.material as ShaderMaterial).uniforms;
       u.uSun!.value.set(s.x, s.y, s.z);
       u.uHeightKm!.value = EYE_HEIGHT_M / 1000;
-      const k = `${s.x.toFixed(3)},${s.y.toFixed(3)},${s.z.toFixed(3)}`;
+      const m = ctx.moonEnu && ctx.moonEnu.z > 0 ? ctx.moonEnu : null;
+      const k = `${s.x.toFixed(3)},${s.y.toFixed(3)},${s.z.toFixed(3)}` + (m ? `;${m.x.toFixed(2)},${m.y.toFixed(2)},${m.z.toFixed(2)}` : "");
       if (k !== this.airKey) {
         this.airKey = k;
-        // The sky is drawn as the eye, partly adapted to it, sees it, and its brightest part near the horizon never
-        // above white, so the Moon and the Sun on the same scale show against it (world/air.ts).
+        // The sky is drawn as the eye, partly adapted to it, sees it; its brightest part near the horizon is held to a
+        // few times white, and the sky behind a Moon that shows below white, so the Moon and the Sun on the same
+        // scale show against it (world/air.ts).
         const z = SCATTERING.skyLuminance({ x: 0, y: 0, z: 1 }, s, EYE_HEIGHT_M);
         const zl = 0.2126 * z[0] + 0.7152 * z[1] + 0.0722 * z[2];
         const glow = Math.max(...skyGlowDirs(s).flatMap((d) => SCATTERING.skyLuminance(d, s, EYE_HEIGHT_M)));
-        this.displayScale = groundDisplayScale(zl, glow);
+        const atMoon = m
+          ? { moonCdM2: MOON_CD_M2 * Math.max(...horizonTint((Math.asin(Math.min(1, m.z)) * 180) / Math.PI)), skyCdM2: Math.max(...SCATTERING.skyLuminance(m, s, EYE_HEIGHT_M)) }
+          : undefined;
+        this.displayScale = groundDisplayScale(airless, zl, glow, atMoon);
         u.uScale!.value = SUN_LUX_1AU * this.displayScale;
       }
     }

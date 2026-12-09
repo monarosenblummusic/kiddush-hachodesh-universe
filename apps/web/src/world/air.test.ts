@@ -1,6 +1,6 @@
 /** U2-AUDIT S4: the `rim` air glow stays at the limb of a world seen whole, and fades out as the world fills the view. */
 import { describe, expect, it } from "vitest";
-import { AIR_STEPS, EARTH_SHELL_KM, MOON_CD_M2, RIM_FADE, SKY_DAY_CD_M2, SKY_KEY, SKY_MAX, SUN_CD_M2, earthAir, groundDisplayScale, rimFade, skyDisplayScale, skyGlowDirs, spaceDisplayScale, sunDisplay } from "./air.ts";
+import { AIR_STEPS, EARTH_SHELL_KM, MOON_CD_M2, RIM_FADE, SKY_DAY_CD_M2, SKY_KEY, SKY_MAX, GLOW_MAX, MOON_SHOWS, glowMax, SUN_CD_M2, earthAir, groundDisplayScale, rimFade, skyDisplayScale, skyGlowDirs, spaceDisplayScale, sunDisplay } from "./air.ts";
 import { SCATTERING, horizonTint } from "./scattering.ts";
 
 describe("rimFade", () => {
@@ -63,10 +63,12 @@ describe("U2-SCATTERING-AUDIT B1: the sky, the Moon and the Sun on one drawing s
   const DEG = Math.PI / 180;
   const enu = (alt: number, az: number) => ({ x: Math.cos(alt * DEG) * Math.sin(az * DEG), y: Math.cos(alt * DEG) * Math.cos(az * DEG), z: Math.sin(alt * DEG) });
   const Y = (c: readonly number[]) => 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
-  const scaleFor = (sun: ReturnType<typeof enu>) => {
+  const moonFace = (alt: number) => MOON_CD_M2 * Math.max(...horizonTint(alt));
+  const scaleFor = (sun: ReturnType<typeof enu>, moon?: { dir: ReturnType<typeof enu>; alt: number }) => {
     const zen = Y(SCATTERING.skyLuminance(enu(90, 0), sun, 2));
     const glow = Math.max(...skyGlowDirs(sun).flatMap((d) => SCATTERING.skyLuminance(d, sun, 2))); // the brightest channel
-    return groundDisplayScale(zen, glow);
+    const sunAlt = (Math.asin(sun.z) * 180) / Math.PI;
+    return groundDisplayScale(sunAlt, zen, glow, moon ? { moonCdM2: moonFace(moon.alt), skyCdM2: Math.max(...SCATTERING.skyLuminance(moon.dir, sun, 2)) } : undefined);
   };
 
   it("the Moon's and the Sun's surfaces are worked out from sourced numbers", () => {
@@ -77,12 +79,32 @@ describe("U2-SCATTERING-AUDIT B1: the sky, the Moon and the Sun on one drawing s
     expect(SUN_CD_M2).toBeLessThan(2.2e9);
   });
 
-  it("the brightest sky near the horizon is never drawn above SKY_MAX, so what is brighter still shows against it", () => {
+  it("the brightest sky near the horizon is drawn below white from sunset on, and never above a few times white by day", () => {
+    expect(glowMax(0)).toBe(SKY_MAX);
+    expect(glowMax(-10)).toBe(SKY_MAX);
+    expect(glowMax(30)).toBe(GLOW_MAX);
     for (const sunAlt of [-12, -8, -6, -4.5, -2, 0, 2, 5, 10, 30, 60]) {
       const sun = enu(sunAlt, 250);
       const s = scaleFor(sun);
-      expect(Math.max(...skyGlowDirs(sun).flatMap((d) => SCATTERING.skyLuminance(d, sun, 2))) * s, `Sun ${sunAlt}°`).toBeLessThanOrEqual(SKY_MAX + 1e-9);
+      const drawn = Math.max(...skyGlowDirs(sun).flatMap((d) => SCATTERING.skyLuminance(d, sun, 2))) * s;
+      expect(drawn, `Sun ${sunAlt}°`).toBeLessThanOrEqual(glowMax(sunAlt) + 1e-9);
+      if (sunAlt <= 0) expect(drawn, `Sun ${sunAlt}°`).toBeLessThanOrEqual(SKY_MAX + 1e-9);
     }
+  });
+
+  it("by day, with no Moon to show, the sky keeps its brightness: the zenith is drawn near SKY_KEY", () => {
+    for (const sunAlt of [20, 34, 60]) {
+      const sun = enu(sunAlt, 180);
+      const zen = Y(SCATTERING.skyLuminance(enu(90, 0), sun, 2));
+      expect(zen * scaleFor(sun), `Sun ${sunAlt}°`).toBeGreaterThan(0.8 * SKY_KEY);
+    }
+  });
+
+  it("a daytime Moon the air hides does not darken the sky", () => {
+    const sun = enu(10, 250);
+    const dir = enu(5, 270); // 5° up, 20° from a Sun 10° up: the air outshines it
+    expect(moonFace(5)).toBeLessThan(MOON_SHOWS * Math.max(...SCATTERING.skyLuminance(dir, sun, 2)));
+    expect(scaleFor(sun, { dir, alt: 5 })).toBe(scaleFor(sun));
   });
 
   it("where the air says the Moon outshines its sky, it is drawn so: the sky there stays below white and the Moon well above it", () => {
@@ -92,10 +114,9 @@ describe("U2-SCATTERING-AUDIT B1: the sky, the Moon and the Sun on one drawing s
         for (const dAz of [5, 10, 20, 40, 90, 180]) {
           const sun = enu(sunAlt, 250);
           const moonDir = enu(moonAlt, 250 + dAz);
-          const s = scaleFor(sun);
+          const s = scaleFor(sun, { dir: moonDir, alt: moonAlt });
           const sky = Math.max(...SCATTERING.skyLuminance(moonDir, sun, 2));
-          const t = horizonTint(moonAlt);
-          const moon = MOON_CD_M2 * Math.max(t[0], t[1]);
+          const moon = moonFace(moonAlt);
           // Lesson 3's evenings: the Sun 4.5° to 6° down, the Moon 8° to 12° up, 10° to 20° along. The air must say these show.
           const isLesson3 = sunAlt <= -4.5 && sunAlt >= -6 && moonAlt >= 8 && moonAlt <= 12 && dAz >= 10 && dAz <= 20;
           if (isLesson3) {

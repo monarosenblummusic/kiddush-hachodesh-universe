@@ -251,7 +251,8 @@ export function Sky() {
     if (enuToEcliptic) {
       const sunEnu = normalize(quatRotate(quatConjugate(enuToEcliptic), tree.relative(camera, drawnPositionsAt(jd).bodies.get("Sun")!, jd, "EARTH")));
       const world = standingOn && standingOn !== "Earth" && isBodyId(standingOn) ? { id: standingOn, radiusM: BODY_TABLE[standingOn].radiusKm * 1000, color: bodyColor(standingOn) } : undefined;
-      layers.ground.update({ enuToEcliptic, sunEnu, ...(world ? { world } : {}) });
+      const moonEnu = standingOnEarth ? normalize(quatRotate(quatConjugate(enuToEcliptic), tree.relative(camera, drawnPositionsAt(jd).bodies.get("Moon")!, jd, "EARTH"))) : undefined;
+      layers.ground.update({ enuToEcliptic, sunEnu, ...(moonEnu ? { moonEnu } : {}), ...(world ? { world } : {}) });
       // Without air the daytime sky is black: the star limit of the ground view is the Earth's alone.
       sunAltDeg = world ? null : layers.ground.sunAltDeg;
     }
