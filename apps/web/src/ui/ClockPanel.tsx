@@ -242,7 +242,8 @@ function DeepDial({ pinned }: { pinned: boolean }) {
           onChange={(e) => set(Number(e.target.value))}
         />
       </label>{" "}
-      <output data-testid="deep-time-value">{years === 0 ? t("clock.deepToday") : t(years > 0 ? "clock.deepAhead" : "clock.deepAgo", { n })}</output>
+      {/* A span, not <output>: <output> is a role="status" and would answer for the tap menu's own status line. */}
+      <span data-testid="deep-time-value">{years === 0 ? t("clock.deepToday") : t(years > 0 ? "clock.deepAhead" : "clock.deepAgo", { n })}</span>
       {years !== 0 && (
         <button type="button" data-testid="deep-time-reset" disabled={pinned} onClick={() => set(0)}>
           {t("clock.deepReset")}

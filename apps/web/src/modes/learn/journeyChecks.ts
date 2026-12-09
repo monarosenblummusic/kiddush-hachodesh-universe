@@ -1,5 +1,5 @@
 /**
- * The check functions of Journeys 1–3 (JOURNEYS 6), each the engine call that an entry of
+ * The check functions of the Journeys (Journeys 4 and 5 in starChecks.ts) (JOURNEYS 6), each the engine call that an entry of
  * docs/reference/journeys-numbers.json names in its `how`. journeys.test.ts runs every check and also compares the
  * value each Journey states with the JSON, so a number cannot be changed in one place only.
  */
@@ -12,6 +12,7 @@ import { hebrewToEday } from "@khu/calendar";
 import { NSSDC, worldCalendar } from "../../world/calendarHere.ts";
 import { pinTarget } from "../calculator/pin.ts";
 import { tree, positionsAt } from "../../world/world.ts";
+import { STAR_CHECKS } from "./starChecks.ts";
 
 type Scalar = number | string | boolean;
 type Fn = (...args: Scalar[]) => unknown;
@@ -184,6 +185,9 @@ export const JOURNEY_CHECKS: Record<string, Fn> = {
     const [io, eu, ga] = (["Io", "Europa", "Ganymede"] as const).map((m) => moonPeriodDays(m));
     return { europaIo: eu! / io!, ganymedeEuropa: ga! / eu!, residual: Math.abs(360 / io! - (3 * 360) / eu! + (2 * 360) / ga!), n1: 360 / io! };
   },
+
+  /* ---------- Journeys 4 and 5, and J1-AlphaCen: the stars (starChecks.ts) ---------- */
+  ...STAR_CHECKS,
 };
 
 /** NASA NSSDC planetary fact sheets, read 8 December 2026 (journeys_numbers.py NSSDC): semi-major axis, million km. */

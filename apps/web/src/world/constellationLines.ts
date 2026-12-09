@@ -12,6 +12,8 @@ export type Constellations = {
   pv: Float64Array;
   /** A star with no measured distance: kept as a fixed direction (ARCHITECTURE 9.2). */
   far: boolean[];
+  /** Absolute magnitude; null for a star with no distance. */
+  absMag: (number | null)[];
   lines: Record<string, number[][]>;
 };
 
@@ -24,7 +26,7 @@ export function parseConstellations(raw: Raw): Constellations {
   raw.stars.forEach((s, i) => {
     for (let j = 0; j < 6; j++) pv[i * 6 + j] = s[2 + j] as number;
   });
-  return { ids: raw.stars.map((s) => s[0] as string), tiles: raw.stars.map((s) => s[1] as string | null), pv, far: raw.stars.map((s) => s[1] === null), lines: raw.lines };
+  return { ids: raw.stars.map((s) => s[0] as string), tiles: raw.stars.map((s) => s[1] as string | null), pv, far: raw.stars.map((s) => s[1] === null), absMag: raw.stars.map((s) => (s[8] ?? null) as number | null), lines: raw.lines };
 }
 
 /**

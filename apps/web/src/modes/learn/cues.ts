@@ -6,7 +6,8 @@ import { hebrewToEday, molad, monthOrder } from "@khu/calendar";
 import { JERUSALEM, horizontal, horizontalFrom, nextNewMoon, sunset, type Body, type BodyId } from "@khu/ephemeris";
 import { jdFromChalakim } from "@khu/time";
 import { observerOf, type Lesson, type ObserverCue, type TimeCue } from "@khu/lessons";
-import { orbitAt, standAt, type Observer } from "../../world/observer.ts";
+import { atPoint, orbitAt, standAt, type Observer } from "../../world/observer.ts";
+import { namedStar, spacePointPc, starAt } from "../../world/starCatalogue.ts";
 import { eveningSearchStartJd } from "../calculator/model.ts";
 import { jdOfIso, siderealReturn } from "./checks.ts";
 import type { GoalId } from "./registry.ts";
@@ -64,6 +65,15 @@ export function resolveTime(t: TimeCue, nowJd: number): ClockPatch {
 
 /** The Observer an observer cue asks for, at time jd (for "face a body"). */
 export function targetObserver(c: ObserverCue, jd: number): Observer {
+  if (c.ctl === "space") {
+    // A free point in LOCAL (parsecs), facing the star where it stands at jd (U3; the catalogue must be loaded).
+    const years = (jd - 2451545) / 365.25;
+    const p = spacePointPc(c.toward, c.ly ?? 0, c.au ?? 0, years);
+    const t = starAt(namedStar(c.look.star), years);
+    const d = { x: t.x - p.x, y: t.y - p.y, z: t.z - p.z };
+    const n = Math.hypot(d.x, d.y, d.z);
+    return atPoint({ frame: "LOCAL", x: p.x, y: p.y, z: p.z }, Math.atan2(-d.y, -d.x), Math.asin(Math.max(-1, Math.min(1, -d.z / n))), c.fov);
+  }
   if (c.ctl === "orbit") return orbitAt(c.focus, { distanceMeters: c.distanceMeters, azimuth: c.az ?? -1.2, elevation: c.el ?? 0.35 }, c.fov);
   const site = c.site === "jerusalem" ? { lat: JERUSALEM.lat, lon: JERUSALEM.lon } : c.site;
   let look = { lookAzDeg: 270, lookAltDeg: 10 };

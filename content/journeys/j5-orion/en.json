@@ -1,0 +1,16 @@
+{
+  "title": "Orion falls apart",
+  "hill.say": "A winter night on the hilltop. Orion stands in the south: 18.6° from Betelgeuse to Rigel, 2.74° along the belt. Seven bright stars that we join into one figure. How far must you travel before Orion looks wrong?",
+  "hill.near": "To the nearest star",
+  "hill.twenty": "Twenty light-years",
+  "hill.hundreds": "Hundreds of light-years",
+  "hill.reveal": "Hundreds of light-years. Let us step out sideways and see why.",
+  "side.say": "Step sideways, at right angles to Orion. At the nearest star's distance the figure changes by 0.5°. At twenty light-years, by 2.2°. Orion will not break. Why not?",
+  "gone.say": "Keep going. At 100 light-years sideways the figure is 9.9° out. At 500, it is 40.8° out. The stars have left the figure behind. Orion is gone.",
+  "depth.say": "From far to the side, Orion's depth lies across the view. Bellatrix is 252 light-years from home, Betelgeuse 498, Saiph 647, Mintaka 692, Alnitak 736, Rigel 863, Alnilam 1,977: 7.8 times as far as Bellatrix.",
+  "depth.hint": "Tap Alnilam, the middle star of the belt, far behind the rest.",
+  "depth.alt": "Show me Alnilam",
+  "dipper.say": "The Big Dipper, 100 light-years sideways, changes by 11.2°. Five of its stars sit between 80 and 86 light-years: Merak 80, Megrez 81, Alioth 83, Phecda 83, Mizar 86. Alkaid is at 104, Dubhe at 123.",
+  "deep.say": "Home again, a spring night. The deep-time dial turns 100,000 years forward, and the planets are hidden. From Dubhe to Alkaid is 25.7° tonight; then 27.2°. Stay home and wait, and the Dipper breaks anyway.",
+  "mazalot.say": "Tonight on the hilltop: the Sun's road through the mazalot. They are a view too, from this place, in this age. The calendar is kept by the Sun and the Moon. The stars are the backdrop, and the backdrop is ours alone."
+}

@@ -68,6 +68,23 @@ export const ObserverCueSchema = z.discriminatedUnion("ctl", [
       durationS: finite.min(0).optional(),
     })
     .strict(),
+  /**
+   * Journeys only (U3): a free point among the stars, `ly` light-years and `au` AU (added) from the Sun toward a
+   * star (its HYG id), or "orion-side": at right angles to Orion's belt and to the celestial pole (JOURNEYS 6,
+   * Journey 5). Faces a star (a HYG id, or "Sun").
+   */
+  z
+    .object({
+      ctl: z.literal("space"),
+      toward: z.union([z.string().regex(/^\d+$/), z.literal("orion-side")]),
+      ly: finite.min(0).optional(),
+      au: finite.min(0).optional(),
+      look: z.object({ star: z.union([z.string().regex(/^\d+$/), z.literal("Sun")]) }).strict(),
+      fov: finite.min(0.5).max(90).optional(),
+      durationS: finite.min(0).optional(),
+    })
+    .strict()
+    .refine((c) => c.ly !== undefined || c.au !== undefined, "a place in space needs a distance"),
 ]);
 
 /** The version 1 camera cue: still read, and it means an Orbit cue (ARCHITECTURE 1, row 13). */
@@ -105,7 +122,8 @@ export const AssertionSchema = z
   .object({
     fn: z.string().regex(new RegExp(`^(${CHECK_NAMESPACES.join("|")})\\.[A-Za-z][A-Za-z0-9]*$`)),
     /** A Journey's number: the id of its entry in docs/reference/journeys-numbers.json (JOURNEYS 0.2). */
-    id: z.string().regex(/^[A-Za-z0-9-]+$/).optional(),
+    /** A docs/reference/journeys-numbers.json id; some carry a decimal point, as "J4-sun-30.07" (U3). */
+    id: z.string().regex(/^[A-Za-z0-9-]+(?:\.[0-9]+)?$/).optional(),
     args: z.array(scalar).default([]),
     path: z.string().regex(/^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)*$/).optional(),
     equals: scalar.optional(),
@@ -153,7 +171,8 @@ export const LessonSchema = z
   })
   .strict()
   .refine((l) => new Set(l.steps.map((s) => s.id)).size === l.steps.length, "step ids are unique")
-  .refine((l) => l.kind === "journey" || l.steps.every((s) => s.time?.deepYears === undefined), "deep time is for Journeys only");
+  .refine((l) => l.kind === "journey" || l.steps.every((s) => s.time?.deepYears === undefined), "deep time is for Journeys only")
+  .refine((l) => l.kind === "journey" || l.steps.every((s) => s.observer?.ctl !== "space"), "a place among the stars is for Journeys only");
 
 export type SourceRef = z.infer<typeof SourceRefSchema>;
 export type TimeCue = z.infer<typeof TimeCueSchema>;

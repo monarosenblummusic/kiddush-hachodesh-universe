@@ -15,3 +15,19 @@ export const JOURNEYS: readonly LessonFile[] = [
   { lesson: moladMoon, he: moladMoonHe, en: moladMoonEn },
   { lesson: grandTour, he: grandTourHe, en: grandTourEn },
 ];
+
+import { lesson as sunAsStar } from "./j4-sun-as-star/lesson.ts";
+import sunAsStarHe from "./j4-sun-as-star/he.json" with { type: "json" };
+import sunAsStarEn from "./j4-sun-as-star/en.json" with { type: "json" };
+import { lesson as orion } from "./j5-orion/lesson.ts";
+import orionHe from "./j5-orion/he.json" with { type: "json" };
+import orionEn from "./j5-orion/en.json" with { type: "json" };
+
+/**
+ * The Journeys of U3, the stars (JOURNEYS 6, Journeys 4 and 5). Kept apart from JOURNEYS, whose U2 tests pin its
+ * three ids; the player lists both (STATUS flag U3-A5).
+ */
+export const STAR_JOURNEYS: readonly LessonFile[] = [
+  { lesson: sunAsStar, he: sunAsStarHe, en: sunAsStarEn },
+  { lesson: orion, he: orionHe, en: orionEn },
+];

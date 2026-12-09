@@ -182,6 +182,11 @@ export function Sky() {
       const target = under;
       // In a lesson, tapping what the step asks for is the step's goal (ARCHITECTURE 7.6), not a menu.
       if (target.target.kind === "body" && useUi.getState().mode === "learn" && tapped(target.target.id)) return;
+      // A star is asked for as "star:<source>:<id>" (Journeys 4 and 5); the Sun, seen from afar, as "Sun".
+      if (target.target.kind === "star" && useUi.getState().mode === "learn") {
+        const r = target.target.ref;
+        if (tapped(r.source === "sun" ? "Sun" : `star:${r.source}:${r.id}`)) return;
+      }
       tap.open({ ...target, x, y });
     };
     const detach = attachControls(gl.domElement, onTap);

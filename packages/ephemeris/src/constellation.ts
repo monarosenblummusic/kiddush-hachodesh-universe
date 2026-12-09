@@ -27,3 +27,14 @@ export function constellationOf(dir: Vec3): ConstellationId {
   const decDeg = (Math.atan2(z, Math.hypot(x, y)) * 180) / Math.PI;
   return A.Constellation(raH, decDeg).symbol as ConstellationId;
 }
+
+/** The constellation a direction points into, with its full name and the direction's J2000 RA (hours) and Dec (degrees). */
+export function constellationInfo(dir: Vec3): { id: ConstellationId; name: string; raH: number; decDeg: number } {
+  const x = dir.x;
+  const y = dir.y * Math.cos(OBL) - dir.z * Math.sin(OBL);
+  const z = dir.y * Math.sin(OBL) + dir.z * Math.cos(OBL);
+  const raH = ((((Math.atan2(y, x) * 180) / Math.PI) % 360) + 360) % 360 / 15;
+  const decDeg = (Math.atan2(z, Math.hypot(x, y)) * 180) / Math.PI;
+  const c = A.Constellation(raH, decDeg);
+  return { id: c.symbol as ConstellationId, name: c.name, raH, decDeg };
+}
