@@ -220,3 +220,26 @@ describe("U2's recorded replacements (owner decision U2-A9)", () => {
     }
   });
 });
+
+describe("U3's recorded replacements (owner decision U3-A5)", () => {
+  it("are the one Journey-list line U2 pinned on what it had not built, now in its file, giving its reason", async () => {
+    const { REPLACED_U3 } = await import("../../tools/guard-lib.js");
+    expect(REPLACED_U3.map((r) => r.file)).toEqual(["journeys.test.ts"]);
+    for (const r of REPLACED_U3) {
+      expect(r.why).toMatch(/U3-A5/);
+      const src = readFileSync(new URL("../../apps/web/src/modes/learn/journeys.test.ts", import.meta.url), "utf8");
+      expect(src).toContain(r.to);
+      expect(src).not.toContain(r.from);
+    }
+  });
+
+  it("are honoured by compareSuites", async () => {
+    const { REPLACED_U3 } = await import("../../tools/guard-lib.js");
+    const r = REPLACED_U3[0]!;
+    const src = (line: string) => `describe("the Journeys of U2", () => {\n  it("are Journeys 1–3, in order, each a lesson of kind journey", () => {\n    ${line}\n  });\n});\n`;
+    const main = [{ path: "apps/web/src/modes/learn/journeys.test.ts", source: src(r.from) }];
+    const branch = [{ path: "apps/web/src/modes/learn/journeys.test.ts", source: src(r.to) }];
+    expect(compareSuites(main, branch, REPLACED_U3)).toEqual([]);
+    expect(compareSuites(main, branch, [])).toHaveLength(1);
+  });
+});

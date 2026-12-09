@@ -35,6 +35,20 @@ const NOT_MEASURED: Record<string, string> = {
   "j2-molad-moon/seen:4938": DATE,
   "j3-grand-tour/widths:5787": DATE,
   "j3-grand-tour/home:29": "29½ days, the month in round words (the molad's 29 d 12 h 793 p is checked in Lesson 2)",
+  // Journeys 4 and 5 joined this list in U3 (owner decision U3-A5); the same reasons as in starJourneys.test.ts.
+  "j4-sun-as-star/noon:1": DATE,
+  "j4-sun-as-star/noon:5787": DATE,
+  "j4-sun-as-star/out:100": "a distance of the flight, the argument of J4-sun-100, checked in the step",
+  "j4-sun-as-star/out:1,000": "a distance of the flight, the argument of J4-sun-1000, checked in the step",
+  "j4-sun-as-star/out:10,000": "a distance of the flight, the argument of J4-sun-10000, checked in the step",
+  "j4-sun-as-star/sirius:-1.44": "Sirius's magnitude from home (HYG v4.1), the argument of J4-as-sirius, checked in the step",
+  "j4-sun-as-star/time:1": DATE,
+  "j4-sun-as-star/time:5787": DATE,
+  "j4-sun-as-star/fade:6.5": "the naked-eye limit (SPEC-SKY), the argument of J4-limit, checked in the step",
+  "j5-orion/gone:100": "the step's distance, the argument of J5-side-100, checked in the step",
+  "j5-orion/gone:500": "the step's distance, the argument of J5-side-500, checked in the step",
+  "j5-orion/dipper:100": "the step's distance, the argument of J5-dipper-100, checked in the step",
+  "j5-orion/deep:100,000": "the deep-time dial's setting, the step's own time cue",
 };
 
 const NUMBER = /−?\d+(?:,\d{3})*(?:\.\d+)?/g;

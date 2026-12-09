@@ -26,11 +26,8 @@ export const RUNGS: readonly Rung[] = [
 ];
 
 const ORDER: Phase[] = ["U1", "U2", "U3", "U4"];
-/**
- * The phase this build is at: what is drawn. The stars are drawn from U3, but the rungs stay at U2 until the owner
- * decides flag U3-A5 (a U2 end-to-end test pins the star rungs dark); U3's rungs are built and tested with litRungs("U3").
- */
-export const BUILT: Phase = "U2";
+/** The phase this build is at: what is drawn (U3: the stars, so Alpha Centauri and the naked-eye rungs are lit). */
+export const BUILT: Phase = "U3";
 
 export const litRungs = (phase: Phase = BUILT) => RUNGS.filter((r) => ORDER.indexOf(r.lit) <= ORDER.indexOf(phase));
 
