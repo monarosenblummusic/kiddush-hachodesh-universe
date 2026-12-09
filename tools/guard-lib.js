@@ -333,3 +333,19 @@ export function compareSuites(mainFiles, branchFiles, replaced = REPLACED) {
 /** @param {string[]} changedPaths */
 export const frozenViolations = (changedPaths) =>
   changedPaths.filter((p) => FROZEN.some((f) => (f.endsWith("/") ? p.startsWith(f) : p === f))).map((p) => `frozen path changed: ${p}`);
+
+/**
+ * U4-A9 (owner, 9 Dec 2026, two cards): in Explore the Milky Way is drawn wherever the stars are (Fable's U4 audit,
+ * S1), so the opening view shows it and the honesty tag, the weakest item, says Model at any date. The test keeps its
+ * point by reading the bodies' "Real data, approximate" from the honesty list.
+ */
+export const REPLACED_U4_OPENING = [
+  {
+    from: `await expect(page.getByTestId("honesty-tag")).toHaveText(/^\\W*Real data$/);`,
+    to: `await expect(page.getByTestId("honesty-tag")).toHaveText(/^\\W*Model$/);`,
+  },
+  {
+    from: `await expect(page.getByTestId("honesty-tag")).toHaveText(/^\\W*Real data, approximate$/);`,
+    to: `await expect(page.getByTestId("honesty-list")).toContainText(/Real data, approximate: Earth,[^●]* Moon/);`,
+  },
+].map((r) => ({ ...r, file: "app.spec.ts", test: "labels data far from today as approximate", why: "U4-A9 (owner, 9 Dec 2026): the Milky Way in the opening view makes the tag Model (Fable's U4 audit S1)" }));

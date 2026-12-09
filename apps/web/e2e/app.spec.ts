@@ -93,10 +93,13 @@ test("rejects a date that does not exist", async ({ page }) => {
 
 test("labels data far from today as approximate", async ({ page }) => {
   await page.goto(`/?${J}&lang=en`);
-  await expect(page.getByTestId("honesty-tag")).toHaveText(/^\W*Real data$/);
+  // U4-A9 (owner, 9 Dec 2026): the opening view shows the Milky Way, a Model, so the tag says Model at any date; the
+  // bodies' own label is read from the honesty list.
+  await expect(page.getByTestId("honesty-tag")).toHaveText(/^\W*Model$/);
   await page.getByTestId("clock-input").fill("1178-04-28 15:40");
   await page.getByTestId("clock-go").click();
-  await expect(page.getByTestId("honesty-tag")).toHaveText(/^\W*Real data, approximate$/);
+  await page.getByTestId("honesty-tag").click();
+  await expect(page.getByTestId("honesty-list")).toContainText(/Real data, approximate: Earth,[^●]* Moon/);
 });
 
 test("flies to the Moon", async ({ page }) => {

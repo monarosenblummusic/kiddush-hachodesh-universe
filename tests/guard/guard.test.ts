@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
  * Rule 2: the calendar is frozen.
  */
 import { describe, expect, it } from "vitest";
-import { FROZEN, REPLACED, compareSuites, extractTests, frozenViolations } from "../../tools/guard-lib.js";
+import { FROZEN, REPLACED, REPLACED_U4_OPENING, compareSuites, extractTests, frozenViolations } from "../../tools/guard-lib.js";
 
 type File = { path: string; source: string };
 
@@ -202,7 +202,8 @@ test("labels", async ({ page }) => {
       `await expect(page.getByTestId("quality-tag")).toHaveText("Real data, approximate");`,
     ]);
     for (const r of REPLACED) expect(r.why).toMatch(/A9/);
-    const spec = readFileSync(new URL("../../apps/web/e2e/app.spec.ts", import.meta.url), "utf8");
+    // Read with U4-A9 undone: that later owner decision replaced these two lines again (REPLACED_U4_OPENING).
+    const spec = REPLACED_U4_OPENING.reduce((t, u) => t.replace(u.to, u.from), readFileSync(new URL("../../apps/web/e2e/app.spec.ts", import.meta.url), "utf8"));
     for (const r of REPLACED) expect(spec).toContain(r.to);
   });
 });
@@ -312,5 +313,24 @@ describe("U4's Journey list replacements (U4-A6, owner's decision)", () => {
       expect(compareSuites([{ path, source: before }], [{ path, source: now }], REPLACED_U4_JOURNEYS)).toEqual([]);
       expect(compareSuites([{ path, source: before }], [{ path, source: now }], [])).toHaveLength(1);
     }
+  });
+});
+
+describe("U4's opening-view replacements (U4-A9, owner's decision)", () => {
+  it("are the two lines of 'labels data far from today as approximate', each now in its new form, giving the decision", () => {
+    expect(REPLACED_U4_OPENING.map((r) => r.file)).toEqual(["app.spec.ts", "app.spec.ts"]);
+    const spec = readFileSync(new URL("../../apps/web/e2e/app.spec.ts", import.meta.url), "utf8");
+    for (const r of REPLACED_U4_OPENING) {
+      expect(spec).toContain(r.to);
+      expect(spec).not.toContain(r.from);
+      expect(r.why).toMatch(/U4-A9/);
+    }
+  });
+  it("are honoured by compareSuites, and only for their test", () => {
+    const path = "apps/web/e2e/app.spec.ts";
+    const now = readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+    const before = REPLACED_U4_OPENING.reduce((t, u) => t.replace(u.to, u.from), now);
+    expect(compareSuites([{ path, source: before }], [{ path, source: now }], REPLACED_U4_OPENING)).toEqual([]);
+    expect(compareSuites([{ path, source: before }], [{ path, source: now }], []).length).toBeGreaterThan(0);
   });
 });
