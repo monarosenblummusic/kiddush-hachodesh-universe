@@ -1,6 +1,6 @@
 # New Hebrew in U2, for the owner's review
 
-Every new user-facing string of U2, with its English. None is approved yet. No existing Hebrew string was changed.
+Every new user-facing string of U2, with its English. **All 208 approved by the owner on 9 December 2026 (02:55 UTC).** No existing Hebrew string was changed.
 
 ## Step 2: the body table (names, and why each new body has its tag)
 

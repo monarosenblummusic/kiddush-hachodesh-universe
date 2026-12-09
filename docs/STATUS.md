@@ -20,7 +20,7 @@ Fable audited pull request 10 at `70867a3`: NO-GO, one blocker (docs/audits/U2-S
 
 **U2-A24 (new, for the owner).** JOURNEYS.md's builder note to Journey 2 beat 7 says the ring of red light round the eclipsed Earth "is drawn by the `scattering` atmosphere". At the beat's distance it is under a pixel, so it is not seen. The Journey's own words make no claim, so nothing a learner reads is wrong. Recommendation: leave the beat as it is and change the builder note to say the ring shows only close to the Earth (or in a later step add a close view, with a test). Not changed here because JOURNEYS.md is the owner's.
 
-**Checks.** Lint, typecheck, guard clean; 1,306 unit tests pass in 81 files; e2e 245 pass, 23 skipped (desktop 133 and 1 skipped, phone 112 and 22 skipped). No new Hebrew strings. Back to Fable for a re-audit.
+**Checks.** Lint, typecheck, guard clean; 1,306 unit tests pass in 81 files; e2e 245 pass, 23 skipped (desktop 133 and 1 skipped, phone 112 and 22 skipped). No new Hebrew strings. **The owner approved all 208 U2 Hebrew strings on 9 December 2026 (02:55 UTC)**, and said to take Fable's recommendation on U2-A24. Back to Fable for a re-audit.
 
 ## U2 step 12: the Earth's air (`scattering`) and Fable's R1, R2
 
@@ -135,7 +135,7 @@ CI prints each failed test's page snapshot and the element a tap lands on, since
 - `pnpm lint`, `pnpm typecheck`: clean. `node tools/guard.js`: no test deleted or loosened, frozen paths unchanged (63 test files on `main`, 92 on this branch); the three replaced lines of U2-A9 are recorded as `REPLACED_U2`.
 - `pnpm test`: 1,240 tests in 76 files pass.
 - End to end, desktop and phone: 193 passed, 5 skipped (desktop-only tests on the phone project), 0 failed, in 9.8 minutes.
-- New Hebrew: 202 strings in `docs/HEBREW-REVIEW-U2.md`, none approved yet.
+- New Hebrew: all 208 U2 strings in `docs/HEBREW-REVIEW-U2.md` approved by the owner on 9 December 2026.
 - For the owner: U2-A1 (time box), U2-A16 (Measure from here on empty space), and whether to record picture baselines.
 
 ### U2 flags
