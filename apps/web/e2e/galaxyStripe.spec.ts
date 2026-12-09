@@ -11,7 +11,7 @@ import { expect, test, type Page } from "@playwright/test";
  */
 
 async function waiting(page: Page) {
-  await expect(page.getByTestId("learn")).toHaveAttribute("data-phase", "waiting", { timeout: 60_000 });
+  await expect(page.getByTestId("learn")).toHaveAttribute("data-phase", "waiting", { timeout: 150_000 });
 }
 const canvasAttr = (page: Page, key: string) => page.locator("canvas").first().getAttribute(key);
 
@@ -101,7 +101,8 @@ function stripeCounts(on: Frame, off: Frame) {
 for (const tier of ["low", "mid", "high"] as const) {
   for (const beat of ["out", "us"] as const) {
     test(`Journey 7, beat "${beat}", ${tier} tier: a field of galaxies on both sides of the stripe, the stripe plainly emptier`, async ({ page }) => {
-      test.setTimeout(240_000);
+      // On GitHub's runners the high tier draws in software at a frame every few seconds: time only.
+      test.setTimeout(600_000);
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(String(e)));
       // (Guarded: the init script also runs on about:blank, between the two frames, where storage is refused.)
@@ -134,27 +135,27 @@ for (const tier of ["low", "mid", "high"] as const) {
 }
 
 for (const tier of ["mid", "high"] as const) {
-  test(`the other U4 pictures on the ${tier} tier: Journey 6's centre and above, Journey 7's wedges`, async ({ page, isMobile }) => {
-    test.skip(isMobile, "desktop: the phone's high tier draws these at a frame every few seconds here; Journey 7's beats run on the phone above");
-    test.setTimeout(240_000);
-    const errors: string[] = [];
-    page.on("pageerror", (e) => errors.push(String(e)));
-    await page.addInitScript((t) => localStorage.setItem("khu.tier", t), tier);
-    for (const [journey, beat, attr, least] of [
-      ["j6-milky-way", "centre", "data-milky-way", 5000],
-      ["j6-milky-way", "above", "data-milky-way", 5000],
-      ["j7-galaxies-hide", "wedges", "data-galaxies", 5000],
-    ] as const) {
+  for (const [journey, beat, attr] of [
+    ["j6-milky-way", "centre", "data-milky-way"],
+    ["j6-milky-way", "above", "data-milky-way"],
+    ["j7-galaxies-hide", "wedges", "data-galaxies"],
+  ] as const) {
+    test(`the other U4 pictures on the ${tier} tier: ${journey}, beat "${beat}"`, async ({ page, isMobile }) => {
+      test.skip(isMobile, "desktop: the phone's high tier draws these at a frame every few seconds here; Journey 7's beats run on the phone above");
+      test.setTimeout(300_000);
+      const errors: string[] = [];
+      page.on("pageerror", (e) => errors.push(String(e)));
+      await page.addInitScript((t) => localStorage.setItem("khu.tier", t), tier);
       await page.goto(`/journey/${journey}?lang=en#${beat}`);
       await waiting(page);
       await expect(page.locator("canvas").first()).toHaveAttribute("data-tier", tier);
-      await expect.poll(async () => Number(((await canvasAttr(page, attr)) ?? "0").split(" ")[0]), { timeout: 30_000 }).toBeGreaterThan(least);
+      await expect.poll(async () => Number(((await canvasAttr(page, attr)) ?? "0").split(" ")[0]), { timeout: 60_000 }).toBeGreaterThan(5000);
       // Something is drawn: a share of the picture is lit.
       const p = await pixels(page);
       let lit = 0;
       for (let i = 0; i < p.d.length; i += 16) if (p.d[i]! + p.d[i + 1]! + p.d[i + 2]! > 90) lit++;
       expect(lit, `${journey} ${beat}`).toBeGreaterThan(p.d.length / 16 / 500);
-    }
-    expect(errors).toEqual([]);
-  });
+      expect(errors).toEqual([]);
+    });
+  }
 }

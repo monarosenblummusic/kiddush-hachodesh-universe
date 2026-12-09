@@ -17,6 +17,8 @@ Fable audited pull request 12 at `3f67a93`: NO-GO, three blockers, five should-f
 | **S4** "the night after the new Moon" had no check | | Dropped, in both languages (the Hebrew said "after the molad", a different claim) | words test unchanged |
 | **S5** "of the galaxies drawn" | | "of the galaxies in the map" (en and he) | |
 
+**CI.** On `d757ce9` guard, check and e2e passed on GitHub; `e2e-pictures` passed every measurement but timed out three high-tier tests (software drawing at a frame every few seconds). Time only: Journey 7's picture tests may take 10 minutes, the waits for a beat 150 s, and the other U4 pictures run one beat per test.
+
 **U4-A9 (owner, 9 December 2026, 22:24 and 22:28 UTC, two cards).** With S1 the opening view shows the Milky Way, so its tag reads Model at any date. Two lines of the U1 test "labels data far from today as approximate" (`app.spec.ts`) changed: the tag on opening now expects Model, and after the date is set to 1178 the honesty list (opened by a new click line) must read "Real data, approximate: Earth, … Moon". Recorded as `REPLACED_U4_OPENING` in `tools/guard-lib.js`, with its own guard tests; the Phase 3 guard test that pins those lines reads the file with U4-A9 undone (as for U4-A6).
 
 Flags after Fable's views: **U4-A4** done as Fable put it (S1). **U4-A7** stands as built. **U4-A8**: measured, see B1; the owner's check on a real phone in the Vercel preview stays worth doing before public release and does not hold the merge.
