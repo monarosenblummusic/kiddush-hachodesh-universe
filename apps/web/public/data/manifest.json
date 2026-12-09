@@ -213,6 +213,22 @@
       "builtBy": "data/build/galaxies.ts"
     }
   ],
+  "models": [
+    {
+      "name": "The Milky Way: Bland-Hawthorn & Gerhard 2016",
+      "version": "ARA&A 54, 529",
+      "licence": "cited (values from the paper)",
+      "credit": "Bland-Hawthorn, J. & Gerhard, O. 2016, \"The Galaxy in Context: Structural, Kinematic, and Integrated Properties\", ARA&A 54, 529 (arXiv:1602.07702). The Sun's distance from the centre, its speed round it, and the disc, bar and arms of the drawn model (a Model, SPEC-SKY 17).",
+      "url": "https://arxiv.org/abs/1602.07702"
+    },
+    {
+      "name": "The observable universe: Planck 2018",
+      "version": "A&A 641, A6",
+      "licence": "cited (values from the paper)",
+      "credit": "Planck Collaboration, Aghanim, N. et al. 2020, \"Planck 2018 results. VI. Cosmological parameters\", A&A 641, A6 (arXiv:1807.06209). The cosmology from which the edge of the observable universe is computed (a Model).",
+      "url": "https://arxiv.org/abs/1807.06209"
+    }
+  ],
   "libraries": [
     {
       "name": "astronomy-engine",
