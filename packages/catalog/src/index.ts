@@ -268,11 +268,15 @@ export const MATCH_HIP_DIST_FACTOR = 1.5;
 const magFromSun = (absMag: number, r: number) => absMag + 5 * Math.log10(r / 10);
 
 /**
- * A star in both catalogues is kept once, from HYG. In order: the same Hipparcos number; the same place (3″) and
- * distance (20%); the same place (2″) and brightness from the Sun (0.5 mag), whatever the distances; any Gaia star
- * brighter than 6.5 from the Sun (MATCH_NAKED_EYE); and last a wider place (60″) with distance (15%) and brightness
- * (0.6 mag) agreeing, for an HYG star not yet matched (HYG's rows with no Hipparcos number have rough places). The last
- * rule takes at most one Gaia star for each HYG star, the closest, so the other star of a pair stays.
+ * A star in both catalogues is kept once, from HYG. First (U4, R4) a Hipparcos pair (by number, or by place within 5″
+ * and 0.15 mag) whose distances differ by more than 1.5 times, fainter than 6.5 from the Sun, is kept from Gaia and
+ * its HYG row is dropped (`dropHyg`, `moved`), one to one, closest first. Then, in order: the same Hipparcos number; the
+ * same place (3″), distance (20%) and, where both are known, brightness from the Sun (1 mag, U4); the same place (2″)
+ * and brightness (0.5 mag), whatever the distances; any Gaia star brighter than 6.5 from the Sun (MATCH_NAKED_EYE); and
+ * last, for an HYG star not yet matched, the closest of: a place within 5″ and 0.15 mag (R1); a place within 60″ with
+ * distance (15%) and brightness (0.6 mag) agreeing (HYG's rows with no Hipparcos number have rough places); or within
+ * 60″ with distance (20%) and brightness (0.3 mag) agreeing (R1). The last rules take at most one Gaia star for each
+ * HYG star, so the other star of a pair stays. The 5″ and 60″ limits are pinned by earlier tests (U4 STATUS).
  * byPlace counts every match that is not by number; byBrightness, byNakedEye and byNearby count the newer rules in it.
  */
 export function matchDuplicates<G extends GaiaKey>(
