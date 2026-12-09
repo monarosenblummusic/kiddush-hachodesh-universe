@@ -113,6 +113,10 @@ select option { background: #111; }
   /* One row that scrolls sideways, so the bar never climbs over the sky as buttons are added. */
   .focus { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .focus > * { flex: none; }
+  /* The clock's rows too: wrapped, they grew with every control and with wider fonts until the bar covered 40% of
+     the sky and a tap meant for the sky landed on a button (U2-AUDIT B1, seen on GitHub's runner). */
+  .clock .row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .clock .row > * { flex: none; }
 }
 
 /* The tap menu (JOURNEYS 2.4). A panel beside the tap on a wide screen, a sheet from the bottom on a phone. */
