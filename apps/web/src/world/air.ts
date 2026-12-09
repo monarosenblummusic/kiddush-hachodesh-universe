@@ -89,9 +89,24 @@ export function glowMax(sunAltDeg: number): number {
  * passes it (`moonCdM2`) and the brightest channel of the sky where it stands (`skyCdM2`).
  */
 export function groundDisplayScale(sunAltDeg: number, zenithCdM2: number, glowCdM2: number, atMoon?: { moonCdM2: number; skyCdM2: number }): number {
-  let s = Math.min(skyDisplayScale(zenithCdM2), glowMax(sunAltDeg) / Math.max(glowCdM2, 1e-9));
+  let s = Math.min(SCALE_MAX, skyDisplayScale(zenithCdM2), glowMax(sunAltDeg) / Math.max(glowCdM2, 1e-9));
   if (atMoon && atMoon.moonCdM2 >= MOON_SHOWS * atMoon.skyCdM2) s = Math.min(s, SKY_MAX / Math.max(atMoon.skyCdM2, 1e-9));
   return s;
+}
+/**
+ * The ceiling of the scale (U2-SCATTERING-AUDIT re-audit B2): the eye adapts no further than to a zenith of
+ * SCALE_FLOOR_CD_M2, about the darkest moonless sky, so in a dark sky every drawn value stays finite.
+ */
+export const SCALE_FLOOR_CD_M2 = 1e-3;
+export const SCALE_MAX = skyDisplayScale(SCALE_FLOOR_CD_M2);
+/**
+ * The Moon's lit face drawn on the ground view's scale, held to MOON_DRAWN_MAX: about what the low tier draws (colour
+ * 0xbdbdbd, linear 0.51, under the ground light of 9, over π: 1.46). In a dark sky the eye cannot follow the Moon's
+ * full brightness either; the bloom shows its glare. Still above twice SKY_MAX, so it shows against its sky.
+ */
+export const MOON_DRAWN_MAX = 1.5;
+export function moonDisplay(scale: number, tint: readonly [number, number, number]): [number, number, number] {
+  return [0, 1, 2].map((c) => Math.min(MOON_DRAWN_MAX, MOON_CD_M2 * Math.max(0, scale) * tint[c]!)) as [number, number, number];
 }
 /** The Moon's sunlit surface facing the Sun: geometric albedo (NSSDC, the body table) ÷ π × the sunlight. */
 export const MOON_CD_M2 = ((BODY_TABLE.Moon.albedo ?? 0.12) / Math.PI) * SUN_LUX_1AU;

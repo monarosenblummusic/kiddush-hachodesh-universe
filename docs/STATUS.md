@@ -1,6 +1,23 @@
 # STATUS
 
-Last updated: 9 December 2026 (U2 step 12: Fable's audit B1 and S1–S4 handled, A22 split, A23 accepted; back to Fable; see "U2 step 12 audit and fixes")
+Last updated: 9 December 2026 (U2 step 12: Fable's re-audit B2 fixed, U2-A24 applied; back to Fable; see "U2 step 12 re-audit and fixes")
+
+## U2 step 12 re-audit and fixes
+
+Fable re-audited pull request 10 at `b7167ea`: B1 fixed, NO-GO on one new blocker (addendum in docs/audits/U2-SCATTERING-AUDIT.md, merged into this branch). Tests first: the new end-to-end tests failed on `b7167ea` in 7 of 12 cases (mid and high), as Fable saw.
+
+| Item | What was done | Tests |
+|---|---|---|
+| **B2** in a dark sky the Moon was not drawn on mid and high, and in late twilight it flooded the view white | The ground view's scale had no ceiling, so at night it and the Moon's colour ran past what the half-float buffer holds. Now `SCALE_MAX` = the scale for a zenith of 0.001 cd/m² (`SCALE_FLOOR_CD_M2`, about the darkest moonless sky): the eye adapts no further. The Moon's lit face is drawn by `moonDisplay`, held to `MOON_DRAWN_MAX` = 1.5, about what the low tier draws (colour 0xbdbdbd under the ground light, 1.46); the bloom shows its glare. It stays above twice `SKY_MAX`, so the dusk crescent still shows | `air.test.ts` "re-audit B2": the scale is finite and at most `SCALE_MAX` for the Sun from 12° to 90° down; the Moon's drawn value is finite and at most `MOON_DRAWN_MAX` at any scale; the Lesson 3 contrast test now uses the drawn (capped) Moon. New `e2e/moonNight.spec.ts`, low, mid and high, desktop and phone: Fable's four scenes (a nearly full Moon 57° up on 24 December 2026 at 20:00 UT; the half Moon of 16 December at 15:50, 16:48 and 18:00 UT): the disc is drawn (peak above 150), no white flood (under 1% of the view above 200), and stars still show away from the Moon |
+| **U2-A24** the red ring | Owner accepted Fable's recommendation (9 December 2026). Journey 2's beat 7 and its words are unchanged. JOURNEYS.md's builder note to beat 7 and the row in its table of honest limits now say the ring comes out of the `scattering` air only in a view close to the Earth; from the Moon's distance it is under a pixel and is not seen, and the eclipsed Moon's red stays decision S11's numbers. No close view is added | none (wording) |
+
+**Not done here, recorded for later (Fable's notes, not blockers):**
+- **R3.** On the mid tier, with no anti-aliasing, Lesson 3's one-pixel crescent and dotted outline mostly drop out (the same on `main`). `lessonTiers.spec.ts` can pass on the marker square alone. To do: draw the crescent and outline at least a pixel wide on mid, and make the test measure something the marker cannot satisfy.
+- `lighttime.spec.ts` flaked once under load on Fable's machine (passed 3 of 3 alone); not touched by this pull request.
+
+**Time box.** The glow's two sessions (U2-A1) are used up with this pass. If the next re-audit finds another blocker in the air, the fallback stands: `gradient` with a simple limb glow, `scattering` moves to Phase 7.
+
+**Checks.** Lint, typecheck, guard clean; 1,308 unit tests pass in 81 files; e2e 269 pass, 23 skipped (desktop 145 and 1 skipped, phone 124 and 22 skipped). No new Hebrew strings. Back to Fable for a re-audit.
 
 ## U2 step 12 audit and fixes
 

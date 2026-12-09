@@ -32,7 +32,7 @@ import { setEclipse, withEclipse, type EclipseUniforms } from "../materials/ecli
 import { eclipseState } from "../shade.ts";
 import type { LabelPoint } from "../labels.ts";
 import { setShellInside, shellMaterial, type AirLuts } from "../materials/atmosphere.ts";
-import { EARTH_SHELL_KM, MOON_CD_M2, RIM_MIN_PX, spaceDisplayScale } from "../../world/air.ts";
+import { EARTH_SHELL_KM, RIM_MIN_PX, moonDisplay, spaceDisplayScale } from "../../world/air.ts";
 
 const MOON_ORBIT_SAMPLES = 240;
 const SIDEREAL_MONTH = 27.321661;
@@ -214,8 +214,11 @@ export class EarthMoonLayer {
       const t = ctx.airTint(moonRel);
       // On the sky's scale: the lit surface's luminance (world/air.ts) times the drawing scale. The sunlight from the
       // ground has intensity 9 and Lambert divides by π, so this colour draws the surface facing the Sun at that value.
-      const k = ctx.airScale !== undefined ? (MOON_CD_M2 * ctx.airScale * Math.PI) / this.groundSun : 1;
-      moonMat.color.setRGB(k * t[0], k * t[1], k * t[2]);
+      if (ctx.airScale !== undefined) {
+        const m = moonDisplay(ctx.airScale, t);
+        const k = Math.PI / this.groundSun;
+        moonMat.color.setRGB(k * m[0], k * m[1], k * m[2]);
+      } else moonMat.color.setRGB(t[0], t[1], t[2]);
     }
     const blending = onEarth ? AdditiveBlending : NormalBlending;
     if (moonMat.blending !== blending) {
