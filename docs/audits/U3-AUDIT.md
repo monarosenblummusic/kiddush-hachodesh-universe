@@ -137,3 +137,16 @@ On GitHub, no end-to-end job has finished on any commit of the fix pass: each ru
 ## For the owner
 
 Nothing needs a decision before the merge. Later, and already known: U3-A3 (the spec's author regenerates COL-14's input; no expected value changes); the star link (U3-A4, A8) and the phone layout of Journey 5 are owed in U4 before public release; Gaia's tiles are non-commercial, so a paid or school version must be built without them (`KHU_NO_GAIA=1`).
+
+---
+
+# Second re-audit (9 December 2026, head 2dc4352)
+
+**Verdict: GO.** B3 is fixed and nothing else blocks. Merge once GitHub's end-to-end run on 2dc4352 finishes green.
+
+- **B3 fixed.** `sameView` now writes a `bigint` as text before it compares. I walked Journey 4's stops beside Alpha Centauri ("acen", "turn") and Sirius ("sirius2") on the high and mid tiers and on low: no page error in any, the HUD reads "115.2 AU from Rigil Kentaurus" and "630 AU from Sirius", and after Next it moves on to "70.4 light-years from the Sun". The new unit test reproduces the error on the old code path, and `starTiers.spec.ts` now stands beside both stars on mid and high and fails on a page error.
+- **R3 fixed.** In the two "find the Sun" steps the gold Thread is not drawn until the hint; after it the Thread and the Sun's name show.
+- **Checks here at 2dc4352.** Guard, lint and typecheck clean; 1,651 unit tests pass; the changed end-to-end files (`starTiers`, `starJourneys`, `thread`) pass, 37 passed and 15 skipped. I did not rerun the whole end-to-end suite: the change since my full run at bde47a3 (327 passed) is six lines of app code, and GitHub runs the suite on this head.
+- **One new note, not blocking (R5).** Going from "acen" to "turn" in Journey 4, two beats at the same spot, the view swings out about five light-years and back over some eight seconds (the HUD passes 9.3 light-years from the Sun) before it settles where it started. It ends right and nothing is wrong on screen at rest. Make a move between two beats at one place a turn in place.
+
+R1 (about 130 faint stars still in twice), R2 (Journey 5 on an upright phone), R4 (HYG 82472) and the rule for the star files are recorded in STATUS for U4, as recommended.
