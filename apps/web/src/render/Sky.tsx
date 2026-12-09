@@ -375,7 +375,7 @@ export function Sky() {
       skyScattering: standingOnEarth && layers.ground.airShown,
       earthAir: layers.earth.shellShown,
       starsShown: layers.stars.shown > 0,
-      ...(layers.galaxy.shown > 0 || layers.galaxy.homeMarked ? { milkyWay: true } : {}),
+      ...(layers.galaxy.seenCount() > 0 || layers.galaxy.homeMarked ? { milkyWay: true } : {}),
       ...(layers.galaxy.homeMarked && deep !== 0 ? { sunLap: true } : {}),
       ...(layers.cosmic.sky ? { galaxySky: layers.cosmic.sky, galaxies: layers.cosmic.redshiftPlaces ? "placesModel" : "real" } : {}),
       ...(layers.cosmic.edgeShown ? { universeEdge: true } : {}),

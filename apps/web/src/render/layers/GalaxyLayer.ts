@@ -63,6 +63,13 @@ export class GalaxyLayer {
   private lapKey = "";
   private madeMs = -Infinity;
   private sinceMade = 0;
+  /** The particles with light at the last remake, and the eye then (GALAXY, parsecs). */
+  private lit: Int32Array = new Int32Array(0);
+  private litEye: [number, number, number] = [0, 0, 0];
+  private seenKey = "";
+  private seenAsked = "";
+  private sinceSeen = 0;
+  private seen = 0;
   /** Particles drawn with any light in the last update (0: nothing shown). */
   shown = 0;
   /** Home marked and the lap drawn in the last update. */
@@ -217,12 +224,49 @@ export class GalaxyLayer {
     const sample = Array.from(flux.filter((f, i) => i % 7 === 0 && f > 0)).sort((a, b) => a - b);
     const ref = sample[Math.floor(sample.length / 2)] || 1;
     let shown = 0;
-    for (let i = 0; i < n; i++) if (glow * Math.min(0.7, 0.18 * Math.sqrt(flux[i]! / ref)) > 0.004) shown++;
+    const lit = new Int32Array(n);
+    for (let i = 0; i < n; i++) if (glow * Math.min(0.7, 0.18 * Math.sqrt(flux[i]! / ref)) > 0.004) lit[shown++] = i;
     this.shown = shown;
+    this.lit = lit.subarray(0, shown);
+    this.litEye = [e[0], e[1], e[2]];
+    this.seenKey = "";
     const u = (this.points!.material as ReturnType<typeof milkyWayMaterial>).uniforms;
     u.uRef!.value = ref;
     this.madeMs = typeof performance === "undefined" ? Date.now() : performance.now();
     this.sinceMade = 0;
+  }
+
+  /**
+   * How many lit particles lie in the camera's view (U4 audit S2: the honesty list names the Milky Way only where it
+   * is on screen). Counted again when the view or the picture changes.
+   */
+  seenCount(): number {
+    if (this.shown === 0 || !this.mw || !this.points?.visible) return 0;
+    const c = this.camera;
+    const q = c.quaternion;
+    const key = [q.x, q.y, q.z, q.w].map((v) => v.toFixed(3)).join("|") + `|${c.fov.toFixed(2)}|${c.aspect.toFixed(3)}|${this.madeMs}`;
+    if (key === this.seenKey) return this.seen;
+    // While the view turns, counted again only every REMAKE_FRAMES frames; at once when it stops.
+    const moving = key !== this.seenAsked && this.seenKey !== "";
+    this.seenAsked = key;
+    if (moving && ++this.sinceSeen < REMAKE_FRAMES) return this.seen;
+    this.sinceSeen = 0;
+    this.seenKey = key;
+    const inv = q.clone().invert();
+    const ty = Math.tan((c.fov * Math.PI) / 360);
+    const tx = ty * c.aspect;
+    const v = new Vector3();
+    const p = this.mw.pos;
+    const [ex, ey, ez] = this.litEye;
+    let n = 0;
+    for (const i of this.lit) {
+      // GALAXY (ecliptic axes) to three's: (x, z, −y); then into the camera's frame.
+      v.set(p[3 * i]! - ex, p[3 * i + 2]! - ez, -(p[3 * i + 1]! - ey)).applyQuaternion(inv);
+      if (v.z >= 0) continue;
+      if (Math.abs(v.x) <= -v.z * tx && Math.abs(v.y) <= -v.z * ty) n++;
+    }
+    this.seen = n;
+    return n;
   }
 
   update(ctx: GalaxyCtx): void {

@@ -29,6 +29,8 @@ describe("the Milky Way on screen", () => {
     expect(centre).toBeLessThan(g.shown);
     const z = galacticAxesEcl().z as unknown as number[];
     look(g, z, 20);
+    // The view turned: counted again once it rests (the second frame with the same view).
+    g.seenCount();
     expect(g.seenCount()).toBeLessThan(centre / 50);
   });
   it("nothing is on screen when the glow is not drawn", () => {
