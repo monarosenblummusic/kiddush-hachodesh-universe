@@ -57,6 +57,11 @@ export function whereText(w: Where, lang: string, t: TFunction, starName = ""): 
       const n = iso(ly.toLocaleString(lang === "he" ? "he-IL" : "en-GB", { maximumFractionDigits: d, minimumFractionDigits: d }));
       return t(w.key, { distance: t("card.star.ly", { n }), constellation: t(`constellation.${w.constellation}`) });
     }
+    case "hud.where.galaxy": {
+      // Light-years from the Sun and above (or below) the Milky Way's plane, to three figures (U4).
+      const ly = (m: number) => t("card.star.ly", { n: iso(Number((Math.abs(m) / LY_M).toPrecision(3)).toLocaleString(lang === "he" ? "he-IL" : "en-GB")) });
+      return t(w.heightM! >= 0 ? "hud.where.galaxyAbove" : "hud.where.galaxyBelow", { distance: ly(w.distanceM!), height: ly(w.heightM!) });
+    }
     default:
       return t(w.key, { world, distance });
   }

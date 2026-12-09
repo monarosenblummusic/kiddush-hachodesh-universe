@@ -25,6 +25,8 @@ import { FINGER_PX, MOUSE_PX, shown, tapTarget } from "../world/pick.ts";
 import { attachControls } from "./controls.ts";
 import { EarthMoonLayer } from "./layers/EarthMoonLayer.ts";
 import { SolarLayer, bodyColor } from "./layers/SolarLayer.ts";
+import { SYS_RADIUS_AU } from "../world/nearStars.ts";
+import { GalaxyLayer } from "./layers/GalaxyLayer.ts";
 import { StarsLayer } from "./layers/StarsLayer.ts";
 import { starField } from "../data/starField.ts";
 import { deepTurn, deepYears } from "../world/deepTime.ts";
@@ -158,7 +160,7 @@ export function Sky() {
     return () => hdr?.dispose();
   }, [gl, hdr, setDpr]);
   const layers = useMemo(
-    () => ({ solar: new SolarLayer(), earth: new EarthMoonLayer(), stars: new StarsLayer(() => world.invalidate()), ground: new GroundLayer(), overlays: new OverlayLayer() }),
+    () => ({ solar: new SolarLayer(), earth: new EarthMoonLayer(), stars: new StarsLayer(() => world.invalidate()), galaxy: new GalaxyLayer(), ground: new GroundLayer(), overlays: new OverlayLayer() }),
     [],
   );
   // The Earth's air (ARCHITECTURE 5.6): `scattering` on the mid and high tiers, from tables built once on the GPU.
@@ -322,6 +324,11 @@ export function Sky() {
     const named = (prefix: string) => (["orion", "dipper"] as const).filter((n) => overlaysOn.includes(`${prefix}-${n}` as never));
     const figures = { lines: named("figure"), ghosts: named("ghost"), marks: named("marks"), nowJd: jd };
     const allLines = (uiMode === "explore" && useSettings.getState().lines) || overlaysOn.includes("figures");
+    // U4: the Milky Way model, from where the eye is in GALAXY (ARCHITECTURE 4.3 layer 5).
+    const eyeGal = tree.toFrame(camera, "GALAXY", jd);
+    const pastSun = Math.hypot(observerPc.x, observerPc.y, observerPc.z) * (648000 / Math.PI) > SYS_RADIUS_AU;
+    const galaxyAllowed = uiMode !== "calculator" && (pastSun || (standingOn !== null && (uiMode === "explore" || overlaysOn.includes("milky-way" as never))));
+    layers.galaxy.update({ eye: [eyeGal.x, eyeGal.y, eyeGal.z], limitMag, tier: tierNow, deepYears: deep, allowed: galaxyAllowed });
     layers.stars.update({ observerPc, limitMag, enuToEcliptic, jd: starJd, tint: airOn ? horizonTint : undefined, pxPerRad: height / 2 / Math.tan((fov * Math.PI) / 360), lines: allLines, figures, ...(turn ? { turn } : {}) });
 
     layers.overlays.update({ jd, camera, active: overlaysOn, refJd: lesson.refJd, forward: normalize(look), stage: lesson.presses, ...(lift ? { lift } : {}) });
@@ -356,6 +363,7 @@ export function Sky() {
       skyScattering: standingOnEarth && layers.ground.airShown,
       earthAir: layers.earth.shellShown,
       starsShown: layers.stars.shown > 0,
+      ...(layers.galaxy.shown > 0 || layers.galaxy.homeMarked ? { milkyWay: true } : {}),
       starDisc: layers.stars.discTag,
       ...(layers.stars.fromTiles ? { starTiles: true } : {}),
       ...(layers.stars.fromTiles && starField.sky ? { starSky: starField.sky } : {}),
@@ -413,6 +421,9 @@ export function Sky() {
       layers.ground.setView(aim.quaternion, fov, width / height);
       background(layers.ground.skyScene, layers.ground.skyCamera);
     }
+    background(layers.galaxy.scene, layers.galaxy.camera);
+    // For the tests: how many of the Milky Way's particles were drawn with any light, and whether home is marked.
+    gl.domElement.dataset.milkyWay = `${layers.galaxy.shown}${layers.galaxy.homeMarked ? " home" : ""}`;
     background(layers.stars.scene, layers.stars.camera);
     // For the tests (Fable's U3 audit, B2): how many of Journey 5's lines and rings are on screen.
     const fig = layers.stars.figuresOnScreen();

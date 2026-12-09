@@ -32,7 +32,9 @@ const ANCHOR_REACH = 2;
 const SITE_DEG = 0.01;
 
 export type Where = {
-  key: "hud.where.site" | "hud.where.latLon" | "hud.where.above" | "hud.where.from" | "hud.where.fromSun" | "hud.where.fromStar" | "hud.where.toward";
+  key: "hud.where.site" | "hud.where.latLon" | "hud.where.above" | "hud.where.from" | "hud.where.fromSun" | "hud.where.fromStar" | "hud.where.toward" | "hud.where.galaxy";
+  /** For "hud.where.galaxy": metres above the plane of the Milky Way (negative below). */
+  heightM?: number;
   /** For "hud.where.toward": the constellation the direction from the Sun to you falls in. */
   constellation?: string;
   /** For "hud.where.fromStar": the nearest star. */
@@ -102,6 +104,11 @@ export function whereAmI(o: Observer, w: ObserverWorld, jd: number, nowMs: numbe
       const s = best.s;
       return { key: "hud.where.fromStar", star: { source: s.source, id: s.id, key: s.key ?? "", pos: s.pos, vel: s.vel, absMag: s.absMag, bv: s.bv }, distanceM: best.d };
     }
+  }
+  // Out in the Galaxy (U4): the distance from the Sun and the height above the plane of the Milky Way.
+  if (here.key === "hud.where.fromSun" && here.distanceM! > GALAXY_HUD_FROM_PC * PC_M) {
+    const g = tree.toFrame(eye, "GALAXY", jd);
+    return { key: "hud.where.galaxy", distanceM: here.distanceM!, heightM: heightAbovePlanePc([g.x, g.y, g.z]) * PC_M };
   }
   if (here.key === "hud.where.fromSun" && here.distanceM! > SYS_RADIUS_AU * AU_M) {
     const p = tree.toFrame(eye, "LOCAL", jd);
@@ -202,6 +209,7 @@ function bodyItem(id: BodyId, jd: number, data: Tag): HonestyItem {
 /** What `s` showed, each with its tag (ARCHITECTURE 6.6's table, for the things U1 draws). */
 /** Saturn's ring reach in Saturn radii (render/rings.ts SATURN_RINGS, A ring outer edge 136,775 km ÷ 58,232 km). */
 import { RIM_MIN_PX, RIM_WORLDS, rimFade } from "./air.ts";
+import { heightAbovePlanePc } from "./milkyWay.ts";
 
 export const RING_REACH_SATURN = 136_775 / 58_232;
 
@@ -272,6 +280,8 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   if (s.starDisc) out.push({ id: "stars", tag: s.starDisc, why: "starRadius" });
   // Another star's planets: orbit sizes are data, every picture of the planets is an Illustration (ARCHITECTURE 9).
   if (s.exoplanets) out.push({ id: "exoplanets", tag: "illustration", why: "exoplanets" });
+  // U4: the Milky Way is a seeded model; nobody has seen it from outside (ARCHITECTURE 9).
+  if (s.milkyWay) out.push({ id: "milkyWay", tag: "model", why: "milkyWay" });
   // Deep time: the stars' straight lines and the long-term precession, Model to ±100,000 years (ARCHITECTURE 3.2).
   const deep = deepTag(s.deepYears ?? 0);
   if (deep) out.push({ id: "deepTime", tag: deep, why: "deepTime" });
@@ -282,6 +292,9 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   }
   return out;
 }
+
+/** Past this distance from the Sun (parsecs, where LOCAL ends, ARCHITECTURE 4.4) the HUD speaks of the Galaxy. */
+export const GALAXY_HUD_FROM_PC = 1000;
 
 export type Hud = { where: Where; home: ThreadHome | null };
 

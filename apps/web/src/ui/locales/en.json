@@ -361,7 +361,9 @@
       "from": "{{distance}} from {{world}}",
       "fromSun": "{{distance}} from the Sun",
       "fromStar": "{{distance}} from {{star}}",
-      "toward": "{{distance}} from the Sun, toward {{constellation}}"
+      "toward": "{{distance}} from the Sun, toward {{constellation}}",
+      "galaxyAbove": "{{distance}} from the Sun, {{height}} above the plane of the Milky Way",
+      "galaxyBelow": "{{distance}} from the Sun, {{height}} below the plane of the Milky Way"
     },
     "why": {
       "enlarged": "{{names}}, drawn larger than life",
@@ -390,7 +392,8 @@
       "starTiles": "stars from the HYG and Gaia catalogues, seen from where you are",
       "starRadius": "a nearby star drawn at its size: its radius from its brightness and colour",
       "deepTime": "deep time: the stars moved along straight lines and the sky turned by precession; planets and moons hidden",
-      "exoplanets": "planets of another star: their orbits' size and shape are measured; how the orbits are turned, where each planet is along its orbit, and how it looks are drawn by assumption"
+      "exoplanets": "planets of another star: their orbits' size and shape are measured; how the orbits are turned, where each planet is along its orbit, and how it looks are drawn by assumption",
+      "milkyWay": "the Milky Way: a model built from measurements made inside it (a disc, a bar and four arms); nobody has seen it from outside"
     },
     "millionMi": "{{n}} million mi",
     "speed": "Speed: {{v}} c",
