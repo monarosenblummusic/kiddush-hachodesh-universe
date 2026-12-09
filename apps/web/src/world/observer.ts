@@ -24,7 +24,7 @@ import {
   type Quaternion,
   type Vec3,
 } from "@khu/frames";
-import { cameraOffset, clampDistance, flyDuration, zoom, type Orbit } from "./camera.ts";
+import { MAX_DISTANCE_M, ZOOM_FACTOR, cameraOffset, clampDistance, clampStarDistance, flyDuration, zoom, type Orbit } from "./camera.ts";
 import { BODY_RADIUS_KM, groundKind, isBodyId, type BodyId } from "@khu/ephemeris";
 import type { SiteFollow } from "./frames.ts";
 import { DEFAULT_DISTANCE, minDistance } from "./bodies.ts";
@@ -175,7 +175,9 @@ export function observerFromView(view: View, hasDist: boolean): Observer {
     o = standAt(view.body ?? view.focus, view.site.lat, view.site.lon, look, view.fov ?? FOV_DEG);
   } else {
     const focus: BodyId = view.body ?? view.focus;
-    const d = clampDistance(hasDist ? view.distanceMeters : DEFAULT_DISTANCE[focus], minDistance(focus));
+    const want = hasDist ? view.distanceMeters : DEFAULT_DISTANCE[focus];
+    // A link made out among the stars (U3) reopens there.
+    const d = want > MAX_DISTANCE_M ? clampStarDistance(want) : clampDistance(want, minDistance(focus));
     o = orbitAt(focus, { distanceMeters: d, azimuth: view.az ?? -1.2, elevation: view.el ?? 0.35 }, view.fov ?? FOV_DEG);
   }
   return view.lt === true && view.mode !== "calculator" ? { ...o, lightTime: "seen" } : o;
@@ -391,7 +393,9 @@ export function stepObserver(o: Observer, input: Input, w: ObserverWorld): Obser
     if (input.kind === "drag") {
       return withOrbit(o, { ...c, azimuth: c.azimuth - input.dx * 0.005, elevation: Math.max(-MAX_EL, Math.min(MAX_EL, c.elevation + input.dy * 0.005)) });
     }
-    return withOrbit(o, { ...c, distanceMeters: zoom(c.distanceMeters, input.steps, anchorMin(o.anchor)) }, c.ride);
+    // Out among the stars (past 670 AU, U3) a scroll moves on from where you are, down to 670 AU at most.
+    const d = c.distanceMeters > MAX_DISTANCE_M ? clampStarDistance(c.distanceMeters * ZOOM_FACTOR ** input.steps) : zoom(c.distanceMeters, input.steps, anchorMin(o.anchor));
+    return withOrbit(o, { ...c, distanceMeters: d }, c.ride);
   }
   if (c.kind === "stand") {
     if (input.kind === "drag") {

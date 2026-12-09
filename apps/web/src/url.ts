@@ -7,7 +7,7 @@ import { hebrewToEday } from "@khu/calendar";
 import { BODIES, isBodyId, type BodyId } from "@khu/ephemeris";
 import { jdFromDate } from "@khu/time";
 import { JD_MAX, JD_MIN } from "./world/clock.ts";
-import { MAX_DISTANCE_M, MIN_DISTANCE_M } from "./world/camera.ts";
+import { MIN_DISTANCE_M, STAR_MAX_DISTANCE_M } from "./world/camera.ts";
 
 export const FOCI = BODIES;
 export type FocusId = (typeof FOCI)[number];
@@ -72,7 +72,8 @@ const fields = {
   mode: z.enum(MODES),
   jd: z.coerce.number().finite().min(JD_MIN).max(JD_MAX),
   focus: z.enum(FOCI),
-  dist: z.coerce.number().finite().min(MIN_DISTANCE_M).max(MAX_DISTANCE_M),
+  // Up to the farthest Orbit among the stars (U3: the ladder's star rungs), so a link made out there reopens there.
+  dist: z.coerce.number().finite().min(MIN_DISTANCE_M).max(STAR_MAX_DISTANCE_M),
   lang: z.enum(LANGS),
 };
 

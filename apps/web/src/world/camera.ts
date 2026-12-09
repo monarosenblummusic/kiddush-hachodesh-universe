@@ -3,6 +3,13 @@ import { vec3, type Vec3 } from "@khu/frames";
 
 export const MIN_DISTANCE_M = 10;
 export const MAX_DISTANCE_M = 1e14; // about 670 AU
+/**
+ * Among the stars (U3): the farthest an Orbit goes, past the naked-eye rung (1.01 × 10¹⁹ m, about 330 pc). Only the
+ * ladder's star rungs and the climb reach past MAX_DISTANCE_M; once there, a scroll moves on from where you are.
+ */
+export const STAR_MAX_DISTANCE_M = 1.5e19;
+/** A distance kept between MAX_DISTANCE_M and STAR_MAX_DISTANCE_M (out among the stars). */
+export const clampStarDistance = (d: number) => Math.min(STAR_MAX_DISTANCE_M, Math.max(MAX_DISTANCE_M, d));
 export const ZOOM_FACTOR = 1.15;
 export const MAX_RANGE = 1e5;
 

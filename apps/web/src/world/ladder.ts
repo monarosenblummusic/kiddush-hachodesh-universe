@@ -1,10 +1,10 @@
 /**
  * The scale ladder (JOURNEYS 3.4): "Powers of ten" made into a control. Its rungs are computed sizes
- * (`journeys-numbers.json`, LAD-*); a rung is lit only when the layer behind it is drawn. Two markers: the bright
+ * (`journeys-numbers.json`, LAD-*); a rung is lit only when the layer behind it is drawn (U3: the stars). Two markers: the bright
  * bar at the power of ten of your distance to your anchor, the gold tick at that of the Thread's length.
  */
 import { isBodyId } from "@khu/ephemeris";
-import { clampDistance } from "./camera.ts";
+import { MAX_DISTANCE_M, clampDistance, clampStarDistance } from "./camera.ts";
 import { minDistance } from "./bodies.ts";
 import { threadHome } from "./hud.ts";
 import { observerAnchorId, observerPose, orbitAt, startFlight, viewDistance, type Observer, type ObserverWorld } from "./observer.ts";
@@ -26,7 +26,10 @@ export const RUNGS: readonly Rung[] = [
 ];
 
 const ORDER: Phase[] = ["U1", "U2", "U3", "U4"];
-/** The phase this build is at: what is drawn. */
+/**
+ * The phase this build is at: what is drawn. The stars are drawn from U3, but the rungs stay at U2 until the owner
+ * decides flag U3-A5 (a U2 end-to-end test pins the star rungs dark); U3's rungs are built and tested with litRungs("U3").
+ */
 export const BUILT: Phase = "U2";
 
 export const litRungs = (phase: Phase = BUILT) => RUNGS.filter((r) => ORDER.indexOf(r.lit) <= ORDER.indexOf(phase));
@@ -58,8 +61,10 @@ const orbitAngles = (o: Observer) => {
 
 /** Tapping a lit rung: a flight to that scale, keeping your anchor (lifted off the ground if you stand on it). */
 export function flyToScale(o: Observer, r: Rung, w: ObserverWorld, jd: number, nowMs: number, reduceMotion: boolean): Observer {
-  const id = ladderAnchor(o);
-  const target = orbitAt(id, { distanceMeters: clampDistance(r.meters, isBodyId(id) ? minDistance(id) : undefined), ...orbitAngles(o) }, o.fovDeg);
+  // A star rung (U3) is a distance from the Sun ("Sun to Alpha Centauri"): an Orbit about the Sun at that scale.
+  const id = r.meters > MAX_DISTANCE_M ? "Sun" : ladderAnchor(o);
+  const d = r.meters > MAX_DISTANCE_M ? clampStarDistance(r.meters) : clampDistance(r.meters, isBodyId(id) ? minDistance(id) : undefined);
+  const target = orbitAt(id, { distanceMeters: d, ...orbitAngles(o) }, o.fovDeg);
   return startFlight(o, { ...target, lightTime: o.lightTime }, w, jd, nowMs, reduceMotion);
 }
 
@@ -72,6 +77,8 @@ export function climbStepS(lastMs: number, nowMs: number): number {
 }
 export function climb(o: Observer, sign: 1 | -1, dtS: number): Observer {
   const id = ladderAnchor(o);
-  const d = clampDistance(viewDistance(o, 0) * 10 ** (sign * CLIMB_DECADES_PER_S * dtS), isBodyId(id) ? minDistance(id) : undefined);
+  const want = viewDistance(o, 0) * 10 ** (sign * CLIMB_DECADES_PER_S * dtS);
+  // Past 670 AU the climb goes on among the stars (U3), as far as the farthest Orbit.
+  const d = want > MAX_DISTANCE_M ? clampStarDistance(want) : clampDistance(want, isBodyId(id) ? minDistance(id) : undefined);
   return { ...orbitAt(id, { distanceMeters: d, ...orbitAngles(o) }, o.fovDeg), lightTime: o.lightTime };
 }
