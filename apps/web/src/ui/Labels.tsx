@@ -15,6 +15,8 @@ const COSMIC = [
   ["zone.notMapped", "zone.notMapped"],
   ["zone.notMapped2", "zone.notMapped"],
   ["zone.edge", "zone.edge"],
+  ["zone.galacticCentre", "zone.galacticCentre"],
+  ["zone.eyeBubble", "zone.eyeBubble"],
   ...NAMED_GALAXIES.map((n) => [`galaxy.${n}`, `galaxy.${n}`] as const),
 ] as const;
 

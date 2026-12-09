@@ -395,3 +395,22 @@ export function libration(jd: number): { lonDeg: number; latDeg: number } {
   return { lonDeg: l.elon, latDeg: l.elat };
 }
 export * from "./constellation.ts";
+
+/** The galactic centre's direction (l = 0, b = 0) in the J2000 ecliptic, as the frame tree uses it (U4, Journey 6). */
+export const galacticCentreDir = (): Vec3 => GALACTIC_CENTRE_DIR;
+
+/**
+ * The instant the Sun's apparent longitude, from the true equinox of the date, reaches the longitude of date of a
+ * J2000 direction given by right ascension and declination (degrees), searching `days` from `fromJd`. The direction is
+ * carried to the equinox of the date at `refJd` (journeys_numbers.py journey_6_7, J6-sun-at-centre). U4.
+ */
+export function sunReachesLongitudeOf(raDeg: number, decDeg: number, refJd: number, fromJd: number, days: number): { jd: number; lonDateDeg: number } {
+  const ra = raDeg * DEG;
+  const dec = decDeg * DEG;
+  const t0 = time(refJd);
+  const v = A.RotateVector(A.Rotation_EQJ_ECT(t0), new A.Vector(Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec), t0));
+  const lonDateDeg = ((((Math.atan2(v.y, v.x) / DEG) % 360) + 360) % 360);
+  const t = A.SearchSunLongitude(lonDateDeg, time(fromJd), days);
+  if (!t) throw new Error("the Sun does not reach that longitude in the search");
+  return { jd: t.ut + 2451545, lonDateDeg };
+}

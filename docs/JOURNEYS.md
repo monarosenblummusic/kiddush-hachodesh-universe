@@ -752,6 +752,8 @@ Note. A step of 1,000 light-years changes Orion by 41.0° `[J5-side-1000]`, hard
 
 Note on beat 6. The length of the Sun's lap round the Galaxy is not computed in this file (section 7). The beat states no number until one is sourced and checked.
 
+**As built in U4** (content/journeys/j6-milky-way). Eight beats: beat 4's date is its own beat ("date"), so the answer shows after the clock is stopped. Beat 2's sphere is drawn at the nine-in-ten radius (LAD-eye) and is not a slider. Beat 4 watches from beside the Earth, on its night side, not from the hilltop: a year run at a day a second on the hilltop flashes day and night once a second. Beat 6 now states the lap, about 200 million years `[J6-lap]`, and how far the dial's 200,000 years move the Sun, 0.35° `[J6-dial]` (SPEC-SKY 17.2, Model). The engine tags beat 5 Model, as asserted; beat 6 it tags Illustration, because stars carried 200,000 years along straight lines are an Illustration past 100,000 years (STATUS, U4-A7). The places out in the Galaxy are computed (apps/web world/farPlaces.ts), not typed.
+
 ### Journey 7 — Where the galaxies hide (היכן מסתתרות הגלקסיות)
 
 **Aha:** The map of the universe has a hole in it, and the hole has the shape of our own Galaxy. We map everything else through the gaps in home.
@@ -771,6 +773,8 @@ Note on beat 6. The length of the Sun's lap round the Galaxy is not computed in 
 **Sources:** ARCHITECTURE section 9 (the galaxy catalogues) and 12.5 (the zone left empty and labelled). **Hands on:** the last pull-back of Lesson 10, or the Sandbox.
 
 **Checks:** the tilt of 60.19° between the plane of the Galaxy and the plane of the planets `[J7-plane-tilt]`; the crossings at ecliptic longitudes 90.02° and 270.02°, in the coordinates of the year 2000 `[J7-crossings]`; the Galaxy's north pole in Coma Berenices `[J7-pole-in]`. The galaxy counts of beats 2 and 5 are not in this file; they are computed from the catalogues when U4 builds them, and become checks then (section 7).
+
+**As built in U4** (content/journeys/j7-galaxies-hide). Eight beats: beat 5 is two, the field at the pole and the field on the plane. The counts are checks on the galaxies drawn (apps/web/public/data/galaxies): within 10° of the mid-line lie 2,927 of them, 3.3%, in 17.4% of the sky `[J7-band]`; within 5° of the Galaxy's north pole, 717 `[J7-field-pole]`; within 5° of the mid-line at galactic longitude 90°, in Cygnus `[J7-field-plane-in]`, 1 `[J7-field-plane]`. Beat 1 draws the two lines with the Milky Way and does not yet offer switches for each; beat 5 states the counts rather than asking the learner to count with the telescope.
 
 ## 7. What this file could not compute
 

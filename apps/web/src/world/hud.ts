@@ -227,6 +227,9 @@ function nightSideShown(id: BodyId, rel: Vec3, sun: Vec3): boolean {
   return (1 - cosPhase) / 2 >= 0.05;
 }
 
+/** Below this drawn radius, pixels, a body's enlargement cannot be seen, so it is not called larger than life (U4). */
+export const ENLARGED_MIN_PX = 0.5;
+
 export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   const auM = tree.get("SOLAR").unitMeters;
   const data: Tag = quality === "real" ? "real" : quality === "approximate" ? "approximate" : "illustration";
@@ -243,7 +246,9 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
     const ground = p.id === "Moon" && (s.moonGround ?? 1) > 1;
     const drawnM = (trueScale ? radiusM(p.id) : p.radius * auM) * (ground ? s.moonGround! : 1);
     if (!onScreen(s, normalize(p.rel), Math.asin(Math.min(1, drawnM / (d * auM))))) continue;
-    const enlarged = drawnM > radiusM(p.id) * 1.05;
+    // Larger than life only where it shows: a disc under half a pixel is drawn as a point of light, whatever its
+    // factor (U4: an Orbit about a point thousands of light-years out keeps the Solar System in view, far below a pixel).
+    const enlarged = drawnM > radiusM(p.id) * 1.05 && (drawnM / (d * auM)) * pixelsPerRadianOf(s) >= ENLARGED_MIN_PX;
     out.push(ground ? { id: p.id, tag: "illustration", why: "moonGround" } : enlarged ? { id: p.id, tag: "illustration", why: "enlarged" } : bodyItem(p.id, s.jd, data));
     // Saturn's rings: their radii are sourced, how much light they let through is not yet (ARCHITECTURE 5.7).
     const radiusPx = (drawnM / (d * auM)) * pixelsPerRadianOf(s);

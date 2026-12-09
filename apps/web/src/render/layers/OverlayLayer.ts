@@ -164,6 +164,13 @@ export class OverlayLayer {
       "ghost-dipper": [],
       "marks-orion": [],
       "marks-dipper": [],
+      // Journeys 6 and 7's are drawn by the Galaxy and Cosmic layers (registry.ts GALAXY_OVERLAYS).
+      "milky-way": [],
+      "milky-way-off": [],
+      galaxies: [],
+      "galactic-equator": [],
+      "galactic-centre": [],
+      "eye-bubble": [],
     };
     for (const list of Object.values(this.items)) for (const o of list) this.scene.add(o);
   }

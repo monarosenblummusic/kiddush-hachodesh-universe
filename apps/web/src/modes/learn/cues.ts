@@ -8,6 +8,8 @@ import { jdFromChalakim } from "@khu/time";
 import { observerOf, type Lesson, type ObserverCue, type TimeCue } from "@khu/lessons";
 import { atPoint, orbitAt, standAt, type Observer } from "../../world/observer.ts";
 import { namedStar, spacePointPc, starAt } from "../../world/starCatalogue.ts";
+import { farPlace } from "../../world/farPlaces.ts";
+import { sunAtCentreAfter } from "./galaxyChecks.ts";
 import { eveningSearchStartJd } from "../calculator/model.ts";
 import { jdOfIso, siderealReturn } from "./checks.ts";
 import type { GoalId } from "./registry.ts";
@@ -65,6 +67,8 @@ export function resolveTime(t: TimeCue, nowJd: number): ClockPatch {
 
 /** The Observer an observer cue asks for, at time jd (for "face a body"). */
 export function targetObserver(c: ObserverCue, jd: number): Observer {
+  // U4: a named place out in the Galaxy or beyond (world/farPlaces.ts).
+  if (c.ctl === "far") return farPlace(c.place, c.fov);
   if (c.ctl === "space") {
     // A free point in LOCAL (parsecs), facing the star where it stands at jd (U3; the catalogue must be loaded).
     const years = (jd - 2451545) / 365.25;
@@ -97,7 +101,7 @@ export function goalTarget(id: GoalId, refJd: number): number {
   const key = `${id}@${refJd}`;
   let t = targets.get(key);
   if (t === undefined) {
-    t = id === "sidereal-return" ? siderealReturn(refJd) : nextNewMoon(refJd + 1);
+    t = id === "sidereal-return" ? siderealReturn(refJd) : id === "sun-at-centre" ? sunAtCentreAfter(refJd) : nextNewMoon(refJd + 1);
     if (targets.size > 64) targets.clear();
     targets.set(key, t);
   }

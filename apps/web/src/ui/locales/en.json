@@ -782,7 +782,9 @@
   },
   "zone": {
     "notMapped": "Not mapped here (hidden behind the Milky Way)",
-    "edge": "The edge of what can be seen from the Earth"
+    "edge": "The edge of what can be seen from the Earth",
+    "galacticCentre": "The centre of the Milky Way",
+    "eyeBubble": "Nine in ten of the stars we see are inside this"
   },
   "galaxy": {
     "Andromeda": "Andromeda Galaxy",

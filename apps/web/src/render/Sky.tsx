@@ -330,8 +330,10 @@ export function Sky() {
     // U4: the Milky Way model, from where the eye is in GALAXY (ARCHITECTURE 4.3 layer 5).
     const eyeGal = tree.toFrame(camera, "GALAXY", jd);
     const pastSun = Math.hypot(observerPc.x, observerPc.y, observerPc.z) * (648000 / Math.PI) > SYS_RADIUS_AU;
-    const galaxyAllowed = uiMode !== "calculator" && (pastSun || (standingOn !== null && (uiMode === "explore" || overlaysOn.includes("milky-way" as never))));
-    layers.galaxy.update({ eye: [eyeGal.x, eyeGal.y, eyeGal.z], limitMag, tier: tierNow, deepYears: deep, allowed: galaxyAllowed });
+    const ov = (id: string) => (overlaysOn as readonly string[]).includes(id);
+    const galaxyAllowed = uiMode !== "calculator" && !ov("milky-way-off") && (pastSun || (standingOn !== null && (uiMode === "explore" || ov("milky-way"))));
+    const marks = { equator: ov("galactic-equator"), centre: ov("galactic-centre"), bubble: ov("eye-bubble") };
+    layers.galaxy.update({ eye: [eyeGal.x, eyeGal.y, eyeGal.z], limitMag, tier: tierNow, deepYears: deep, allowed: galaxyAllowed, marks });
     // U4: the galaxies, from where the eye is (ARCHITECTURE 4.3 layer 6), once out past the Sun's neighbourhood.
     const fromSunPc = Math.hypot(observerPc.x, observerPc.y, observerPc.z);
     const galaxiesOn = uiMode !== "calculator" && galaxiesShown(fromSunPc, overlaysOn as readonly string[]);
@@ -437,6 +439,7 @@ export function Sky() {
     gl.domElement.dataset.galaxies = String(layers.cosmic.shown);
     gl.domElement.dataset.universeEdge = layers.cosmic.edgeShown ? "1" : "0";
     gl.domElement.dataset.milkyWay = `${layers.galaxy.shown}${layers.galaxy.homeMarked ? " home" : ""}`;
+    gl.domElement.dataset.galaxyMarks = layers.galaxy.marksShown.join(" ");
     background(layers.stars.scene, layers.stars.camera);
     // For the tests (Fable's U3 audit, B2): how many of Journey 5's lines and rings are on screen.
     const fig = layers.stars.figuresOnScreen();
@@ -504,7 +507,7 @@ export function Sky() {
       }
       // Out among the stars the planets' names pile on the Sun's: drawn only where they part (Fable's U3 audit, S1).
       const farOut = Math.hypot(observerPc.x, observerPc.y, observerPc.z) > CROWD_FROM_PC;
-      placeLabels([...bodies, ...compass, ...layers.cosmic.labels], layers.solar.camera, width, height, farOut);
+      placeLabels([...bodies, ...compass, ...layers.cosmic.labels, ...layers.galaxy.labels], layers.solar.camera, width, height, farOut);
       threadShown.marker = threadShown.dir && shown.current ? threadMarker(shown.current, threadShown.dir, freeSky()) : null;
       placeThreadMarker(threadShown.marker);
       publishEye();
