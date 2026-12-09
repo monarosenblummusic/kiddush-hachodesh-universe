@@ -223,7 +223,8 @@ export function doItForMe() {
     // Turn to face it, then count it as found. A star ("star:hyg:<id>") is faced from the step's place in space.
     const star = /^star:hyg:(\d+)$/.exec(a.target)?.[1];
     const here = contextAt(c.l.lesson, useLesson.getState().index).observer;
-    if (star && here?.ctl === "space") applyObserver(undefined, { ...here, look: { star }, fov: world.observer.fovDeg, durationS: 2 });
+    // Out among the stars the Sun is faced from there too, a turn in place (Fable's U3 re-audit, R5: it flew home).
+    if (here?.ctl === "space" && (star || a.target === "Sun")) applyObserver(undefined, { ...here, look: { star: star ?? "Sun" }, fov: world.observer.fovDeg, durationS: 2 });
     else if (!star) applyObserver(undefined, { ctl: "stand", site: "jerusalem", look: { body: a.target }, fov: world.observer.fovDeg });
     later(useSettings.getState().reduceMotion ? 0 : 2500, meet);
   } else if (a.kind === "stop") {
