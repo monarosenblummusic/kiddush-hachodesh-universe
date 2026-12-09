@@ -126,15 +126,18 @@ export function standAt(
   };
 }
 
-/** Orbit at zero distance from a free point, looking the way the angles say (where "Fly here" ends). */
-export function atPoint(position: Position, azimuth: number, elevation: number, fovDeg = FOV_DEG): Observer {
+/**
+ * Orbit about a free point, looking the way the angles say: at zero distance where "Fly here" ends; at a distance
+ * beside a star, as a link writes it (`pd`, U4).
+ */
+export function atPoint(position: Position, azimuth: number, elevation: number, fovDeg = FOV_DEG, distanceMeters = 0): Observer {
   return {
     anchor: { kind: "point", position },
-    offsetM: vec3(0, 0, 0),
+    offsetM: distanceMeters > 0 ? cameraOffset({ distanceMeters, azimuth, elevation }) : vec3(0, 0, 0),
     orientation: orientationOf(scale(cameraOffset({ distanceMeters: 1, azimuth, elevation }), -1), NORTH),
     fovDeg,
     lightTime: "now",
-    controller: { kind: "orbit", distanceMeters: 0, azimuth, elevation },
+    controller: { kind: "orbit", distanceMeters, azimuth, elevation },
   };
 }
 
@@ -169,7 +172,7 @@ export function observerFromView(view: View, hasDist: boolean): Observer {
   if (view.ctl === "fly" && view.pos && view.q) {
     o = flyAt(view.pos, view.q, view.fov ?? FOV_DEG);
   } else if (view.point && (view.ctl ?? "orbit") === "orbit") {
-    o = atPoint(view.point, view.az ?? -1.2, view.el ?? 0.35, view.fov ?? FOV_DEG);
+    o = atPoint(view.point, view.az ?? -1.2, view.el ?? 0.35, view.fov ?? FOV_DEG, view.pd ?? 0);
   } else if (view.ctl === "stand" && view.site && groundKind(view.body ?? view.focus) !== null) {
     const look = view.look ? { lookAzDeg: view.look.az, lookAltDeg: view.look.alt } : DEFAULT_LOOK;
     o = standAt(view.body ?? view.focus, view.site.lat, view.site.lon, look, view.fov ?? FOV_DEG);
@@ -184,7 +187,7 @@ export function observerFromView(view: View, hasDist: boolean): Observer {
 }
 
 /** The version 2 fields that describe an observer (where a flight ends, while it flies). */
-export function linkFields(o: Observer): ViewV2 {
+export function linkFields(o: Observer, toLink: (p: Position) => Position = (p) => p): ViewV2 {
   const t = o.controller.kind === "flight" ? o.controller.to : o;
   const c = t.controller;
   const extra: ViewV2 = {};
@@ -196,13 +199,14 @@ export function linkFields(o: Observer): ViewV2 {
     return { v: 2, ctl: "stand", ...body, site: { lat: t.anchor.latDeg, lon: t.anchor.lonDeg }, look: { az: c.lookAzDeg, alt: c.lookAltDeg }, ...extra };
   }
   if (c.kind === "fly" && t.anchor.kind === "point") {
-    const { frame, x, y, z } = t.anchor.position;
+    const { frame, x, y, z } = toLink(t.anchor.position);
     const q = t.orientation;
     return { v: 2, ctl: "fly", pos: { frame, x, y, z }, q: [q.x, q.y, q.z, q.w], ...extra };
   }
   if (c.kind === "orbit" && t.anchor.kind === "point") {
-    const { frame, x, y, z } = t.anchor.position;
-    return { v: 2, ctl: "orbit", point: { frame, x, y, z }, az: c.azimuth, el: c.elevation, ...extra };
+    const { frame, x, y, z } = toLink(t.anchor.position);
+    const pd = c.distanceMeters > 0 ? { pd: c.distanceMeters } : {};
+    return { v: 2, ctl: "orbit", point: { frame, x, y, z }, az: c.azimuth, el: c.elevation, ...pd, ...extra };
   }
   if (c.kind === "orbit") {
     const a = t.anchor;

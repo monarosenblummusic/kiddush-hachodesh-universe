@@ -49,6 +49,19 @@ import { EDGE_PX, threadDrawn, threadLine, threadMarker, threadShown } from "../
 import { TRAIL_POINTS, coneLines, trailSpanDays, rideAngles, rulerPosition, telescopeGain, trail } from "../world/instruments.ts";
 import { MAX_TRAILS } from "./layers/OverlayLayer.ts";
 import { setAim } from "./aim.ts";
+import { framed } from "../world/framing.ts";
+
+/** The band of the canvas the lesson panel leaves clear, when the panel lies across most of its width (a phone). */
+function clearBand(canvas: HTMLCanvasElement): { top: number; bottom: number } | null {
+  const panel = document.querySelector("[data-testid=learn]");
+  if (!panel) return null;
+  const c = canvas.getBoundingClientRect();
+  const p = panel.getBoundingClientRect();
+  if (p.width < 0.6 * c.width || p.bottom <= c.top + 0.2 * c.height) return null;
+  const bottomBar = document.querySelector(".bottom")?.getBoundingClientRect();
+  const bottom = bottomBar && bottomBar.top > p.bottom ? bottomBar.top : c.bottom;
+  return { top: p.bottom - c.top, bottom: bottom - c.top };
+}
 
 /** How long after an input or interface poke the view counts as moving. */
 const MOTION_MS = 150;
@@ -229,9 +242,13 @@ export function Sky() {
     const camera: Position = pose.position;
     // Light-time (ARCHITECTURE 3.3): what is drawn is as seen from this eye, outside the Calculator (whose clock is locked).
     drawn.seenFrom = o.lightTime === "seen" && useUi.getState().mode !== "calculator" ? camera : null;
-    const look: Vec3 = pose.aim;
-    const up: Vec3 = pose.up;
-    const fov = o.fovDeg;
+    // Beside a lesson panel that lies across the view (an upright phone), the view is framed into the clear band
+    // below it (Fable's U3 re-audit, R2). A drawing decision; taps are read through the same view.
+    const clear = useUi.getState().mode === "learn" ? clearBand(gl.domElement) : null;
+    const frame = framed(pose.aim, pose.up, o.fovDeg, gl.domElement.clientHeight || 1, clear);
+    const look: Vec3 = frame.look;
+    const up: Vec3 = frame.up;
+    const fov = frame.fovDeg;
     const distanceMeters = viewDistance(o, now);
     // The world stood on, if any (U2: any world with ground or cloud tops); some things are the Earth's alone.
     const standingOn = o.controller.kind === "stand" && o.anchor.kind === "site" ? o.anchor.body : null;
@@ -400,6 +417,10 @@ export function Sky() {
     // For the tests (Fable's U3 audit, B2): how many of Journey 5's lines and rings are on screen.
     const fig = layers.stars.figuresOnScreen();
     gl.domElement.dataset.figures = `lines:${fig.lines} ghosts:${fig.ghosts} marks:${fig.marks} all:${fig.all}`;
+    // The same, counting only what lies clear of the lesson panel (Fable's U3 re-audit, R2).
+    const ndc = (px: number) => 1 - (2 * px) / height;
+    const figClear = layers.stars.figuresOnScreen(clear ? [ndc(clear.bottom), ndc(clear.top)] : undefined);
+    gl.domElement.dataset.figuresClear = `lines:${figClear.lines} ghosts:${figClear.ghosts} marks:${figClear.marks} all:${figClear.all}`;
     for (const [layer, items, bands] of [
       [layers.solar, solarItems, solarBands],
       [layers.earth, earthItems, earthBands],

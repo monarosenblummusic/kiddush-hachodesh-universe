@@ -4,7 +4,8 @@
  */
 import { useUi, type HudView, type WorldView } from "./stores.ts";
 import { dataQuality } from "../world/clock.ts";
-import { drawn, observerWorld, world } from "../world/world.ts";
+import { drawn, observerWorld, tree, world } from "../world/world.ts";
+import type { Position } from "@khu/frames";
 import { honestyItems, honestyTag, threadHome, whereAmI } from "../world/hud.ts";
 import { shown } from "../world/pick.ts";
 import { linkFields, observerAnchorId, viewDistance } from "../world/observer.ts";
@@ -62,10 +63,18 @@ export function worldViewAt(nowMs: number, enlargement: number): WorldView {
     enlargement,
     moonGround: shown.current?.moonGround ?? 1,
     // Deep time rides in the link while it is not zero (ARCHITECTURE 6.5, `dy`).
-    link: deepYears() !== 0 ? { ...linkFields(world.observer), dy: deepYears() } : linkFields(world.observer),
+    link: deepYears() !== 0 ? { ...linkFields(world.observer, linkFrame), dy: deepYears() } : linkFields(world.observer, linkFrame),
     deepYears: deepYears(),
     ...(shown.current ? { hud: hudView(nowMs) } : {}),
   };
+}
+
+/**
+ * A point beside a star lives in that star's run-time SYS frame, which a link cannot name (it exists once the tiles
+ * have come). The link writes it in LOCAL, at full precision, so it reopens beside the star (U3-A4, A8).
+ */
+function linkFrame(p: Position): Position {
+  return p.frame.startsWith("SYS:") && tree.has(p.frame) ? tree.toFrame(p, "LOCAL", world.clock.jd) : p;
 }
 
 /** The HUD from the frame just drawn: the eye it was drawn from, and what was on screen (ARCHITECTURE 6.6). */
