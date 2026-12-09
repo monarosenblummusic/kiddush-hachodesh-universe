@@ -154,3 +154,51 @@ The test compares each check's value with `journeys-numbers.json`. No test compa
 ## Evidence kept out of the repository
 
 The probes were scratch files and are not committed: three headless-browser scripts (the sweep, Fly, links, the tag near Mars, each Journey beat by beat with a screenshot, the trail of Io, the calendar panel on a phone), a scratch test listing each Journey beat's numbers beside its checks, and the one-line change that switched the eclipse factor off. Each can be rebuilt from the steps given above. The CI result is on GitHub: run 48179323238.
+
+---
+
+# Re-audit after the fix pass (9 December 2026)
+
+Auditor: Claude Fable 5.2. Pull request 9 at `1f2548b` (144 files, base `7dfc5ed`, no conflicts). This addendum changes no code, no test and no Hebrew string.
+
+## Verdict: GO
+
+All three blockers are fixed. Six of the seven should-fixes are fixed; the seventh has one weak spot left (R2 below). Two new notes, neither a blocker.
+
+## What I ran
+
+| Check | Result |
+| --- | --- |
+| GitHub CI on `1f2548b` | `check`, `guard`, `e2e` and Vercel all green; e2e took about 10.7 minutes |
+| `tools/guard.js` here | passes; no `expect` line loosened; `REPLACED_U2` holds four entries, as recommended |
+| lint, typecheck | clean |
+| unit tests | 1,273 pass in 80 files |
+| e2e here | 208 pass, 12 skipped, 8.4 minutes |
+| My own probes | headless browser with the picture tier forced to high; no page error in any of them |
+
+## The blockers
+
+| Item | Finding now |
+| --- | --- |
+| B1 CI e2e red | Fixed. CI is green on the head. A software renderer now gets the low tier, and the three causes found on GitHub (ladder names catching taps, wrapped clock rows on a phone, the ladder climbing per frame) are fixed in the app, each with a test. No wait was loosened. |
+| B2 honesty tag | Fixed. With the Moon in the umbra (JD 2460748.79) the tag reads Model and lists the eclipse shadow and planetshine. After Mars, Land here, tap the sky, Fly here, the tag lists Mars; it reads Real data there, and that is right, because nothing but the plain globe is drawn that close (no glow, see S4). |
+| B3 Journey 3 | Fixed for Mercury (the Sun is in view, labelled) and Mars (the Earth is in view, labelled). Phobos is seen, but only in passing: see R2. |
+
+## The should-fixes
+
+| Item | Finding now |
+| --- | --- |
+| S1 Thread in Journeys | Fixed. The Thread's end shows in all three Journey 3 beats I opened. |
+| S2 eye and eclipses | Fixed. In totality the eye line reads "dark sky: stars to magnitude 6.5". |
+| S3 trail of a fast moon | Fixed. Io's trail is a smooth closed ellipse. |
+| S4 rim glow | Fixed. At 847 km above Mars the disc is plain surface and the tag is Real data; from 16,610 km the glow is drawn and the tag is Illustration. |
+| S5 sunrise line | Fixed. The HUD longitude follows the line (0° became 148.66° W). |
+| S6 Journey words and checks | Fixed. `journeyWords.test.ts` ties the numbers in the text to the checks; Journey 1's ride is tagged Illustration. |
+| S7 committed .pyc | Fixed. Removed and ignored. |
+
+## New notes (not blockers)
+
+- **R1. Nothing in CI draws the mid or high tier any more.** Every CI and local e2e run uses a software renderer, which now gets the low tier. The half-float buffer, bloom and anti-aliasing path is therefore untested by machine. I ran it by hand on high and found no error. Add one e2e that sets `khu.tier` to `high` and opens the default view, an eclipse and one Journey beat.
+- **R2. Journey 3's Phobos beat shows Phobos for about a second and a half at a time.** The clock runs at 1.2 hours a second during the 6-second move, so the step arrives facing the place where Phobos was: empty sky and Jupiter. Phobos then rises through the view once every 9 to 13 seconds. The fact is shown (it rises in the west, again and again), but the first sight is an empty sky, and the test passes only because it waits up to 10 seconds for a label; on a slow machine the gap was 13.4 seconds here. Hold the clock until the move ends, slow this beat's rate so a pass lasts several seconds, and let the test look at the moment the step arrives.
+- **Hebrew.** 207 strings in `docs/HEBREW-REVIEW-U2.md` await the owner's review. The audit did not touch them.
+- **Still open by plan.** Hand-over item 6 (Earth `scattering`, U2-A20) is its own step with its own audit after this merge; U2 is not called done until it lands.
