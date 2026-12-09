@@ -173,6 +173,40 @@ BP − RP = 0.06483 + 1.575b − 0.7815b² + 0.5707b³ − 0.176b⁴ + 0.01916b�
 The second line is solved for b by bisection on [−0.3, 2.0]. Outside −0.5 < c < 5.0 the
 first line is still used and the star is flagged in the tile.
 
+### 3.7 How big a star is (added in U3)
+
+Added on 9 December 2026 for ARCHITECTURE section 14, question 10. Used by the star card and
+wherever a star is drawn as a sphere. Vectors RAD-01 … 11 are in `sky-radius-vectors.json`
+(made by `sky_ref.py --radius`), so the 108 of section 14 are unchanged.
+
+```
+T          = bv_to_temperature(B−V)                          section 3.4
+BC_V(T)    = a + b·x + c·x² + …     x = log10 T              Flower (1996), coefficients of
+                                                             Torres (2010) Table 1, three ranges
+                                                             split at x = 3.70 and 3.90
+L / L_sun  = 10^(−0.4·[(M_V + BC_V(T)) − (M_V_SUN + BC_V(T_SUN))])
+R / R_sun  = √(L / L_sun) · (T_SUN / T)²                     T_SUN = 5772 K (IAU 2015 B3)
+```
+
+The Sun's bolometric correction is taken from the same table (Torres 2010, section 3: once a
+table of BC_V is chosen, the Sun's bolometric magnitude is no longer free). No bolometric
+magnitude of the Sun is assumed.
+
+| Star | Rule | Published | |
+|---|---|---|---|
+| Sun (M_V 4.83, B−V 0.656) | 1.007 | 1 | RAD-05 |
+| Sirius A | 1.70 | 1.714 ± 0.009 | RAD-06 |
+| Vega | 2.49 | 2.42 polar, 2.73 equatorial | RAD-07 |
+| Arcturus | 28.0 | 25.4 ± 0.2 | RAD-08, 10% large |
+| Alpha Centauri A | 1.35 | 1.223 | RAD-09, 10% large |
+| Barnard's Star | 0.109 | 0.194 | RAD-10, half: B−V gives 3,691 K for a 3,200 K star |
+| Betelgeuse | 509 | about 640 to 764 | RAD-11, two thirds |
+
+| Use | Range | Honesty tag |
+|---|---|---|
+| Radius | 4,000 K ≤ T ≤ 12,000 K and M_V ≥ −2 | Model (about 10%) |
+| Radius | otherwise: red dwarfs, supergiants, the hottest stars | Illustration |
+
 ---
 
 ## 4. The Sun and any sunlit ball
@@ -591,7 +625,7 @@ Names are suggestions. The numbers are not.
 
 ## 14. Test vectors
 
-All 108 are in `sky-vectors.json`, grouped as below. Every record has `id`, `what`, `fn`,
+All 108 are in `sky-vectors.json`, grouped as below. The star-radius vectors of section 3.7 (RAD-01 … 11, added in U3) are in their own file, `sky-radius-vectors.json`. Every record has `id`, `what`, `fn`,
 `input`, `expected`, `tolerance` and `check`.
 
 | Group | IDs | Count | Checked against |
@@ -642,6 +676,7 @@ A few to know by heart:
 | 11 | Gaia colour conversions (3.6). | Formulas read from the Gaia DR3 documentation. No star was run through them and compared with a measured V. |
 | 12 | Uranus's flattening in the paper. | Printed as 0.0022927. Looks like a misprint for 0.022927. Decision S8 makes it irrelevant. |
 | 13 | Time scales. | Horizons inputs are TDB; the app clock is UT. The 70-second difference is ignored. It matters for none of the tolerances above. |
+| 14 | Star radii (3.7, added in U3). | Flower's coefficients from Torres (2010) Table 1, read in the arXiv copy. Flower (1996) itself was not opened. Published radii from Wikipedia starboxes, each naming its paper; the papers were not opened. Red dwarfs and supergiants disagree and are tagged Illustration. |
 
 Also for the reviewer: the JPL mean-elements finding (10.1) contradicts a line of
 UNIVERSE-PLAN. Please confirm the measured table before U2 begins.
@@ -680,3 +715,4 @@ All opened on 8 December 2026.
 - Skyfield source, `magnitudelib.py` and its test (a second implementation of Mallama & Hilton).
 - colour-science 0.4.7 (`CCT_to_xy_Kang2002`).
 - Wikipedia, read as raw text: Sirius; Alpha Centauri; Barnard's Star; Arcturus; Vega; Betelgeuse; Polaris; Thuban; Pole star; Planckian locus; sRGB; Lux; Illuminance; Sunlight; Absolute magnitude; Umbra, penumbra and antumbra; Metonic cycle; Voyager 1.
+- Torres, G. (2010), "On the use of empirical bolometric corrections for stars", AJ 140, 1158, arXiv:1008.3913 — Table 1 (Flower 1996 coefficients, corrected), read 9 December 2026
