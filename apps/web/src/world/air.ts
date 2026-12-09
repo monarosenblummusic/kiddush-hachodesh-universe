@@ -2,6 +2,9 @@
  * Which worlds draw their air, and how (ARCHITECTURE 5.6). `rim` is a glow at the limb for worlds whose air has no
  * sourced parameters yet (Illustration). The Earth's limb waits for `scattering` (STATUS U2-A20).
  */
+import { BODY_TABLE } from "@khu/ephemeris";
+import { AU_KM } from "@khu/sky";
+import { SUN_LUX_1AU } from "./scattering.ts";
 export const RIM_WORLDS: Readonly<Record<string, string>> = {
   Venus: "#fff0c8",
   Mars: "#e8a684",
@@ -50,3 +53,39 @@ export function skyDisplayScale(zenithCdM2: number): number {
  * Sun (0.3/π per lux of sunlight) is drawn at 0.7. A drawing decision; radiances here are per lux of sunlight.
  */
 export const spaceDisplayScale = (0.7 * Math.PI) / 0.3;
+
+// ---------------------------------------------------------------- one drawing scale (U2-SCATTERING-AUDIT B1)
+/**
+ * The ground sky, the Moon and the Sun are drawn on one scale, display value per cd/m². The sky adapts partly to its
+ * zenith (skyDisplayScale), but its brightest part near the horizon is never drawn above SKY_MAX, so that what the
+ * air says is brighter than its sky (the young crescent, the Sun's disc) is drawn brighter, not lost in white.
+ */
+export const SKY_MAX = 0.5;
+type Dir = { x: number; y: number; z: number };
+/** Where the sky near the horizon is brightest: toward the Sun, 3° up and 10° above the Sun, and 5° and 10° to either side. */
+export function skyGlowDirs(sun: Dir): Dir[] {
+  const l = Math.hypot(sun.x, sun.y, sun.z) || 1;
+  const sunAlt = Math.asin(Math.max(-1, Math.min(1, sun.z / l)));
+  const az = Math.atan2(sun.x, sun.y);
+  const alts = [3 * (Math.PI / 180), Math.max(3 * (Math.PI / 180), sunAlt + 10 * (Math.PI / 180))];
+  return alts.flatMap((alt) =>
+    [-10, -5, 0, 5, 10].map((d) => {
+      const a = az + d * (Math.PI / 180);
+      return { x: Math.sin(a) * Math.cos(alt), y: Math.cos(a) * Math.cos(alt), z: Math.sin(alt) };
+    }),
+  );
+}
+/** `glowCdM2`: the brightest channel of the sky over skyGlowDirs. */
+export function groundDisplayScale(zenithCdM2: number, glowCdM2: number): number {
+  return Math.min(skyDisplayScale(zenithCdM2), SKY_MAX / Math.max(glowCdM2, 1e-9));
+}
+/** The Moon's sunlit surface facing the Sun: geometric albedo (NSSDC, the body table) ÷ π × the sunlight. */
+export const MOON_CD_M2 = ((BODY_TABLE.Moon.albedo ?? 0.12) / Math.PI) * SUN_LUX_1AU;
+/** The Sun's disc: its lux over the solid angle it fills at 1 AU. */
+export const SUN_CD_M2 = SUN_LUX_1AU / (Math.PI * (BODY_TABLE.Sun.radiusKm / AU_KM) ** 2);
+/** The Sun's disc drawn on the ground view's scale; its glare is the bloom's work, so it is held to SUN_DRAWN_MAX. */
+export const SUN_DRAWN_MAX = 64;
+const SUN_WHITE = [1, 0.95, 0.85] as const;
+export function sunDisplay(scale: number, tint: readonly [number, number, number]): [number, number, number] {
+  return [0, 1, 2].map((c) => Math.min(SUN_DRAWN_MAX, SUN_CD_M2 * scale * tint[c]!) * SUN_WHITE[c]!) as [number, number, number];
+}

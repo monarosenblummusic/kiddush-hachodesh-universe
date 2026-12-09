@@ -26,7 +26,7 @@ import type { Quaternion, Vec3 } from "@khu/frames";
 import { EYE_HEIGHT_M } from "../../world/observer.ts";
 import { GRADIENT, liftAltitude } from "../../world/sky.ts";
 import { SCATTERING, SUN_LUX_1AU } from "../../world/scattering.ts";
-import { skyDisplayScale } from "../../world/air.ts";
+import { groundDisplayScale, skyGlowDirs } from "../../world/air.ts";
 import { groundSkyMaterial, groundSkyMesh, type AirLuts } from "../materials/atmosphere.ts";
 import { quatToThree } from "../toThree.ts";
 import type { LabelPoint } from "../labels.ts";
@@ -95,6 +95,8 @@ export class GroundLayer {
   private air: Mesh | null = null;
   /** Whether the sky drawn now is `scattering` (the honesty tag reads it). */
   airShown = false;
+  /** The ground view's one drawing scale, display value per cd/m², shared by the sky, the Moon and the Sun (U2-SCATTERING-AUDIT B1). */
+  displayScale = 0;
   private airKey = "";
   private readonly domeQ = new ThreeQuaternion();
 
@@ -193,10 +195,13 @@ export class GroundLayer {
       const k = `${s.x.toFixed(3)},${s.y.toFixed(3)},${s.z.toFixed(3)}`;
       if (k !== this.airKey) {
         this.airKey = k;
-        // The sky is drawn as the eye, partly adapted to it, sees it (world/air.ts): set by its zenith's luminance.
+        // The sky is drawn as the eye, partly adapted to it, sees it, and its brightest part near the horizon never
+        // above white, so the Moon and the Sun on the same scale show against it (world/air.ts).
         const z = SCATTERING.skyLuminance({ x: 0, y: 0, z: 1 }, s, EYE_HEIGHT_M);
         const zl = 0.2126 * z[0] + 0.7152 * z[1] + 0.0722 * z[2];
-        u.uScale!.value = SUN_LUX_1AU * skyDisplayScale(zl);
+        const glow = Math.max(...skyGlowDirs(s).flatMap((d) => SCATTERING.skyLuminance(d, s, EYE_HEIGHT_M)));
+        this.displayScale = groundDisplayScale(zl, glow);
+        u.uScale!.value = SUN_LUX_1AU * this.displayScale;
       }
     }
     const key = `${sun.x.toFixed(4)},${sun.y.toFixed(4)},${sun.z.toFixed(4)}`;

@@ -32,7 +32,7 @@ import { setEclipse, withEclipse, type EclipseUniforms } from "../materials/ecli
 import { eclipseState } from "../shade.ts";
 import type { LabelPoint } from "../labels.ts";
 import { setShellInside, shellMaterial, type AirLuts } from "../materials/atmosphere.ts";
-import { EARTH_SHELL_KM, RIM_MIN_PX, spaceDisplayScale } from "../../world/air.ts";
+import { EARTH_SHELL_KM, MOON_CD_M2, RIM_MIN_PX, spaceDisplayScale } from "../../world/air.ts";
 
 const MOON_ORBIT_SAMPLES = 240;
 const SIDEREAL_MONTH = 27.321661;
@@ -88,6 +88,8 @@ export type EarthMoonCtx = {
   standingOnMoon?: boolean;
   /** Where the air is drawn by `scattering`: how it dims and reddens a body in this direction (ARCHITECTURE 5.6). */
   airTint?: ((rel: Vec3) => readonly [number, number, number]) | undefined;
+  /** With airTint: the ground view's drawing scale, display value per cd/m² (U2-SCATTERING-AUDIT B1). */
+  airScale?: number;
   /** From the ground the Moon is drawn this many times larger (ARCHITECTURE 4.5); 1 by default. */
   moonFactor?: number;
   /** From the ground: refraction lifts the Moon as horizontal() does (ARCHITECTURE 5.6). Takes and gives EARTH-axis vectors. */
@@ -117,6 +119,8 @@ export class EarthMoonLayer {
   labels: LabelPoint[] = [];
   /** The Earth's air seen from space (ARCHITECTURE 5.6), on the tiers that draw `scattering`. */
   private shell: Mesh | null = null;
+  /** The sunlight's intensity in the ground view. */
+  private readonly groundSun = 9;
   /** Whether the air's shell is drawn this frame (the honesty tag reads it). */
   shellShown = false;
 
@@ -208,7 +212,10 @@ export class EarthMoonLayer {
     moonMat.color.set(0xbdbdbd);
     if (ctx.airTint) {
       const t = ctx.airTint(moonRel);
-      moonMat.color.setRGB(moonMat.color.r * t[0], moonMat.color.g * t[1], moonMat.color.b * t[2]);
+      // On the sky's scale: the lit surface's luminance (world/air.ts) times the drawing scale. The sunlight from the
+      // ground has intensity 9 and Lambert divides by π, so this colour draws the surface facing the Sun at that value.
+      const k = ctx.airScale !== undefined ? (MOON_CD_M2 * ctx.airScale * Math.PI) / this.groundSun : 1;
+      moonMat.color.setRGB(k * t[0], k * t[1], k * t[2]);
     }
     const blending = onEarth ? AdditiveBlending : NormalBlending;
     if (moonMat.blending !== blending) {
@@ -222,7 +229,7 @@ export class EarthMoonLayer {
     this.moon.visible = ctx.standingOnMoon !== true;
     this.glow.visible = onEarth && moonFactor > 1;
     // A young crescent is lit almost edge-on; from the ground the sunlight is turned up so its sliver shows (Illustration).
-    this.sun.intensity = onEarth ? 9 : 2.4;
+    this.sun.intensity = onEarth ? this.groundSun : 2.4;
     this.ambient.intensity = onEarth ? 0 : 0.05;
     this.moon.lookAt(e); // the near side faces the Earth
     this.orbit.position.copy(e);

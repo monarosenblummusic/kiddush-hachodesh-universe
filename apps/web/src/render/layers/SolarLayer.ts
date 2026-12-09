@@ -39,7 +39,7 @@ import { eclipseState } from "../shade.ts";
 import { ECLIPSE_MIN_PX } from "../../world/hud.ts";
 import { RING_REACH, SATURN_RINGS, saturnRingNormal } from "../rings.ts";
 import { RIM_SCALE, rimMaterial } from "../materials/rim.ts";
-import { RIM_MIN_PX, RIM_WORLDS, rimFade } from "../../world/air.ts";
+import { RIM_MIN_PX, RIM_WORLDS, rimFade, sunDisplay } from "../../world/air.ts";
 import type { LabelPoint } from "../labels.ts";
 
 const V1_COLOR: Record<string, string> = {
@@ -82,6 +82,8 @@ export type SolarCtx = {
   standingOn?: string | null;
   /** Where the air is drawn by `scattering`: how it dims and reddens a body in this direction (ARCHITECTURE 5.6). */
   airTint?: ((rel: Vec3) => readonly [number, number, number]) | undefined;
+  /** With airTint: the ground view's drawing scale, display value per cd/m² (U2-SCATTERING-AUDIT B1). */
+  airScale?: number;
 };
 
 type Orbit = { line: LineLoop; jd0: number };
@@ -244,7 +246,9 @@ export class SolarLayer {
         mat.color.set(bodyColor("Sun"));
         if (ctx.airTint) {
           const t = ctx.airTint(rel);
-          mat.color.setRGB(mat.color.r * t[0], mat.color.g * t[1], mat.color.b * t[2]);
+          // On the sky's scale: the disc is far brighter than any sky, so it is never drawn darker than its halo.
+          if (ctx.airScale !== undefined) mat.color.setRGB(...sunDisplay(ctx.airScale, t));
+          else mat.color.setRGB(mat.color.r * t[0], mat.color.g * t[1], mat.color.b * t[2]);
         }
       }
       mat.transparent = alpha < 1;
