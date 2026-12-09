@@ -167,6 +167,14 @@ export class CosmicLayer {
     return s;
   }
 
+  /** The canvas's own pixel ratio (the tier's cap), for every point material of the layer. */
+  setPixelRatio(r: number): void {
+    this.scene.traverse((o) => {
+      const m = (o as { material?: unknown }).material as { uniforms?: Record<string, { value: unknown }> } | undefined;
+      if (m?.uniforms?.uPixelRatio) m.uniforms.uPixelRatio.value = r;
+    });
+  }
+
   /**
    * For the tests (U4 audit B2): the Galaxy's north pole in the view's axes (x right, y up, z toward the viewer), the
    * tangent of half the view's height and its aspect, so a test can tell each pixel's galactic latitude.

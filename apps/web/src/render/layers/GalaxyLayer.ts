@@ -236,6 +236,14 @@ export class GalaxyLayer {
     this.sinceMade = 0;
   }
 
+  /** The canvas's own pixel ratio (the tier's cap), for every point material of the layer. */
+  setPixelRatio(r: number): void {
+    this.scene.traverse((o) => {
+      const m = (o as { material?: unknown }).material as { uniforms?: Record<string, { value: unknown }> } | undefined;
+      if (m?.uniforms?.uPixelRatio) m.uniforms.uPixelRatio.value = r;
+    });
+  }
+
   /**
    * How many lit particles lie in the camera's view (U4 audit S2: the honesty list names the Milky Way only where it
    * is on screen). Counted again when the view or the picture changes.

@@ -335,6 +335,8 @@ export function Sky() {
     const ov = (id: string) => (overlaysOn as readonly string[]).includes(id);
     const galaxyAllowed = milkyWayAllowed({ mode: uiMode, pastSun, standing: standingOn !== null, overlays: overlaysOn as readonly string[] });
     const marks = { equator: ov("galactic-equator"), centre: ov("galactic-centre"), bubble: ov("eye-bubble") };
+    layers.galaxy.setPixelRatio(gl.getPixelRatio());
+    layers.cosmic.setPixelRatio(gl.getPixelRatio());
     layers.galaxy.update({ eye: [eyeGal.x, eyeGal.y, eyeGal.z], limitMag, tier: tierNow, deepYears: deep, allowed: galaxyAllowed, marks });
     // U4: the galaxies, from where the eye is (ARCHITECTURE 4.3 layer 6), once out past the Sun's neighbourhood.
     const fromSunPc = Math.hypot(observerPc.x, observerPc.y, observerPc.z);
