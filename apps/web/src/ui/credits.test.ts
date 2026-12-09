@@ -38,4 +38,11 @@ describe("the credits page (PHASE3-AUDIT S5)", () => {
   it("never lists the test-only calendar cross-check, which may not ship (GPL)", () => {
     expect(credits.some((c) => /hebcal/i.test(c.name))).toBe(false);
   });
+
+  it("credits the published models U4 draws from: the Milky Way's shape and the Sun's lap, and the edge of the observable universe", () => {
+    const names = credits.map((c) => c.name);
+    expect(names.some((n) => /Bland-Hawthorn/.test(n))).toBe(true);
+    expect(names.some((n) => /Planck 2018/.test(n))).toBe(true);
+    for (const m of manifest.models ?? []) expect(credits.filter((c) => c.name === m.name)).toHaveLength(1);
+  });
 });
