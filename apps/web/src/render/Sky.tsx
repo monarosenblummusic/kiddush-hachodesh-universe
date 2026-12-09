@@ -26,6 +26,7 @@ import { attachControls } from "./controls.ts";
 import { EarthMoonLayer } from "./layers/EarthMoonLayer.ts";
 import { SolarLayer, bodyColor } from "./layers/SolarLayer.ts";
 import { StarsLayer } from "./layers/StarsLayer.ts";
+import { starField } from "../data/starField.ts";
 import { GroundLayer } from "./layers/GroundLayer.ts";
 import { OverlayLayer } from "./layers/OverlayLayer.ts";
 import { useLesson, useUi } from "../state/stores.ts";
@@ -265,7 +266,7 @@ export function Sky() {
       limitMag = starLimitMag(sunAltDeg) + telescopeGain(fov);
       eye.luminance = 0;
     } else {
-      const sceneNow = eyeScene({ eye: camera, jd, look, fovDeg: fov, aspect: width / height, heightPx: height, standingOn: standingOn && isBodyId(standingOn) ? standingOn : null, enuToEcliptic });
+      const sceneNow = eyeScene({ eye: camera, jd, look, fovDeg: fov, aspect: width / height, heightPx: height, standingOn: standingOn && isBodyId(standingOn) ? standingOn : null, enuToEcliptic, stars: starField.near, eyePc: [observerPc.x, observerPc.y, observerPc.z] });
       const target = adaptation(sceneNow, useEye.getState().shade);
       eye.luminance = stepAdaptation(eye.luminance, target.luminance, Math.min(dt, ADAPT_MAX_DT_S));
       eye.adapting = !settled(eye.luminance, target.luminance);
@@ -280,7 +281,11 @@ export function Sky() {
     const airTint = zen
       ? (rel: Vec3) => horizonTint((Math.asin(Math.max(-1, Math.min(1, dot(normalize(rel), zen)))) * 180) / Math.PI)
       : undefined;
-    layers.stars.update({ observerPc, limitMag, enuToEcliptic, jd, tint: airOn ? horizonTint : undefined });
+    // U3: the star tiles of both catalogues, asked for from where the eye is (ARCHITECTURE 9.2).
+    const tierNow = (gl.domElement.dataset.tier ?? "low") as Tier;
+    starField.start(tierNow, () => world.invalidate());
+    starField.update([observerPc.x, observerPc.y, observerPc.z], limitMag, jd, now, tierNow);
+    layers.stars.update({ observerPc, limitMag, enuToEcliptic, jd, tint: airOn ? horizonTint : undefined, pxPerRad: height / 2 / Math.tan((fov * Math.PI) / 360) });
 
     // The lesson's overlays (ARCHITECTURE 6.3): only in Learn mode.
     const lesson = useLesson.getState();
@@ -315,6 +320,10 @@ export function Sky() {
       skyScattering: standingOnEarth && layers.ground.airShown,
       earthAir: layers.earth.shellShown,
       starsShown: layers.stars.shown > 0,
+      starDisc: layers.stars.discTag,
+      ...(layers.stars.fromTiles ? { starTiles: true } : {}),
+      ...(layers.stars.fromTiles && starField.sky ? { starSky: starField.sky } : {}),
+      ...(starField.hidden > 0 ? { starsNoDistance: starField.hidden } : {}),
       overlays: overlaysOn,
       ...(o.controller.kind === "fly" ? { speedC: speedInC(speedMS) } : {}),
       ...(eye.adapting ? { adapting: true } : {}),

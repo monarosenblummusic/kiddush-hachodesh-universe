@@ -2,6 +2,7 @@
  * The world: clock, the Observer and per-frame position cache (ARCHITECTURE 6.1).
  * Plain mutable objects read inside the render loop, outside React.
  */
+import { starField } from "../data/starField.ts";
 import { length, type Position, type Quaternion } from "@khu/frames";
 import {
   BODY_IDS,
@@ -90,6 +91,8 @@ export const observerWorld: ObserverWorld = {
     return p;
   },
   site: (body, latDeg, lonDeg, follow) => frameManager.ensureSite(body, latDeg, lonDeg, typeof performance === "undefined" ? 0 : performance.now(), follow),
+  starFrame: (s) => frameManager.ensureStar(s, typeof performance === "undefined" ? 0 : performance.now()),
+  nearStars: () => starField.near,
 };
 
 export const cameraDistanceTo = (body: FocusId | BodyId, camera: Position, jd: number): number =>

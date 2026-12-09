@@ -4,7 +4,7 @@
  * Land here on every world with ground, and "Float at the cloud tops" on the four giants; item 6 adds the rest.
  */
 import { length, scale, type Vec3 } from "@khu/frames";
-import { clampDistance } from "./camera.ts";
+import { cameraOffset, clampDistance } from "./camera.ts";
 import { DEFAULT_DISTANCE, minDistance } from "./bodies.ts";
 import { DEFAULT_LOOK, atHome, flyToBody, observerPose, orbitAt, orientationOf, standAt, startFlight, type Observer, type ObserverWorld, type OrbitController } from "./observer.ts";
 import { groundKind, isBodyId, rotationSource, surfaceLatLon, type BodyId } from "@khu/ephemeris";
@@ -12,6 +12,8 @@ import type { Mode } from "../url.ts";
 import { takeMeHome } from "./thread.ts";
 import { rideAngles } from "./instruments.ts";
 import { hasCalendar } from "./calendarHere.ts";
+import { starRadius } from "@khu/sky";
+import type { StarRef } from "./starSky.ts";
 
 export const ACTIONS = ["flyTo", "flyHere", "orbit", "lookFrom", "floatClouds", "landHere", "takeHome", "homeTime", "rideAlong", "measure", "trail", "card", "months"] as const;
 export type ActionId = (typeof ACTIONS)[number];
@@ -20,7 +22,9 @@ export type MenuTarget =
   | { kind: "body"; id: string; surface?: { latDeg: number; lonDeg: number } }
   | { kind: "point"; direction: Vec3; distanceM: number }
   /** The gold Thread home (JOURNEYS 3.3): its own two actions. */
-  | { kind: "thread" };
+  | { kind: "thread" }
+  /** U3: a star of the tiles, or the Sun seen as a star from outside its system. */
+  | { kind: "star"; ref: StarRef };
 export type MenuItem = { id: ActionId; state: "offered"; reason?: undefined } | { id: ActionId; state: "greyed"; reason: string };
 
 /** The ordered actions for a target (JOURNEYS 2.3, 2.4, 2.7). */
@@ -28,6 +32,8 @@ export function menuFor(t: MenuTarget, mode: Mode, controller: "orbit" | "stand"
   // The Calculator: time is locked, place is free. None of U1's actions runs the clock, so nothing changes.
   void mode;
   if (t.kind === "thread") return [{ id: "takeHome", state: "offered" }, { id: "homeTime", state: "offered" }];
+  // A star (U3): fly there, and its card (JOURNEYS "Star card").
+  if (t.kind === "star") return [{ id: "flyTo", state: "offered" }, { id: "card", state: "offered" }];
   // A point: Fly here, and Measure from here (JOURNEYS 2.5; U2-A16, approved on Fable's recommendation).
   if (t.kind === "point") return [{ id: "flyHere", state: "offered" }, { id: "measure", state: "offered" }];
   const items: MenuItem[] = [
@@ -61,6 +67,7 @@ export function applyAction(a: ActionId, t: MenuTarget, current: Observer, w: Ob
   const kmM = w.tree.get("EARTH").unitMeters;
   // The Thread: Take me home flies; What time is it at home? only shows (the menu draws its two lines).
   if (t.kind === "thread") return a === "takeHome" ? takeMeHome(current, w, jd, nowMs, reduceMotion) : current;
+  if (t.kind === "star") return flyToStar(t.ref, current, w, jd, nowMs, reduceMotion);
   if (t.kind === "point") {
     // Fly here: to the point, then Orbit at zero distance, looking along the tap.
     const p = w.tree.vectorToFrame(scale(t.direction, t.distanceM / kmM), "EARTH", eye.frame, jd);
@@ -111,4 +118,31 @@ export function applyAction(a: ActionId, t: MenuTarget, current: Observer, w: Ob
     case "months":
       return current; // the Thread's own actions, above; the instruments draw and show, and move nothing
   }
+}
+
+/** How far from a star "Fly to" stops: 200 of its radii (the Sun would be about 0.5° wide), at least 0.05 AU. */
+export const STAR_STOP_RADII = 200;
+const R_SUN_M = 695_700_000;
+
+/** Fly to a star (U3): to its `SYS` frame, then Orbit it, looking at it from the side you came from. */
+export function flyToStar(s: StarRef, current: Observer, w: ObserverWorld, jd: number, nowMs: number, reduceMotion: boolean): Observer {
+  if (s.source === "sun") return flyToBody(current, "Sun", w, jd, nowMs, reduceMotion);
+  if (!w.starFrame) return current;
+  const frame = w.starFrame(s);
+  const eye = observerPose(current, w, jd, nowMs).position;
+  const at = w.tree.toFrame(eye, frame, jd);
+  const back = length(at) > 0 ? scale(at, 1 / length(at)) : { x: 1, y: 0, z: 0 };
+  const auM = w.tree.get(frame).unitMeters;
+  const distanceMeters = Math.max(STAR_STOP_RADII * starRadius(s.absMag, s.bv) * R_SUN_M, 0.05 * auM);
+  const orbit = { distanceMeters, azimuth: Math.atan2(back.y, back.x), elevation: Math.asin(Math.max(-1, Math.min(1, back.z))) };
+  const offsetM = cameraOffset(orbit);
+  const target: Observer = {
+    anchor: { kind: "point", position: { frame, x: 0, y: 0, z: 0 } },
+    offsetM,
+    orientation: orientationOf(scale(offsetM, -1), { x: 0, y: 0, z: 1 }),
+    fovDeg: current.fovDeg,
+    lightTime: current.lightTime,
+    controller: { kind: "orbit", ...orbit },
+  };
+  return startFlight(current, target, w, jd, nowMs, reduceMotion);
 }

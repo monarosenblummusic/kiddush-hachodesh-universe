@@ -2,11 +2,16 @@
  * The HUD for what exists in U1 (JOURNEYS 3.1): where you are, and the thread home with its light-time.
  * It reads the published store only, so it never causes a frame to be drawn.
  */
+import { useEffect, useState } from "react";
+import { shown } from "../world/pick.ts";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { useEye, useInstruments, useLesson, useSettings, useTap, useUi, useWorldView, type EyeSetBy } from "../state/stores.ts";
 import { hasCalendar } from "../world/calendarHere.ts";
 import type { Where } from "../world/hud.ts";
+import type { StarRef } from "../world/starSky.ts";
+import { starField, type StarNames } from "../data/starField.ts";
+import { starLabel } from "./TapMenu.tsx";
 import { world } from "../world/world.ts";
 import { formatDistance, formatLightTime, type Units } from "./format.ts";
 
@@ -32,7 +37,7 @@ export function formatSpeedC(c: number, lang: string): string {
   return new Intl.NumberFormat(loc, { maximumFractionDigits: 0 }).format(c);
 }
 
-export function whereText(w: Where, lang: string, t: TFunction): string {
+export function whereText(w: Where, lang: string, t: TFunction, starName = ""): string {
   const world = w.world ? t(`body.${w.world}`) : "";
   const distance = w.distanceM !== undefined ? iso(hudDistance(w.distanceM, lang, t)) : "";
   switch (w.key) {
@@ -40,6 +45,8 @@ export function whereText(w: Where, lang: string, t: TFunction): string {
       return t(w.key, { world, site: t(`body.${w.site}`) });
     case "hud.where.latLon":
       return t(w.key, { world, lat: angle(w.latDeg!, "hud.north", "hud.south", t), lon: angle(w.lonDeg!, "hud.east", "hud.west", t) });
+    case "hud.where.fromStar":
+      return t(w.key, { star: starName, distance });
     default:
       return t(w.key, { world, distance });
   }
@@ -56,6 +63,7 @@ export function eyeWhat(by: EyeSetBy, t: TFunction): string {
   if (by.kind === "sky") return t(by.day ? "eye.what.daySky" : "eye.what.sky");
   if (by.kind === "ground") return t("eye.what.ground");
   if (by.id === "Sun") return t("eye.what.Sun");
+  if (by.id?.startsWith("star:")) return t("eye.what.star");
   return t("eye.what.body", { name: t(`body.${by.id}`) });
 }
 
@@ -81,17 +89,34 @@ function EyeLine({ lang }: { lang: string }) {
   );
 }
 
+/** The nearest star's name for the HUD; its names file loads once, the label falls back to a catalogue number. */
+function useStarName(star: StarRef | null): string {
+  const { t } = useTranslation();
+  const [names, setNames] = useState<{ at: string; n: StarNames | null } | null>(null);
+  const at = star ? `${star.source}:${star.id}:${star.key}` : "";
+  useEffect(() => {
+    if (!star) return;
+    let live = true;
+    void starField.namesOf(star).then((n) => live && setNames({ at, n }));
+    return () => {
+      live = false;
+    };
+  }, [at]);
+  return star ? starLabel(star, names?.at === at ? names.n : null, t) : "";
+}
+
 export function Hud() {
   const { t, i18n } = useTranslation();
   const hud = useWorldView((s) => s.hud);
   const exploring = useUi((s) => s.mode === "explore");
   useSettings((s) => s.units); // read by hudDistance: draw again when it changes
+  const starName = useStarName(hud?.where.star ?? null);
   if (!hud) return null;
   const lang = i18n.language;
   return (
     <section className="hud" aria-label={t("hud.label")} data-testid="hud">
       <p className="hud-where" data-testid="hud-where">
-        {whereText(hud.where, lang, t)}
+        {whereText(hud.where, lang, t, starName)}
       </p>
       {hud.speedC !== undefined && hud.speedC !== null && (
         <p className="hud-speed" data-testid="hud-speed">
@@ -107,6 +132,12 @@ export function Hud() {
         </p>
       )}
       {exploring && <EyeLine lang={lang} />}
+      {(shown.current?.starsNoDistance ?? 0) > 0 && (
+        // ARCHITECTURE 9.2: away from the Sun, the stars nobody knows the distance of are left out, and counted.
+        <p className="hud-nodist" data-testid="hud-nodist">
+          {t("hud.noDistance", { n: iso(String(shown.current!.starsNoDistance)) })}
+        </p>
+      )}
       {hud.home && (
         <p className="hud-home" data-testid="hud-home">
           {hud.home.atHome ? (

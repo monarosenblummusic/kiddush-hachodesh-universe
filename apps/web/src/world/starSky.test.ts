@@ -9,7 +9,8 @@ import { describe, expect, it } from "vitest";
 import { decodeTile, type Tile } from "@khu/catalog";
 import { apparentMagnitude, bvToTemperature, starRadius, starRadiusTag, PC_LY } from "@khu/sky";
 import journeys from "../../../../docs/reference/journeys-numbers.json";
-import { decodeHome } from "../data/homeStars.ts";
+import { decodeHome, unknownFade } from "../data/homeStars.ts";
+import { starPoint } from "./sky.ts";
 import { STAR_CAP, hiddenNoDistance, pickStar, starCard, tileSky, SUN_STAR } from "./starSky.ts";
 
 const DATA = join(import.meta.dirname, "..", "..", "public", "data");
@@ -81,7 +82,19 @@ describe("stars without a measured distance (ARCHITECTURE 9.2)", () => {
     expect(far.ref.some((r) => r === null)).toBe(false);
     // 206 of HYG's stars to 6.5 have no distance (ARCHITECTURE 9.2).
     expect(hiddenNoDistance(NODIST, [10, 0, 0], 6.5)).toBe(206);
-    expect(hiddenNoDistance(NODIST, [3, 0, 0], 6.5)).toBe(206);
+    // Part way through the fade a star is hidden only once its faded light no longer shows (the layer's own
+    // test: alpha above 0.02); bright ones still show at 3 pc, none is hidden at 1 pc.
+    const at3 = hiddenNoDistance(NODIST, [3, 0, 0], 6.5);
+    let brute = 0;
+    const f3 = unknownFade(3);
+    for (let j = 0; j < NODIST.nUnknown; j++) {
+      const m = NODIST.unknown[j * 8 + 6]!;
+      if (m <= 6.5 && starPoint(m, 6.5).alpha * f3 <= 0.02) brute++;
+    }
+    expect(at3).toBe(brute);
+    expect(at3).toBeGreaterThan(0);
+    expect(at3).toBeLessThan(206);
+    expect(hiddenNoDistance(NODIST, [1, 0, 0], 6.5)).toBe(0);
   });
 });
 

@@ -3,6 +3,8 @@
  * metres; a controller (Orbit, Stand, Flight) moves it. Plain TypeScript: no three, no React.
  * Every function here is pure apart from asking `ObserverWorld` for positions and frames.
  */
+import { homeFrameAmongStars, type NearStar } from "./nearStars.ts";
+import type { StarRef } from "./starSky.ts";
 import {
   add,
   cross,
@@ -68,6 +70,9 @@ export type ObserverWorld = {
   bodyAt(id: ObjectId, jd: number): Position;
   /** The frame to stand in at a place (attached on demand). */
   site(body: ObjectId, latDeg: number, lonDeg: number, follow?: SiteFollow): FrameId;
+  /** U3: the frame of a star (attached on demand), and the nearest stars for the home-frame rule. */
+  starFrame?(s: Pick<StarRef, "source" | "id" | "pos" | "vel">): FrameId;
+  nearStars?(): readonly NearStar[];
 };
 
 export const FOV_DEG = 45;
@@ -223,7 +228,11 @@ export const HOME_RADII = 100;
  */
 export function homeFrame(p: Position, w: ObserverWorld, jd: number): FrameId {
   const km = length(w.tree.relative(p, { frame: "EARTH", x: 0, y: 0, z: 0 }, jd, "EARTH")) * (w.tree.get("EARTH").unitMeters / 1000);
-  return km <= HOME_RADII * BODY_RADIUS_KM.Earth ? "EARTH" : "SOLAR";
+  if (km <= HOME_RADII * BODY_RADIUS_KM.Earth) return "EARTH";
+  // U3: among the stars, SOLAR within 15,000 AU of the Sun, a star's SYS within 15,000 AU of it, then LOCAL, GALAXY.
+  const starFrame = w.starFrame;
+  if (!starFrame || !w.nearStars) return "SOLAR";
+  return homeFrameAmongStars(p, w.nearStars(), w.tree, { ensureStar: (s) => starFrame(s) }, jd, 0);
 }
 
 /** A free point re-expressed in its home frame. */

@@ -24,6 +24,8 @@ export type NearStar = {
   bv: number;
   /** From the observer it was measured from, at the instant asked. */
   distPc: number;
+  /** The tile it came from (for its names file). */
+  key?: string;
 };
 
 export const starFrameId = (s: { source: string; id: bigint }): FrameId => `SYS:${s.source}:${s.id}`;
@@ -54,6 +56,7 @@ export function nearestStars(tiles: readonly (Tile & { sourceName: string })[], 
         absMag: t.absMag[i]!,
         bv: t.bv[i]!,
         distPc: d,
+        key: t.key,
       });
       best.sort((a, b) => a.distPc - b.distPc);
       if (best.length > n) best.pop();
@@ -64,7 +67,7 @@ export function nearestStars(tiles: readonly (Tile & { sourceName: string })[], 
 }
 
 /** What the home-frame rule needs from the frame manager. */
-export type StarFrames = { ensureStar(s: NearStar, nowMs: number): FrameId };
+export type StarFrames = { ensureStar(s: Pick<NearStar, "source" | "id" | "pos" | "vel">, nowMs: number): FrameId };
 
 /** ARCHITECTURE 4.4 among the stars. A point already nearer a body than 100 radii is handled by the caller first. */
 export function homeFrameAmongStars(p: Position, near: readonly NearStar[], tree: FrameTree, frames: StarFrames, jd: number, nowMs: number): FrameId {

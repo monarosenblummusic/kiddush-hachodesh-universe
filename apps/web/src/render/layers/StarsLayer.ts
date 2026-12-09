@@ -1,11 +1,15 @@
 /**
- * Layer 4, Stars (ARCHITECTURE 4.3), Phase 3's form: the home file only (9.2), seen from the observer's true
- * position in LOCAL. Drawn first, behind everything, as directions. Standing on the ground, each star is
+ * Layer 4, Stars (ARCHITECTURE 4.3): seen from the observer's true position in LOCAL, drawn first, behind
+ * everything, as directions. U3: the star tiles of both catalogues once they have arrived (data/starField.ts),
+ * the home file (9.2) until then. Standing on the ground, each star is
  * lifted by refraction like every other body (5.6), and the sky's brightness sets which stars show.
  */
 import { BufferAttribute, BufferGeometry, PerspectiveCamera, Points, Scene } from "three";
-import { quatRotate, vec3, type Quaternion } from "@khu/frames";
+import { PC_M, quatRotate, vec3, type Quaternion } from "@khu/frames";
+import { starRadius, starRadiusTag } from "@khu/sky";
+import { DISC_PX } from "../exposure.ts";
 import { homeSky, loadHome, type HomeStars } from "../../data/homeStars.ts";
+import { starField } from "../../data/starField.ts";
 import { liftEcliptic, starPoint } from "../../world/sky.ts";
 import { starColour } from "../starColour.ts";
 import { starMaterial } from "../materials/stars.ts";
@@ -21,7 +25,38 @@ export type StarsCtx = {
   jd: number;
   /** Where the air is drawn by `scattering`: how it dims and reddens a star at an apparent altitude (ARCHITECTURE 5.6). */
   tint?: ((altDeg: number) => readonly [number, number, number]) | undefined;
+  /** Screen pixels per radian at the middle of the view: a star you are close to is drawn at least as wide as it is. */
+  pxPerRad?: number;
 };
+
+/** Stars nearer than this (parsecs) are checked for a disc wider than their point (about 2,000 AU). */
+const DISC_CHECK_PC = 0.01;
+/** The widest a star is drawn, pixels (point sprites have a hardware limit; 64 is the least WebGL allows). */
+export const MAX_STAR_PX = 64;
+const R_SUN_PC = 695_700_000 / PC_M;
+
+/** A star's true width on screen, pixels: 2·R/d radians (its radius by SPEC-SKY 3.7); 0 for the home file or far stars. */
+export function trueSizePx(sky: object, i: number, pxPerRad = 0): number {
+  if (!("distPc" in sky) || !("ref" in sky)) return 0;
+  const d = (sky.distPc as ArrayLike<number>)[i];
+  const r = (sky.ref as readonly ({ absMag: number; bv: number } | null)[])[i];
+  if (!pxPerRad || d === undefined || !r || d >= DISC_CHECK_PC || !(d > 0)) return 0;
+  return ((2 * starRadius(r.absMag, r.bv) * R_SUN_PC) / d) * pxPerRad;
+}
+
+/** A star drawn wider than a point shows its radius: the weakest tag of SPEC-SKY 3.7 among those discs, else null. */
+export function starDiscTag(sky: object, n: number, pxPerRad = 0): "model" | "illustration" | null {
+  if (!("ref" in sky)) return null;
+  const refs = sky.ref as readonly ({ absMag: number; bv: number } | null)[];
+  let tag: "model" | "illustration" | null = null;
+  for (let i = 0; i < n; i++) {
+    if (trueSizePx(sky, i, pxPerRad) < DISC_PX) continue;
+    const r = refs[i]!;
+    if (starRadiusTag(r.absMag, r.bv) === "illustration") return "illustration";
+    tag = "model";
+  }
+  return tag;
+}
 
 export class StarsLayer {
   readonly scene = new Scene();
@@ -31,6 +66,8 @@ export class StarsLayer {
   private key = "";
   /** How many stars were drawn at all in the last update. */
   shown = 0;
+  /** The radius tag of a star drawn at its width, if any (honesty, SPEC-SKY 3.7). */
+  discTag: "model" | "illustration" | null = null;
 
   constructor(onLoaded: () => void) {
     loadHome()
@@ -43,8 +80,16 @@ export class StarsLayer {
       });
   }
 
-  private build(h: HomeStars): Points {
-    const n = h.nKnown + h.nUnknown;
+  private capacity = 0;
+  /** Whether the tile sky (true) or the home file (false) was drawn last. */
+  fromTiles = false;
+
+  private build(n: number): Points {
+    if (this.points) {
+      this.scene.remove(this.points);
+      this.points.geometry.dispose();
+    }
+    this.capacity = n;
     const g = new BufferGeometry();
     g.setAttribute("position", new BufferAttribute(new Float32Array(n * 3), 3));
     g.setAttribute("aColor", new BufferAttribute(new Float32Array(n * 3), 3));
@@ -58,13 +103,17 @@ export class StarsLayer {
 
   update(ctx: StarsCtx): void {
     const h = this.home;
-    if (!h) return;
-    this.points ??= this.build(h);
+    const tiles = starField.sky;
+    if (!h && !tiles) return;
     const o = ctx.observerPc;
-    const key = [o.x.toPrecision(6), o.y.toPrecision(6), o.z.toPrecision(6), ctx.limitMag.toFixed(2), ctx.enuToEcliptic ? ctx.jd : "space", ctx.tint ? "air" : ""].join("|");
+    const key = [o.x.toPrecision(6), o.y.toPrecision(6), o.z.toPrecision(6), ctx.limitMag.toFixed(2), ctx.enuToEcliptic ? ctx.jd : "space", ctx.tint ? "air" : "", tiles ? starField.version : "home", Math.round(ctx.pxPerRad ?? 0)].join("|");
     if (key === this.key) return;
     this.key = key;
-    const sky = homeSky(h, o);
+    const sky = tiles ?? homeSky(h!, o);
+    this.fromTiles = tiles !== null;
+    const n = sky.mag.length;
+    if (!this.points || n > this.capacity) this.points = this.build(Math.max(n, 1024));
+    this.points.geometry.setDrawRange(0, n);
     const g = this.points.geometry;
     const pos = g.getAttribute("position").array as Float32Array;
     const col = g.getAttribute("aColor").array as Float32Array;
@@ -91,11 +140,12 @@ export class StarsLayer {
       }
       const pt = starPoint(mag, ctx.limitMag);
       col.set(c, 3 * i);
-      size[i] = pt.sizePx;
+      size[i] = Math.min(MAX_STAR_PX, Math.max(pt.sizePx, trueSizePx(sky, i, ctx.pxPerRad)));
       alpha[i] = pt.alpha * sky.alpha[i]!;
       if (alpha[i]! > 0.02) shown++;
     }
     this.shown = shown;
+    this.discTag = starDiscTag(sky, n, ctx.pxPerRad);
     for (const name of ["position", "aColor", "aSize", "aAlpha"]) g.getAttribute(name).needsUpdate = true;
   }
 }

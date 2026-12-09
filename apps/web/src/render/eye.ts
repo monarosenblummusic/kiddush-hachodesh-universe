@@ -4,7 +4,9 @@
  */
 import { dot, length, normalize, quatRotate, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
 import { BODY_TABLE, type BodyId } from "@khu/ephemeris";
-import { AU_KM, bodyMagnitude, magnitudeToLux, moonMagnitude, planetMagnitude, sunMagnitude, type PlanetName } from "@khu/sky";
+import { AU_KM, bodyMagnitude, magnitudeToLux, moonMagnitude, planetMagnitude, starRadius, sunMagnitude, type PlanetName } from "@khu/sky";
+import { PC_M } from "@khu/frames";
+import { starPositionPc, type NearStar } from "../world/nearStars.ts";
 import { occultersFor, sunVisible } from "../world/shadows.ts";
 import { drawnPositionsAt, tree } from "../world/world.ts";
 import { starLimitMag } from "../world/sky.ts";
@@ -29,7 +31,12 @@ export type EyeView = {
   /** The world stood on, and its east-north-up axes, when standing. */
   standingOn: BodyId | null;
   enuToEcliptic: Quaternion | null;
+  /** U3: the nearest stars, and the eye in LOCAL parsecs, so a star you stand beside sets the eye as the Sun does. */
+  stars?: readonly NearStar[];
+  eyePc?: [number, number, number];
 };
+
+const R_SUN_PC = 695_700_000 / PC_M;
 
 const ramp = (x: number) => Math.min(1, Math.max(0, x));
 
@@ -90,6 +97,28 @@ export function eyeScene(v: EyeView): EyeScene & { sunAltDeg: number | null } {
     if (!(lux > 0)) continue;
     const discSr = 2 * Math.PI * (1 - Math.cos(rho));
     sources.push({ id, lux, sizePx: 2 * rho * pxPerRad, share: Math.min(1, discSr / viewSr), inView });
+  }
+
+  // The nearest stars (U3), each a disc of its radius (SPEC-SKY 3.7) or a point, by the same rule as the bodies.
+  // LOCAL has the ecliptic axes of the EARTH frame, so directions compare directly.
+  if (v.stars && v.eyePc) {
+    const [ex, ey, ez] = v.eyePc;
+    for (const s of v.stars) {
+      const q = starPositionPc(s, v.jd);
+      const to = vec3(q[0] - ex, q[1] - ey, q[2] - ez);
+      const d = length(to);
+      const R = starRadius(s.absMag, s.bv) * R_SUN_PC;
+      if (!(d > R)) continue;
+      const rho = Math.asin(R / d);
+      const dir = normalize(to);
+      const sep = Math.acos(Math.max(-1, Math.min(1, dot(dir, look))));
+      let inView = ramp((halfDiag + rho + EDGE_RAD - sep) / (2 * rho + EDGE_RAD));
+      if (zenith) inView *= ramp((Math.asin(Math.max(-1, Math.min(1, dot(dir, zenith)))) + rho) / (2 * rho + EDGE_RAD));
+      if (inView <= 0) continue;
+      const lux = magnitudeToLux(s.absMag + 5 * Math.log10(d / 10));
+      const discSr = 2 * Math.PI * (1 - Math.cos(rho));
+      sources.push({ id: `star:${s.source}:${s.id}`, lux, sizePx: 2 * rho * pxPerRad, share: Math.min(1, discSr / viewSr), inView });
+    }
   }
 
   // The Earth's air (ARCHITECTURE 5.6): the twilight model's sky, which counts whole since you stand inside it. Its

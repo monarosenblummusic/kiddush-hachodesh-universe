@@ -157,3 +157,76 @@ describe("T-F5 with a real star: re-homing from SOLAR to LOCAL to Alpha Centauri
     expect(length(sub(tree.relative(star, inSys, jd, sys), tree.relative(star, nearStar, jd, sys)))).toBeLessThan(1e-9 * d1);
   });
 });
+
+describe("Fly to a star (U3 item 4)", () => {
+  it("stops 200 star radii out (at least 0.05 AU), looking back at the star, not inside it", async () => {
+    const { flyToStar, STAR_STOP_RADII } = await import("./menu.ts");
+    const { orbitAt, observerPose } = await import("./observer.ts");
+    const { observerWorld: W } = await import("./world.ts");
+    const { starRadius } = await import("@khu/sky");
+    const near = nearestStars(TILES, [0, 0, 0], J2000);
+    const a = near.find((s) => s.source === "hyg" && s.id === 71456n)!;
+    const ref = { source: a.source, id: a.id, key: "", pos: a.pos, vel: a.vel, absMag: a.absMag, bv: a.bv };
+    const jd = 2461395.4;
+    const end = flyToStar(ref, orbitAt("Earth", { distanceMeters: 3e7, azimuth: 0, elevation: 0 }), W, jd, 0, true);
+    const pose = observerPose(end, W, jd, 1e9);
+    const eyePc = W.tree.toFrame(pose.position, "LOCAL", jd);
+    const star = starPositionPc(a, jd);
+    const toStar = vec3(star[0] - eyePc.x, star[1] - eyePc.y, star[2] - eyePc.z);
+    const wantAu = Math.max(STAR_STOP_RADII * starRadius(a.absMag, a.bv) * 695_700_000 / AU_M, 0.05);
+    expect(length(toStar) * (PC_M / AU_M)).toBeCloseTo(wantAu, 3);
+    // The eye looks at the star.
+    const f = pose.forward;
+    const u = scale(toStar, 1 / length(toStar));
+    expect(f.x * u.x + f.y * u.y + f.z * u.z).toBeGreaterThan(0.9999);
+  });
+});
+
+describe("the HUD among the stars", () => {
+  it("names the nearest star once the eye is past 15,000 AU from the Sun, and the Sun inside that", async () => {
+    const { flyToStar } = await import("./menu.ts");
+    const { orbitAt } = await import("./observer.ts");
+    const { observerWorld } = await import("./world.ts");
+    const { whereAmI } = await import("./hud.ts");
+    const jd = 2461395.4;
+    const near = nearestStars(TILES, [0, 0, 0], jd);
+    const a = near.find((s) => s.source === "hyg" && s.id === 71456n)!;
+    expect(a.key).toBeTypeOf("string");
+    const ref = { source: a.source, id: a.id, key: a.key!, pos: a.pos, vel: a.vel, absMag: a.absMag, bv: a.bv };
+    // The near list as seen from Alpha Centauri.
+    const W = { ...observerWorld, nearStars: () => nearestStars(TILES, starPositionPc(a, jd), jd) };
+    const there = flyToStar(ref, orbitAt("Earth", { distanceMeters: 3e7, azimuth: 0, elevation: 0 }), W, jd, 0, true);
+    const w = whereAmI(there, W, jd, 1e9);
+    expect(w.key).toBe("hud.where.fromStar");
+    expect(w.star?.id).toBe(71456n);
+    expect(w.star?.key).toBe(a.key);
+    expect(w.distanceM! / AU_M).toBeLessThan(2);
+    // At home the Sun is still the reference.
+    const home = whereAmI(orbitAt("Sun", { distanceMeters: 1000 * AU_M, azimuth: 0, elevation: 0 }), W, jd, 0);
+    expect(home.key).toBe("hud.where.fromSun");
+  });
+});
+
+describe("the eye beside a star (ARCHITECTURE 5.5)", () => {
+  it("a nearby star in view sets the eye like the Sun does; looking away from it, the dark sky returns", async () => {
+    const { flyToStar } = await import("./menu.ts");
+    const { orbitAt, observerPose } = await import("./observer.ts");
+    const { observerWorld } = await import("./world.ts");
+    const { eyeScene } = await import("../render/eye.ts");
+    const { adaptation, starLimit } = await import("../render/exposure.ts");
+    const jd = 2461395.4;
+    const sirius = nearestStars(TILES, [0, 0, 0], jd, 400).find((s) => s.source === "hyg" && s.id === 32263n)!;
+    const ref = { source: sirius.source, id: sirius.id, key: sirius.key!, pos: sirius.pos, vel: sirius.vel, absMag: sirius.absMag, bv: sirius.bv };
+    const W = { ...observerWorld, nearStars: () => nearestStars(TILES, starPositionPc(sirius, jd), jd) };
+    const pose = observerPose(flyToStar(ref, orbitAt("Earth", { distanceMeters: 3e7, azimuth: 0, elevation: 0 }), W, jd, 0, true), W, jd, 1e9);
+    const eyePc = W.tree.toFrame(pose.position, "LOCAL", jd);
+    const view = { eye: pose.position, jd, fovDeg: 45, aspect: 16 / 9, heightPx: 800, standingOn: null, enuToEcliptic: null, stars: W.nearStars(), eyePc: [eyePc.x, eyePc.y, eyePc.z] as [number, number, number] };
+    const at = adaptation(eyeScene({ ...view, look: pose.aim }));
+    expect(at.by.kind).toBe("source");
+    expect(at.by.id).toBe("star:hyg:32263");
+    // Sirius from 1.6 AU outshines the Sun from the Earth: no star fainter than about 0 shows beside it.
+    expect(starLimit(at.luminance)).toBeLessThan(0);
+    const away = adaptation(eyeScene({ ...view, look: scale(pose.aim, -1) }));
+    expect(starLimit(away.luminance)).toBeGreaterThan(5);
+  });
+});

@@ -353,7 +353,8 @@
       "latLon": "On {{world}}, {{lat}} {{lon}}",
       "above": "{{distance}} above {{world}}",
       "from": "{{distance}} from {{world}}",
-      "fromSun": "{{distance}} from the Sun"
+      "fromSun": "{{distance}} from the Sun",
+      "fromStar": "{{distance}} from {{star}}"
     },
     "why": {
       "enlarged": "{{names}}, drawn larger than life",
@@ -378,11 +379,14 @@
       "eclipseShadow": "{{names}}: the shadow on it is computed from round bodies; the Earth's shadow on the Moon is drawn a little larger, for the air",
       "planetshine": "{{names}}: its night side is lit by its planet's light, worked out from the planet's brightness",
       "lightRide": "Riding the light: the view at that speed would be bent, and it is not drawn",
-      "scattering": "{{names}}: the air is worked out from how air, haze and ozone scatter and absorb sunlight (Hillaire, 2020)"
+      "scattering": "{{names}}: the air is worked out from how air, haze and ozone scatter and absorb sunlight (Hillaire, 2020)",
+      "starTiles": "stars from the HYG and Gaia catalogues, seen from where you are",
+      "starRadius": "a nearby star drawn at its size: its radius from its brightness and colour"
     },
     "millionMi": "{{n}} million mi",
     "speed": "Speed: {{v}} c",
-    "homeSeen": "Home: {{distance}} · light {{light}} · as seen"
+    "homeSeen": "Home: {{distance}} · light {{light}} · as seen",
+    "noDistance": "{{n}} stars hidden: nobody knows how far they are"
   },
   "units": {
     "km": "km",
@@ -574,7 +578,20 @@
     "fromYou": "From you",
     "lightFromYou": "Its light reaches you in",
     "fromHome": "From home",
-    "fromSun": "From the Sun"
+    "fromSun": "From the Sun",
+    "star": {
+      "distance": "From you",
+      "light": "Its light left it",
+      "colour": "Colour index (B−V)",
+      "temperature": "Surface temperature",
+      "magHere": "Brightness from here (magnitude)",
+      "magHome": "Brightness from home (magnitude)",
+      "radius": "Size",
+      "ly": "{{n}} light-years",
+      "years": "{{n}} years ago",
+      "kelvin": "about {{n}} K",
+      "radiusValue": "{{n}} times the Sun's radius"
+    }
   },
   "trail": {
     "clear": "Clear the trails"
@@ -628,9 +645,15 @@
       "daySky": "daylight",
       "ground": "sunlit ground",
       "Sun": "the Sun",
-      "body": "the light of {{name}}"
+      "body": "the light of {{name}}",
+      "star": "the light of a nearby star"
     },
     "shade": "Shade your eyes",
     "unshade": "Lower your hand"
+  },
+  "star": {
+    "hip": "HIP {{n}}",
+    "gaia": "Gaia DR3 {{n}}",
+    "hyg": "HYG star {{n}}"
   }
 }

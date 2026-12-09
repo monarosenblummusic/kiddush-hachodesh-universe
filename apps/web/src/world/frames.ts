@@ -90,7 +90,7 @@ export class FrameManager {
   }
 
   /** Make sure a star's `SYS` frame exists (U3): a child of LOCAL, in AU, its origin the star moving on its line. */
-  ensureStar(s: NearStar, nowMs: number): FrameId {
+  ensureStar(s: Pick<NearStar, "source" | "id" | "pos" | "vel">, nowMs: number): FrameId {
     const id = starFrameId(s);
     if (!this.tree.has(id)) {
       this.makeRoom(nowMs);

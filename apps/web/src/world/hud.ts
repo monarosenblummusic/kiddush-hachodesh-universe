@@ -2,7 +2,9 @@
  * The HUD's values (ARCHITECTURE 6.6, JOURNEYS 3) for what exists in U1: where you are, the thread home, and the
  * honesty tag. Pure apart from reading the cached ephemeris; published by the one publisher (state/publisher.ts).
  */
-import { cross, dot, length, normalize, vec3, type Position, type Vec3 } from "@khu/frames";
+import { AU_M, PC_M, cross, dot, length, normalize, vec3, type Position, type Vec3 } from "@khu/frames";
+import { SYS_RADIUS_AU, starPositionPc, type NearStar } from "./nearStars.ts";
+import type { StarRef } from "./starSky.ts";
 import { BODY_IDS, BODY_TABLE, JERUSALEM, bodyTag, groundKind, isBodyId, rotationSource, sunriseLongitude, type BodyId } from "@khu/ephemeris";
 import { observerAnchorId, observerPose, type Observer, type ObserverWorld } from "./observer.ts";
 import { drawnPositionsAt, positionsAt, tree } from "./world.ts";
@@ -29,7 +31,9 @@ const ANCHOR_REACH = 2;
 const SITE_DEG = 0.01;
 
 export type Where = {
-  key: "hud.where.site" | "hud.where.latLon" | "hud.where.above" | "hud.where.from" | "hud.where.fromSun";
+  key: "hud.where.site" | "hud.where.latLon" | "hud.where.above" | "hud.where.from" | "hud.where.fromSun" | "hud.where.fromStar";
+  /** For "hud.where.fromStar": the nearest star. */
+  star?: StarRef;
   world?: string;
   site?: string;
   latDeg?: number;
@@ -79,7 +83,23 @@ export function whereAmI(o: Observer, w: ObserverWorld, jd: number, nowMs: numbe
     const lonDeg = a.follow === "sunrise" && isBodyId(a.body) ? sunriseLongitude(a.body, a.latDeg, jd) : a.lonDeg;
     return { key: "hud.where.latLon", world: a.body, latDeg: a.latDeg, lonDeg };
   }
-  return whereFrom(observerAnchorId(o), observerPose(o, w, jd, nowMs).position, jd);
+  const eye = observerPose(o, w, jd, nowMs).position;
+  const here = whereFrom(observerAnchorId(o), eye, jd);
+  // Out among the stars (past the Sun's 15,000 AU, ARCHITECTURE 4.4) the nearest star is the reference.
+  if (here.key === "hud.where.fromSun" && here.distanceM! > SYS_RADIUS_AU * AU_M && w.nearStars) {
+    const p = tree.toFrame(eye, "LOCAL", jd);
+    let best: { s: NearStar; d: number } | null = null;
+    for (const s of w.nearStars()) {
+      const q = starPositionPc(s, jd);
+      const d = Math.hypot(q[0] - p.x, q[1] - p.y, q[2] - p.z) * PC_M;
+      if (!best || d < best.d) best = { s, d };
+    }
+    if (best && best.d < here.distanceM!) {
+      const s = best.s;
+      return { key: "hud.where.fromStar", star: { source: s.source, id: s.id, key: s.key ?? "", pos: s.pos, vel: s.vel, absMag: s.absMag, bv: s.bv }, distanceM: best.d };
+    }
+  }
+  return here;
 }
 
 export type ThreadHome = { distanceM: number; lightTimeS: number; atHome: boolean; asSeen: boolean; home: Position };
@@ -237,7 +257,9 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   // On the mid and high tiers the Earth's air is `scattering`, a Model (5.6): from the ground, and from space.
   if (s.skyScattering) out.push({ id: "sky", tag: "model", why: "scattering" });
   if (s.earthAir) out.push({ id: "Earth", tag: "model", why: "scattering" });
-  if (s.starsShown) out.push({ id: "stars", tag: "real", why: "catalogue" });
+  // U3: from the tiles of HYG and Gaia, from wherever you are; a star's place within 100,000 years is Real data.
+  if (s.starsShown) out.push({ id: "stars", tag: "real", why: s.starTiles ? "starTiles" : "catalogue" });
+  if (s.starDisc) out.push({ id: "stars", tag: s.starDisc, why: "starRadius" });
   // Overlays that draw something other than the real sky carry their own tag.
   for (const id of s.overlays ?? []) {
     const o = OVERLAY_TAGS[id];

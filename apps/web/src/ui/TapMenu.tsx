@@ -4,6 +4,7 @@
  */
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { BODY_TABLE, isBodyId, type BodyId } from "@khu/ephemeris";
 import { scale } from "@khu/frames";
 import { bodyCard } from "../world/instruments.ts";
@@ -15,6 +16,8 @@ import { formatDistance, formatLightTime } from "./format.ts";
 import { civilFromJd } from "@khu/time";
 import { homeTimes } from "../world/thread.ts";
 import { C_M_S } from "../world/fly.ts";
+import { starCard, type StarRef } from "../world/starSky.ts";
+import { starField, type StarNames } from "../data/starField.ts";
 
 const PANEL_W = 260;
 /** At most five actions show; the rest are behind "More" (JOURNEYS 2.4). */
@@ -63,8 +66,67 @@ function Card({ id }: { id: BodyId }) {
   );
 }
 
+/** A star's name (U3): the Sun; a proper name or Bayer–Flamsteed name from HYG (catalogue data, shown as written);
+ * else its catalogue number. Names load when the star is picked (ARCHITECTURE 9.2). */
+export function starLabel(r: StarRef, n: StarNames | null, t: TFunction): string {
+  if (r.source === "sun") return t("body.Sun");
+  if (n?.proper) return n.proper;
+  if (n?.bf) return n.bf.trim();
+  if (n?.hip) return t("star.hip", { n: `\u2066${n.hip}\u2069` });
+  if (r.source === "gaia") return t("star.gaia", { n: `\u2066${r.id}\u2069` });
+  return t("star.hyg", { n: `\u2066${r.id}\u2069` });
+}
+
+function StarName({ star }: { star: StarRef }) {
+  const { t } = useTranslation();
+  const [names, setNames] = useState<StarNames | null>(null);
+  useEffect(() => {
+    let live = true;
+    setNames(null);
+    void starField.namesOf(star).then((n) => live && setNames(n));
+    return () => {
+      live = false;
+    };
+  }, [star]);
+  return <span data-testid="star-name">{starLabel(star, names, t)}</span>;
+}
+
+/** The star card (JOURNEYS "Star card"): distance, how old its light is, colour, temperature, brightness from here
+ * and from home, and its size with the tag of SPEC-SKY 3.7. */
+function StarCardView({ star }: { star: StarRef }) {
+  const { t, i18n } = useTranslation();
+  if (!shown.current) return null;
+  const o = tree.toFrame(shown.current.eye, "LOCAL", world.clock.jd);
+  const c = starCard(star, [o.x, o.y, o.z], world.clock.jd);
+  const lang = i18n.language;
+  const num = (x: number, d: number) => `\u2066${x.toLocaleString(lang === "he" ? "he-IL" : "en-GB", { maximumFractionDigits: d, minimumFractionDigits: d })}\u2069`;
+  const sig = (x: number) => (x >= 100 ? num(x, 0) : x >= 10 ? num(x, 1) : x >= 1 ? num(x, 2) : num(x, 3));
+  const rows: [string, string, string][] = [
+    ["distance", t("card.star.ly", { n: sig(c.distanceLy) }), "tag.real"],
+    ["light", t("card.star.years", { n: sig(c.lightAgeYears) }), "tag.real"],
+    ["colour", num(c.bv, 3), "tag.real"],
+    ["temperature", t("card.star.kelvin", { n: num(Math.round(c.temperatureK / 10) * 10, 0) }), "tag.model"],
+    ["magHere", num(c.magHere, 2), "tag.real"],
+    ...(c.magHome !== null ? [["magHome", num(c.magHome, 2), "tag.real"] as [string, string, string]] : []),
+    ["radius", t("card.star.radiusValue", { n: sig(c.radiusSun) }), c.radiusTag === "model" ? "tag.model" : "tag.illustration"],
+  ];
+  return (
+    <dl className="card" data-testid="star-card">
+      {rows.map(([k, v, tag]) => (
+        <div key={k} data-testid={`star-card-${k}`}>
+          <dt>{t(`card.star.${k}`)}</dt>
+          <dd>
+            <bdi dir="ltr">{v}</bdi> <span className="card-tag">({t(tag)})</span>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function kindOf(t: MenuTarget): "star" | "planet" | "moon" | "point" | "dwarf" | "small" | "spacecraft" | "thread" {
   if (t.kind === "point" || t.kind === "thread") return t.kind;
+  if (t.kind === "star") return "star";
   return isBodyId(t.id) ? BODY_TABLE[t.id].kind : "planet";
 }
 
@@ -117,7 +179,8 @@ export function TapMenu() {
   if (!tap) return null;
   const { target } = tap;
   const items = menuFor(target, mode, world.observer.controller.kind);
-  const name = target.kind === "point" ? t("menu.point") : target.kind === "thread" ? t("menu.thread") : t(`body.${target.id}`);
+  const name =
+    target.kind === "point" ? t("menu.point") : target.kind === "thread" ? t("menu.thread") : target.kind === "star" ? <StarName star={target.ref} /> : t(`body.${target.id}`);
   const lang = i18n.language;
   const au = (n: string) => t("menu.au", { n });
 
@@ -182,6 +245,7 @@ export function TapMenu() {
       </div>
       {times && <HomeTimes distanceM={tap.distanceM} />}
       {card && target.kind === "body" && isBodyId(target.id) && <Card id={target.id} />}
+      {card && target.kind === "star" && <StarCardView star={target.ref} />}
       {why && (
         <p className="why" role="status">
           {t(why)}
