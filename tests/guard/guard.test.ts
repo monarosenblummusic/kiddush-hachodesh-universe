@@ -243,3 +243,28 @@ describe("U3's recorded replacements (owner decision U3-A5)", () => {
     expect(compareSuites(main, branch, [])).toHaveLength(1);
   });
 });
+
+describe("U4's recorded replacements (U4-A1, Fable's race note)", () => {
+  it("are the Journey 5 tier test's three reads, now one polled predicate in its file, giving its reason", async () => {
+    const { REPLACED_U4 } = await import("../../tools/guard-lib.js");
+    expect(REPLACED_U4).toHaveLength(3);
+    const src = readFileSync(new URL("../../apps/web/e2e/starTiers.spec.ts", import.meta.url), "utf8");
+    for (const r of REPLACED_U4) {
+      expect(r.file).toBe("starTiers.spec.ts");
+      expect(r.why).toMatch(/U4-A1/);
+      expect(src).not.toContain(r.from);
+    }
+    expect(src).toContain("return (c.lines ?? 0) >= lines && (c.ghosts ?? 0) >= lines && c.marks === 7;");
+  });
+
+  it("are honoured by compareSuites, and only for that test", async () => {
+    const { REPLACED_U4 } = await import("../../tools/guard-lib.js");
+    const path = "apps/web/e2e/starTiers.spec.ts";
+    const now = readFileSync(new URL("../../apps/web/e2e/starTiers.spec.ts", import.meta.url), "utf8");
+    const at = now.indexOf("        // Poll lines, ghosts and rings together");
+    const stop = now.indexOf(".toBe(true);", at) + ".toBe(true);".length;
+    const before = now.slice(0, at) + REPLACED_U4.map((r) => `        ${r.from.startsWith("expect(c.") ? (r.from.includes("ghosts") ? "const c = await counts(page);\n        " : "") : ""}${r.from}`).join("\n") + now.slice(stop);
+    expect(compareSuites([{ path, source: before }], [{ path, source: now }], REPLACED_U4)).toEqual([]);
+    expect(compareSuites([{ path, source: before }], [{ path, source: now }], [])).toHaveLength(3);
+  });
+});

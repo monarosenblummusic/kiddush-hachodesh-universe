@@ -88,10 +88,16 @@ for (const tier of ["mid", "high"] as const) {
         await page.goto(`/journey/j5-orion?lang=en#${step}`);
         await waiting(page);
         await expect(page.locator("canvas").first()).toHaveAttribute("data-tier", tier);
-        await expect.poll(async () => (await counts(page)).lines ?? 0, { timeout: 90_000 }).toBeGreaterThanOrEqual(lines);
-        const c = await counts(page);
-        expect(c.ghosts).toBeGreaterThanOrEqual(lines);
-        expect(c.marks).toBe(7);
+        // Poll lines, ghosts and rings together: a landing flight can change them frame by frame.
+        await expect
+          .poll(
+            async () => {
+              const c = await counts(page);
+              return (c.lines ?? 0) >= lines && (c.ghosts ?? 0) >= lines && c.marks === 7;
+            },
+            { timeout: 90_000 },
+          )
+          .toBe(true);
         const p = await picture(page);
         expect(p.blue).toBeGreaterThan(200);
       });

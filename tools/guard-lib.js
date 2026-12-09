@@ -219,6 +219,22 @@ export const REPLACED_U3 = [
 ];
 
 /**
+ * U4's replacements (U4-A1, 9 Dec 2026: Fable's race note at the U3 GO, taken under the owner's standing
+ * instruction to follow Fable's recommendations). The Journey 5 tier test polled the lines, then read the ghosts
+ * and rings once; a landing flight can change them between the two reads. The three checks now sit in one
+ * polled predicate, with the same bounds.
+ */
+const J5_TIER_TEST = "the star Journeys on the ${tier} tier › Journey 5, ${step}: the figure is drawn, its ghost and rings too, in its own blue";
+const J5_TIER_TO =
+  "await expect .poll( async () => { const c = await counts(page); return (c.lines ?? 0) >= lines && (c.ghosts ?? 0) >= lines && c.marks === 7; }, { timeout: 90_000 }, ) .toBe(true);";
+const J5_TIER_WHY = "U4-A1 (9 Dec 2026): Fable's race note at the U3 GO; the three checks are polled together, bounds unchanged";
+export const REPLACED_U4 = [
+  "await expect.poll(async () => (await counts(page)).lines ?? 0, { timeout: 90_000 }).toBeGreaterThanOrEqual(lines);",
+  "expect(c.ghosts).toBeGreaterThanOrEqual(lines);",
+  "expect(c.marks).toBe(7);",
+].map((from) => ({ file: "starTiers.spec.ts", test: J5_TIER_TEST, from, to: J5_TIER_TO, why: J5_TIER_WHY }));
+
+/**
  * Compare the test suite on main with the suite on the branch. Returns one message per violation.
  * @param {{ path: string, source: string }[]} mainFiles
  * @param {{ path: string, source: string }[]} branchFiles
