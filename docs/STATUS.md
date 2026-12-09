@@ -2,6 +2,21 @@
 
 Last updated: 8 December 2026 (U2 audit fixes; see "U2 audit and fixes")
 
+## U2 step 12: the Earth's air (`scattering`) and Fable's R1, R2
+
+Pull request 9 (U2) merged to `main` on 9 December 2026 at 00:57 UTC after Fable's re-audit gave GO. Decision U2-A20 made the Earth's `scattering` its own step with its own audit, time boxed to two working sessions (U2-A1). Fable's two follow-ups from the re-audit come with it, under the owner's standing instruction: **R1**, no automated test draws the mid or high picture tier; **R2**, Journey 3's Phobos beat can arrive with Phobos out of sight, and its test leans on a 10-second wait.
+
+**Source of the air.** Hillaire, "A Scalable and Production Ready Sky and Atmosphere Rendering Technique", Computer Graphics Forum 39(4), 2020, doi 10.1111/cgf.14050; parameters as in the paper's reference code (`SetupEarthAtmosphere`, github.com/sebh/UnrealEngineSkyAtmosphere, MIT licence, read 9 December 2026), which takes them from Bruneton's precomputed atmospheric scattering (2017). Ground 6,360 km, top of the air 6,460 km; Rayleigh scattering 5.802, 13.558, 33.1 per 1,000 km (red, green, blue), scale height 8 km; Mie scattering 3.996 and extinction 4.40 per 1,000 km, scale height 1.2 km, phase g = 0.8; ozone absorption 0.650, 1.881, 0.085 per 1,000 km in a layer peaking at 25 km and gone at 10 and 40 km. The code here is written fresh from the paper's method; none of it is copied.
+
+| Part | What | Tests first |
+|---|---|---|
+| a | `world/scattering.ts`: the air on the CPU (transmittance, multiple scattering by Hillaire's approximation, sky luminance in cd/m²), behind ARCHITECTURE 5.6's `Atmosphere` | Zenith optical depth equals the closed form; a clear day sky's luminance and colour; twilight darkens; the Sun reddens at the horizon; the Earth's shadow |
+| b | GLSL: transmittance and multiple-scattering lookup tables, built once on the GPU; the ground sky on the mid (coarse) and high (fine) tiers; `gradient` stays on the low tier | The tier's atmosphere is chosen by a tested function; tags |
+| c | The shell seen from space: the blue limb, the red ring round a night-side Earth | Honesty items |
+| d | Sun, Moon and stars near the horizon dimmed and reddened by `transmittance`, where the tier draws `scattering` | Unit tests |
+| e | R1: end-to-end tests that force the mid and high tiers and read pixels of the sky | `e2e/tiers.spec.ts` |
+| f | R2: the Phobos beat starts when Phobos is up and clear of the panel | `journeys.test.ts`, `journeys.spec.ts` |
+
 ## U2 build plan (The Solar System, alive)
 
 Started 8 December 2026 on branch `claude/project-thread-2x96gc`, based on pull request 7's head (Phase 3, approved by the owner and awaiting merge). It is rebased onto `main` once pull request 7 merges. Its pull request stands in for `u2`. Claude does not merge to `main`.
