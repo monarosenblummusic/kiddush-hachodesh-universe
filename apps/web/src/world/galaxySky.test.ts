@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { decodeGalaxies } from "@khu/catalog";
 import { eclToGalactic, galacticToEcl } from "@khu/sky";
-import { galaxySky, pickGalaxy, galaxyCard, notMappedPlaces, galaxiesShown, MLY_PER_MPC, GALAXIES_FROM_PC } from "./galaxySky.ts";
+import { galaxySky, pickGalaxy, galaxyCard, notMappedPlaces, galaxiesShown, milkyWayAllowed, MLY_PER_MPC, GALAXIES_FROM_PC } from "./galaxySky.ts";
 
 const b = readFileSync(new URL("../../public/data/galaxies/galaxies.bin", import.meta.url));
 const file = decodeGalaxies(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer);
@@ -79,5 +79,24 @@ describe("the empty stripe and when galaxies are drawn", () => {
     expect(galaxiesShown(GALAXIES_FROM_PC + 1, [])).toBe(true);
     expect(galaxiesShown(10, [])).toBe(false);
     expect(galaxiesShown(0, ["galaxies"])).toBe(true);
+  });
+});
+
+describe("where the Milky Way's glow is drawn (U4-A4, Fable's view, audit S1)", () => {
+  const at = (mode: "explore" | "learn" | "calculator", pastSun: boolean, standing: boolean, overlays: string[] = []) => milkyWayAllowed({ mode, pastSun, standing, overlays });
+  it("in Explore wherever the stars are drawn: standing, in Orbit or Fly, near the Earth or far out", () => {
+    expect(at("explore", false, true)).toBe(true);
+    expect(at("explore", false, false)).toBe(true);
+    expect(at("explore", true, false)).toBe(true);
+  });
+  it("never in the Calculator; in the lessons only past the Sun's reach or when a Journey asks; off when a Journey turns it off", () => {
+    expect(at("calculator", false, true)).toBe(false);
+    expect(at("calculator", true, false)).toBe(false);
+    expect(at("learn", false, true)).toBe(false);
+    expect(at("learn", false, false)).toBe(false);
+    expect(at("learn", false, true, ["milky-way"])).toBe(true);
+    expect(at("learn", true, false)).toBe(true);
+    expect(at("learn", true, false, ["milky-way-off"])).toBe(false);
+    expect(at("explore", true, false, ["milky-way-off"])).toBe(false);
   });
 });
