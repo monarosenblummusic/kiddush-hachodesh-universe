@@ -2,7 +2,7 @@
 
 Every new user-facing string of U4, with its English, made from the difference between this branch and `main`. None is approved yet.
 
-**55 new strings and 0 changed** (27 in the interface, 28 in Journeys 6 and 7). Galaxy names are written in Hebrew where Hebrew has one (גלקסיית אנדרומדה, גלקסיית המשולש, הענן המגלני הגדול והקטן); a galaxy without a Hebrew name shows its catalogue name in Latin letters. Constellations in the Journeys: קשת (Sagittarius), שׂער ברניקי (Coma Berenices), ברבור (Cygnus).
+**56 new strings and 0 changed** (28 in the interface, 28 in Journeys 6 and 7). After Fable's audit (fix pass): `hud.why.sunLap` is new (S2); Journey 6 `hill.say` lost "the night after the new Moon" (S4); Journey 7 `out.reveal` says "of the galaxies in the map" (S5). Those three are worth reading first. Galaxy names are written in Hebrew where Hebrew has one (גלקסיית אנדרומדה, גלקסיית המשולש, הענן המגלני הגדול והקטן); a galaxy without a Hebrew name shows its catalogue name in Latin letters. Constellations in the Journeys: קשת (Sagittarius), שׂער ברניקי (Coma Berenices), ברבור (Cygnus).
 
 ## The interface (Galaxy, galaxies, ladder, HUD, cards, labels)
 
@@ -14,6 +14,7 @@ Every new user-facing string of U4, with its English, made from the difference b
 | `hud.where.galaxyBelow` | במרחק {{distance}} מהשמש, {{height}} מתחת למישור שביל החלב | {{distance}} from the Sun, {{height}} below the plane of the Milky Way |
 | `hud.why.milkyWay` | שביל החלב: מודל שנבנה ממדידות שנעשו מתוכו (דסקה, מוט וארבע זרועות); איש לא ראה אותו מבחוץ | the Milky Way: a model built from measurements made inside it (a disc, a bar and four arms); nobody has seen it from outside |
 | `hud.why.galaxyCatalogues` | הגלקסיות: כיוון ובהירות מסקר ההסחה לאדום של 2MASS, מרחקים מ־Cosmicflows-4 ומטבלת הקבוצה המקומית היכן שנמדדו | the galaxies: directions and brightness from the 2MASS redshift survey, distances from Cosmicflows-4 and the Local Group table where measured |
+| `hud.why.sunLap` | מקום השמש במסלולה סביב מרכז הגלקסיה, בזמן עמוק: מודל | the Sun's place on its path round the centre of the Galaxy, in deep time: a model |
 | `hud.why.redshiftPlaces` | גלקסיה שמרחקה לא נמדד ממוקמת לפי ההסחה לאדום שלה (קבוע האבל 70 ק"מ לשנייה למגה־פרסק), ולכן מקומה הוא מודל | where a galaxy has no measured distance, it is placed by its redshift (Hubble constant 70 km/s per megaparsec), so its place is a model |
 | `hud.why.universeEdge` | קצה היקום הנצפה: עד כמה רחוק הגיע אלינו אור מאז ההתחלה, 46 מיליארד שנות אור לפי מדידות הלוויין פלאנק, ולכן זהו מודל | the edge of the observable universe: how far light has come to us since the beginning, 46 billion light-years by the Planck satellite's measurements, so it is a model |
 | `ladder.rung.andromeda` | מהשמש אל גלקסיית אנדרומדה | Sun to the Andromeda Galaxy |
@@ -41,7 +42,7 @@ Every new user-facing string of U4, with its English, made from the difference b
 | Key | Hebrew | English |
 |---|---|---|
 | `title` | בתוך שביל החלב | Inside the Milky Way |
-| `hill.say` | לילה קיצי חשוך על ראש הגבעה, הלילה שאחרי המולד. שביל החלב חוצה את השמים. בלילה כזה אפשר לראות כמה אלפי כוכבים. כמה מן הגלקסיה הם מכסים? | A dark summer night on the hilltop, the night after the new Moon. The Milky Way crosses the sky. On a night like this you can see a few thousand stars. How much of the Galaxy do they reach across? |
+| `hill.say` | לילה קיצי חשוך על ראש הגבעה. שביל החלב חוצה את השמים. בלילה כזה אפשר לראות כמה אלפי כוכבים. כמה מן הגלקסיה הם מכסים? | A dark summer night on the hilltop. The Milky Way crosses the sky. On a night like this you can see a few thousand stars. How much of the Galaxy do they reach across? |
 | `hill.across` | את כל הגלקסיה | Across the whole Galaxy |
 | `hill.half` | חצי הדרך למרכזה | Halfway to its centre |
 | `hill.little` | חלק קטן מן הדרך | A small part of the way |
@@ -65,7 +66,7 @@ Every new user-facing string of U4, with its English, made from the difference b
 | `out.none` | אין שם גלקסיות | There are no galaxies there |
 | `out.way` | משהו מסתיר | Something is in the way |
 | `out.looked` | איש לא הסתכל שם | Nobody has looked |
-| `out.reveal` | משהו מסתיר. רצועה לאורך אמצע שביל החלב היא 17.4% מן השמים, ובכל זאת רק 2,927 מן הגלקסיות המצוירות נמצאות בה: 3.3% מהן. | Something is in the way. A stripe along the Milky Way's middle is 17.4% of the sky, yet only 2,927 of the galaxies drawn lie in it: 3.3% of them. |
+| `out.reveal` | משהו מסתיר. רצועה לאורך אמצע שביל החלב היא 17.4% מן השמים, ובכל זאת רק 2,927 מן הגלקסיות שבמפה נמצאות בה: 3.3% מהן. | Something is in the way. A stripe along the Milky Way's middle is 17.4% of the sky, yet only 2,927 of the galaxies in the map lie in it: 3.3% of them. |
 | `us.say` | שוב בבית, ושביל החלב דלוק. הוא שוכב בדיוק על הרצועה. משהו מסתיר, וזה אנחנו. הגלקסיה שלנו מסתירה את כל מה שמאחוריה. | Home again, with the Milky Way back on. It lies exactly on the stripe. Something is in the way, and it is us. Our own Galaxy hides whatever lies behind it. |
 | `wedges.say` | נעוף אל מעבר למפה כולה ונסתובב. בעומק, החלק החסר הוא דיסקה, דקה ליד הבית ועבה יותר הרחק ממנו. מן הצד הוא נראה כשני טריזים שחודיהם בבית. החור מצביע עלינו מכל צד: זה הצל של הבית על המפה שלנו. | Fly out past the whole map and turn round. The missing part is a disc, thin at home and thicker further out. Edge-on it is two wedges with their points at home. The hole points at us: the shadow of home on our own map. |
 | `pole.say` | בבית, מביטים ישר אל מחוץ לדיסקה, אל קוטב הגלקסיה, בקבוצת שׂער ברניקי, שם המבט צלול ביותר. בשדה קטן סביב הקוטב רשומות במפה 717 גלקסיות. | Home, looking straight out of the disc toward the Galaxy's pole, in Coma Berenices, where the view is clearest. In a small field round the pole the map lists 717 galaxies. |
