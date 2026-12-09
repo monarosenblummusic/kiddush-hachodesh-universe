@@ -172,6 +172,7 @@ export function closeLesson() {
   clearTimers();
   writeDeepYears(0, "journey"); // a Journey's deep time ends with it
   useLesson.setState(LESSON_IDLE);
+  world.invalidate();
   if (useUi.getState().mode === "learn") writeAddress(null, null);
 }
 
