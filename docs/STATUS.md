@@ -1,6 +1,31 @@
 # STATUS
 
-Last updated: 9 December 2026 (U2 step 12: Fable's audit B1 and S1–S4 handled, A22 split, A23 accepted; back to Fable; see "U2 step 12 audit and fixes")
+Last updated: 9 December 2026 (U3 started: plan below; U2 step 12 is in Fable's re-audit as pull request 10)
+
+## U3 build plan (The stars)
+
+Started 9 December 2026 on branch `claude/project-thread-xzhchr`, based on pull request 10's head (`5097462`, U2 step 12, in Fable's re-audit). It is brought up to `main` once pull request 10 merges (a merge, no force-push). Its pull request stands in for `u3`. Claude does not merge to `main`; it merges after Fable's GO and green CI.
+
+**Time box.** None is set for U3 in PLAN, ARCHITECTURE or UNIVERSE-PLAN. As in U2 (U2-A1), STATUS says after each step how far the work has got.
+
+What U3 hands over (ARCHITECTURE 12.5), and where each item is built. Each step is its tests in one commit, then its code in the next.
+
+| Step | What | Hand-over item |
+|---|---|---|
+| 1 | `packages/sky` complete: the groups `stars`, `motion`, `colour`, `precession` (SPEC-SKY 3, 7, 8) ported from `sky_ref.py`; all 108 vectors pass | 1 |
+| 2 | The star-radius rule (ARCHITECTURE 14 item 10): a sourced bolometric correction, R from L and T, added to SPEC-SKY as a new section with new vectors (`RAD-*`); no existing vector changes | 8 |
+| 3 | `packages/catalog` (pure: octree keys, the "wanted" rule, tile encode and decode, duplicate matching) and `data/build/catalog.ts` (HYG v4.1 pinned by hash; the Gaia nearby catalogue if U3-A1 allows; names file; `stars/index.json`; manifest with licences and merge counts) | 2 |
+| 4 | The tile loader (`apps/web/src/data/`: at most 4 requests, worker decode, memory budget, home file until tiles arrive); the 32 nearest stars on the CPU in float64; `SYS` frames for them; T-F4 and T-F5 run with real stars | 3 |
+| 5 | The Stars layer from any point (brightness and colour from the observer's true position, depth bands); picking stars; the star card (JOURNEYS "Star card"); stars without a distance fade out by 10 pc with the HUD count; Fly's home frame extended to `SYS` (U2-A11) | 4 |
+| 6 | Deep time: proper motion and long-term precession under the deep-time dial; constellation lines (d3-celestial data, BSD-3) that bend with their stars; tags Model within ±100,000 years, Illustration beyond (SPEC-SKY 3.2); STORYBOARDS 2a's pole-star facts as checks | 5 |
+| 7 | Exoplanet systems from the NASA Exoplanet Archive (pinned query, hashed), orbits as data, every picture of a planet Illustration (ARCHITECTURE 9) | 6 |
+| 8 | Journeys 4 "The Sun as a star" and 5 "Orion falls apart" (JOURNEYS), every number a check; J1-AlphaCen (left out in U2-A21) now checked | 7 |
+| 9 | The scale ladder's star rungs lit (`LAD-acen`, `LAD-eye`); STATUS at the gate; new Hebrew listed in `docs/HEBREW-REVIEW-U3.md`; pull request for Fable's audit | — |
+
+Flags for the owner:
+
+- **U3-A1: the Gaia licence (ARCHITECTURE 14 item 6).** ESA's Gaia page says free to use with credit "ESA/Gaia/DPAC"; ESA's archive terms say CC BY-NC 3.0 IGO, with commercial use needing ESA's permission. HYG is CC BY-SA 4.0, whose processed files must be shared under the same licence, so the two must not be mixed in one file. Recommended: use Gaia while the site is free, in its own tiles (a star found in both is kept once, from HYG), credited and marked non-commercial in the manifest, so a paid version can drop it with one build switch. Asked on a decision card; step 3 is built so either answer works.
+- **U3-A2: HYG has moved.** The HYG repository on GitHub now says HYG lives on Codeberg. The pinned v4.1 file is still served at the GitHub URL in the manifest and its SHA-256 still matches (checked 9 December 2026). Codeberg could not be reached from the build session. The pin stays.
 
 ## U2 step 12 audit and fixes
 
