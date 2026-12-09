@@ -104,6 +104,29 @@
       },
       "stars": "HYG database (see stars/hyg/)",
       "builtBy": "data/build/constellations.ts"
+    },
+    {
+      "path": "exoplanets.json",
+      "description": "Known planets of 1175 stars in the catalogue (1713 of the archive's 6476 planets; hosts matched by Hipparcos number to HYG, 807, or by Gaia DR3 id to the Gaia tiles, 370)",
+      "bytes": 330058,
+      "sha256": "5cca0f137c2c687c5fd2e6598a1479290321a2164cc51152f6943decced490c3",
+      "report": {
+        "planets": 6476,
+        "hosts": 4868,
+        "matchedHosts": 1175,
+        "matchedPlanets": 1713,
+        "byHip": 807,
+        "byGaia": 370
+      },
+      "source": {
+        "name": "NASA Exoplanet Archive, Planetary Systems Composite Parameters (pscomppars)",
+        "version": "downloaded 9 December 2026",
+        "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?format=csv&query=select%20pl_name%2Chostname%2Chip_name%2Cgaia_dr3_id%2Csy_dist%2Cra%2Cdec%2Cpl_orbsmax%2Cpl_orbper%2Cpl_orbeccen%2Cpl_orbincl%2Cpl_rade%2Cpl_bmasse%2Cpl_tranmid%2Cdisc_year%2Cdiscoverymethod%2Csy_pnum%20from%20pscomppars%20order%20by%20pl_name",
+        "sha256": "e5fb496b13db11a7b1cfe4cd2bbae3dda8a81a893d343cdd3b33cc749ee2d0c5",
+        "licence": "Public; acknowledgement requested by the archive",
+        "credit": "This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program."
+      },
+      "builtBy": "data/build/exoplanets.ts"
     }
   ],
   "libraries": [

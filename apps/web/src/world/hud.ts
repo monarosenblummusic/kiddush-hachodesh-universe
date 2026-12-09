@@ -270,6 +270,8 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   // U3: from the tiles of HYG and Gaia, from wherever you are; a star's place within 100,000 years is Real data.
   if (s.starsShown) out.push({ id: "stars", tag: "real", why: s.starTiles ? "starTiles" : "catalogue" });
   if (s.starDisc) out.push({ id: "stars", tag: s.starDisc, why: "starRadius" });
+  // Another star's planets: orbit sizes are data, every picture of the planets is an Illustration (ARCHITECTURE 9).
+  if (s.exoplanets) out.push({ id: "exoplanets", tag: "illustration", why: "exoplanets" });
   // Deep time: the stars' straight lines and the long-term precession, Model to ±100,000 years (ARCHITECTURE 3.2).
   const deep = deepTag(s.deepYears ?? 0);
   if (deep) out.push({ id: "deepTime", tag: deep, why: "deepTime" });

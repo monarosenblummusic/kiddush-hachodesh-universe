@@ -389,7 +389,8 @@
       "scattering": "{{names}}: the air is worked out from how air, haze and ozone scatter and absorb sunlight (Hillaire, 2020)",
       "starTiles": "stars from the HYG and Gaia catalogues, seen from where you are",
       "starRadius": "a nearby star drawn at its size: its radius from its brightness and colour",
-      "deepTime": "deep time: the stars moved along straight lines and the sky turned by precession; planets and moons hidden"
+      "deepTime": "deep time: the stars moved along straight lines and the sky turned by precession; planets and moons hidden",
+      "exoplanets": "planets of another star: their orbits' size and shape are measured; how the orbits are turned, where each planet is along its orbit, and how it looks are drawn by assumption"
     },
     "millionMi": "{{n}} million mi",
     "speed": "Speed: {{v}} c",
@@ -598,7 +599,9 @@
       "ly": "{{n}} light-years",
       "years": "{{n}} years ago",
       "kelvin": "about {{n}} K",
-      "radiusValue": "{{n}} times the Sun's radius"
+      "radiusValue": "{{n}} times the Sun's radius",
+      "planets": "Known planets",
+      "planetsValue": "{{n}}: {{names}}"
     }
   },
   "trail": {

@@ -151,6 +151,8 @@ export type Shown = {
   earthAir?: boolean;
   /** Stars of the home file were drawn. */
   starsShown?: boolean;
+  /** U3: exoplanet orbits drawn (an Illustration, ARCHITECTURE 9). */
+  exoplanets?: boolean;
   /** U3: deep time, years (ARCHITECTURE 3.2); planets and moons are hidden while it is not zero. */
   deepYears?: number;
   /** U3: a star drawn at its true width shows its radius, with this tag (SPEC-SKY 3.7). */

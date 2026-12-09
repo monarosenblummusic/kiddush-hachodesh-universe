@@ -17,6 +17,7 @@ import { civilFromJd } from "@khu/time";
 import { homeTimes } from "../world/thread.ts";
 import { C_M_S } from "../world/fly.ts";
 import { starCard, type StarRef } from "../world/starSky.ts";
+import { exoHostOf } from "../data/exoplanets.ts";
 import { starField, type StarNames } from "../data/starField.ts";
 
 const PANEL_W = 260;
@@ -110,6 +111,13 @@ function StarCardView({ star }: { star: StarRef }) {
     ...(c.magHome !== null ? [["magHome", num(c.magHome, 2), "tag.real"] as [string, string, string]] : []),
     ["radius", t("card.star.radiusValue", { n: sig(c.radiusSun) }), c.radiusTag === "model" ? "tag.model" : "tag.illustration"],
   ];
+  // Known planets (NASA Exoplanet Archive): their names are data.
+  const host = exoHostOf(star);
+  if (host) {
+    const names = host.planets.map((p) => p.name);
+    const shownNames = names.length > 4 ? `${names.slice(0, 4).join(", ")}, …` : names.join(", ");
+    rows.push(["planets", t("card.star.planetsValue", { n: `\u2066${names.length}\u2069`, names: shownNames }), "tag.real"]);
+  }
   return (
     <dl className="card" data-testid="star-card">
       {rows.map(([k, v, tag]) => (

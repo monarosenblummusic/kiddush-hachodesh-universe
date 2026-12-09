@@ -3,7 +3,7 @@
  * U1 built Fly to (Fly here for a point), Orbit, and Look from here on the Earth. U2 item 3 adds Look from here and
  * Land here on every world with ground, and "Float at the cloud tops" on the four giants; item 6 adds the rest.
  */
-import { length, scale, type Vec3 } from "@khu/frames";
+import { AU_M, length, scale, type Vec3 } from "@khu/frames";
 import { cameraOffset, clampDistance } from "./camera.ts";
 import { DEFAULT_DISTANCE, minDistance } from "./bodies.ts";
 import { DEFAULT_LOOK, atHome, flyToBody, observerPose, orbitAt, orientationOf, standAt, startFlight, type Observer, type ObserverWorld, type OrbitController } from "./observer.ts";
@@ -14,6 +14,7 @@ import { rideAngles } from "./instruments.ts";
 import { hasCalendar } from "./calendarHere.ts";
 import { starRadius } from "@khu/sky";
 import type { StarRef } from "./starSky.ts";
+import { exoHostOf } from "../data/exoplanets.ts";
 
 export const ACTIONS = ["flyTo", "flyHere", "orbit", "lookFrom", "floatClouds", "landHere", "takeHome", "homeTime", "rideAlong", "measure", "trail", "card", "months"] as const;
 export type ActionId = (typeof ACTIONS)[number];
@@ -122,6 +123,15 @@ export function applyAction(a: ActionId, t: MenuTarget, current: Observer, w: Ob
 
 /** How far from a star "Fly to" stops: 200 of its radii (the Sun would be about 0.5° wide), at least 0.05 AU. */
 export const STAR_STOP_RADII = 200;
+/** A star with known planets: stop this many of its largest orbits out, so the whole system is in view. */
+export const STAR_STOP_ORBITS = 3;
+
+/** Where Fly to a star stops, metres from it: 200 radii (at least 0.05 AU), or 3 of its largest orbits if farther. */
+export function starStopDistanceM(s: { absMag: number; bv: number }, planets: readonly { a: number | null }[] | null): number {
+  const bare = Math.max(STAR_STOP_RADII * starRadius(s.absMag, s.bv) * R_SUN_M, 0.05 * AU_M);
+  const a = Math.max(0, ...(planets ?? []).map((p) => p.a ?? 0));
+  return Math.max(bare, STAR_STOP_ORBITS * a * AU_M);
+}
 const R_SUN_M = 695_700_000;
 
 /** Fly to a star (U3): to its `SYS` frame, then Orbit it, looking at it from the side you came from. */
@@ -132,8 +142,7 @@ export function flyToStar(s: StarRef, current: Observer, w: ObserverWorld, jd: n
   const eye = observerPose(current, w, jd, nowMs).position;
   const at = w.tree.toFrame(eye, frame, jd);
   const back = length(at) > 0 ? scale(at, 1 / length(at)) : { x: 1, y: 0, z: 0 };
-  const auM = w.tree.get(frame).unitMeters;
-  const distanceMeters = Math.max(STAR_STOP_RADII * starRadius(s.absMag, s.bv) * R_SUN_M, 0.05 * auM);
+  const distanceMeters = starStopDistanceM(s, exoHostOf(s)?.planets ?? null);
   const orbit = { distanceMeters, azimuth: Math.atan2(back.y, back.x), elevation: Math.asin(Math.max(-1, Math.min(1, back.z))) };
   const offsetM = cameraOffset(orbit);
   const target: Observer = {

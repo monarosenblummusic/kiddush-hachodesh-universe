@@ -4,7 +4,10 @@
  * the home file (9.2) until then. Standing on the ground, each star is
  * lifted by refraction like every other body (5.6), and the sky's brightness sets which stars show.
  */
-import { BufferAttribute, BufferGeometry, Color, LineBasicMaterial, LineSegments, PerspectiveCamera, Points, Scene } from "three";
+import { BufferAttribute, BufferGeometry, Color, LineBasicMaterial, LineSegments, PerspectiveCamera, Points, PointsMaterial, Scene } from "three";
+import { exoHostOf } from "../../data/exoplanets.ts";
+import { exoOrbit, orbitsShownWithin } from "../../world/exoplanets.ts";
+import { starPositionPc } from "../../world/nearStars.ts";
 import { loadConstellations } from "../../data/constellations.ts";
 import { constellationSegments, type Constellations } from "../../world/constellationLines.ts";
 import { PC_M, quatRotate, vec3, type Quaternion } from "@khu/frames";
@@ -67,6 +70,8 @@ export function starDiscTag(sky: object, n: number, pxPerRad = 0): "model" | "il
 /** The stick figures: faint, so they never outshine a star or the Moon (lessons count bright pixels). */
 const LINE_COLOUR = [0.32, 0.42, 0.62] as const;
 const LINE_OPACITY = 0.45;
+/** Exoplanet orbits and planets: a muted gold, unlike any star. */
+const EXO_COLOUR = [0.85, 0.7, 0.35] as const;
 
 export class StarsLayer {
   readonly scene = new Scene();
@@ -80,6 +85,10 @@ export class StarsLayer {
   discTag: "model" | "illustration" | null = null;
 
   private figures: Constellations | null = null;
+  private exoLines: LineSegments | null = null;
+  private exoPoints: Points | null = null;
+  /** Whether exoplanet orbits were drawn in the last update (honesty: an Illustration, ARCHITECTURE 9). */
+  exoShown = false;
   private figureLines: LineSegments | null = null;
 
   constructor(onLoaded: () => void) {
@@ -119,6 +128,8 @@ export class StarsLayer {
   }
 
   update(ctx: StarsCtx): void {
+    // Exoplanet orbits move with the eye and the clock at scales the stars' key does not see: every update.
+    this.updateExo(ctx);
     const h = this.home;
     const tiles = starField.sky;
     if (!h && !tiles) return;
@@ -206,5 +217,50 @@ export class StarsLayer {
     }
     this.figureLines.geometry.getAttribute("position").needsUpdate = true;
     this.figureLines.visible = true;
+  }
+
+  /** The orbits and planets of the nearest stars that have known planets, while the eye is close enough to see them. */
+  private updateExo(ctx: StarsCtx): void {
+    const o = ctx.observerPc;
+    const eye: [number, number, number] = [o.x, o.y, o.z];
+    const seg: number[] = [];
+    const dots: number[] = [];
+    for (const s of starField.near) {
+      const host = exoHostOf(s);
+      if (!host) continue;
+      const at = starPositionPc(s, ctx.jd);
+      if (Math.hypot(at[0] - eye[0], at[1] - eye[1], at[2] - eye[2]) > orbitsShownWithin(host.planets)) continue;
+      for (const p of host.planets) {
+        const orbit = exoOrbit(p, at, [0, 0, 0], ctx.jd);
+        if (!orbit) continue;
+        const dir = (q: ArrayLike<number>, k: number): number[] => {
+          let d = { x: q[k]! - eye[0], y: q[k + 1]! - eye[1], z: q[k + 2]! - eye[2] };
+          const r = Math.hypot(d.x, d.y, d.z) || 1;
+          d = { x: d.x / r, y: d.y / r, z: d.z / r };
+          if (ctx.turn) {
+            const [x, y, z] = matApply(ctx.turn, [d.x, d.y, d.z]);
+            d = { x, y, z };
+          }
+          if (ctx.enuToEcliptic) d = liftEcliptic(d, ctx.enuToEcliptic);
+          return [d.x, d.z, -d.y];
+        };
+        const n = orbit.points.length / 3;
+        for (let k = 0; k < n; k++) seg.push(...dir(orbit.points, k * 3), ...dir(orbit.points, ((k + 1) % n) * 3));
+        dots.push(...dir(orbit.planet, 0));
+      }
+    }
+    this.exoShown = seg.length > 0;
+    if (!this.exoLines) {
+      this.exoLines = new LineSegments(new BufferGeometry(), new LineBasicMaterial({ color: new Color(...EXO_COLOUR), transparent: true, opacity: 0.7, depthTest: false, depthWrite: false }));
+      this.exoLines.frustumCulled = false;
+      this.exoPoints = new Points(new BufferGeometry(), new PointsMaterial({ color: new Color(...EXO_COLOUR), size: 5, sizeAttenuation: false, depthTest: false, depthWrite: false }));
+      this.exoPoints.frustumCulled = false;
+      this.scene.add(this.exoLines, this.exoPoints);
+    }
+    this.exoLines.visible = this.exoShown;
+    this.exoPoints!.visible = this.exoShown;
+    if (!this.exoShown) return;
+    this.exoLines.geometry.setAttribute("position", new BufferAttribute(new Float32Array(seg), 3));
+    this.exoPoints!.geometry.setAttribute("position", new BufferAttribute(new Float32Array(dots), 3));
   }
 }

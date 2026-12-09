@@ -335,6 +335,7 @@ export function Sky() {
       ...(o.controller.kind === "fly" ? { speedC: speedInC(speedMS) } : {}),
       ...(eye.adapting ? { adapting: true } : {}),
       ...(deep !== 0 ? { deepYears: deep } : {}),
+      ...(layers.stars.exoShown ? { exoplanets: true } : {}),
     };
 
     const solarItems = layers.solar.update({

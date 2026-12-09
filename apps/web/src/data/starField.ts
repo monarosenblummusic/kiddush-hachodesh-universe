@@ -4,6 +4,7 @@
  * only when the observer has moved enough to matter, the limit or the year has changed, or tiles have arrived.
  */
 import type { Vec3 } from "@khu/sky";
+import { loadExoplanets } from "./exoplanets.ts";
 import { decodeHome, type HomeStars } from "./homeStars.ts";
 import { TILE_BUDGET_BYTES, TileStore, loadStarIndex, workerDecoder } from "./starTiles.ts";
 import { STAR_CAP, hiddenNoDistance, tileSky, type StarRef, type StarSky } from "../world/starSky.ts";
@@ -48,6 +49,7 @@ class StarField {
       .catch(() => {
         // No tiles: the home file stays, as in Phase 3.
       });
+    void loadExoplanets().then(() => this.onChange());
     fetch("/data/stars/nodist.bin")
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
       .then((b) => {
