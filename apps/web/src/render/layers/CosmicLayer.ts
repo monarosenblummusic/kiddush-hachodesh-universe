@@ -13,6 +13,8 @@ import type { LabelPoint } from "../labels.ts";
 
 /** While the eye moves, the CPU's picture of the map is remade at most this often, milliseconds. */
 export const REMAKE_MS = 250;
+/** …and at most every this many frames, so that on a slow machine the remake does not come every frame (GitHub phone run). */
+export const REMAKE_FRAMES = 8;
 
 /** Local Group galaxies named on the map (their labels are `galaxy.<name>`). */
 export const NAMED_GALAXIES = ["Andromeda", "Triangulum", "LMC", "SMC"] as const;
@@ -36,6 +38,7 @@ export class CosmicLayer {
   private tier: Tier = "high";
   /** When the CPU's picture of the map (the sky for picking, the tier's cut, the brightness scale) was last made. */
   private madeMs = -Infinity;
+  private sinceMade = 0;
   private lastKey = "";
   private all: { pos: Float32Array; k: Float32Array; col: Float32Array } | null = null;
   private namedFor: readonly (string | null)[] | null = null;
@@ -160,6 +163,7 @@ export class CosmicLayer {
     u.uMaxK!.value = Number.isFinite(s.maxK) ? s.maxK : 1e9;
     u.uKMid!.value = kMid;
     this.madeMs = typeof performance === "undefined" ? Date.now() : performance.now();
+    this.sinceMade = 0;
     return s;
   }
 
@@ -196,11 +200,12 @@ export class CosmicLayer {
     // `featured`: 0, or the blots' size for this screen (a Journey's "galaxies" overlay, U4 audit B2).
     u.uFeature!.value = featured > 0 ? 1 : 0;
     u.uFeatureScale!.value = featured > 0 ? featured : 1;
-    // The CPU's picture follows: at once when the eye is at rest, else at most every REMAKE_MS while it moves (the
+    // The CPU's picture follows: at once when the eye is at rest, else at most every REMAKE_MS and REMAKE_FRAMES while it moves (the
     // cut and the brightness scale change slowly; a tap remakes it first, Sky.tsx).
     const key = eyeMpc.map((x) => x.toPrecision(5)).join("|") + tier;
     const now = typeof performance === "undefined" ? Date.now() : performance.now();
-    if (!this.sky || key === this.lastKey || now - this.madeMs >= REMAKE_MS) this.freshSky();
+    this.sinceMade++;
+    if (!this.sky || key === this.lastKey || (now - this.madeMs >= REMAKE_MS && this.sinceMade >= REMAKE_FRAMES)) this.freshSky();
     this.lastKey = key;
     this.redshiftPlaces = Math.hypot(...eyeMpc) > 1;
     this.points!.visible = true;

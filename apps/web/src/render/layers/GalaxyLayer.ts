@@ -8,7 +8,7 @@ import { GAL_R0_PC, galacticAxesEcl } from "@khu/sky";
 import { milkyWay, nearFade, sunInGalaxyAt, type MilkyWay } from "../../world/milkyWay.ts";
 import { starMaterial } from "../materials/stars.ts";
 import { milkyWayMaterial } from "../materials/milkyWay.ts";
-import { REMAKE_MS } from "./CosmicLayer.ts";
+import { REMAKE_FRAMES, REMAKE_MS } from "./CosmicLayer.ts";
 import type { Tier } from "../tier.ts";
 import type { LabelPoint } from "../labels.ts";
 import { EYE_BUBBLE_PC } from "../../world/farPlaces.ts";
@@ -62,6 +62,7 @@ export class GalaxyLayer {
   private lastKey = "";
   private lapKey = "";
   private madeMs = -Infinity;
+  private sinceMade = 0;
   /** Particles drawn with any light in the last update (0: nothing shown). */
   shown = 0;
   /** Home marked and the lap drawn in the last update. */
@@ -221,6 +222,7 @@ export class GalaxyLayer {
     const u = (this.points!.material as ReturnType<typeof milkyWayMaterial>).uniforms;
     u.uRef!.value = ref;
     this.madeMs = typeof performance === "undefined" ? Date.now() : performance.now();
+    this.sinceMade = 0;
   }
 
   update(ctx: GalaxyCtx): void {
@@ -232,10 +234,11 @@ export class GalaxyLayer {
     const u = (this.points!.material as ReturnType<typeof milkyWayMaterial>).uniforms;
     (u.uEye!.value as Vector3).set(e[0], e[2], -e[1]);
     u.uGlow!.value = glow;
-    // Remade at once when the eye is at rest, else at most every REMAKE_MS while it moves.
+    // Remade at once when the eye is at rest, else at most every REMAKE_MS and REMAKE_FRAMES while it moves.
     const key = [e[0].toPrecision(5), e[1].toPrecision(5), e[2].toPrecision(5), glow.toFixed(2), n].join("|");
     const now = typeof performance === "undefined" ? Date.now() : performance.now();
-    if (key !== this.key && (key === this.lastKey || now - this.madeMs >= REMAKE_MS)) {
+    this.sinceMade++;
+    if (key !== this.key && (key === this.lastKey || this.madeMs === -Infinity || (now - this.madeMs >= REMAKE_MS && this.sinceMade >= REMAKE_FRAMES))) {
       this.key = key;
       this.remake(e, glow);
     }

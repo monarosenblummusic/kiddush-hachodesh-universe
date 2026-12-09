@@ -17,6 +17,8 @@ export type StarNames = { proper?: string; bf?: string; con?: string; hip?: numb
 const MOVE_FRACTION = 1e-4;
 /** While the eye moves, the star sky is remade at most this often, milliseconds. */
 export const STAR_REMAKE_MS = 100;
+/** …and at most every this many frames (a slow machine must not remake it every frame). */
+export const STAR_REMAKE_FRAMES = 4;
 
 class StarField {
   private store: TileStore | null = null;
@@ -27,6 +29,7 @@ class StarField {
   private storeVersion = -1;
   private frameObs: Vec3 = [Infinity, 0, 0];
   private madeMs = -Infinity;
+  private sinceMade = 0;
   /** The tile sky, once every tile for the present place has arrived; null until then (the home file shows). */
   sky: StarSky | null = null;
   near: NearStar[] = [];
@@ -76,8 +79,10 @@ class StarField {
     // audit, B1: out among the stars each frame of a climb remade it from every loaded tile).
     const still = Math.hypot(observerPc[0] - this.frameObs[0], observerPc[1] - this.frameObs[1], observerPc[2] - this.frameObs[2]) <= MOVE_FRACTION * Math.max(nearest, 1e-6);
     this.frameObs = [...observerPc];
-    if (!still && key === this.key && s.version === this.storeVersion && nowMs - this.madeMs < STAR_REMAKE_MS) return;
+    this.sinceMade++;
+    if (!still && key === this.key && s.version === this.storeVersion && (nowMs - this.madeMs < STAR_REMAKE_MS || this.sinceMade < STAR_REMAKE_FRAMES)) return;
     this.madeMs = nowMs;
+    this.sinceMade = 0;
     s.want(observerPc, limitMag, nowMs);
     this.key = key;
     this.lastObs = [...observerPc];
