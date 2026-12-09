@@ -7,6 +7,7 @@
  * NAO Technical Note 69 itself on 8 December 2026 (STATUS.md, Phase 3).
  */
 import * as A from "astronomy-engine";
+import { baryState } from "./memo.ts";
 import {
   FrameTree,
   MPC_M,
@@ -72,7 +73,7 @@ function eqjToEcl(v: A.Vector, factor = 1): Vec3 {
 
 /** Position relative to the Solar System barycentre, SOLAR frame, astronomical units. */
 export function bodyPosition(body: Body, jd: number): Vec3 {
-  const s = A.BaryState(body as A.Body, time(jd));
+  const s = baryState(body, jd);
   return eqjToEcl(new A.Vector(s.x, s.y, s.z, s.t));
 }
 
@@ -414,3 +415,5 @@ export function sunReachesLongitudeOf(raDeg: number, decDeg: number, refJd: numb
   if (!t) throw new Error("the Sun does not reach that longitude in the search");
   return { jd: t.ut + 2451545, lonDateDeg };
 }
+
+export { baryState } from "./memo.ts";

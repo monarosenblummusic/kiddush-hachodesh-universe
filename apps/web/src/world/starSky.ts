@@ -33,7 +33,9 @@ export type StarSky = {
   distPc: Float64Array;
 };
 
-type Cand = { mag: number; dir: Vec3; ci: number; alpha: number; ref: StarRef | null; d: number };
+/** `ref` is made only for the stars kept (Fable's U4 audit, B1: a ref, with its bigint id, for every star in every
+ * tile each time the sky is remade was most of its cost); `t` and `i` say where to make it from. */
+type Cand = { mag: number; dir: Vec3; ci: number; alpha: number; ref: StarRef | null; d: number; t?: Tile & { sourceName: string }; i?: number };
 
 export function tileSky(
   tiles: readonly (Tile & { sourceName: string })[],
@@ -46,25 +48,23 @@ export function tileSky(
   const dt = (jd - J2000) / 365.25;
   const keep = limitMag + FADE_MARGIN_MAG;
   const out: Cand[] = [];
+  const ox = observerPc[0];
+  const oy = observerPc[1];
+  const oz = observerPc[2];
   for (const t of tiles) {
+    const pos = t.pos;
+    const vel = t.vel;
+    const abs = t.absMag;
     for (let i = 0; i < t.count; i++) {
-      const px = t.pos[3 * i]! + t.vel[3 * i]! * dt;
-      const py = t.pos[3 * i + 1]! + t.vel[3 * i + 1]! * dt;
-      const pz = t.pos[3 * i + 2]! + t.vel[3 * i + 2]! * dt;
-      const x = px - observerPc[0];
-      const y = py - observerPc[1];
-      const z = pz - observerPc[2];
-      const d = Math.hypot(x, y, z) || 1e-12;
-      const m = t.absMag[i]! + 5 * Math.log10(d / 10);
+      const x = pos[3 * i]! + vel[3 * i]! * dt - ox;
+      const y = pos[3 * i + 1]! + vel[3 * i + 1]! * dt - oy;
+      const z = pos[3 * i + 2]! + vel[3 * i + 2]! * dt - oz;
+      const d2 = x * x + y * y + z * z || 1e-24;
+      // m = M + 5 log10(d / 10) = M + 2.5 log10(d² / 100): one logarithm, no square root for a star not kept.
+      const m = abs[i]! + 2.5 * Math.log10(d2 / 100);
       if (m > keep) continue;
-      out.push({
-        mag: m,
-        dir: [x / d, y / d, z / d],
-        ci: t.bv[i]!,
-        alpha: 1,
-        ref: { source: t.sourceName, id: t.id(i), key: t.key, pos: [t.pos[3 * i]!, t.pos[3 * i + 1]!, t.pos[3 * i + 2]!], vel: [t.vel[3 * i]!, t.vel[3 * i + 1]!, t.vel[3 * i + 2]!], absMag: t.absMag[i]!, bv: t.bv[i]! },
-        d,
-      });
+      const d = Math.sqrt(d2);
+      out.push({ mag: m, dir: [x / d, y / d, z / d], ci: t.bv[i]!, alpha: 1, ref: null, d, t, i });
     }
   }
   const fromSun = Math.hypot(...observerPc);
@@ -90,7 +90,11 @@ export function tileSky(
     sky.mag[i] = c.mag;
     sky.ci[i] = c.ci;
     sky.alpha[i] = c.alpha;
-    sky.ref[i] = c.ref;
+    const t = c.t;
+    const j = c.i!;
+    sky.ref[i] = t
+      ? { source: t.sourceName, id: t.id(j), key: t.key, pos: [t.pos[3 * j]!, t.pos[3 * j + 1]!, t.pos[3 * j + 2]!], vel: [t.vel[3 * j]!, t.vel[3 * j + 1]!, t.vel[3 * j + 2]!], absMag: t.absMag[j]!, bv: t.bv[j]! }
+      : c.ref;
     sky.distPc[i] = c.d;
   }
   return sky;

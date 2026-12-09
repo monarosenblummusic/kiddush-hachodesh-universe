@@ -14,6 +14,7 @@ import { MOONS, moonPositionKm, moonTag, solveKepler, type MoonName } from "@khu
 import { J2000 } from "@khu/time";
 import { SMALL_BODY_ROWS } from "./data/smallBodies.data.ts";
 import { VOYAGER1_ROWS } from "./data/voyager1.data.ts";
+import { baryState } from "./memo.ts";
 
 const DEG = Math.PI / 180;
 const KM_PER_AU = AU_M / 1000;
@@ -195,12 +196,12 @@ export function position(id: BodyId, jd: number): Position {
   if (id === "Voyager1") return { frame: "SOLAR", ...voyager1(jd) };
   const small = SMALL_BODY_ROWS.find((r) => r.id === id);
   if (small) {
-    const s = A.BaryState(A.Body.Sun, time(jd));
+    const s = baryState(A.Body.Sun, jd);
     const sun = eqjToEcl(new A.Vector(s.x, s.y, s.z, s.t));
     const h = smallBodyHelio(small, jd);
     return { frame: "SOLAR", x: sun.x + h.x, y: sun.y + h.y, z: sun.z + h.z };
   }
-  const s = A.BaryState(id as A.Body, time(jd));
+  const s = baryState(id, jd);
   return { frame: "SOLAR", ...eqjToEcl(new A.Vector(s.x, s.y, s.z, s.t)) };
 }
 

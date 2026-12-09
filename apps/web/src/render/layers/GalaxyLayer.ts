@@ -7,6 +7,8 @@ import { BufferAttribute, BufferGeometry, Color, LineBasicMaterial, LineLoop, Pe
 import { GAL_R0_PC, galacticAxesEcl } from "@khu/sky";
 import { milkyWay, nearFade, sunInGalaxyAt, type MilkyWay } from "../../world/milkyWay.ts";
 import { starMaterial } from "../materials/stars.ts";
+import { milkyWayMaterial } from "../materials/milkyWay.ts";
+import { REMAKE_MS } from "./CosmicLayer.ts";
 import type { Tier } from "../tier.ts";
 import type { LabelPoint } from "../labels.ts";
 import { EYE_BUBBLE_PC } from "../../world/farPlaces.ts";
@@ -57,6 +59,9 @@ export class GalaxyLayer {
   private lap: LineLoop;
   private home: Points;
   private key = "";
+  private lastKey = "";
+  private lapKey = "";
+  private madeMs = -Infinity;
   /** Particles drawn with any light in the last update (0: nothing shown). */
   shown = 0;
   /** Home marked and the lap drawn in the last update. */
@@ -179,14 +184,43 @@ export class GalaxyLayer {
       this.scene.remove(this.points);
       this.points.geometry.dispose();
     }
+    // Each particle's place in GALAXY (three's axes, parsecs) is fixed in the buffer; the GPU turns it into a
+    // direction and a brightness from the eye every frame (U4: no per-frame work on the CPU while the eye moves).
     const g = new BufferGeometry();
-    g.setAttribute("position", new BufferAttribute(new Float32Array(n * 3), 3));
+    const pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) toThree(pos, i, this.mw.pos[3 * i]!, this.mw.pos[3 * i + 1]!, this.mw.pos[3 * i + 2]!);
+    g.setAttribute("position", new BufferAttribute(pos, 3));
     g.setAttribute("aColor", new BufferAttribute(new Float32Array(this.mw.colour), 3));
-    g.setAttribute("aSize", new BufferAttribute(new Float32Array(n).fill(2.2), 1));
-    g.setAttribute("aAlpha", new BufferAttribute(new Float32Array(n), 1));
-    this.points = new Points(g, starMaterial(typeof window === "undefined" ? 1 : Math.min(window.devicePixelRatio || 1, 2)));
+    this.points = new Points(g, milkyWayMaterial(typeof window === "undefined" ? 1 : Math.min(window.devicePixelRatio || 1, 2)));
     this.points.frustumCulled = false;
     this.scene.add(this.points);
+    this.key = "";
+  }
+
+  /**
+   * The CPU's part, remade only now and then: the eye adapts to the Galaxy's own light (a particle of the median
+   * brightness is drawn at alpha 0.18, the rest by the square root of their light, so the far band still shows from
+   * inside), and how many particles show (for the HUD's honesty list and the tests).
+   */
+  private remake(e: readonly [number, number, number], glow: number): void {
+    const mw = this.mw!;
+    const n = mw.count;
+    const flux = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      const dx = mw.pos[3 * i]! - e[0];
+      const dy = mw.pos[3 * i + 1]! - e[1];
+      const dz = mw.pos[3 * i + 2]! - e[2];
+      const d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+      flux[i] = nearFade(d) / (d * d);
+    }
+    const sample = Array.from(flux.filter((f, i) => i % 7 === 0 && f > 0)).sort((a, b) => a - b);
+    const ref = sample[Math.floor(sample.length / 2)] || 1;
+    let shown = 0;
+    for (let i = 0; i < n; i++) if (glow * Math.min(0.7, 0.18 * Math.sqrt(flux[i]! / ref)) > 0.004) shown++;
+    this.shown = shown;
+    const u = (this.points!.material as ReturnType<typeof milkyWayMaterial>).uniforms;
+    u.uRef!.value = ref;
+    this.madeMs = typeof performance === "undefined" ? Date.now() : performance.now();
   }
 
   update(ctx: GalaxyCtx): void {
@@ -194,37 +228,22 @@ export class GalaxyLayer {
     const glow = ctx.allowed ? glowFor(ctx.limitMag) : 0;
     const e = ctx.eye;
     this.drawMarks(ctx);
-    const key = [e[0].toPrecision(5), e[1].toPrecision(5), e[2].toPrecision(5), glow.toFixed(2), n, ctx.deepYears].join("|");
-    if (key === this.key) return;
-    this.key = key;
     if (!this.mw || this.mw.count !== n) this.build(n);
-    const mw = this.mw!;
-    const g = this.points!.geometry;
-    const pos = g.getAttribute("position").array as Float32Array;
-    const alpha = g.getAttribute("aAlpha").array as Float32Array;
-    const flux = new Float32Array(n);
-    for (let i = 0; i < n; i++) {
-      const dx = mw.pos[3 * i]! - e[0];
-      const dy = mw.pos[3 * i + 1]! - e[1];
-      const dz = mw.pos[3 * i + 2]! - e[2];
-      const d = Math.hypot(dx, dy, dz) || 1;
-      toThree(pos, i, dx / d, dy / d, dz / d);
-      flux[i] = nearFade(d) / (d * d);
+    const u = (this.points!.material as ReturnType<typeof milkyWayMaterial>).uniforms;
+    (u.uEye!.value as Vector3).set(e[0], e[2], -e[1]);
+    u.uGlow!.value = glow;
+    // Remade at once when the eye is at rest, else at most every REMAKE_MS while it moves.
+    const key = [e[0].toPrecision(5), e[1].toPrecision(5), e[2].toPrecision(5), glow.toFixed(2), n].join("|");
+    const now = typeof performance === "undefined" ? Date.now() : performance.now();
+    if (key !== this.key && (key === this.lastKey || now - this.madeMs >= REMAKE_MS)) {
+      this.key = key;
+      this.remake(e, glow);
     }
-    // The eye adapts to the Galaxy's own light: a particle of the median brightness is drawn at alpha 0.18, the
-    // rest by the square root of their light, so the far band still shows from inside.
-    const sample = Array.from(flux.filter((f, i) => i % 7 === 0 && f > 0)).sort((a, b) => a - b);
-    const ref = sample[Math.floor(sample.length / 2)] || 1;
-    let shown = 0;
-    for (let i = 0; i < n; i++) {
-      const a = glow * Math.min(0.7, 0.18 * Math.sqrt(flux[i]! / ref));
-      alpha[i] = a;
-      if (a > 0.004) shown++;
-    }
-    this.shown = shown;
-    this.points!.visible = shown > 0;
-    g.getAttribute("position").needsUpdate = true;
-    g.getAttribute("aAlpha").needsUpdate = true;
+    this.lastKey = key;
+    this.points!.visible = this.shown > 0;
+    const lapKey = [e[0].toPrecision(5), e[1].toPrecision(5), e[2].toPrecision(5), ctx.allowed, ctx.deepYears].join("|");
+    if (lapKey === this.lapKey) return;
+    this.lapKey = lapKey;
 
     // Home, and the Sun's lap round the centre, once the eye is out in the Galaxy.
     const sun = sunInGalaxyAt(ctx.deepYears);

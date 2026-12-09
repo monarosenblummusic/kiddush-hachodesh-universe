@@ -198,6 +198,8 @@ export function Sky() {
       const m = threadShown.marker;
       const nearThread = m !== null && Math.hypot(m.x - x, m.y - y) <= (finger ? FINGER_PX : MOUSE_PX) + 10;
       if (nearThread && !m.inView) return tap.open({ target: { kind: "thread" }, distanceM: threadShown.distanceM, x, y });
+      // The galaxies' picture for picking is remade at most every few frames while the eye moves: make it now.
+      if (shown.current.galaxySky) shown.current = { ...shown.current, galaxySky: layers.cosmic.freshSky() ?? shown.current.galaxySky };
       const under = tapTarget(shown.current, x, y, finger ? FINGER_PX : MOUSE_PX);
       if (nearThread && under.target.kind === "point") return tap.open({ target: { kind: "thread" }, distanceM: threadShown.distanceM, x, y });
       const target = under;

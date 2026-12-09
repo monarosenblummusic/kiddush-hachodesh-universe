@@ -48,8 +48,9 @@ export function nearestStars(tiles: readonly (Tile & { sourceName: string })[], 
       const x = t.pos[3 * i]! + t.vel[3 * i]! * dt - observerPc[0];
       const y = t.pos[3 * i + 1]! + t.vel[3 * i + 1]! * dt - observerPc[1];
       const z = t.pos[3 * i + 2]! + t.vel[3 * i + 2]! * dt - observerPc[2];
-      const d = Math.hypot(x, y, z);
-      if (best.length >= n && d >= worst) continue;
+      const d2 = x * x + y * y + z * z;
+      if (best.length >= n && d2 >= worst * worst) continue;
+      const d = Math.sqrt(d2);
       best.push({
         source: t.sourceName,
         id: t.id(i),

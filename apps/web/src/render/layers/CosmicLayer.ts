@@ -5,10 +5,13 @@
  */
 import { BufferAttribute, BufferGeometry, LineBasicMaterial, LineLoop, PerspectiveCamera, Points, Scene, Vector3 } from "three";
 import type { GalaxyFile } from "@khu/catalog";
-import { GALAXIES_DRAWN, brightestCut, galaxySky, notMappedPlaces, universeEdge, type GalaxySky } from "../../world/galaxySky.ts";
+import { GALAXIES_DRAWN, TYPICAL_ABS_K, brightestCut, galaxySky, notMappedPlaces, universeEdge, type GalaxySky } from "../../world/galaxySky.ts";
 import type { Tier } from "../tier.ts";
-import { starMaterial } from "../materials/stars.ts";
+import { galaxyMaterial } from "../materials/galaxies.ts";
 import type { LabelPoint } from "../labels.ts";
+
+/** While the eye moves, the CPU's picture of the map is remade at most this often, milliseconds. */
+export const REMAKE_MS = 250;
 
 /** Local Group galaxies named on the map (their labels are `galaxy.<name>`). */
 export const NAMED_GALAXIES = ["Andromeda", "Triangulum", "LMC", "SMC"] as const;
@@ -27,6 +30,15 @@ export class CosmicLayer {
   edgeShown = false;
   private drawn = 0;
   private edge: LineLoop | null = null;
+  private file: GalaxyFile | null = null;
+  private eye: readonly [number, number, number] = [0, 0, 0];
+  private tier: Tier = "high";
+  /** When the CPU's picture of the map (the sky for picking, the tier's cut, the brightness scale) was last made. */
+  private madeMs = -Infinity;
+  private lastKey = "";
+  private all: { pos: Float32Array; k: Float32Array; col: Float32Array } | null = null;
+  private namedFor: readonly (string | null)[] | null = null;
+  private named: (readonly [string, number])[] = [];
 
   /** The outline of the edge of the observable universe, from outside it (U4); hidden from inside. */
   private drawEdge(eyeMpc: readonly [number, number, number]): void {
@@ -73,15 +85,81 @@ export class CosmicLayer {
   private build(f: GalaxyFile): void {
     const g = new BufferGeometry();
     const n = f.count;
-    g.setAttribute("position", new BufferAttribute(new Float32Array(n * 3), 3));
+    // Each galaxy's place from the Sun (three's axes, Mpc), its Ks from the Sun and its distance from the Sun: the
+    // GPU turns them into a direction and a brightness from the eye every frame (U4: no per-frame work on the CPU).
+    const pos = new Float32Array(n * 3);
+    const k = new Float32Array(n);
+    const dSun = new Float32Array(n);
     const col = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) col.set(f.source(i) === "localGroup" ? [1, 0.9, 0.75] : [0.85, 0.88, 1], i * 3);
+    for (let i = 0; i < n; i++) {
+      const x = f.pos[i * 3]!;
+      const y = f.pos[i * 3 + 1]!;
+      const z = f.pos[i * 3 + 2]!;
+      pos[i * 3] = x;
+      pos[i * 3 + 1] = z;
+      pos[i * 3 + 2] = -y;
+      dSun[i] = Math.hypot(x, y, z);
+      // Ks from the eye = this + 5 log10(distance from the eye): Ks − 5 log10(distance from the Sun), or for a galaxy
+      // with no Ks a typical bright one (galaxySky.ts TYPICAL_ABS_K) at 10 pc: M − 5 + 5 log10(10⁶ pc per Mpc).
+      k[i] = Number.isNaN(f.kmag[i]!) ? TYPICAL_ABS_K - 5 + 30 : f.kmag[i]! - 5 * Math.log10(dSun[i]!);
+      col.set(f.source(i) === "localGroup" ? [1, 0.9, 0.75] : [0.85, 0.88, 1], i * 3);
+    }
+    g.setAttribute("position", new BufferAttribute(pos, 3));
     g.setAttribute("aColor", new BufferAttribute(col, 3));
-    g.setAttribute("aSize", new BufferAttribute(new Float32Array(n), 1));
-    g.setAttribute("aAlpha", new BufferAttribute(new Float32Array(n), 1));
-    this.points = new Points(g, starMaterial(typeof window === "undefined" ? 1 : Math.min(window.devicePixelRatio || 1, 2)));
+    g.setAttribute("aK", new BufferAttribute(k, 1));
+    // Only the galaxies the tier draws are sent to the GPU: the buffers are reordered with the CPU's picture
+    // (freshSky), those to draw first, and the draw range ends with them. The file's own order is kept here.
+    this.all = { pos: pos.slice(), k: k.slice(), col: col.slice() };
+    g.setDrawRange(0, 0);
+    this.points = new Points(g, galaxyMaterial(typeof window === "undefined" ? 1 : Math.min(window.devicePixelRatio || 1, 2)));
     this.points.frustumCulled = false;
     this.scene.add(this.points);
+  }
+
+  /**
+   * The CPU's picture of the map for the eye now: every galaxy's direction and Ks from the eye (for picking and the
+   * card), the tier's cut (ARCHITECTURE 11: the brightest from the eye are drawn, and only they can be picked) and
+   * the brightness scale (the median galaxy from here is drawn faint, ten times brighter is full).
+   */
+  freshSky(): GalaxySky | null {
+    if (!this.file || !this.points) return this.sky;
+    const key = this.eye.map((x) => x.toPrecision(5)).join("|") + this.tier;
+    if (key === this.key && this.sky) return this.sky;
+    this.key = key;
+    const f = this.file;
+    const s = (this.sky = galaxySky(f, this.eye));
+    s.maxK = brightestCut(s.kEye, GALAXIES_DRAWN[this.tier]);
+    const sorted = Array.from(s.kEye.filter((_, i) => i % 11 === 0)).sort((a, b) => a - b);
+    const kMid = sorted[Math.floor(sorted.length / 2)] ?? 10;
+    // Those drawn now, and those up to half a magnitude fainter, so a galaxy brightening as the eye
+    // moves between remakes is already there (the shader still cuts at uMaxK).
+    const g = this.points.geometry;
+    const pos = g.getAttribute("position").array as Float32Array;
+    const kk = g.getAttribute("aK").array as Float32Array;
+    const col = g.getAttribute("aColor").array as Float32Array;
+    const all = this.all!;
+    let drawn = 0;
+    let listed = 0;
+    for (let i = 0; i < f.count; i++) {
+      const k = s.kEye[i]!;
+      if (k <= s.maxK) drawn++;
+      if (k > s.maxK + 0.5) continue;
+      pos[3 * listed] = all.pos[3 * i]!;
+      pos[3 * listed + 1] = all.pos[3 * i + 1]!;
+      pos[3 * listed + 2] = all.pos[3 * i + 2]!;
+      col[3 * listed] = all.col[3 * i]!;
+      col[3 * listed + 1] = all.col[3 * i + 1]!;
+      col[3 * listed + 2] = all.col[3 * i + 2]!;
+      kk[listed++] = all.k[i]!;
+    }
+    for (const name of ["position", "aK", "aColor"]) g.getAttribute(name).needsUpdate = true;
+    g.setDrawRange(0, listed);
+    this.drawn = drawn;
+    const u = (this.points.material as ReturnType<typeof galaxyMaterial>).uniforms;
+    u.uMaxK!.value = Number.isFinite(s.maxK) ? s.maxK : 1e9;
+    u.uKMid!.value = kMid;
+    this.madeMs = typeof performance === "undefined" ? Date.now() : performance.now();
+    return s;
   }
 
   /** `eyeMpc`: the eye from the Sun, J2000 ecliptic, megaparsecs. `on`: whether the map is wanted at all. */
@@ -97,36 +175,19 @@ export class CosmicLayer {
       return;
     }
     if (!this.points) this.build(f);
+    this.file = f;
+    this.eye = eyeMpc;
+    this.tier = tier;
+    // The eye, for the GPU, every frame.
+    const u = (this.points!.material as ReturnType<typeof galaxyMaterial>).uniforms;
+    (u.uEye!.value as Vector3).set(eyeMpc[0], eyeMpc[2], -eyeMpc[1]);
+    // The CPU's picture follows: at once when the eye is at rest, else at most every REMAKE_MS while it moves (the
+    // cut and the brightness scale change slowly; a tap remakes it first, Sky.tsx).
     const key = eyeMpc.map((x) => x.toPrecision(5)).join("|") + tier;
-    if (key !== this.key || !this.sky) {
-      this.key = key;
-      const s = (this.sky = galaxySky(f, eyeMpc));
-      // The tier's cap (ARCHITECTURE 11): the brightest from the eye are drawn, and only they can be picked.
-      s.maxK = brightestCut(s.kEye, GALAXIES_DRAWN[tier]);
-      let drawn = 0;
-      const g = this.points!.geometry;
-      const pos = g.getAttribute("position").array as Float32Array;
-      const size = g.getAttribute("aSize").array as Float32Array;
-      const alpha = g.getAttribute("aAlpha").array as Float32Array;
-      // The map's own brightness scale: the median galaxy from here is drawn faint, ten times brighter is full.
-      const sorted = Array.from(s.kEye.filter((_, i) => i % 11 === 0)).sort((a, b) => a - b);
-      const kMid = sorted[Math.floor(sorted.length / 2)] ?? 10;
-      for (let i = 0; i < f.count; i++) {
-        pos[3 * i] = s.dir[3 * i]!;
-        pos[3 * i + 1] = s.dir[3 * i + 2]!;
-        pos[3 * i + 2] = -s.dir[3 * i + 1]!;
-        const lift = (kMid - s.kEye[i]!) / 2.5;
-        const on = s.kEye[i]! <= s.maxK;
-        if (on) drawn++;
-        alpha[i] = on ? Math.max(0.12, Math.min(0.9, 0.3 + 0.3 * lift)) : 0;
-        size[i] = on ? Math.max(1.6, Math.min(6, 2 + lift)) : 0;
-      }
-      this.drawn = drawn;
-      g.getAttribute("position").needsUpdate = true;
-      g.getAttribute("aSize").needsUpdate = true;
-      g.getAttribute("aAlpha").needsUpdate = true;
-      this.redshiftPlaces = Math.hypot(...eyeMpc) > 1;
-    }
+    const now = typeof performance === "undefined" ? Date.now() : performance.now();
+    if (!this.sky || key === this.lastKey || now - this.madeMs >= REMAKE_MS) this.freshSky();
+    this.lastKey = key;
+    this.redshiftPlaces = Math.hypot(...eyeMpc) > 1;
     this.points!.visible = true;
     this.shown = this.drawn;
     // Names: the stripe, twice, and the Local Group galaxies we name.
@@ -135,8 +196,11 @@ export class CosmicLayer {
       return new Vector3(v[0] / d, v[2] / d, -v[1] / d);
     };
     this.labels = notMappedPlaces().map((p, k) => ({ id: k === 0 ? "zone.notMapped" : "zone.notMapped2", position: three([p[0] - eyeMpc[0], p[1] - eyeMpc[1], p[2] - eyeMpc[2]]), alpha: 0.8 }));
-    for (const name of NAMED_GALAXIES) {
-      const i = ids.indexOf(name);
+    if (ids !== this.namedFor) {
+      this.namedFor = ids;
+      this.named = NAMED_GALAXIES.map((name) => [name, ids.indexOf(name)] as const);
+    }
+    for (const [name, i] of this.named) {
       if (i < 0) continue;
       this.labels.push({ id: `galaxy.${name}`, position: three([f.pos[i * 3]! - eyeMpc[0], f.pos[i * 3 + 1]! - eyeMpc[1], f.pos[i * 3 + 2]! - eyeMpc[2]]), alpha: 0.85 });
     }
