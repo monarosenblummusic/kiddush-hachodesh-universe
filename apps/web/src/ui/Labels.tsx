@@ -3,12 +3,19 @@ import { registerLabel } from "../render/labels.ts";
 import { BODY_IDS } from "@khu/ephemeris";
 import { useLesson, useUi } from "../state/stores.ts";
 import { findLesson } from "../modes/learn/runtime.ts";
+import { NAMED_GALAXIES } from "../render/layers/CosmicLayer.ts";
 
 const IDS = [...BODY_IDS, "Jerusalem"] as const;
 /** The echoes of light-time (JOURNEYS 4.4); their words are set by the render loop. */
 const ECHOES = BODY_IDS.map((id) => `echo.${id}`);
 /** The compass on the horizon, standing (layer 1). */
 const COMPASS = ["compass.N", "compass.E", "compass.S", "compass.W"] as const;
+/** U4: the map of galaxies: the empty stripe (twice) and the Local Group galaxies named. */
+const COSMIC = [
+  ["zone.notMapped", "zone.notMapped"],
+  ["zone.notMapped2", "zone.notMapped"],
+  ...NAMED_GALAXIES.map((n) => [`galaxy.${n}`, `galaxy.${n}`] as const),
+] as const;
 
 /** DOM labels over the canvas; the render loop positions them. */
 export function Labels() {
@@ -25,6 +32,11 @@ export function Labels() {
       ))}
       {ECHOES.map((id) => (
         <span key={id} className="label label-echo" data-label={id} hidden ref={(el) => registerLabel(id, el)} />
+      ))}
+      {COSMIC.map(([id, key]) => (
+        <span key={id} className="label label-cosmic" data-label={id} hidden ref={(el) => registerLabel(id, el)}>
+          {t(key)}
+        </span>
       ))}
       {COMPASS.map((id) => (
         <span key={id} className="label label-compass" data-label={id} hidden ref={(el) => registerLabel(id, el)}>

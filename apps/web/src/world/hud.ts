@@ -280,6 +280,9 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   if (s.starDisc) out.push({ id: "stars", tag: s.starDisc, why: "starRadius" });
   // Another star's planets: orbit sizes are data, every picture of the planets is an Illustration (ARCHITECTURE 9).
   if (s.exoplanets) out.push({ id: "exoplanets", tag: "illustration", why: "exoplanets" });
+  // U4: the galaxies' directions are catalogue data; away from home, the places of those found by redshift are a Model.
+  if (s.galaxies) out.push({ id: "galaxies", tag: "real", why: "galaxyCatalogues" });
+  if (s.galaxies === "placesModel") out.push({ id: "galaxies", tag: "model", why: "redshiftPlaces" });
   // U4: the Milky Way is a seeded model; nobody has seen it from outside (ARCHITECTURE 9).
   if (s.milkyWay) out.push({ id: "milkyWay", tag: "model", why: "milkyWay" });
   // Deep time: the stars' straight lines and the long-term precession, Model to ±100,000 years (ARCHITECTURE 3.2).

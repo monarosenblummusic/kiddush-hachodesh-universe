@@ -332,7 +332,8 @@
       "dwarf": "dwarf planet",
       "small": "small body",
       "spacecraft": "spacecraft",
-      "thread": "the way back to the hilltop near Jerusalem"
+      "thread": "the way back to the hilltop near Jerusalem",
+      "galaxy": "galaxy"
     },
     "why": {
       "sunNoGround": "The Sun has no ground. Try Orbit.",
@@ -341,7 +342,8 @@
     "au": "{{n}} AU",
     "light": "light takes",
     "thread": "The Thread home",
-    "more": "More"
+    "more": "More",
+    "galaxy": "A galaxy"
   },
   "hud": {
     "label": "Where you are",
@@ -393,7 +395,9 @@
       "starRadius": "a nearby star drawn at its size: its radius from its brightness and colour",
       "deepTime": "deep time: the stars moved along straight lines and the sky turned by precession; planets and moons hidden",
       "exoplanets": "planets of another star: their orbits' size and shape are measured; how the orbits are turned, where each planet is along its orbit, and how it looks are drawn by assumption",
-      "milkyWay": "the Milky Way: a model built from measurements made inside it (a disc, a bar and four arms); nobody has seen it from outside"
+      "milkyWay": "the Milky Way: a model built from measurements made inside it (a disc, a bar and four arms); nobody has seen it from outside",
+      "galaxyCatalogues": "the galaxies: directions and brightness from the 2MASS redshift survey, distances from Cosmicflows-4 and the Local Group table where measured",
+      "redshiftPlaces": "where a galaxy has no measured distance, it is placed by its redshift (Hubble constant 70 km/s per megaparsec), so its place is a model"
     },
     "millionMi": "{{n}} million mi",
     "speed": "Speed: {{v}} c",
@@ -605,6 +609,18 @@
       "radiusValue": "{{n}} times the Sun's radius",
       "planets": "Known planets",
       "planetsValue": "{{n}}: {{names}}"
+    },
+    "galaxy": {
+      "distance": "From you",
+      "fromSun": "From the Sun",
+      "how": {
+        "localGroup": "measured (Local Group table)",
+        "cf4": "measured (Cosmicflows-4)",
+        "redshift": "from its redshift, Hubble constant 70 km/s per megaparsec"
+      },
+      "kmag": "Brightness from home in infrared (Ks magnitude)",
+      "mly": "{{n}} million light-years",
+      "known": "How the distance is known"
     }
   },
   "trail": {
@@ -759,5 +775,14 @@
     "Vir": "Virgo",
     "Vol": "Volans",
     "Vul": "Vulpecula"
+  },
+  "zone": {
+    "notMapped": "Not mapped here (hidden behind the Milky Way)"
+  },
+  "galaxy": {
+    "Andromeda": "Andromeda Galaxy",
+    "Triangulum": "Triangulum Galaxy",
+    "LMC": "Large Magellanic Cloud",
+    "SMC": "Small Magellanic Cloud"
   }
 }

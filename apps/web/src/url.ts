@@ -7,7 +7,7 @@ import { hebrewToEday } from "@khu/calendar";
 import { BODIES, isBodyId, type BodyId } from "@khu/ephemeris";
 import { jdFromDate } from "@khu/time";
 import { JD_MAX, JD_MIN } from "./world/clock.ts";
-import { MAX_DISTANCE_M, MIN_DISTANCE_M, STAR_MAX_DISTANCE_M } from "./world/camera.ts";
+import { MAX_DISTANCE_M, MIN_DISTANCE_M, POINT_MAX_DISTANCE_M, STAR_MAX_DISTANCE_M } from "./world/camera.ts";
 
 export const FOCI = BODIES;
 export type FocusId = (typeof FOCI)[number];
@@ -123,7 +123,7 @@ const v2fields = {
   }),
   lt: z.enum(["1", "0"]).transform((x) => x === "1"),
   dy: finite,
-  pd: finite.min(0).max(STAR_MAX_DISTANCE_M),
+  pd: finite.min(0).max(POINT_MAX_DISTANCE_M),
   ov: z.string().transform((raw, ctx) => {
     const ids = raw.split(",");
     if (!ids.every((id) => /^[a-z0-9-]+$/.test(id))) return (ctx.addIssue({ code: "custom", message: "ov" }), z.NEVER);

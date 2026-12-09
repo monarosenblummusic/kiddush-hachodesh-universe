@@ -2,8 +2,9 @@
  * Picking, at every scale and in empty space (ARCHITECTURE 4.9). Runs on the CPU, on the tap only.
  * `pick` is pure; `bodyCandidates` lists what the layers show, relative to the eye.
  */
-import { add, cross, dot, length, normalize, quatConjugate, quatRotate, scale, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
+import { MPC_M, add, cross, dot, length, normalize, quatConjugate, quatRotate, scale, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
 import { pickStar, starCard, type StarSky } from "./starSky.ts";
+import { pickGalaxy, type GalaxySky } from "./galaxySky.ts";
 import { PC_LY } from "@khu/sky";
 import { BODY_RADIUS_KM, BODY_TABLE, earthOrientation, isBodyId, rotationSource, surfaceLatLon, type BodyId } from "@khu/ephemeris";
 import type { MenuTarget } from "./menu.ts";
@@ -127,6 +128,8 @@ export function bodyCandidates(eye: Position, jd: number, f: SolarFactors, stand
 }
 
 /** What the last frame drew, for turning a tap into a ray (ARCHITECTURE 4.9: on the tap only, never per frame). */
+const MPC_IN_M = MPC_M;
+
 export type Shown = {
   eye: Position;
   look: Vec3;
@@ -151,6 +154,9 @@ export type Shown = {
   earthAir?: boolean;
   /** Stars of the home file were drawn. */
   starsShown?: boolean;
+  /** U4: the galaxies drawn, for picking; "placesModel" when some are placed by their redshift away from home. */
+  galaxySky?: GalaxySky;
+  galaxies?: "real" | "placesModel";
   /** U4: the Milky Way model drawn (a Model, ARCHITECTURE 9). */
   milkyWay?: boolean;
   /** U3: exoplanet orbits drawn (an Illustration, ARCHITECTURE 9). */
@@ -205,6 +211,12 @@ export function tapTarget(s: Shown, x: number, y: number, radiusPx: number): { t
       const o = tree.toFrame(s.eye, "LOCAL", s.jd);
       const c = starCard(star, [o.x, o.y, o.z], s.jd);
       return { target: { kind: "star", ref: star }, distanceM: (c.distanceLy / PC_LY) * tree.get("LOCAL").unitMeters };
+    }
+    // U4: a galaxy, if the map is drawn and one is within reach of the tap.
+    if (s.galaxySky) {
+      // The ray is in the ecliptic axes every frame but a turning site shares (ARCHITECTURE 4.1), as pickStar takes it.
+      const g = pickGalaxy(s.galaxySky, [ray.x, ray.y, ray.z], radiusPx / pixelsPerRadian);
+      if (g !== null) return { target: { kind: "galaxy", index: g }, distanceM: s.galaxySky.dist[g]! * MPC_IN_M };
     }
     return { target: hit, distanceM: hit.distanceM };
   }

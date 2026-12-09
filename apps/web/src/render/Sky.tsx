@@ -27,6 +27,9 @@ import { EarthMoonLayer } from "./layers/EarthMoonLayer.ts";
 import { SolarLayer, bodyColor } from "./layers/SolarLayer.ts";
 import { SYS_RADIUS_AU } from "../world/nearStars.ts";
 import { GalaxyLayer } from "./layers/GalaxyLayer.ts";
+import { CosmicLayer } from "./layers/CosmicLayer.ts";
+import { galaxyFile, loadGalaxies, localGroupNames } from "../data/galaxies.ts";
+import { galaxiesShown } from "../world/galaxySky.ts";
 import { StarsLayer } from "./layers/StarsLayer.ts";
 import { starField } from "../data/starField.ts";
 import { deepTurn, deepYears } from "../world/deepTime.ts";
@@ -160,7 +163,7 @@ export function Sky() {
     return () => hdr?.dispose();
   }, [gl, hdr, setDpr]);
   const layers = useMemo(
-    () => ({ solar: new SolarLayer(), earth: new EarthMoonLayer(), stars: new StarsLayer(() => world.invalidate()), galaxy: new GalaxyLayer(), ground: new GroundLayer(), overlays: new OverlayLayer() }),
+    () => ({ solar: new SolarLayer(), earth: new EarthMoonLayer(), stars: new StarsLayer(() => world.invalidate()), galaxy: new GalaxyLayer(), cosmic: new CosmicLayer(), ground: new GroundLayer(), overlays: new OverlayLayer() }),
     [],
   );
   // The Earth's air (ARCHITECTURE 5.6): `scattering` on the mid and high tiers, from tables built once on the GPU.
@@ -329,6 +332,11 @@ export function Sky() {
     const pastSun = Math.hypot(observerPc.x, observerPc.y, observerPc.z) * (648000 / Math.PI) > SYS_RADIUS_AU;
     const galaxyAllowed = uiMode !== "calculator" && (pastSun || (standingOn !== null && (uiMode === "explore" || overlaysOn.includes("milky-way" as never))));
     layers.galaxy.update({ eye: [eyeGal.x, eyeGal.y, eyeGal.z], limitMag, tier: tierNow, deepYears: deep, allowed: galaxyAllowed });
+    // U4: the galaxies, from where the eye is (ARCHITECTURE 4.3 layer 6), once out past the Sun's neighbourhood.
+    const fromSunPc = Math.hypot(observerPc.x, observerPc.y, observerPc.z);
+    const galaxiesOn = uiMode !== "calculator" && galaxiesShown(fromSunPc, overlaysOn as readonly string[]);
+    if (galaxiesOn) void loadGalaxies(() => world.invalidate());
+    layers.cosmic.update(galaxyFile(), [observerPc.x / 1e6, observerPc.y / 1e6, observerPc.z / 1e6], galaxiesOn, localGroupNames());
     layers.stars.update({ observerPc, limitMag, enuToEcliptic, jd: starJd, tint: airOn ? horizonTint : undefined, pxPerRad: height / 2 / Math.tan((fov * Math.PI) / 360), lines: allLines, figures, ...(turn ? { turn } : {}) });
 
     layers.overlays.update({ jd, camera, active: overlaysOn, refJd: lesson.refJd, forward: normalize(look), stage: lesson.presses, ...(lift ? { lift } : {}) });
@@ -364,6 +372,7 @@ export function Sky() {
       earthAir: layers.earth.shellShown,
       starsShown: layers.stars.shown > 0,
       ...(layers.galaxy.shown > 0 || layers.galaxy.homeMarked ? { milkyWay: true } : {}),
+      ...(layers.cosmic.sky ? { galaxySky: layers.cosmic.sky, galaxies: layers.cosmic.redshiftPlaces ? "placesModel" : "real" } : {}),
       starDisc: layers.stars.discTag,
       ...(layers.stars.fromTiles ? { starTiles: true } : {}),
       ...(layers.stars.fromTiles && starField.sky ? { starSky: starField.sky } : {}),
@@ -421,8 +430,10 @@ export function Sky() {
       layers.ground.setView(aim.quaternion, fov, width / height);
       background(layers.ground.skyScene, layers.ground.skyCamera);
     }
+    background(layers.cosmic.scene, layers.cosmic.camera);
     background(layers.galaxy.scene, layers.galaxy.camera);
     // For the tests: how many of the Milky Way's particles were drawn with any light, and whether home is marked.
+    gl.domElement.dataset.galaxies = String(layers.cosmic.shown);
     gl.domElement.dataset.milkyWay = `${layers.galaxy.shown}${layers.galaxy.homeMarked ? " home" : ""}`;
     background(layers.stars.scene, layers.stars.camera);
     // For the tests (Fable's U3 audit, B2): how many of Journey 5's lines and rings are on screen.
@@ -491,7 +502,7 @@ export function Sky() {
       }
       // Out among the stars the planets' names pile on the Sun's: drawn only where they part (Fable's U3 audit, S1).
       const farOut = Math.hypot(observerPc.x, observerPc.y, observerPc.z) > CROWD_FROM_PC;
-      placeLabels([...bodies, ...compass], layers.solar.camera, width, height, farOut);
+      placeLabels([...bodies, ...compass, ...layers.cosmic.labels], layers.solar.camera, width, height, farOut);
       threadShown.marker = threadShown.dir && shown.current ? threadMarker(shown.current, threadShown.dir, freeSky()) : null;
       placeThreadMarker(threadShown.marker);
       publishEye();

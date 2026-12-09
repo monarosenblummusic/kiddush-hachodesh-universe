@@ -3,6 +3,9 @@
  * A sheet from the bottom on a phone; a small panel beside the tap on a wide screen. Esc or a tap outside closes it.
  */
 import { useEffect, useId, useRef, useState } from "react";
+import { galaxyFile, galaxyName, loadGalaxyNames } from "../data/galaxies.ts";
+import { galaxyCard } from "../world/galaxySky.ts";
+import { NAMED_GALAXIES } from "../render/layers/CosmicLayer.ts";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { BODY_TABLE, isBodyId, type BodyId } from "@khu/ephemeris";
@@ -132,9 +135,52 @@ function StarCardView({ star }: { star: StarRef }) {
   );
 }
 
-function kindOf(t: MenuTarget): "star" | "planet" | "moon" | "point" | "dwarf" | "small" | "spacecraft" | "thread" {
+/** A galaxy's name: the Local Group's in words, else its catalogue name once the names have come (U4). */
+function GalaxyName({ index }: { index: number }) {
+  const { t } = useTranslation();
+  const [, redraw] = useState(0);
+  useEffect(() => {
+    void loadGalaxyNames().then(() => redraw((n) => n + 1));
+  }, [index]);
+  const name = galaxyName(index);
+  if (name && (NAMED_GALAXIES as readonly string[]).includes(name)) return <>{t(`galaxy.${name}`)}</>;
+  return name ? <bdi dir="ltr">{name}</bdi> : <>{t("menu.galaxy")}</>;
+}
+
+/** The galaxy card (U4): how far from you and from the Sun, and how that distance is known. */
+function GalaxyCardView({ index }: { index: number }) {
+  const { t, i18n } = useTranslation();
+  const f = galaxyFile();
+  if (!f || !shown.current) return null;
+  const o = tree.toFrame(shown.current.eye, "LOCAL", world.clock.jd);
+  const c = galaxyCard(f, index, [o.x / 1e6, o.y / 1e6, o.z / 1e6]);
+  const lang = i18n.language;
+  const num = (x: number, d: number) => `\u2066${x.toLocaleString(lang === "he" ? "he-IL" : "en-GB", { maximumFractionDigits: d, minimumFractionDigits: d })}\u2069`;
+  const mly = (x: number) => t("card.galaxy.mly", { n: x >= 100 ? num(x, 0) : x >= 10 ? num(x, 1) : num(x, 2) });
+  const tag = c.tag === "real" ? "tag.real" : "tag.model";
+  const rows: [string, string, string][] = [
+    ["distance", mly(c.fromEyeMly), tag],
+    ["fromSun", mly(c.fromSunMly), tag],
+    ["known", t(`card.galaxy.how.${c.from}`), tag],
+    ...(c.kmag !== null ? [["kmag", num(c.kmag, 2), "tag.real"] as [string, string, string]] : []),
+  ];
+  return (
+    <dl className="card" data-testid="galaxy-card">
+      {rows.map(([k, v, tg]) => (
+        <div key={k} data-testid={`galaxy-card-${k}`}>
+          <dt>{t(`card.galaxy.${k}`)}</dt>
+          <dd>
+            <bdi dir="ltr">{v}</bdi> <span className="card-tag">({t(tg)})</span>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function kindOf(t: MenuTarget): "star" | "galaxy" | "planet" | "moon" | "point" | "dwarf" | "small" | "spacecraft" | "thread" {
   if (t.kind === "point" || t.kind === "thread") return t.kind;
-  if (t.kind === "star") return "star";
+  if (t.kind === "star" || t.kind === "galaxy") return t.kind;
   return isBodyId(t.id) ? BODY_TABLE[t.id].kind : "planet";
 }
 
@@ -188,7 +234,7 @@ export function TapMenu() {
   const { target } = tap;
   const items = menuFor(target, mode, world.observer.controller.kind);
   const name =
-    target.kind === "point" ? t("menu.point") : target.kind === "thread" ? t("menu.thread") : target.kind === "star" ? <StarName star={target.ref} /> : t(`body.${target.id}`);
+    target.kind === "point" ? t("menu.point") : target.kind === "thread" ? t("menu.thread") : target.kind === "star" ? <StarName star={target.ref} /> : target.kind === "galaxy" ? <GalaxyName index={target.index} /> : t(`body.${target.id}`);
   const lang = i18n.language;
   const au = (n: string) => t("menu.au", { n });
 
@@ -254,6 +300,7 @@ export function TapMenu() {
       {times && <HomeTimes distanceM={tap.distanceM} />}
       {card && target.kind === "body" && isBodyId(target.id) && <Card id={target.id} />}
       {card && target.kind === "star" && <StarCardView star={target.ref} />}
+      {card && target.kind === "galaxy" && <GalaxyCardView index={target.index} />}
       {why && (
         <p className="why" role="status">
           {t(why)}

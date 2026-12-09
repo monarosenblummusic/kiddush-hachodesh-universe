@@ -1,0 +1,80 @@
+/**
+ * The galaxies from anywhere (ARCHITECTURE 9, U4): directions and Ks brightness from the eye, picking, the card, and
+ * where "Not mapped here" is written. Positions are the catalogue file's: J2000 ecliptic from the Sun, megaparsecs.
+ */
+import { galacticToEcl, type Vec3 } from "@khu/sky";
+import type { DistanceFrom, GalaxyFile } from "@khu/catalog";
+
+export const MLY_PER_MPC = 3.261563777;
+/** A galaxy with no Ks is drawn as a typical bright galaxy at its distance (2MRS galaxies are mostly about this). */
+export const TYPICAL_ABS_K = -23;
+/** Past this distance from the Sun (parsecs) the map of galaxies is drawn; nearer only when a Journey asks. */
+export const GALAXIES_FROM_PC = 1000;
+/** "Not mapped here" is written on the galactic equator, this far from the Sun (Mpc), at longitudes 90° and 270°. */
+const NOT_MAPPED_MPC = 100;
+
+export type GalaxySky = { count: number; dir: Float32Array; kEye: Float32Array; dist: Float64Array };
+
+export function galaxySky(file: GalaxyFile, eyeMpc: readonly [number, number, number]): GalaxySky {
+  const n = file.count;
+  const dir = new Float32Array(n * 3);
+  const kEye = new Float32Array(n);
+  const dist = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = file.pos[i * 3]!;
+    const y = file.pos[i * 3 + 1]!;
+    const z = file.pos[i * 3 + 2]!;
+    const dx = x - eyeMpc[0];
+    const dy = y - eyeMpc[1];
+    const dz = z - eyeMpc[2];
+    const d = Math.hypot(dx, dy, dz) || 1e-9;
+    dir[i * 3] = dx / d;
+    dir[i * 3 + 1] = dy / d;
+    dir[i * 3 + 2] = dz / d;
+    dist[i] = d;
+    const k = file.kmag[i]!;
+    const dSun = Math.hypot(x, y, z);
+    kEye[i] = Number.isNaN(k) ? TYPICAL_ABS_K + 5 * Math.log10(d * 1e6) - 5 : k + 5 * Math.log10(d / dSun);
+  }
+  return { count: n, dir, kEye, dist };
+}
+
+/** The brightest galaxy within `radiusRad` of the ray, or null. */
+export function pickGalaxy(s: GalaxySky, ray: Vec3, radiusRad: number): number | null {
+  const c = Math.cos(radiusRad);
+  let best: number | null = null;
+  for (let i = 0; i < s.count; i++) {
+    const dot = s.dir[i * 3]! * ray[0] + s.dir[i * 3 + 1]! * ray[1] + s.dir[i * 3 + 2]! * ray[2];
+    if (dot < c) continue;
+    if (best === null || s.kEye[i]! < s.kEye[best]!) best = i;
+  }
+  return best;
+}
+
+export type GalaxyCard = { fromEyeMly: number; fromSunMly: number; from: DistanceFrom; tag: "real" | "model"; kmag: number | null };
+
+/** A galaxy's card: how far, how that is known (measured: Real data; from its redshift: Model). */
+export function galaxyCard(file: GalaxyFile, i: number, eyeMpc: readonly [number, number, number]): GalaxyCard {
+  const x = file.pos[i * 3]!;
+  const y = file.pos[i * 3 + 1]!;
+  const z = file.pos[i * 3 + 2]!;
+  const from = file.source(i);
+  const k = file.kmag[i]!;
+  return {
+    fromEyeMly: Math.hypot(x - eyeMpc[0], y - eyeMpc[1], z - eyeMpc[2]) * MLY_PER_MPC,
+    fromSunMly: Math.hypot(x, y, z) * MLY_PER_MPC,
+    from,
+    tag: from === "redshift" ? "model" : "real",
+    kmag: Number.isNaN(k) ? null : k,
+  };
+}
+
+/** Where "Not mapped here" is written: on the galactic equator seen from the Sun, either side of the sky. */
+export function notMappedPlaces(): Vec3[] {
+  return [90, 270].map((l) => {
+    const u = galacticToEcl(l, 0);
+    return [u[0] * NOT_MAPPED_MPC, u[1] * NOT_MAPPED_MPC, u[2] * NOT_MAPPED_MPC] as Vec3;
+  });
+}
+
+export const galaxiesShown = (eyeFromSunPc: number, overlays: readonly string[]): boolean => eyeFromSunPc > GALAXIES_FROM_PC || overlays.includes("galaxies");
