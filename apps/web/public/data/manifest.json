@@ -18,6 +18,47 @@
       "builtBy": "data/build/home-stars.ts"
     },
     {
+      "path": "exoplanets.json",
+      "description": "Known planets of 1175 stars in the catalogue (1713 of the archive's 6476 planets; hosts matched by Hipparcos number to HYG, 807, or by Gaia DR3 id to the Gaia tiles, 370)",
+      "bytes": 330058,
+      "sha256": "5cca0f137c2c687c5fd2e6598a1479290321a2164cc51152f6943decced490c3",
+      "report": {
+        "planets": 6476,
+        "hosts": 4868,
+        "matchedHosts": 1175,
+        "matchedPlanets": 1713,
+        "byHip": 807,
+        "byGaia": 370
+      },
+      "source": {
+        "name": "NASA Exoplanet Archive, Planetary Systems Composite Parameters (pscomppars)",
+        "version": "downloaded 9 December 2026",
+        "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?format=csv&query=select%20pl_name%2Chostname%2Chip_name%2Cgaia_dr3_id%2Csy_dist%2Cra%2Cdec%2Cpl_orbsmax%2Cpl_orbper%2Cpl_orbeccen%2Cpl_orbincl%2Cpl_rade%2Cpl_bmasse%2Cpl_tranmid%2Cdisc_year%2Cdiscoverymethod%2Csy_pnum%20from%20pscomppars%20order%20by%20pl_name",
+        "sha256": "e5fb496b13db11a7b1cfe4cd2bbae3dda8a81a893d343cdd3b33cc749ee2d0c5",
+        "licence": "Public; acknowledgement requested by the archive",
+        "credit": "This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program."
+      },
+      "builtBy": "data/build/exoplanets.ts"
+    },
+    {
+      "path": "constellations.json",
+      "description": "IAU constellation stick figures, 88 constellations, 893 line places tied to 757 HYG stars within 0.3°",
+      "bytes": 97234,
+      "sha256": "528e65757a8c6c51869f33f438a851a3a3e45354ef5e5f8f62ed3892cf103763",
+      "source": {
+        "name": "d3-celestial constellation lines and names",
+        "version": "master, read 9 December 2026",
+        "url": "https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.lines.json",
+        "namesUrl": "https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.json",
+        "sha256": "294f66bef5d5cf50b1e17f16d2efa1d97a15131612c68dd935adef6e7373e13c",
+        "namesSha256": "ab4ae692027cbc042c0d6791a84456a65eb7c55656107fd00c58ff6e55d4d8b2",
+        "licence": "BSD 3-Clause",
+        "credit": "Constellation lines and names from d3-celestial, Copyright (c) 2015, Olaf Frohn, BSD 3-Clause licence."
+      },
+      "stars": "HYG database (see stars/hyg/)",
+      "builtBy": "data/build/constellations.ts"
+    },
+    {
       "path": "stars/hyg/",
       "description": "HYG stars with a measured distance in an octree of 322 tiles (capacity 1024; format in packages/catalog/src/index.ts)",
       "bytes": 4396608,
@@ -64,15 +105,18 @@
     },
     {
       "path": "stars/gaia/",
-      "description": "Gaia nearby stars not already in HYG, in their own octree of 1420 tiles (decision U3-A1)",
-      "bytes": 12439320,
-      "count": 308711,
+      "description": "Gaia nearby stars not already in HYG, in their own octree of 1419 tiles (decision U3-A1)",
+      "bytes": 12389696,
+      "count": 307472,
       "merge": {
         "rows": 331312,
         "noMagnitudeLeftOut": 431,
         "mergedByHipparcos": 17453,
-        "mergedByPlace": 4717,
-        "kept": 308711,
+        "mergedByPlace": 5956,
+        "mergedByPlaceOfThoseByBrightness": 479,
+        "mergedByPlaceOfThoseNakedEye": 20,
+        "mergedByPlaceOfThoseNearby": 740,
+        "kept": 307472,
         "noColourTakenSunLike": 6574,
         "colourOutsideFitRange": 96
       },
@@ -86,47 +130,6 @@
         "nonCommercial": true
       },
       "builtBy": "data/build/catalog.ts"
-    },
-    {
-      "path": "exoplanets.json",
-      "description": "Known planets of 1175 stars in the catalogue (1713 of the archive's 6476 planets; hosts matched by Hipparcos number to HYG, 807, or by Gaia DR3 id to the Gaia tiles, 370)",
-      "bytes": 330058,
-      "sha256": "5cca0f137c2c687c5fd2e6598a1479290321a2164cc51152f6943decced490c3",
-      "report": {
-        "planets": 6476,
-        "hosts": 4868,
-        "matchedHosts": 1175,
-        "matchedPlanets": 1713,
-        "byHip": 807,
-        "byGaia": 370
-      },
-      "source": {
-        "name": "NASA Exoplanet Archive, Planetary Systems Composite Parameters (pscomppars)",
-        "version": "downloaded 9 December 2026",
-        "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?format=csv&query=select%20pl_name%2Chostname%2Chip_name%2Cgaia_dr3_id%2Csy_dist%2Cra%2Cdec%2Cpl_orbsmax%2Cpl_orbper%2Cpl_orbeccen%2Cpl_orbincl%2Cpl_rade%2Cpl_bmasse%2Cpl_tranmid%2Cdisc_year%2Cdiscoverymethod%2Csy_pnum%20from%20pscomppars%20order%20by%20pl_name",
-        "sha256": "e5fb496b13db11a7b1cfe4cd2bbae3dda8a81a893d343cdd3b33cc749ee2d0c5",
-        "licence": "Public; acknowledgement requested by the archive",
-        "credit": "This research has made use of the NASA Exoplanet Archive, which is operated by the California Institute of Technology, under contract with the National Aeronautics and Space Administration under the Exoplanet Exploration Program."
-      },
-      "builtBy": "data/build/exoplanets.ts"
-    },
-    {
-      "path": "constellations.json",
-      "description": "IAU constellation stick figures, 88 constellations, 893 line places tied to 757 HYG stars within 0.3°",
-      "bytes": 97234,
-      "sha256": "528e65757a8c6c51869f33f438a851a3a3e45354ef5e5f8f62ed3892cf103763",
-      "source": {
-        "name": "d3-celestial constellation lines and names",
-        "version": "master, read 9 December 2026",
-        "url": "https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.lines.json",
-        "namesUrl": "https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.json",
-        "sha256": "294f66bef5d5cf50b1e17f16d2efa1d97a15131612c68dd935adef6e7373e13c",
-        "namesSha256": "ab4ae692027cbc042c0d6791a84456a65eb7c55656107fd00c58ff6e55d4d8b2",
-        "licence": "BSD 3-Clause",
-        "credit": "Constellation lines and names from d3-celestial, Copyright (c) 2015, Olaf Frohn, BSD 3-Clause licence."
-      },
-      "stars": "HYG database (see stars/hyg/)",
-      "builtBy": "data/build/constellations.ts"
     }
   ],
   "libraries": [

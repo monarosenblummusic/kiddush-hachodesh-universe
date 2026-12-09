@@ -90,6 +90,47 @@ describe("the built star catalogue", () => {
       }
     });
   }
+  // Fable's U3 audit, B1: about 650 stars were in both trees. Pinned on the built files.
+  describe("no star is in both trees (Fable's U3 audit, B1)", () => {
+    type S = { pos: Vec3; absMag: number; r: number; m: number };
+    const read = (name: string) => {
+      const src = index.sources[name]!;
+      const out: S[] = [];
+      for (const n of src.nodes) {
+        const t = decodeTile(ab(readFileSync(file(src.dir, n.key))));
+        for (let i = 0; i < t.count; i++) {
+          const pos: Vec3 = [t.pos[3 * i]!, t.pos[3 * i + 1]!, t.pos[3 * i + 2]!];
+          out.push({ pos, absMag: t.absMag[i]!, r: vNorm(pos), m: apparentMagnitude(t.absMag[i]!, pos, [0, 0, 0]) });
+        }
+      }
+      return out;
+    };
+    const hyg = read("hyg");
+    const gaia = read("gaia");
+    it("no Gaia-only star is brighter than magnitude 6.5 from the Sun (Hipparcos is complete past it)", () => {
+      expect(gaia.filter((g) => g.m < 6.5).map((g) => `${g.m.toFixed(2)} at ${g.r.toFixed(2)} pc`)).toEqual([]);
+    });
+    // Two pairs that Gaia splits into two stars of about the same brightness where HYG has one row for one star:
+    // the second Gaia star is real, so it stays. Named by Gaia's distance and magnitude, as the test prints them.
+    const REAL_PAIRS: Record<string, string> = {
+      "12.485 pc, m 13.65": "Gaia 5600272629670698880, 2″ from Gaia 5600272625752039296 (m 13.52), which HYG 118509 (m 13.38) stands for",
+      "18.902 pc, m 12.73": "Gaia 991713927241075840, beside Gaia 991713931537805440 (m 12.63), which HYG 118438 (m 12.44) stands for; HYG's second row there (118439) says m 14.90",
+    };
+    it("inside 25 parsecs no Gaia star is within 30″, 10% in distance and 0.4 magnitude of an HYG star", () => {
+      const lim = (30 * Math.PI) / 648000;
+      const near = hyg.filter((h) => h.r < 27.5);
+      const pairs = gaia
+        .filter((g) => g.r < 25)
+        .filter((g) => near.some((h) => Math.abs(g.r - h.r) <= 0.1 * h.r && Math.abs(g.m - h.m) <= 0.4 && angleBetween(g.pos, h.pos) <= lim))
+        .map((g) => `${g.r.toFixed(3)} pc, m ${g.m.toFixed(2)}`);
+      expect(pairs.filter((p) => !(p in REAL_PAIRS))).toEqual([]);
+      expect(pairs.sort()).toEqual(Object.keys(REAL_PAIRS).sort());
+    });
+  });
+  it("from home a view to 6.5 fetches only Gaia's root tile (Fable's U3 audit, S2: it fetched 57)", () => {
+    expect(wanted(index.sources.gaia!.nodes, [0, 0, 0], 6.5)).toEqual([""]);
+    for (const n of index.sources.gaia!.nodes) if (n.key !== FAR_KEY) expect(n.sunMag, n.key).toBeGreaterThan(6.5);
+  });
   it("names: a tile's names file is there for every HYG tile; Sirius is found by name", () => {
     for (const n of index.sources.hyg!.nodes) expect(existsSync(join(DATA, "names", "hyg", `${n.key === "" ? "root" : n.key}.json`))).toBe(true);
     const proper = JSON.parse(readFileSync(join(DATA, "names", "proper.json"), "utf8")) as [number, string, string][];

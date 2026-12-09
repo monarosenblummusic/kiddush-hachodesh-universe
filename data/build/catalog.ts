@@ -9,7 +9,8 @@
  *   names/proper.json                 every star with a proper name, for search: [HYG id, name, tile key]
  *
  * Gaia stars are kept in their own files, never mixed with HYG's (decision U3-A1). A star in both is kept once,
- * from HYG. Set KHU_NO_GAIA=1 to build without Gaia (a paid or school version).
+ * from HYG (matchDuplicates: by Hipparcos number, place and distance, place and brightness, naked-eye brightness, and a
+ * wider place for an HYG star not yet matched; Fable's U3 audit B1). Set KHU_NO_GAIA=1 to build without Gaia (a paid or school version).
  *
  *   node data/build/catalog.ts        downloads into data/build/.cache (not committed), checks the pinned hashes
  */
@@ -17,7 +18,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { FAR_KEY, SOURCE_GAIA, SOURCE_HYG, buildOctree, encodeTile, matchDuplicates, type CatStar } from "../../packages/catalog/src/index.ts";
+import { FAR_KEY, SOURCE_GAIA, SOURCE_HYG, buildOctree, encodeTile, matchDuplicates, sunBounds, type CatStar } from "../../packages/catalog/src/index.ts";
 import { gaiaRowToStar, hygNames, hygToCatStar, parseGcnsCsv, type StarNames } from "./catalog-lib.ts";
 import { encodeHome, parseHygCsv } from "./stars-lib.ts";
 
@@ -90,20 +91,22 @@ async function fetchGcns(): Promise<Uint8Array> {
 
 const tileName = (key: string) => (key === "" ? "root" : key);
 
-type IndexEntry = { key: string; count: number; brightest: number; faintest: number; bytes: number; sha256: string };
+type IndexEntry = { key: string; count: number; brightest: number; faintest: number; sunMag?: number; sunR?: number; bytes: number; sha256: string };
 
 function writeTree(dir: string, source: number, stars: CatStar[]): IndexEntry[] {
   const path = join(OUT, "stars", dir);
   rmSync(path, { recursive: true, force: true });
   mkdirSync(path, { recursive: true });
   const out: IndexEntry[] = [];
-  for (const n of buildOctree(stars, CAPACITY)) {
+  const tree = buildOctree(stars, CAPACITY);
+  const sun = sunBounds(tree);
+  for (const n of tree) {
     const buf = new Uint8Array(encodeTile(n.key, source, n.stars));
     writeFileSync(join(path, `${tileName(n.key)}.bin`), buf);
     // Rounded outward so the wanted rule never drops a star for a rounding.
     const brightest = Math.floor(n.stars[0]!.absMag * 1000) / 1000;
     const faintest = Math.ceil(n.stars[n.stars.length - 1]!.absMag * 1000) / 1000;
-    out.push({ key: n.key, count: n.stars.length, brightest, faintest, bytes: buf.byteLength, sha256: sha256(buf) });
+    out.push({ key: n.key, count: n.stars.length, brightest, faintest, ...sun.get(n.key), bytes: buf.byteLength, sha256: sha256(buf) });
   }
   return out;
 }
@@ -131,8 +134,8 @@ if (useGaia) {
   const rows = allRows.filter((r) => Number.isFinite(r.g) && r.parallax > 0);
   const conv = rows.map(gaiaRowToStar);
   const m = matchDuplicates(
-    hygStars.map((s, i) => ({ id: s.id as number, hip: hygKnown[i]!.hip, pos: s.pos })),
-    conv.map((c, i) => ({ sourceId: c.star.id, hip: rows[i]!.hip, pos: c.star.pos, star: c.star })),
+    hygStars.map((s, i) => ({ id: s.id as number, hip: hygKnown[i]!.hip, pos: s.pos, absMag: s.absMag })),
+    conv.map((c, i) => ({ sourceId: c.star.id, hip: rows[i]!.hip, pos: c.star.pos, absMag: c.star.absMag, star: c.star })),
   );
   gaiaStars = m.keep.map((k) => k.star);
   gaiaReport = {
@@ -140,6 +143,9 @@ if (useGaia) {
     noMagnitudeLeftOut: allRows.length - rows.length,
     mergedByHipparcos: m.byHip,
     mergedByPlace: m.byPlace,
+    mergedByPlaceOfThoseByBrightness: m.byBrightness,
+    mergedByPlaceOfThoseNakedEye: m.byNakedEye,
+    mergedByPlaceOfThoseNearby: m.byNearby,
     kept: gaiaStars.length,
     noColourTakenSunLike: conv.filter((c) => c.noColour).length,
     colourOutsideFitRange: conv.filter((c) => c.colourFlagged).length,

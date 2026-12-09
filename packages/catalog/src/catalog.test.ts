@@ -14,6 +14,7 @@ import {
   encodeTile,
   matchDuplicates,
   nodeBox,
+  sunBounds,
   nodeNeed,
   minDistanceToBox,
   wanted,
@@ -156,6 +157,47 @@ describe("which tiles a view needs (the wanted rule)", () => {
       if (minDistanceToBox(obs, centre, half) === 0) expect(set.has(n.key)).toBe(true);
     }
   });
+  describe("with each node's brightest-from-the-Sun and nearest-to-the-Sun (Fable's U3 audit, S2)", () => {
+    const b = sunBounds(buildOctree(stars, 512));
+    const withSun = nodes.map((n) => ({ ...n, ...b.get(n.key) }));
+    for (const [obs, limit] of [...views, [[0.02, 0, 0], 6.5] as [Vec3, number], [[2, 1, 0], 9] as [Vec3, number]]) {
+      it(`still loads every star a brute-force search finds, from (${obs.join(", ")}) to magnitude ${limit}`, () => {
+        const keys = new Set(wanted(withSun, obs, limit));
+        const loaded = new Set<number | bigint>();
+        for (const k of keys) for (const s of tiles.get(k)!) loaded.add(s.id);
+        for (const s of stars) if (apparentMagnitude(s.absMag, s.pos, obs) <= limit) expect(loaded.has(s.id), `star ${s.id}`).toBe(true);
+        // …and never more tiles than without them, with the node holding the observer always among them.
+        expect(keys.size).toBeLessThanOrEqual(wanted(nodes, obs, limit).length);
+      });
+    }
+    it("a node's bounds hold every star below it", () => {
+      const tree = buildOctree(stars, 512);
+      for (const n of tree) {
+        if (n.key === FAR_KEY) continue;
+        const { sunMag, sunR } = b.get(n.key)!;
+        for (const m of tree) {
+          if (m.key === FAR_KEY || !m.key.startsWith(n.key)) continue;
+          for (const s of m.stars) {
+            expect(apparentMagnitude(s.absMag, s.pos, [0, 0, 0])).toBeGreaterThanOrEqual(sunMag);
+            expect(Math.hypot(...s.pos)).toBeGreaterThanOrEqual(sunR);
+          }
+        }
+      }
+    });
+    it("from the Sun, a node whose stars all look fainter than the limit is not wanted, even at the corner it touches", () => {
+      const keys = new Set(wanted(withSun, [0, 0, 0], 6.5));
+      for (const n of withSun) if (n.key !== FAR_KEY && n.sunMag! > 6.5) expect(keys.has(n.key), n.key).toBe(false);
+    });
+    it("away from the Sun, a node holding the observer is wanted whatever its stars look like (they may be the nearest)", () => {
+      const obs: Vec3 = [40, 30, 20];
+      const keys = new Set(wanted(withSun, obs, -30));
+      for (const n of withSun) {
+        if (n.key === FAR_KEY) continue;
+        const { centre, half } = nodeBox(n.key);
+        if (minDistanceToBox(obs, centre, half) === 0) expect(keys.has(n.key), n.key).toBe(true);
+      }
+    });
+  });
   it("most-needed first: the order follows nodeNeed", () => {
     const obs: Vec3 = [50, 0, 0];
     const keys = wanted(nodes, obs, 7);
@@ -225,5 +267,78 @@ describe("duplicates: a star in both catalogues is kept once, from HYG", () => {
     expect(matchDuplicates(hyg, [g(4 * arcsec, d)]).byPlace).toBe(0);
     expect(matchDuplicates(hyg, [g(0, d * 1.19)]).byPlace).toBe(1);
     expect(matchDuplicates(hyg, [g(0, d * 1.25)]).byPlace).toBe(0);
+  });
+});
+
+describe("duplicates, widened after Fable's U3 audit (B1)", () => {
+  const arcsec = Math.PI / 648000;
+  // A direction a little off the unit vector (0.6, 0.8, 0), at distance d.
+  const at = (ang: number, d: number): Vec3 => [d * Math.cos(ang) * 0.6, d * Math.cos(ang) * 0.8, d * Math.sin(ang)];
+  const mag = (M: number, d: number) => M + 5 * Math.log10(d / 10);
+  it("the same place within 2″ and the same brightness from the Sun is one star, whatever the two distances say", () => {
+    // HYG says 50 pc, Gaia 80 pc; seen from the Sun both are magnitude 7.0 (fainter than the naked-eye rule).
+    const hyg = [{ id: 1, hip: 1234, pos: at(0, 50), absMag: 7 - 5 * Math.log10(5) }];
+    const g = (ang: number, m: number) => ({ sourceId: 1n, hip: null, pos: at(ang, 80), absMag: m - 5 * Math.log10(8) });
+    expect(mag(hyg[0]!.absMag, 50)).toBeCloseTo(7, 9);
+    const m = matchDuplicates(hyg, [g(1.5 * arcsec, 7.2)]);
+    expect(m.keep).toEqual([]);
+    expect(m.byBrightness).toBe(1);
+    expect(matchDuplicates(hyg, [g(2.5 * arcsec, 7.2)]).keep).toHaveLength(1); // farther than 2″
+    expect(matchDuplicates(hyg, [g(1.5 * arcsec, 8.0)]).keep).toHaveLength(1); // a magnitude fainter: another star
+  });
+  it("an HYG star not yet matched matches within 60″ when distance (15%) and brightness (0.6 mag) agree", () => {
+    // Wolf 359: HYG 2.391 pc, Gaia 2.408 pc, about 20″ apart in HYG's rough place.
+    const hyg = [{ id: 118720, hip: null, pos: at(0, 2.391), absMag: 16.6 }];
+    const g = (ang: number, d: number, dm = 0) => ({ sourceId: 7n, hip: null, pos: at(ang, d), absMag: 16.6 + dm });
+    expect(matchDuplicates(hyg, [g(20 * arcsec, 2.408, 0.2)]).keep).toEqual([]);
+    expect(matchDuplicates(hyg, [g(20 * arcsec, 2.408, 0.2)]).byNearby).toBe(1);
+    expect(matchDuplicates(hyg, [g(70 * arcsec, 2.408)]).keep).toHaveLength(1); // too far on the sky
+    expect(matchDuplicates(hyg, [g(20 * arcsec, 2.9)]).keep).toHaveLength(1); // 21% farther
+    expect(matchDuplicates(hyg, [g(20 * arcsec, 2.408, 1.0)]).keep).toHaveLength(1); // a magnitude fainter
+    // An HYG star already matched (here by its Hipparcos number) stands for one Gaia star only: a second is kept.
+    const twin = { sourceId: 8n, hip: 99, pos: at(0, 2.391), absMag: 16.6 };
+    expect(matchDuplicates([{ ...hyg[0]!, hip: 99 }], [twin, g(20 * arcsec, 2.408)]).keep.map((k) => k.sourceId)).toEqual([7n]);
+    // With a Hipparcos number but no match of its own, the wide rule applies too (Hipparcos and Gaia disagree).
+    expect(matchDuplicates([{ ...hyg[0]!, hip: 99 }], [g(20 * arcsec, 2.408)]).keep).toEqual([]);
+  });
+  it("the wide match takes one Gaia star per HYG star, the closest, so the other star of a pair is kept", () => {
+    const hyg = [{ id: 5, hip: null, pos: at(0, 4), absMag: 12 }];
+    const a = { sourceId: 1n, hip: null, pos: at(25 * arcsec, 4.05), absMag: 12.1 };
+    const b = { sourceId: 2n, hip: null, pos: at(10 * arcsec, 4.02), absMag: 12.2 };
+    const m = matchDuplicates(hyg, [a, b]);
+    expect(m.keep.map((k) => k.sourceId)).toEqual([1n]);
+    expect(m.byPlace).toBe(1);
+  });
+  it("closest counts brightness too: two HYG rows 16″ apart each keep their own Gaia star", () => {
+    // HYG 119566 (11.87) and 119567 (12.44); Gaia 11.92 lies 17″ from 119567 but matches 119566 in brightness.
+    const hyg = [
+      { id: 119566, hip: null, pos: at(0, 14.88), absMag: 11.87 - 5 * Math.log10(1.488) },
+      { id: 119567, hip: null, pos: at(16.5 * arcsec, 14.81), absMag: 12.44 - 5 * Math.log10(1.481) },
+    ];
+    const bright = { sourceId: 1n, hip: null, pos: at(-1 * arcsec, 14.94), absMag: 11.92 - 5 * Math.log10(1.494) };
+    const faint = { sourceId: 2n, hip: null, pos: at(37.5 * arcsec, 15.05), absMag: 12.57 - 5 * Math.log10(1.505) };
+    expect(matchDuplicates(hyg, [bright, faint]).keep).toEqual([]);
+  });
+  it("a Gaia star brighter than 6.5 from the Sun is taken as in HYG: Hipparcos is complete there, Gaia unreliable", () => {
+    const hyg = [{ id: 1, hip: 1234, pos: at(0, 120), absMag: 2.1 - 5 * Math.log10(12) }];
+    // γ And B: 9.9″ from the HYG row that holds the pair's light, 1.8 mag fainter, at another Gaia distance.
+    const companion = { sourceId: 1n, hip: null, pos: at(9.9 * arcsec, 83), absMag: 4.9 - 5 * Math.log10(8.3) };
+    const faint = { sourceId: 2n, hip: null, pos: at(9.9 * arcsec, 83), absMag: 6.6 - 5 * Math.log10(8.3) };
+    const m = matchDuplicates(hyg, [companion, faint]);
+    expect(m.keep.map((k) => k.sourceId)).toEqual([2n]);
+    expect(m.byNakedEye).toBe(1);
+  });
+  it("the wide matches count in byPlace, so the report still adds up", () => {
+    const hyg = [
+      { id: 1, hip: 1234, pos: at(0, 50), absMag: 1.5 },
+      { id: 2, hip: null, pos: [0, 0, 3] as Vec3, absMag: 14 },
+    ];
+    const gaia = [
+      { sourceId: 1n, hip: null, pos: at(arcsec, 70), absMag: 1.5 - 5 * Math.log10(1.4) },
+      { sourceId: 2n, hip: null, pos: [3 * Math.sin(15 * arcsec), 0, 3 * Math.cos(15 * arcsec)] as Vec3, absMag: 14.1 },
+      { sourceId: 3n, hip: null, pos: [0, 0, -5] as Vec3, absMag: 10 },
+    ];
+    const m = matchDuplicates(hyg, gaia);
+    expect([m.byBrightness, m.byNearby, m.byNakedEye, m.byPlace, m.keep.length]).toEqual([1, 1, 0, 2, 1]);
   });
 });

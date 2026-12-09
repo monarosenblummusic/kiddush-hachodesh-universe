@@ -20,7 +20,12 @@ import { angleBetween, vNorm, type Vec3 } from "@khu/sky";
 
 export type CatStar = { id: number | bigint; pos: Vec3; vel: Vec3; absMag: number; bv: number };
 export type OctNode = { key: string; stars: CatStar[] };
-export type IndexNode = { key: string; count: number; brightest: number; faintest: number };
+/**
+ * sunMag and sunR, when the index has them, are over the node and every node below it: the brightest any of their stars
+ * looks from the Sun, and the nearest any of them is to the Sun (pc). They let a view near the Sun skip tiles whose
+ * brightest star is far inside its box (Fable's U3 audit, S2).
+ */
+export type IndexNode = { key: string; count: number; brightest: number; faintest: number; sunMag?: number; sunR?: number };
 
 export const ROOT_SIZE_PC = 2048;
 export const FAR_KEY = "far";
@@ -94,7 +99,44 @@ export function nodeNeed(n: IndexNode, observer: Vec3): number {
   if (n.key === FAR_KEY || n.key === "") return -Infinity;
   const { centre, half } = nodeBox(n.key);
   const d = minDistanceToBox(observer, centre, half);
-  return d === 0 ? -Infinity : n.brightest + 5 * Math.log10(d / 10);
+  const byBox = d === 0 ? -Infinity : n.brightest + 5 * Math.log10(d / 10);
+  // Seen from the Sun no star below this node is brighter than sunMag, and none is nearer than sunR; from a point o
+  // away, a star r from the Sun is at least r − o away, at least (1 − o/sunR) of r, so it is at most that much brighter.
+  const o = Math.hypot(observer[0], observer[1], observer[2]);
+  if (n.sunMag === undefined || n.sunR === undefined || !(o < n.sunR)) return byBox;
+  // A node holding the observer stays wanted (its stars may be the nearest), unless the observer is no more than half
+  // sunR from the Sun: then every star below it is farther from the observer than the Sun is. At the Sun, the corner
+  // of eight boxes at every depth, this is what keeps a view from home from fetching all of them.
+  if (d === 0 && o > n.sunR / 2) return byBox;
+  return Math.max(byBox, n.sunMag + 5 * Math.log10(1 - o / n.sunR));
+}
+
+/** sunMag and sunR for each node of a tree, over the node and all below it (rounded outward to 0.001). */
+export function sunBounds(tree: readonly OctNode[]): Map<string, { sunMag: number; sunR: number }> {
+  const own = new Map<string, { m: number; r: number }>();
+  for (const n of tree) {
+    let m = Infinity;
+    let r = Infinity;
+    for (const s of n.stars) {
+      const rs = vNorm(s.pos);
+      r = Math.min(r, rs);
+      m = Math.min(m, rs > 0 ? s.absMag + 5 * Math.log10(rs / 10) : -Infinity);
+    }
+    own.set(n.key, { m, r });
+  }
+  const out = new Map<string, { sunMag: number; sunR: number }>();
+  for (const n of tree) {
+    if (n.key === FAR_KEY) continue;
+    let m = Infinity;
+    let r = Infinity;
+    for (const [k, v] of own) {
+      if (k === FAR_KEY || !k.startsWith(n.key)) continue;
+      m = Math.min(m, v.m);
+      r = Math.min(r, v.r);
+    }
+    out.set(n.key, { sunMag: Math.floor(m * 1000) / 1000, sunR: Math.floor(r * 1000) / 1000 });
+  }
+  return out;
 }
 
 /** The keys of the tiles a view needs, most needed first. */
@@ -186,17 +228,48 @@ export function decodeTile(buf: ArrayBuffer): Tile {
 }
 
 // ---------------------------------------------------------------- duplicates
-export type HygKey = { id: number; hip: number | null; pos: Vec3 };
-export type GaiaKey = { sourceId: bigint; hip: number | null; pos: Vec3 };
+/** absMag, when given, lets the brightness rules run (Fable's U3 audit, B1); without it only the first two rules do. */
+export type HygKey = { id: number; hip: number | null; pos: Vec3; absMag?: number };
+export type GaiaKey = { sourceId: bigint; hip: number | null; pos: Vec3; absMag?: number };
 
 /** Place match: directions within this angle… */
 export const MATCH_ARCSEC = 3;
 /** …and distances within this fraction. */
 export const MATCH_DIST_FRACTION = 0.2;
+/** Brightness match: directions within this angle and the same magnitude from the Sun, whatever the distances say. */
+export const MATCH_BRIGHT_ARCSEC = 2;
+export const MATCH_BRIGHT_MAG = 0.5;
+/** Nearby match, for an HYG row with no Hipparcos number (rougher place): this angle, distance and magnitude. */
+export const MATCH_NEAR_ARCSEC = 60;
+export const MATCH_NEAR_DIST_FRACTION = 0.15;
+export const MATCH_NEAR_MAG = 0.6;
+/**
+ * A Gaia star brighter than this from the Sun is taken as already in HYG. Hipparcos is complete well past it, so such a
+ * star is a companion whose light the HYG row already holds, or a false source beside a bright star; Gaia's own
+ * places and magnitudes are least reliable for such bright stars (Fable's U3 audit, B1).
+ */
+export const MATCH_NAKED_EYE = 6.5;
 
-export function matchDuplicates<G extends GaiaKey>(hyg: readonly HygKey[], gaia: readonly G[]): { byHip: number; byPlace: number; keep: G[] } {
-  const hips = new Set(hyg.filter((h) => h.hip !== null).map((h) => h.hip));
-  // A grid of unit directions, cells about 0.01 rad, so a place match looks only at neighbouring cells.
+/** Magnitude seen from the Sun. */
+const magFromSun = (absMag: number, r: number) => absMag + 5 * Math.log10(r / 10);
+
+/**
+ * A star in both catalogues is kept once, from HYG. In order: the same Hipparcos number; the same place (3″) and
+ * distance (20%); the same place (2″) and brightness from the Sun (0.5 mag), whatever the distances; any Gaia star
+ * brighter than 6.5 from the Sun (MATCH_NAKED_EYE); and last a wider place (60″) with distance (15%) and brightness
+ * (0.6 mag) agreeing, for an HYG star not yet matched (HYG's rows with no Hipparcos number have rough places). The last
+ * rule takes at most one Gaia star for each HYG star, the closest, so the other star of a pair stays.
+ * byPlace counts every match that is not by number; byBrightness, byNakedEye and byNearby count the newer rules in it.
+ */
+export function matchDuplicates<G extends GaiaKey>(
+  hyg: readonly HygKey[],
+  gaia: readonly G[],
+): { byHip: number; byPlace: number; byBrightness: number; byNearby: number; byNakedEye: number; keep: G[] } {
+  const hipToId = new Map<number, number>();
+  for (const h of hyg) if (h.hip !== null) hipToId.set(h.hip, h.id);
+  /** HYG stars already standing for a Gaia star: the wide rule does not give them a second. */
+  const used = new Set<number>();
+  // A grid of unit directions, cells about 0.01 rad (2,063″), so a match looks only at neighbouring cells.
   const CELL = 0.01;
   const cellOf = (u: Vec3) => u.map((x) => Math.floor(x / CELL)) as [number, number, number];
   const grid = new Map<string, HygKey[]>();
@@ -209,33 +282,70 @@ export function matchDuplicates<G extends GaiaKey>(hyg: readonly HygKey[], gaia:
     if (!l) grid.set(k, (l = []));
     l.push(h);
   }
-  const limit = (MATCH_ARCSEC * Math.PI) / 648000;
+  const rad = (as: number) => (as * Math.PI) / 648000;
+  const limit = rad(MATCH_ARCSEC);
   let byHip = 0;
   let byPlace = 0;
+  let byBrightness = 0;
+  let byNearby = 0;
+  let byNakedEye = 0;
   const keep: G[] = [];
-  for (const g of gaia) {
-    if (g.hip !== null && hips.has(g.hip)) {
+  const wide: { gi: number; h: HygKey; score: number }[] = [];
+  const pending = new Set<number>();
+  gaia.forEach((g, gi) => {
+    if (g.hip !== null && hipToId.has(g.hip)) {
       byHip++;
-      continue;
+      used.add(hipToId.get(g.hip)!);
+      return;
     }
     const r = vNorm(g.pos);
     const c = cellOf([g.pos[0] / r, g.pos[1] / r, g.pos[2] / r]);
-    let found = false;
-    for (let dx = -1; dx <= 1 && !found; dx++)
-      for (let dy = -1; dy <= 1 && !found; dy++)
-        for (let dz = -1; dz <= 1 && !found; dz++) {
+    const mg = g.absMag === undefined ? undefined : magFromSun(g.absMag, r);
+    let rule: "place" | "bright" | undefined;
+    let by: HygKey | undefined;
+    for (let dx = -1; dx <= 1 && rule !== "place"; dx++)
+      for (let dy = -1; dy <= 1 && rule !== "place"; dy++)
+        for (let dz = -1; dz <= 1 && rule !== "place"; dz++) {
           for (const h of grid.get(`${c[0] + dx},${c[1] + dy},${c[2] + dz}`) ?? []) {
             const rh = vNorm(h.pos);
-            if (angleBetween(h.pos, g.pos) <= limit && Math.abs(r - rh) <= MATCH_DIST_FRACTION * rh) {
-              found = true;
+            const ang = angleBetween(h.pos, g.pos);
+            if (ang <= limit && Math.abs(r - rh) <= MATCH_DIST_FRACTION * rh) {
+              rule = "place";
+              by = h;
               break;
             }
+            if (mg === undefined || h.absMag === undefined) continue;
+            const dm = Math.abs(mg - magFromSun(h.absMag, rh));
+            if (ang <= rad(MATCH_BRIGHT_ARCSEC) && dm <= MATCH_BRIGHT_MAG) [rule, by] = ["bright", h];
+            else if (ang <= rad(MATCH_NEAR_ARCSEC) && Math.abs(r - rh) <= MATCH_NEAR_DIST_FRACTION * rh && dm <= MATCH_NEAR_MAG)
+              wide.push({ gi, h, score: ang / rad(MATCH_NEAR_ARCSEC) + Math.abs(r - rh) / (MATCH_NEAR_DIST_FRACTION * rh) + dm / MATCH_NEAR_MAG });
           }
         }
-    if (found) byPlace++;
-    else keep.push(g);
+    if (by) used.add(by.id);
+    if (rule === "place") byPlace++;
+    else if (rule === "bright") {
+      byPlace++;
+      byBrightness++;
+    } else if (mg !== undefined && mg < MATCH_NAKED_EYE) {
+      byPlace++;
+      byNakedEye++;
+    } else pending.add(gi);
+  });
+  // The wide rule, one to one, closest pairs first (place, distance and brightness, each as a share of its limit).
+  const taken = new Set<number>();
+  const absorbed = new Set<number>();
+  wide.sort((a, b) => a.score - b.score || a.gi - b.gi);
+  for (const w of wide) {
+    if (!pending.has(w.gi) || absorbed.has(w.gi) || taken.has(w.h.id) || used.has(w.h.id)) continue;
+    taken.add(w.h.id);
+    absorbed.add(w.gi);
+    byPlace++;
+    byNearby++;
   }
-  return { byHip, byPlace, keep };
+  gaia.forEach((g, gi) => {
+    if (pending.has(gi) && !absorbed.has(gi)) keep.push(g);
+  });
+  return { byHip, byPlace, byBrightness, byNearby, byNakedEye, keep };
 }
 
 
