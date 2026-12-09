@@ -4,12 +4,14 @@
  * the home file (9.2) until then. Standing on the ground, each star is
  * lifted by refraction like every other body (5.6), and the sky's brightness sets which stars show.
  */
-import { BufferAttribute, BufferGeometry, Color, LineBasicMaterial, LineSegments, PerspectiveCamera, Points, PointsMaterial, Scene } from "three";
+import { BufferAttribute, BufferGeometry, Color, LineBasicMaterial, LineSegments, PerspectiveCamera, Points, PointsMaterial, Scene, Vector3 } from "three";
 import { exoHostOf } from "../../data/exoplanets.ts";
 import { exoOrbit, orbitsShownWithin } from "../../world/exoplanets.ts";
 import { starPositionPc } from "../../world/nearStars.ts";
+import { starCatalogueLoaded } from "../../world/starCatalogue.ts";
 import { loadConstellations } from "../../data/constellations.ts";
 import { constellationSegments, type Constellations } from "../../world/constellationLines.ts";
+import { figureSegments, figureStarDirs, ghostSegments, type FigureName } from "../../world/figures.ts";
 import { PC_M, quatRotate, vec3, type Quaternion } from "@khu/frames";
 import { matApply, starRadius, starRadiusTag, type Mat3 } from "@khu/sky";
 import { DISC_PX } from "../exposure.ts";
@@ -36,6 +38,12 @@ export type StarsCtx = {
   turn?: Mat3;
   /** Screen pixels per radian at the middle of the view: a star you are close to is drawn at least as wide as it is. */
   pxPerRad?: number;
+  /**
+   * Journey 5's figures (Fable's U3 audit, B2): `lines` drawn as they stand now from the eye, `ghosts` as they stand
+   * from the Sun today (the home figure, kept while the eye steps away or the clock runs deep), `marks` rings on the
+   * figure's stars. `nowJd` is the clock's date without deep time.
+   */
+  figures?: { lines: readonly FigureName[]; ghosts: readonly FigureName[]; marks: readonly FigureName[]; nowJd: number };
 };
 
 /** Stars nearer than this (parsecs) are checked for a disc wider than their point (about 2,000 AU). */
@@ -70,6 +78,20 @@ export function starDiscTag(sky: object, n: number, pxPerRad = 0): "model" | "il
 /** The stick figures: faint, so they never outshine a star or the Moon (lessons count bright pixels). */
 const LINE_COLOUR = [0.32, 0.42, 0.62] as const;
 const LINE_OPACITY = 0.45;
+/** Journey 5's figure: brighter than the stick figures, so it reads as the one being spoken of. */
+export const FIGURE_COLOUR = [0.1, 0.45, 1.0] as const;
+/** The home figure's ghost: a dim violet, unlike the figure and any star. */
+export const GHOST_COLOUR = [0.8, 0.15, 1.0] as const;
+/** Rings round the figure's stars. */
+export const MARK_COLOUR = [0.1, 1.0, 0.3] as const;
+const MARK_PX = 11;
+const MARK_SIDES = 20;
+function segs(colour: readonly [number, number, number], opacity: number): LineSegments {
+  const l = new LineSegments(new BufferGeometry(), new LineBasicMaterial({ color: new Color(...colour), transparent: true, opacity, depthTest: false, depthWrite: false }));
+  l.frustumCulled = false;
+  l.visible = false;
+  return l;
+}
 /** Exoplanet orbits and planets: a muted gold, unlike any star. */
 const EXO_COLOUR = [0.85, 0.7, 0.35] as const;
 
@@ -90,6 +112,8 @@ export class StarsLayer {
   /** Whether exoplanet orbits were drawn in the last update (honesty: an Illustration, ARCHITECTURE 9). */
   exoShown = false;
   private figureLines: LineSegments | null = null;
+  private readonly named = { lines: segs(FIGURE_COLOUR, 0.85), ghosts: segs(GHOST_COLOUR, 0.6), marks: segs(MARK_COLOUR, 0.9) };
+  private namedAdded = false;
 
   constructor(onLoaded: () => void) {
     void loadConstellations().then((c) => {
@@ -130,6 +154,7 @@ export class StarsLayer {
   update(ctx: StarsCtx): void {
     // Exoplanet orbits move with the eye and the clock at scales the stars' key does not see: every update.
     this.updateExo(ctx);
+    this.updateFigures(ctx);
     const h = this.home;
     const tiles = starField.sky;
     if (!h && !tiles) return;
@@ -217,6 +242,91 @@ export class StarsLayer {
     }
     this.figureLines.geometry.getAttribute("position").needsUpdate = true;
     this.figureLines.visible = true;
+  }
+
+  /** Ecliptic directions to three.js axes, through the deep-time turn and refraction as the stars go. */
+  private toScene(d: { x: number; y: number; z: number }, ctx: StarsCtx): [number, number, number] {
+    if (ctx.turn) {
+      const [x, y, z] = matApply(ctx.turn, [d.x, d.y, d.z]);
+      d = { x, y, z };
+    }
+    if (ctx.enuToEcliptic) d = liftEcliptic(d, ctx.enuToEcliptic);
+    return [d.x, d.z, -d.y];
+  }
+
+  /** Journey 5's figures, their ghosts and the rings round their stars (StarsCtx.figures). */
+  private updateFigures(ctx: StarsCtx): void {
+    if (!this.namedAdded) {
+      for (const l of Object.values(this.named)) this.scene.add(l);
+      this.namedAdded = true;
+    }
+    const f = ctx.figures;
+    const o = ctx.observerPc;
+    const eye: [number, number, number] = [o.x, o.y, o.z];
+    const ready = starCatalogueLoaded();
+    const scene = (seg: ArrayLike<number>) => {
+      const out: number[] = [];
+      for (let i = 0; i < seg.length; i += 3) out.push(...this.toScene({ x: seg[i]!, y: seg[i + 1]!, z: seg[i + 2]! }, ctx));
+      return out;
+    };
+    const lines = ready && f ? f.lines.flatMap((n) => scene(figureSegments(n, eye, ctx.jd))) : [];
+    // The ghost: the figure's shape from the Sun today, turned so its middle lies on the middle of the figure as it
+    // stands now. Only the shape is compared: from the side the whole figure also moves across the sky.
+    const ghosts = ready && f ? f.ghosts.flatMap((n) => scene(ghostSegments(n, eye, ctx.jd, f.nowJd))) : [];
+    const marks: number[] = [];
+    if (ready && f) {
+      const r = MARK_PX / Math.max(ctx.pxPerRad ?? 600, 1);
+      for (const n of f.marks) {
+        const dirs = figureStarDirs(n, eye, ctx.jd);
+        for (let i = 0; i < dirs.length; i += 3) {
+          const c = this.toScene({ x: dirs[i]!, y: dirs[i + 1]!, z: dirs[i + 2]! }, ctx);
+          // Two directions at right angles to c, for a ring of angular radius r about it.
+          const a = Math.abs(c[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+          let u = [c[1] * a[2]! - c[2] * a[1]!, c[2] * a[0]! - c[0] * a[2]!, c[0] * a[1]! - c[1] * a[0]!];
+          const un = Math.hypot(u[0]!, u[1]!, u[2]!);
+          u = u.map((x) => x / un);
+          const v = [c[1] * u[2]! - c[2] * u[1]!, c[2] * u[0]! - c[0] * u[2]!, c[0] * u[1]! - c[1] * u[0]!];
+          const at = (k: number) => {
+            const t = (2 * Math.PI * k) / MARK_SIDES;
+            return [0, 1, 2].map((j) => c[j]! + r * (Math.cos(t) * u[j]! + Math.sin(t) * v[j]!));
+          };
+          for (let k = 0; k < MARK_SIDES; k++) marks.push(...at(k), ...at(k + 1));
+        }
+      }
+    }
+    for (const [key, pts] of [["lines", lines], ["ghosts", ghosts], ["marks", marks]] as const) {
+      const l = this.named[key];
+      l.visible = pts.length > 0;
+      if (l.visible) l.geometry.setAttribute("position", new BufferAttribute(new Float32Array(pts), 3));
+    }
+  }
+
+  /**
+   * How many of Journey 5's lines (and rings, and of all the stick figures) lie wholly on screen, for the tests: each drawn segment whose two ends
+   * are in front of the camera and inside the view. Call after the camera is aimed.
+   */
+  figuresOnScreen(): { lines: number; ghosts: number; marks: number; all: number } {
+    const out = { lines: 0, ghosts: 0, marks: 0, all: 0 };
+    this.camera.updateMatrixWorld();
+    const v = new Vector3();
+    const inside = (a: ArrayLike<number>, i: number) => {
+      v.set(a[i]!, a[i + 1]!, a[i + 2]!).applyMatrix4(this.camera.matrixWorldInverse);
+      if (v.z >= 0) return false; // behind the eye
+      v.applyMatrix4(this.camera.projectionMatrix);
+      return Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1;
+    };
+    for (const key of ["lines", "ghosts", "marks"] as const) {
+      const l = this.named[key];
+      if (!l.visible) continue;
+      const a = l.geometry.getAttribute("position").array;
+      for (let i = 0; i < a.length; i += 6) if (inside(a, i) && inside(a, i + 3)) out[key]++;
+    }
+    out.marks = Math.round(out.marks / MARK_SIDES);
+    if (this.figureLines?.visible) {
+      const a = this.figureLines.geometry.getAttribute("position").array;
+      for (let i = 0; i < a.length; i += 6) if (inside(a, i) && inside(a, i + 3)) out.all++;
+    }
+    return out;
   }
 
   /** The orbits and planets of the nearest stars that have known planets, while the eye is close enough to see them. */

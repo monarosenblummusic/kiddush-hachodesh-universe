@@ -296,11 +296,14 @@ export function Sky() {
     starField.update([observerPc.x, observerPc.y, observerPc.z], limitMag, starJd, now, tierNow);
     const nowYear = 2000 + (jd - 2451545) / 365.25;
     const turn = deep !== 0 && enuToEcliptic ? deepTurn(nowYear, nowYear + deep) : undefined;
-    layers.stars.update({ observerPc, limitMag, enuToEcliptic, jd: starJd, tint: airOn ? horizonTint : undefined, pxPerRad: height / 2 / Math.tan((fov * Math.PI) / 360), lines: uiMode === "explore" && useSettings.getState().lines, ...(turn ? { turn } : {}) });
-
-    // The lesson's overlays (ARCHITECTURE 6.3): only in Learn mode.
+    // The lesson's overlays (ARCHITECTURE 6.3): only in Learn mode. Journey 5's figures go with the stars.
     const lesson = useLesson.getState();
     const overlaysOn = useUi.getState().mode === "learn" && lesson.id ? lesson.overlays : [];
+    const named = (prefix: string) => (["orion", "dipper"] as const).filter((n) => overlaysOn.includes(`${prefix}-${n}` as never));
+    const figures = { lines: named("figure"), ghosts: named("ghost"), marks: named("marks"), nowJd: jd };
+    const allLines = (uiMode === "explore" && useSettings.getState().lines) || overlaysOn.includes("figures");
+    layers.stars.update({ observerPc, limitMag, enuToEcliptic, jd: starJd, tint: airOn ? horizonTint : undefined, pxPerRad: height / 2 / Math.tan((fov * Math.PI) / 360), lines: allLines, figures, ...(turn ? { turn } : {}) });
+
     layers.overlays.update({ jd, camera, active: overlaysOn, refJd: lesson.refJd, forward: normalize(look), stage: lesson.presses, ...(lift ? { lift } : {}) });
     // The Thread home (ARCHITECTURE 6.3): always on outside the Calculator and in a Journey; a lesson draws its own.
     threadShown.dir = null;
@@ -390,6 +393,9 @@ export function Sky() {
       background(layers.ground.skyScene, layers.ground.skyCamera);
     }
     background(layers.stars.scene, layers.stars.camera);
+    // For the tests (Fable's U3 audit, B2): how many of Journey 5's lines and rings are on screen.
+    const fig = layers.stars.figuresOnScreen();
+    gl.domElement.dataset.figures = `lines:${fig.lines} ghosts:${fig.ghosts} marks:${fig.marks} all:${fig.all}`;
     for (const [layer, items, bands] of [
       [layers.solar, solarItems, solarBands],
       [layers.earth, earthItems, earthBands],

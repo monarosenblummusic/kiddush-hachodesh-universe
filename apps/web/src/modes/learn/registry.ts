@@ -5,7 +5,25 @@
  */
 
 /** Drawn in the sky, camera-relative, over everything else. */
-export const SKY_OVERLAYS = ["thread", "ecliptic", "moon-latitude", "star-flag", "sun-flag", "molad-marker", "rambam-stations"] as const;
+export const SKY_OVERLAYS = [
+  "thread",
+  "ecliptic",
+  "moon-latitude",
+  "star-flag",
+  "sun-flag",
+  "molad-marker",
+  "rambam-stations",
+  // U3, Journey 5 (Fable's U3 audit, B2): drawn by the Stars layer, through the stars' own turn and refraction.
+  "figures",
+  "figure-orion",
+  "figure-dipper",
+  "ghost-orion",
+  "ghost-dipper",
+  "marks-orion",
+  "marks-dipper",
+] as const;
+/** The overlays above that the Stars layer draws (render/layers/StarsLayer.ts StarsCtx.figures and lines). */
+export const STAR_OVERLAYS = ["figures", "figure-orion", "figure-dipper", "ghost-orion", "ghost-dipper", "marks-orion", "marks-dipper"] as const;
 /** Panels beside the sky. */
 export const PANEL_OVERLAYS = [
   "chalakim-clock",

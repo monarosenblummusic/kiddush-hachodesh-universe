@@ -156,6 +156,14 @@ export class OverlayLayer {
       "sun-flag": [this.sunFlag, this.sunTip],
       "molad-marker": [this.molad],
       "rambam-stations": [...this.rambamMarks.map(([, p]) => p), this.rambamLat, this.rambamLong1],
+      // Journey 5's figures are drawn by the Stars layer, with the stars (registry.ts STAR_OVERLAYS).
+      figures: [],
+      "figure-orion": [],
+      "figure-dipper": [],
+      "ghost-orion": [],
+      "ghost-dipper": [],
+      "marks-orion": [],
+      "marks-dipper": [],
     };
     for (const list of Object.values(this.items)) for (const o of list) this.scene.add(o);
   }
@@ -212,7 +220,7 @@ export class OverlayLayer {
     for (const [id, list] of Object.entries(this.items) as [SkyOverlayId, Object3D[]][]) {
       const v = on(id);
       for (const o of list) o.visible = v;
-      if (v) this.shown++;
+      if (v && list.length > 0) this.shown++;
     }
     if (this.shown === 0) return;
     const pos = positionsAt(ctx.jd);
