@@ -16,6 +16,76 @@
         "credit": "HYG database by David Nash (astronexus.com), CC BY-SA 4.0. The processed star files are shared under the same licence."
       },
       "builtBy": "data/build/home-stars.ts"
+    },
+    {
+      "path": "stars/hyg/",
+      "description": "HYG stars with a measured distance in an octree of 322 tiles (capacity 1024; format in packages/catalog/src/index.ts)",
+      "bytes": 4396608,
+      "count": 109400,
+      "source": {
+        "name": "HYG database",
+        "version": "4.1",
+        "url": "https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv",
+        "sha256": "d9f69fd86bbf90a4e4d52b4c5c53eacfa6dfc0bfdef85bfd94f095e0bebe4ebd",
+        "licence": "CC BY-SA 4.0",
+        "credit": "HYG database by David Nash (astronexus.com), CC BY-SA 4.0. The processed star files are shared under the same licence."
+      },
+      "builtBy": "data/build/catalog.ts"
+    },
+    {
+      "path": "stars/nodist.bin",
+      "description": "HYG stars with no measured distance, as directions (home.bin's format, no known part)",
+      "bytes": 327216,
+      "sha256": "de87af22299891b7f82ba5a088f67975f0cf119de7d19ec152b548c4e8dd9992",
+      "count": 10225,
+      "source": {
+        "name": "HYG database",
+        "version": "4.1",
+        "url": "https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv",
+        "sha256": "d9f69fd86bbf90a4e4d52b4c5c53eacfa6dfc0bfdef85bfd94f095e0bebe4ebd",
+        "licence": "CC BY-SA 4.0",
+        "credit": "HYG database by David Nash (astronexus.com), CC BY-SA 4.0. The processed star files are shared under the same licence."
+      },
+      "builtBy": "data/build/catalog.ts"
+    },
+    {
+      "path": "names/hyg/",
+      "description": "Names and catalogue numbers of HYG stars, one file per tile, and names/proper.json for search",
+      "count": 119625,
+      "source": {
+        "name": "HYG database",
+        "version": "4.1",
+        "url": "https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv",
+        "sha256": "d9f69fd86bbf90a4e4d52b4c5c53eacfa6dfc0bfdef85bfd94f095e0bebe4ebd",
+        "licence": "CC BY-SA 4.0",
+        "credit": "HYG database by David Nash (astronexus.com), CC BY-SA 4.0. The processed star files are shared under the same licence."
+      },
+      "builtBy": "data/build/catalog.ts"
+    },
+    {
+      "path": "stars/gaia/",
+      "description": "Gaia nearby stars not already in HYG, in their own octree of 1420 tiles (decision U3-A1)",
+      "bytes": 12439320,
+      "count": 308711,
+      "merge": {
+        "rows": 331312,
+        "noMagnitudeLeftOut": 431,
+        "mergedByHipparcos": 17453,
+        "mergedByPlace": 4717,
+        "kept": 308711,
+        "noColourTakenSunLike": 6574,
+        "colourOutsideFitRange": 96
+      },
+      "source": {
+        "name": "Gaia Catalogue of Nearby Stars (EDR3)",
+        "version": "GCNS, Gaia Collaboration, Smart et al. 2021, A&A 649, A6",
+        "url": "https://gea.esac.esa.int/tap-server/tap/sync (external.gaiaedr3_gcns_main_1 joined with gaiaedr3.hipparcos2_best_neighbour, all 331,312 rows by source_id)",
+        "sha256": "dbb2fab8adff1e5f5aadaaeb07daa8c07b69e2535b11a450700162c2c754d45d",
+        "licence": "ESA/Gaia/DPAC: free to use with credit; ESA archive terms CC BY-NC 3.0 IGO (commercial use needs ESA's permission)",
+        "credit": "This work has made use of data from the European Space Agency (ESA) mission Gaia (https://www.cosmos.esa.int/gaia), processed by the Gaia Data Processing and Analysis Consortium (DPAC). Gaia Catalogue of Nearby Stars: Gaia Collaboration, Smart et al. 2021, A&A 649, A6. Credit: ESA/Gaia/DPAC.",
+        "nonCommercial": true
+      },
+      "builtBy": "data/build/catalog.ts"
     }
   ],
   "libraries": [

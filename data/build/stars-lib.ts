@@ -45,7 +45,7 @@ export function eqToEcl(v: V3): V3 {
 }
 
 /** Splits one CSV line, honouring double quotes. */
-function splitCsv(line: string): string[] {
+export function splitCsv(line: string): string[] {
   const out: string[] = [];
   let cur = "";
   let quoted = false;

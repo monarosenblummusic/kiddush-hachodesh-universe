@@ -75,7 +75,7 @@ describe("the octree", () => {
   it("every star lands in exactly one node, each node holds at most `capacity`, brightest in itself first", () => {
     const stars = fakeSky(20_000);
     const tree = buildOctree(stars, 512);
-    const seen = new Set<number>();
+    const seen = new Set<number | bigint>();
     for (const n of tree) {
       if (n.key !== FAR_KEY) expect(n.stars.length).toBeLessThanOrEqual(512);
       for (let i = 1; i < n.stars.length; i++) expect(n.stars[i]!.absMag).toBeGreaterThanOrEqual(n.stars[i - 1]!.absMag);
@@ -111,6 +111,13 @@ describe("the octree", () => {
   });
 });
 
+describe("bad rows", () => {
+  it("a star without a magnitude or a position stops the build (a NaN would break the brightness order)", () => {
+    expect(() => buildOctree([{ id: 1, pos: [0, 0, 0], vel: [0, 0, 0], absMag: Number.NaN, bv: 0 }], 4)).toThrow();
+    expect(() => buildOctree([{ id: 1, pos: [Number.NaN, 0, 0], vel: [0, 0, 0], absMag: 1, bv: 0 }], 4)).toThrow();
+  });
+});
+
 describe("which tiles a view needs (the wanted rule)", () => {
   it("nearest distance to a box is 0 inside and the straight gap outside", () => {
     expect(minDistanceToBox([1, 2, 3], [0, 0, 0], 10)).toBe(0);
@@ -131,7 +138,7 @@ describe("which tiles a view needs (the wanted rule)", () => {
   for (const [obs, limit] of views) {
     it(`loads every star a brute-force search finds, from (${obs.join(", ")}) to magnitude ${limit}`, () => {
       const keys = new Set(wanted(nodes, obs, limit));
-      const loaded = new Set<number>();
+      const loaded = new Set<number | bigint>();
       for (const k of keys) for (const s of tiles.get(k)!) loaded.add(s.id);
       for (const s of stars) if (apparentMagnitude(s.absMag, s.pos, obs) <= limit) expect(loaded.has(s.id), `star ${s.id}`).toBe(true);
     });
