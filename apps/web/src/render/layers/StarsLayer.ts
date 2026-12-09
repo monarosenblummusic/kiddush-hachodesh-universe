@@ -10,7 +10,7 @@ import { exoOrbit, orbitsShownWithin } from "../../world/exoplanets.ts";
 import { starPositionPc } from "../../world/nearStars.ts";
 import { starCatalogueLoaded } from "../../world/starCatalogue.ts";
 import { loadConstellations } from "../../data/constellations.ts";
-import { constellationSegments, type Constellations } from "../../world/constellationLines.ts";
+import { figureFade, seenSegments, type Constellations } from "../../world/constellationLines.ts";
 import { figureSegments, figureStarDirs, ghostSegments, type FigureName } from "../../world/figures.ts";
 import { PC_M, quatRotate, vec3, type Quaternion } from "@khu/frames";
 import { matApply, starRadius, starRadiusTag, type Mat3 } from "@khu/sky";
@@ -209,12 +209,14 @@ export class StarsLayer {
 
   /** The stick figures from the eye, at the stars' date, through the same turn and refraction as the stars. */
   private updateLines(ctx: StarsCtx, o: { x: number; y: number; z: number }): void {
-    const on = ctx.lines === true && this.figures !== null;
+    // U4 audit B3: the figures are home's; they fade as the eye leaves home and are gone long before the Galaxy's scale.
+    const fade = figureFade(Math.hypot(o.x, o.y, o.z));
+    const on = ctx.lines === true && this.figures !== null && fade > 0;
     if (!on) {
       if (this.figureLines) this.figureLines.visible = false;
       return;
     }
-    const seg = constellationSegments(this.figures!, [o.x, o.y, o.z], ctx.jd);
+    const seg = seenSegments(this.figures!, [o.x, o.y, o.z], ctx.jd);
     if (!this.figureLines || (this.figureLines.geometry.getAttribute("position").array as Float32Array).length !== seg.length) {
       if (this.figureLines) {
         this.scene.remove(this.figureLines);
@@ -241,6 +243,7 @@ export class StarsLayer {
       pos[i + 2] = -d.y;
     }
     this.figureLines.geometry.getAttribute("position").needsUpdate = true;
+    (this.figureLines.material as LineBasicMaterial).opacity = LINE_OPACITY * fade;
     this.figureLines.visible = true;
   }
 

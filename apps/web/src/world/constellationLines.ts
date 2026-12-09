@@ -59,3 +59,30 @@ export function constellationSegments(c: Constellations, observerPc: readonly [n
   });
   return out;
 }
+
+/** U4 audit B3: Explore's figures are full strength out to the first distance (pc from the Sun), gone past the second. */
+export const FIGURE_FADE_PC: readonly [number, number] = [200, 1000];
+/** Within this distance of the Sun (pc, the Solar System's reach) the eye is home, and lines to stars of unknown distance are drawn. */
+export const FAR_STAR_LINES_PC = 0.1;
+
+/** How strongly Explore draws the figures with the eye `distancePc` from the Sun: 1 near home, 0 far out. */
+export function figureFade(distancePc: number): number {
+  const [a, b] = FIGURE_FADE_PC;
+  if (distancePc <= a) return 1;
+  if (distancePc >= b) return 0;
+  return (b - distancePc) / (b - a);
+}
+
+/**
+ * The lines as Explore draws them from `observerPc`: as constellationSegments, but away from home a segment that
+ * ends at a star of unknown distance is a point at the origin (drawn as nothing), so the array keeps its length.
+ */
+export function seenSegments(c: Constellations, observerPc: readonly [number, number, number], jd: number): Float32Array {
+  const out = constellationSegments(c, observerPc, jd);
+  if (Math.hypot(observerPc[0], observerPc[1], observerPc[2]) <= FAR_STAR_LINES_PC) return out;
+  let p = 0;
+  for (const polys of Object.values(c.lines))
+    for (const l of polys)
+      for (let j = 1; j < l.length; j++, p++) if (c.far[l[j - 1]!] || c.far[l[j]!]) out.fill(0, p * 6, p * 6 + 6);
+  return out;
+}
