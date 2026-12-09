@@ -64,3 +64,22 @@ test("Journey 5: the figure's blue is in the picture, and leaving the Journey ta
   await page.getByTestId("lesson-exit").click();
   await expect.poll(async () => counts(page), { timeout: 20_000 }).toEqual({ lines: 0, ghosts: 0, marks: 0, all: 0 });
 });
+
+// Fable's U3 re-audit, R2: on an upright phone the lesson panel lies over the top of the view. Counted only where it
+// is clear of the panel (Sky.tsx data-figures-clear), every line, ghost and ring of each beat must show.
+const clearCounts = (page: Page) =>
+  page.locator("canvas").first().evaluate((c) => Object.fromEntries((c.getAttribute("data-figures-clear") ?? "").split(" ").map((kv) => [kv.split(":")[0], Number(kv.split(":")[1])])));
+for (const [beat, want] of BEATS) {
+  test(`Journey 5, beat "${beat}", upright phone: the whole figure shows clear of the lesson panel`, async ({ page, isMobile }) => {
+    test.skip(!isMobile, "the phone held upright");
+    test.setTimeout(90_000);
+    await page.goto(`/journey/j5-orion?lang=en#${beat}`);
+    await expect(page.getByTestId("learn")).toHaveAttribute("data-phase", "waiting", { timeout: 30_000 });
+    await expect
+      .poll(async () => {
+        const c = await clearCounts(page);
+        return (["lines", "ghosts", "marks"] as const).every((k) => (c[k] ?? 0) >= want[k]) && (c.all ?? 0) >= Math.min(want.all, 10);
+      }, { timeout: 20_000 })
+      .toBe(true);
+  });
+}
