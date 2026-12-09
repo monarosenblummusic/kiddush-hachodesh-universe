@@ -13,10 +13,10 @@ import { deepYears } from "../world/deepTime.ts";
 export const PUBLISH_INTERVAL_MS = 100;
 
 const KEYS = ["jd", "rate", "playing", "focus", "distanceMeters", "quality", "enlargement", "moonGround"] as const satisfies readonly (keyof WorldView)[];
+/** JSON that can hold a star's id: a Gaia source id is a bigint, which JSON.stringify refuses (U3 re-audit B3). */
+const text = (v: unknown) => JSON.stringify(v ?? null, (_k, x: unknown) => (typeof x === "bigint" ? `${x}n` : x));
 export const sameView = (a: WorldView, b: WorldView) =>
-  KEYS.every((k) => Object.is(a[k], b[k])) &&
-  JSON.stringify(a.link ?? null) === JSON.stringify(b.link ?? null) &&
-  JSON.stringify(a.hud ?? null) === JSON.stringify(b.hud ?? null);
+  KEYS.every((k) => Object.is(a[k], b[k])) && text(a.link) === text(b.link) && text(a.hud) === text(b.hud);
 
 export class Publisher {
   private last: WorldView;

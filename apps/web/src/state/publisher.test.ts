@@ -109,3 +109,19 @@ describe("S3: after Fly here no body is the focus (audit U1-AUDIT)", () => {
     expect(worldViewAt(0, 1).focus).toBe("Earth");
   });
 });
+
+describe("U3 re-audit B3: resting beside a star (a Gaia id is a bigint)", () => {
+  const beside = (id: bigint | number, d = 1.7e13): WorldView =>
+    view({ hud: { where: { key: "hud.where.fromStar", star: { source: 2, id, key: "07", pos: [1, 2, 3], vel: [0, 0, 0], absMag: 10, bv: 1 }, distanceM: d } } } as unknown as Partial<WorldView>);
+  it("comparing two views beside a star does not throw, and tells the same place from another", () => {
+    const p = new Publisher(() => {}, beside(3864972938605115520n));
+    expect(() => {
+      for (let k = 0; k < 10; k++) p.frame(1000 + k * 16, beside(3864972938605115520n), false);
+    }).not.toThrow();
+    const writes: WorldView[] = [];
+    const q = new Publisher((v) => writes.push(v), beside(3864972938605115520n));
+    q.frame(1000, beside(3864972938605115521n), false);
+    q.frame(2000, beside(3864972938605115521n), false);
+    expect(writes).toHaveLength(1);
+  });
+});

@@ -36,6 +36,23 @@ Flags for the owner:
 - **U3-A7: Journeys 4 and 5 as built, simplified for the audit to judge.** No meter on the Sun and no holding the ladder in Journey 4 beat 2 (the flight goes to 10,000 AU and the words give the four magnitudes); no "Home sky" switch or "As you would see it" switch (beats 5 and 6 state the numbers); Journey 5 has no slider for the sideways step (beats 2 and 4 fly to 20 and 500 light-years), no seven markers on a line of distance (beat 3 views the figure from 1,500 light-years to the side and asks for a tap on Alnilam), and the mazalot of beat 7 are the ecliptic line through the constellation figures rather than lit one by one. Beat order in Journey 5: the 500 light-year step comes before the side view (2, 4, 3 of JOURNEYS), so the flights only go outward.
 - **U3-A8: Orbit past 670 AU.** `MAX_DISTANCE_M` (1 × 10¹⁴ m, U1) still bounds an Orbit reached by scrolling from inside it and every version 1 link; the star rungs and the climb reach `STAR_MAX_DISTANCE_M` (1.5 × 10¹⁹ m). U3-A4 (a link beside a star) is still open: it needs a star focus id that waits for the tiles; recommended for U4 or a follow-up, since the Journeys start from their own path and need no such link.
 
+## U3 re-audit and fixes
+
+Fable re-audited pull request 11 at `bde47a3`: B1 and B2 fixed, NO-GO on one new blocker (addendum in docs/audits/U3-AUDIT.md, merged into this branch).
+
+| Item | What was done | Tests |
+|---|---|---|
+| **B3** beside a star, every frame threw on mid and high and the HUD, honesty tag and link froze | `sameView` (`state/publisher.ts`) compared HUD views with `JSON.stringify`, which cannot write the star's `bigint` id that `hud.where.fromStar` carries. It now writes a bigint as text. The unit test failed with Fable's error before the fix | `publisher.test.ts` "U3 re-audit B3"; `e2e/starTiers.spec.ts` on mid and high at Journey 4 "acen" and "sirius2": the HUD reads "… AU from Rigil Kentaurus" / "… AU from Sirius" and no page error is thrown while the view rests |
+| **R3** the gold Thread gave "find the Sun" away | In a Journey step that hides the names (a find step), the Thread waits for the hint too (`threadDrawn(mode, lesson, finding)`) | `thread.test.ts`; `starTiers.spec.ts` (Thread end and Sun's name hidden in "sirius" and "acen") |
+| S4 | Fable withdrew the diagnosis (it was B3's frozen HUD); the 4.316 light-year stop stays, as Fable says it may | |
+
+Recorded, not fixed now (Fable: not blocking):
+- **R1.** About 130 faint stars (all fainter than 7.2, most fainter than 11) are still in both trees, nearly all against HYG rows with no Hipparcos number whose distances are rough. Fix in the next catalogue rebuild, with Fable's wider net as a test.
+- **R2.** Journey 5 on an upright phone: in beat 1 Orion is behind the lesson panel, in beats 3–7 about half of each figure is; the phone test counts lines under the panel as shown. Fix with the phone layout in U4, and count only what is clear of the panel.
+- **R4.** HYG 82472: 3.70 pc in HYG, 62.8 pc in Gaia at the same place and brightness. Look at it with R1.
+
+**The star files (owner, 9 December 2026, 07:06 UTC: Fable's recommendation taken).** The built tiles stay in git under `apps/web/public/data/stars`, hash-pinned in the manifest and tested as built files, with no Git LFS and no download at deploy time. Rebuild only when the catalogue rule changes, and at most once a phase: R1 and R4 go into one rebuild at the start of U4's data work. The build stays deterministic, so a rebuild that changes nothing changes no file. Look again if the data folder passes 100 MB or the repository 500 MB; then move the tiles to a release asset fetched at build time against the pinned hashes.
+
 ## U3 audit and fixes
 
 Fable audited pull request 11: NO-GO on two blockers (docs/audits/U3-AUDIT.md, merged into this branch). The fix pass, built test first on this branch; the pull request goes back to Fable and merges only on GO with CI green.

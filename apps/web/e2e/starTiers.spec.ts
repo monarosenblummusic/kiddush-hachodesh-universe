@@ -49,6 +49,9 @@ for (const tier of ["mid", "high"] as const) {
         await waiting(page);
         await expect(page.locator("canvas").first()).toHaveAttribute("data-tier", tier);
         await page.waitForTimeout(4000);
+        // The Thread would point at the answer: it waits for the hint (U3 re-audit R3), and so do the names.
+        await expect(page.getByTestId("thread-end")).toBeHidden();
+        await expect(page.locator('[data-label="Sun"]')).toBeHidden();
         const p = await picture(page);
         const at = (x: number, y: number) => p.lum[y * p.w + x]!;
         let peak = 0;
@@ -58,6 +61,24 @@ for (const tier of ["mid", "high"] as const) {
         const lit = p.lum.filter((v) => v > 60).length;
         expect(lit).toBeGreaterThan(150);
         expect(lit).toBeLessThan(p.lum.length / 10);
+      });
+    }
+
+    // U3 re-audit B3: resting beside a star threw on every frame on mid and high (a bigint in the HUD's view), and the
+    // HUD froze on its last line from the flight.
+    for (const [step, star] of [["acen", "Rigil Kentaurus"], ["sirius2", "Sirius"]] as const) {
+      test(`Journey 4, ${step}: resting beside ${star}, the HUD names it and nothing throws`, async ({ page }) => {
+        test.setTimeout(90_000);
+        const errors: string[] = [];
+        page.on("pageerror", (e) => errors.push(e.message));
+        await page.goto(`/journey/j4-sun-as-star?lang=en#${step}`);
+        await waiting(page);
+        await expect(page.locator("canvas").first()).toHaveAttribute("data-tier", tier);
+        const where = () => page.getByTestId("hud-where").evaluate((el) => (el.textContent ?? "").replace(/[\u2066-\u2069]/g, ""));
+        await expect.poll(where, { timeout: 20_000 }).toMatch(new RegExp(`AU from ${star}$`));
+        // Rest a while: the view is still, and the mid and high tiers keep drawing.
+        await page.waitForTimeout(3000);
+        expect(errors).toEqual([]);
       });
     }
 

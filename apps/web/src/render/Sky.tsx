@@ -31,7 +31,7 @@ import { deepTurn, deepYears } from "../world/deepTime.ts";
 import { GroundLayer } from "./layers/GroundLayer.ts";
 import { OverlayLayer } from "./layers/OverlayLayer.ts";
 import { useLesson, useUi } from "../state/stores.ts";
-import { tapped } from "../modes/learn/runtime.ts";
+import { findLesson, tapped } from "../modes/learn/runtime.ts";
 import { liftEcliptic, moonGroundFactor, starLimitMag } from "../world/sky.ts";
 import { ADAPT_MAX_DT_S, adaptation, settled, starLimit, stepAdaptation } from "./exposure.ts";
 import { eyeScene } from "./eye.ts";
@@ -310,7 +310,8 @@ export function Sky() {
     layers.overlays.update({ jd, camera, active: overlaysOn, refJd: lesson.refJd, forward: normalize(look), stage: lesson.presses, ...(lift ? { lift } : {}) });
     // The Thread home (ARCHITECTURE 6.3): always on outside the Calculator and in a Journey; a lesson draws its own.
     threadShown.dir = null;
-    if (threadDrawn(useUi.getState().mode, lesson.id)) {
+    const finding = lesson.id !== null && !lesson.hint && findLesson(lesson.id)?.lesson.steps[lesson.index]?.labels === "hidden";
+    if (threadDrawn(useUi.getState().mode, lesson.id, finding)) {
       const h = threadHome(camera, jd, drawn.seenFrom ? "seen" : "now");
       threadShown.distanceM = h.distanceM;
       if (!h.atHome) threadShown.dir = tree.relative(camera, h.home, jd, "EARTH");
