@@ -342,3 +342,56 @@ describe("duplicates, widened after Fable's U3 audit (B1)", () => {
     expect([m.byBrightness, m.byNearby, m.byNakedEye, m.byPlace, m.keep.length]).toEqual([1, 1, 0, 2, 1]);
   });
 });
+
+describe("duplicates, finished in U4 (Fable's U3 re-audit, R1 and R4)", () => {
+  const arcsec = Math.PI / 648000;
+  const at = (ang: number, d: number): Vec3 => [d * Math.cos(ang) * 0.6, d * Math.cos(ang) * 0.8, d * Math.sin(ang)];
+  const absAt = (m: number, d: number) => m - 5 * Math.log10(d / 10);
+  it("R1: within 5″ and 0.15 magnitude from the Sun it is one star, whatever the distances; one Gaia star per HYG star", () => {
+    const hyg = [{ id: 1, hip: null, pos: at(0, 40), absMag: absAt(11.4, 40) }];
+    const g = (id: bigint, ang: number, m: number, d = 90) => ({ sourceId: id, hip: null, pos: at(ang, d), absMag: absAt(m, d) });
+    const m = matchDuplicates(hyg, [g(1n, 4 * arcsec, 11.45)]);
+    expect(m.keep).toEqual([]);
+    expect(m.byNearby).toBe(1);
+    expect(matchDuplicates(hyg, [g(1n, 6 * arcsec, 11.45)]).keep).toHaveLength(1); // farther than 5″
+    expect(matchDuplicates(hyg, [g(1n, 4 * arcsec, 11.7)]).keep).toHaveLength(1); // 0.3 mag apart
+    // Two Gaia stars of that brightness by one HYG row: the closer is the HYG star, the other stays.
+    expect(matchDuplicates(hyg, [g(1n, 4 * arcsec, 11.45), g(2n, 1 * arcsec, 11.42)]).keep.map((k) => k.sourceId)).toEqual([1n]);
+  });
+  it("R1: within 60″ a distance up to 20% off matches when the brightness agrees to 0.3 magnitude", () => {
+    const hyg = [{ id: 2, hip: null, pos: at(0, 10), absMag: absAt(12, 10) }];
+    const g = (ang: number, d: number, m: number) => ({ sourceId: 3n, hip: null, pos: at(ang, d), absMag: absAt(m, d) });
+    expect(matchDuplicates(hyg, [g(40 * arcsec, 11.8, 12.1)]).keep).toEqual([]); // 18% farther, 0.1 mag
+    expect(matchDuplicates(hyg, [g(40 * arcsec, 11.8, 12.5)]).keep).toHaveLength(1); // 18% and 0.5 mag
+    expect(matchDuplicates(hyg, [g(40 * arcsec, 12.2, 12.1)]).keep).toHaveLength(1); // 22% farther
+  });
+  it("R4: a Hipparcos match whose distances differ more than 1.5 times keeps Gaia's measurement and drops HYG's row", () => {
+    // HYG 82472 (HIP 82724): 3.70 pc in HYG, 62.8 pc in Gaia, magnitude 11.85 from the Sun.
+    const hyg = [{ id: 82472, hip: 82724, pos: at(0, 3.6964), absMag: absAt(11.85, 3.6964) }];
+    const gaia = [{ sourceId: 9n, hip: 82724, pos: at(0.1 * arcsec, 62.8), absMag: absAt(11.7, 62.8) }];
+    const m = matchDuplicates(hyg, gaia);
+    expect(m.keep.map((k) => k.sourceId)).toEqual([9n]);
+    expect(m.dropHyg).toEqual([82472]);
+    expect(m.byHip).toBe(0);
+    expect(m.byHipparcosDistance).toBe(1);
+    // Within 1.5 times, Hipparcos's number holds as before.
+    expect(matchDuplicates(hyg, [{ ...gaia[0]!, pos: at(0, 5.2) }]).dropHyg).toEqual([]);
+    // A naked-eye star stays HYG's (the home sky is HYG's, and Hipparcos is complete there).
+    const bright = [{ id: 5, hip: 7, pos: at(0, 150), absMag: absAt(6.4, 150) }];
+    expect(matchDuplicates(bright, [{ sourceId: 1n, hip: 7, pos: at(0, 90), absMag: absAt(6.4, 90) }]).keep).toEqual([]);
+  });
+});
+
+describe("duplicates: a place match must agree in brightness too (U4, R1)", () => {
+  const arcsec = Math.PI / 648000;
+  const at = (ang: number, d: number): Vec3 => [d * Math.cos(ang) * 0.6, d * Math.cos(ang) * 0.8, d * Math.sin(ang)];
+  const absAt = (m: number, d: number) => m - 5 * Math.log10(d / 10);
+  it("a faint companion 2″ from an HYG star does not take its row; the bright Gaia star 4″ away does", () => {
+    // HYG 118518: 18.87 pc, m 9.66. Gaia: 21.158 pc m 9.63 at 4.3″, and 21.151 pc m 13.06 at 2.2″.
+    const hyg = [{ id: 118518, hip: null, pos: at(0, 18.868), absMag: absAt(9.66, 18.868) }];
+    const bright = { sourceId: 1n, hip: null, pos: at(4.3 * arcsec, 21.158), absMag: absAt(9.63, 21.158) };
+    const faint = { sourceId: 2n, hip: null, pos: at(2.2 * arcsec, 21.151), absMag: absAt(13.06, 21.151) };
+    expect(matchDuplicates(hyg, [bright, faint]).keep.map((k) => k.sourceId)).toEqual([2n]);
+    expect(matchDuplicates(hyg, [faint, bright]).keep.map((k) => k.sourceId)).toEqual([2n]);
+  });
+});
