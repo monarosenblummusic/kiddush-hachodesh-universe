@@ -150,3 +150,11 @@ Nothing needs a decision before the merge. Later, and already known: U3-A3 (the 
 - **One new note, not blocking (R5).** Going from "acen" to "turn" in Journey 4, two beats at the same spot, the view swings out about five light-years and back over some eight seconds (the HUD passes 9.3 light-years from the Sun) before it settles where it started. It ends right and nothing is wrong on screen at rest. Make a move between two beats at one place a turn in place.
 
 R1 (about 130 faint stars still in twice), R2 (Journey 5 on an upright phone), R4 (HYG 82472) and the rule for the star files are recorded in STATUS for U4, as recommended.
+
+## Note on 32533cb (the CI time limits), 9 December 2026
+
+The GO stands at 32533cb, to merge on a finished green run on that head. The change is time only: the per-test limit on GitHub goes from 60 to 150 seconds, and the new `starTiers` tests wait longer. No assertion changes, and none of these tests measures speed. I read the failed run's log on 2dc4352 (325 passed, 3 failed, 3 flaky, 41 minutes): eight time-outs at 60 seconds in older high-tier picture tests (`moonNight`, `tiers`, `lessonTiers`), as the builder says.
+
+One correction to the builder's account: one assertion did fail, in the new mid-tier test "Journey 5, dipper" (`expect(c.ghosts)`, line 93). The test polls until the lines are counted and then reads the ghosts once, so it can read them while the flight is still landing. A longer wait for the lines does not close that gap. It is a race in the test, not a fault in the picture (on the mid tier at rest I saw the Dipper, its ghost and its rings complete). Poll for lines, ghosts and rings together. Not blocking, but it can flake.
+
+For U4: the end-to-end job now takes about 40 minutes on GitHub, most of it the high tier drawn in software. Give the mid and high picture tests their own job, and watch the high tier's frame rate with 120,000 stars on a modest real device.
