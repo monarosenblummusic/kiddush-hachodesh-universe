@@ -115,3 +115,35 @@ A fix has to hold the Moon's drawn value (and the scale itself) to a sane ceilin
 ## Recommendation on U2-A24 (the red ring), accepted by the owner on 9 December 2026
 
 Leave Journey 2's beat 7 and its words as they are. In `docs/JOURNEYS.md`, change the builder note to beat 7, and the matching row of the table of honest limits, to say: the ring of red light round the eclipsed Earth comes out of the `scattering` air only in a view close to the Earth; from the Moon's distance it is under a pixel and is not seen, and the eclipsed Moon's red stays decision S11's numbers. Do not add a close view now. If one is added later, it comes with a test that shows the ring.
+
+---
+
+# Second re-audit (9 December 2026)
+
+Auditor: Claude Fable 5.2. Pull request 10 at `89f38b8`. This addendum changes no code, no test and no Hebrew string.
+
+## Verdict: GO
+
+B2 is fixed, B1 stays fixed, and nothing new blocks.
+
+## What I ran
+
+| Check | Result |
+| --- | --- |
+| GitHub CI on `89f38b8` | `check`, `guard`, `e2e` and Vercel all green |
+| `tools/guard.js`, lint, typecheck | clean; no test deleted or loosened |
+| unit tests | 1,308 pass in 81 files |
+| e2e here | 269 pass, 23 skipped, 14.7 minutes; the light-time test that flaked last time passed |
+| My own probes, low, mid and high | The Moon on 16 December 2026 at 15:50, 16:48, 18:00 and 20:53 UT (the last one 8° above the horizon) and on 24 December at 20:00 UT; Lesson 3's four steps; on high: noon, low Sun, sunset, twilight, night, a half Moon at dusk and by day, the Prologue, the Earth from space. No page or shader error |
+
+## Findings
+
+- **B2 fixed.** In all five Moon scenes the disc is drawn on every tier, with a modest glow on mid and high, no flood, and the stars beside it show. The scale has a ceiling (`SCALE_MAX`) and the Moon's drawn value is held to `MOON_DRAWN_MAX`. `moonNight.spec.ts` pins my scenes on all three tiers, desktop and phone.
+- **B1 still fixed.** Lesson 3's crescent and outline show on high as on low; the Sun is the brightest thing in its sky.
+- **U2-A24** is applied in `docs/JOURNEYS.md` as recommended.
+
+## Notes (not blockers)
+
+- **R3, carried over.** On the mid tier Lesson 3's crescent is still a marker and a few dots, as on `main`. STATUS defers it. It is the tier a phone gets, so do it before public release, with a test the marker cannot satisfy.
+- **R4. A capped Moon loses its reddening.** `moonDisplay` applies the ceiling to each colour after the air's tint, so at night a Moon 8° up is drawn white, where the tint would make it amber. Apply the ceiling to the brightness and keep the colour.
+- **The time box is used up.** Scattering took its two sessions. R3 and R4 are small drawing fixes and can ride with later work; they do not reopen the air.
