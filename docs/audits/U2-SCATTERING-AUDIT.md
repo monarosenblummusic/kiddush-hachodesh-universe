@@ -67,3 +67,51 @@ What a fix has to do (the builder chooses how): in the ground view, the sky, the
 ## Evidence kept out of the repository
 
 Scratch files, not committed: a browser script that opens each scene per tier and saves a picture, a second that walks Lesson 3 and cuts out the Moon, and a scratch unit test that prints `skyRadiance`, `skyDisplayScale` and `horizonTint` for ten Sun heights. Each can be rebuilt from the steps above.
+
+---
+
+# Re-audit after the fix pass (9 December 2026)
+
+Auditor: Claude Fable 5.2. Pull request 10 at `b7167ea`. This addendum changes no code, no test and no Hebrew string.
+
+## Verdict: NO-GO. B1 is fixed; the fix brought one new blocker.
+
+## What I ran
+
+| Check | Result |
+| --- | --- |
+| `tools/guard.js`, lint, typecheck | clean; no test deleted or loosened |
+| unit tests | 1,306 pass in 81 files |
+| e2e here | 244 of 245 pass, 23 skipped. The one failure, `lighttime.spec.ts` line 6 (a file this pull request does not touch), passed 3 of 3 when run alone: a flake under load |
+| My own probes | Lesson 3's four steps on low, mid and high, and on mid at `ef9ef68` (main) for comparison; noon, low Sun, sunset, twilight, the Prologue; the Moon in a dark sky on three evenings |
+
+## B1 (the sky outshone the Moon and the Sun): fixed
+
+- On the high tier the crescent and its dotted outline show in all four Lesson 3 steps, as on low.
+- The Sun's disc is the brightest thing in its sky at noon, low in the west and at sunset.
+- The ground at sunset is dark again (S3). S2 is recorded as a known limit. A22 is split and A23 accepted, as recommended.
+
+## New blocker
+
+### B2. In a dark sky the Moon is not drawn on the mid and high tiers
+
+Standing in Jerusalem, 24 December 2026, 20:00 UT, a nearly full Moon 45° up: the low tier draws the disc; mid and high draw nothing where the label stands. On 16 December 2026 (a half Moon) on high:
+
+| Time (UT) | Sky | Low tier | High tier |
+| --- | --- | --- | --- |
+| 15:50 | late twilight | the half Moon | a white flood round the Moon, more than 100 pixels across |
+| 16:48 | dark | the half Moon | nothing: no Moon, and no stars near it |
+| 18:00 | dark | the half Moon | nothing: no Moon, and no stars near it |
+
+Cause, as I read it: the Moon is now drawn at `MOON_CD_M2` times the ground view's scale, and that scale has no upper limit. At night the sky is close to zero, so the scale and the Moon's colour run to hundreds of millions, past what the half-float buffer holds. The Sun is held to `SUN_DRAWN_MAX`; the Moon has no such limit. The new tests look at the Moon only at dusk, so none saw it.
+
+A fix has to hold the Moon's drawn value (and the scale itself) to a sane ceiling, and pin it with tests on mid and high: with the Moon up in a dark sky its disc is drawn, it does not flood the view in late twilight, and the stars beside it still show.
+
+## Notes (not blockers)
+
+- **R3. On the mid tier Lesson 3's crescent is a marker and a few dots.** The mid tier has no anti-aliasing, so the one-pixel crescent and its dotted outline mostly drop out. This is the same on `main`, so it is old and not from this pull request, but mid is the tier a phone gets. It also means `lessonTiers.spec.ts` can pass on the marker square alone: its "brightest 12 pixels" are the marker's. Draw the crescent and outline at least a pixel wide on mid, and make the test measure something the marker cannot satisfy (hide the marker, or count bright pixels along the limb).
+- **`lighttime.spec.ts` flaked once here** ("echo.Jupiter" stayed hidden for 5 seconds on a loaded machine). Worth a look, separately.
+
+## Recommendation on U2-A24 (the red ring), accepted by the owner on 9 December 2026
+
+Leave Journey 2's beat 7 and its words as they are. In `docs/JOURNEYS.md`, change the builder note to beat 7, and the matching row of the table of honest limits, to say: the ring of red light round the eclipsed Earth comes out of the `scattering` air only in a view close to the Earth; from the Moon's distance it is under a pixel and is not seen, and the eclipsed Moon's red stays decision S11's numbers. Do not add a close view now. If one is added later, it comes with a test that shows the ring.
