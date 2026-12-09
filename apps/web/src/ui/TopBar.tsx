@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { type Credit, loadCredits } from "./credits.ts";
+import { TierSelect } from "./TierSelect.tsx";
+import { useHeightVar } from "./measure.ts";
 import { useTranslation } from "react-i18next";
 import { HonestyTagButton, RambamTag } from "./Hud.tsx";
 import { useSettings, useUi, useWorldView } from "../state/stores.ts";
@@ -18,16 +20,7 @@ export function TopBar() {
   const [tagOpen, setTagOpen] = useState(false);
   const [creditsOpen, setCreditsOpen] = useState(false);
   // Panels sit below the bar, however many rows it wraps to on a phone (PHASE3-AUDIT R1).
-  const bar = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const el = bar.current;
-    if (!el) return;
-    const set = () => document.documentElement.style.setProperty("--topbar-h", `${el.getBoundingClientRect().height}px`);
-    set();
-    const ro = new ResizeObserver(set);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+  const bar = useHeightVar<HTMLElement>("--topbar-h");
   const units = useSettings((s) => s.units);
   const setUnits = useSettings((s) => s.setUnits);
   const otherUnits = units === "km" ? "mi" : "km";
@@ -119,6 +112,10 @@ function Credits({ onClose }: { onClose: () => void }) {
           </li>
         ))}
       </ul>
+      {/* The picture tier lives here, out of the way: most people never change it (ARCHITECTURE 11). */}
+      <p className="settings">
+        <TierSelect />
+      </p>
     </div>
   );
 }

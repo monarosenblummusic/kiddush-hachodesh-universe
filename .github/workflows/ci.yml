@@ -62,3 +62,13 @@ jobs:
         run: pnpm --filter @khu/web exec playwright install --with-deps chromium
       - name: End to end (Playwright)
         run: pnpm e2e
+      - name: Show the page snapshot of each failed test
+        if: failure()
+        run: find apps/web/test-results -name error-context.md -exec sh -c 'echo "=== $1"; head -c 6000 "$1"' _ {} \;
+      - name: Keep what the failed tests saw
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failures
+          path: apps/web/test-results
+          retention-days: 7

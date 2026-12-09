@@ -4,8 +4,10 @@
  */
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { useLesson, useSettings, useUi, useWorldView } from "../state/stores.ts";
+import { useEye, useInstruments, useLesson, useSettings, useTap, useUi, useWorldView, type EyeSetBy } from "../state/stores.ts";
+import { hasCalendar } from "../world/calendarHere.ts";
 import type { Where } from "../world/hud.ts";
+import { world } from "../world/world.ts";
 import { formatDistance, formatLightTime, type Units } from "./format.ts";
 
 /** A distance as the HUD writes it: metres, km, millions of km, AU. Numbers stay left to right. */
@@ -22,6 +24,14 @@ function angle(v: number, pos: string, neg: string, t: TFunction): string {
   return t(v >= 0 ? pos : neg, { v: iso(Math.abs(v).toFixed(2)) });
 }
 
+/** A speed in units of c: two significant figures below 1, whole numbers with separators above 10. */
+export function formatSpeedC(c: number, lang: string): string {
+  const loc = lang === "he" ? "he-IL" : "en-US";
+  if (c === 0) return "0";
+  if (c < 10) return new Intl.NumberFormat(loc, { maximumSignificantDigits: 2 }).format(c);
+  return new Intl.NumberFormat(loc, { maximumFractionDigits: 0 }).format(c);
+}
+
 export function whereText(w: Where, lang: string, t: TFunction): string {
   const world = w.world ? t(`body.${w.world}`) : "";
   const distance = w.distanceM !== undefined ? iso(hudDistance(w.distanceM, lang, t)) : "";
@@ -35,9 +45,46 @@ export function whereText(w: Where, lang: string, t: TFunction): string {
   }
 }
 
+function openThread(e: React.MouseEvent<HTMLButtonElement>) {
+  const r = e.currentTarget.getBoundingClientRect();
+  const h = useWorldView.getState().hud?.home;
+  useTap.getState().open({ target: { kind: "thread" }, distanceM: h?.distanceM ?? 0, x: r.left + r.width / 2, y: r.bottom });
+}
+
+/** What the eye is set for, in words (ARCHITECTURE 5.5). */
+export function eyeWhat(by: EyeSetBy, t: TFunction): string {
+  if (by.kind === "sky") return t(by.day ? "eye.what.daySky" : "eye.what.sky");
+  if (by.kind === "ground") return t("eye.what.ground");
+  if (by.id === "Sun") return t("eye.what.Sun");
+  return t("eye.what.body", { name: t(`body.${by.id}`) });
+}
+
+/** "Your eyes are set for: sunlit ground. Stars fainter than magnitude 1 are hidden.", with Shade your eyes. */
+function EyeLine({ lang }: { lang: string }) {
+  const { t } = useTranslation();
+  const { by, limitMag, shade } = useEye();
+  const mag = iso(new Intl.NumberFormat(lang === "he" ? "he-IL" : "en-US", { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(limitMag));
+  // Shading helps only against a source; against the sky or the ground a hand does nothing.
+  const canShade = shade || by.kind === "source";
+  return (
+    <p className="hud-eye" data-testid="hud-eye" data-limit={limitMag.toFixed(2)} data-by={by.id ?? by.kind}>
+      {by.kind === "dark" ? t("eye.dark", { mag }) : t("eye.set", { what: eyeWhat(by, t), mag })}
+      {canShade && (
+        <>
+          {" "}
+          <button type="button" className="hud-home-open" data-testid="eye-shade" aria-pressed={shade} onClick={() => { useEye.getState().set({ shade: !shade }); world.invalidate(); }}>
+            {t(shade ? "eye.unshade" : "eye.shade")}
+          </button>
+        </>
+      )}
+    </p>
+  );
+}
+
 export function Hud() {
   const { t, i18n } = useTranslation();
   const hud = useWorldView((s) => s.hud);
+  const exploring = useUi((s) => s.mode === "explore");
   useSettings((s) => s.units); // read by hudDistance: draw again when it changes
   if (!hud) return null;
   const lang = i18n.language;
@@ -46,11 +93,30 @@ export function Hud() {
       <p className="hud-where" data-testid="hud-where">
         {whereText(hud.where, lang, t)}
       </p>
+      {hud.speedC !== undefined && hud.speedC !== null && (
+        <p className="hud-speed" data-testid="hud-speed">
+          {t("hud.speed", { v: iso(formatSpeedC(hud.speedC, lang)) })}
+        </p>
+      )}
+      {exploring && (hud.where.key === "hud.where.site" || hud.where.key === "hud.where.latLon") && hud.where.world && hasCalendar(hud.where.world) && (
+        // Standing on a world: its "Months and years here" (JOURNEYS 5.2).
+        <p className="hud-calendar">
+          <button type="button" className="hud-home-open" data-testid="hud-calendar" onClick={() => useInstruments.getState().set({ calendar: hud.where.world! })}>
+            {t("cal.open")}
+          </button>
+        </p>
+      )}
+      {exploring && <EyeLine lang={lang} />}
       {hud.home && (
         <p className="hud-home" data-testid="hud-home">
-          {hud.home.atHome
-            ? t("hud.atHome")
-            : t("hud.home", { distance: iso(hudDistance(hud.home.distanceM, lang, t)), light: iso(formatLightTime(hud.home.distanceM, lang, 3)) })}
+          {hud.home.atHome ? (
+            t("hud.atHome")
+          ) : (
+            // Tapping the Home line opens the Thread's menu (JOURNEYS 3.3).
+            <button type="button" className="hud-home-open" onClick={openThread}>
+              {t(hud.home.asSeen ? "hud.homeSeen" : "hud.home", { distance: iso(hudDistance(hud.home.distanceM, lang, t)), light: iso(formatLightTime(hud.home.distanceM, lang, 3)) })}
+            </button>
+          )}
         </p>
       )}
     </section>

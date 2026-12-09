@@ -25,8 +25,10 @@ import {
 import { length, normalize, type Position, type Vec3 } from "@khu/frames";
 import { BODY_RADIUS_KM, JERUSALEM, moonGeocentric } from "@khu/ephemeris";
 import type { LayerItem } from "../../world/camera.ts";
-import { positionsAt, tree } from "../../world/world.ts";
+import { drawnPositionsAt, tree } from "../../world/world.ts";
 import { quatToThree, toThree } from "../toThree.ts";
+import { setEclipse, withEclipse, type EclipseUniforms } from "../materials/eclipse.ts";
+import { eclipseState } from "../shade.ts";
 import type { LabelPoint } from "../labels.ts";
 
 const MOON_ORBIT_SAMPLES = 240;
@@ -79,6 +81,8 @@ export type EarthMoonCtx = {
   weight: number;
   pixelsPerRadian: number;
   standingOnEarth?: boolean;
+  /** Standing on the Moon (U2): the Moon is the ground, so this layer does not draw it. */
+  standingOnMoon?: boolean;
   /** From the ground the Moon is drawn this many times larger (ARCHITECTURE 4.5); 1 by default. */
   moonFactor?: number;
   /** From the ground: refraction lifts the Moon as horizontal() does (ARCHITECTURE 5.6). Takes and gives EARTH-axis vectors. */
@@ -91,6 +95,8 @@ export class EarthMoonLayer {
   private readonly earth: Mesh;
   private readonly moon: Mesh;
   private readonly sun = new DirectionalLight(0xffffff, 2.4);
+  private readonly earthEclipse: EclipseUniforms;
+  private readonly moonEclipse: EclipseUniforms;
   private readonly orbit: LineLoop;
   private readonly jerusalem: Points;
   /** Markers for the Earth and Moon when they are smaller than 3 pixels (ARCHITECTURE 4.5). */
@@ -114,6 +120,9 @@ export class EarthMoonLayer {
     this.earth.name = "Earth";
     this.moon = new Mesh(new SphereGeometry(BODY_RADIUS_KM.Moon, 64, 32), new MeshStandardMaterial({ color: 0xbdbdbd, roughness: 1, metalness: 0 }));
     this.moon.name = "Moon";
+    // Eclipse shadows (ARCHITECTURE 5.7): the Moon's on the Earth, the Earth's on the Moon; earthshine is planetshine.
+    this.earthEclipse = withEclipse(this.earth.material as MeshStandardMaterial);
+    this.moonEclipse = withEclipse(this.moon.material as MeshStandardMaterial);
     const og = new BufferGeometry();
     og.setAttribute("position", new BufferAttribute(new Float32Array(MOON_ORBIT_SAMPLES * 3), 3));
     this.orbit = new LineLoop(og, new LineBasicMaterial({ color: 0x8899aa, transparent: true, opacity: 0.4, depthWrite: false }));
@@ -161,7 +170,7 @@ export class EarthMoonLayer {
     const visible = weight > 0.001;
     this.scene.visible = visible;
     if (!visible) return [];
-    const pos = positionsAt(jd);
+    const pos = drawnPositionsAt(jd);
     this.refreshOrbit(jd);
 
     const earthRel = tree.relative(camera, pos.bodies.get("Earth")!, jd, "EARTH");
@@ -175,7 +184,7 @@ export class EarthMoonLayer {
     const onEarth = ctx.standingOnEarth === true;
     this.earth.visible = !onEarth;
     this.jerusalem.visible = !onEarth;
-    this.orbit.visible = !onEarth;
+    this.orbit.visible = !onEarth && ctx.standingOnMoon !== true; // the real sky has no orbit lines
     // From the ground the Moon's light adds to the sky's: its night side hides nothing but a little earthshine.
     const moonMat = this.moon.material as MeshStandardMaterial;
     const blending = onEarth ? AdditiveBlending : NormalBlending;
@@ -187,6 +196,7 @@ export class EarthMoonLayer {
     quatToThree(pos.earthQ, this.earth.quaternion);
     this.moon.position.copy(m);
     this.moon.scale.setScalar(moonFactor);
+    this.moon.visible = ctx.standingOnMoon !== true;
     this.glow.visible = onEarth && moonFactor > 1;
     // A young crescent is lit almost edge-on; from the ground the sunlight is turned up so its sliver shows (Illustration).
     this.sun.intensity = onEarth ? 9 : 2.4;
@@ -220,6 +230,11 @@ export class EarthMoonLayer {
     const gpos = this.glow.geometry.getAttribute("position") as BufferAttribute;
     (gpos.array as Float32Array).set([limb.x, limb.y, limb.z]);
     gpos.needsUpdate = true;
+
+    const earthShade = eclipseState("Earth", jd, this.earth.position, 1, this.sun.intensity);
+    if (earthShade) setEclipse(this.earthEclipse, earthShade);
+    const moonShade = eclipseState("Moon", jd, this.moon.position, moonFactor, this.sun.intensity);
+    if (moonShade) setEclipse(this.moonEclipse, moonShade);
 
     for (const mesh of [this.earth, this.moon]) {
       const mat = mesh.material as MeshStandardMaterial;

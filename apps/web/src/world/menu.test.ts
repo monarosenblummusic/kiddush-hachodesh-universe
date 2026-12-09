@@ -19,26 +19,30 @@ const show = (t: MenuTarget, mode: "explore" | "calculator" = "explore", ctl: "o
     .join(" ");
 
 describe("menuFor (JOURNEYS 2.3)", () => {
+  // U2 rows (owner decision U2-A9, 8 December 2026): Land here and Float at the cloud tops arrive in U2 item 3,
+  // Ride along, Measure, Trail and Card in item 9.
   const rows: Row[] = [
-    [body("Earth"), "flyTo orbit lookFrom"],
-    [body("Mercury"), "flyTo orbit"],
-    [body("Venus"), "flyTo orbit"],
-    [body("Moon"), "flyTo orbit"],
-    [body("Mars"), "flyTo orbit"],
-    [body("Jupiter"), "flyTo orbit"],
-    [body("Saturn"), "flyTo orbit"],
-    [body("Uranus"), "flyTo orbit"],
-    [body("Neptune"), "flyTo orbit"],
-    [body("Sun"), "flyTo orbit lookFrom?menu.why.sunNoGround"],
-    [point, "flyHere"],
+    [body("Earth"), "flyTo orbit lookFrom landHere rideAlong measure trail card months"],
+    [body("Mercury"), "flyTo orbit lookFrom landHere rideAlong measure trail card months"],
+    [body("Venus"), "flyTo orbit lookFrom landHere rideAlong measure trail card months"],
+    [body("Moon"), "flyTo orbit lookFrom landHere rideAlong measure trail card months"],
+    [body("Mars"), "flyTo orbit lookFrom landHere rideAlong measure trail card months"],
+    [body("Jupiter"), "flyTo orbit floatClouds landHere?menu.why.noGround rideAlong measure trail card months"],
+    [body("Saturn"), "flyTo orbit floatClouds landHere?menu.why.noGround rideAlong measure trail card months"],
+    [body("Uranus"), "flyTo orbit floatClouds landHere?menu.why.noGround rideAlong measure trail card months"],
+    [body("Neptune"), "flyTo orbit floatClouds landHere?menu.why.noGround rideAlong measure trail card months"],
+    [body("Sun"), "flyTo orbit lookFrom?menu.why.sunNoGround landHere?menu.why.sunNoGround measure trail card"],
+    [point, "flyHere measure"],
+    [body("Ceres"), "flyTo orbit rideAlong measure trail card"],
+    [body("Voyager1"), "flyTo orbit rideAlong measure trail card"],
   ];
   for (const [t, want] of rows) {
     it(`${t.kind === "body" ? t.id : "a point in empty space"}: ${want}`, () => expect(show(t)).toBe(want));
   }
 
   it("in Stand, Look from here leads; in Orbit, Fly to leads (JOURNEYS 2.4)", () => {
-    expect(show(body("Earth"), "explore", "stand")).toBe("lookFrom flyTo orbit");
-    expect(show(body("Earth"), "explore", "orbit")).toBe("flyTo orbit lookFrom");
+    expect(show(body("Earth"), "explore", "stand")).toBe("lookFrom flyTo orbit landHere rideAlong measure trail card months");
+    expect(show(body("Earth"), "explore", "orbit")).toBe("flyTo orbit lookFrom landHere rideAlong measure trail card months");
   });
 
   it("the Calculator offers the same actions: time is locked, place is free (JOURNEYS 2.7)", () => {

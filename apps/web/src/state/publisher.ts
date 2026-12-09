@@ -4,11 +4,10 @@
  */
 import { useUi, type HudView, type WorldView } from "./stores.ts";
 import { dataQuality } from "../world/clock.ts";
-import { observerWorld, world } from "../world/world.ts";
+import { drawn, observerWorld, world } from "../world/world.ts";
 import { honestyItems, honestyTag, threadHome, whereAmI } from "../world/hud.ts";
 import { shown } from "../world/pick.ts";
 import { linkFields, observerAnchorId, viewDistance } from "../world/observer.ts";
-import type { FocusId } from "../url.ts";
 
 export const PUBLISH_INTERVAL_MS = 100;
 
@@ -56,7 +55,7 @@ export function worldViewAt(nowMs: number, enlargement: number): WorldView {
     rate: world.clock.rate,
     playing: world.clock.playing,
     // A free point is no body: nothing in the "Fly to" bar is pressed (audit S3).
-    focus: (observerAnchorId(world.observer) ?? null) as FocusId | null,
+    focus: observerAnchorId(world.observer) ?? null,
     distanceMeters: viewDistance(world.observer, nowMs),
     quality: dataQuality(world.clock.jd),
     enlargement,
@@ -73,7 +72,8 @@ function hudView(nowMs: number): HudView {
   return {
     where: whereAmI(world.observer, observerWorld, jd, nowMs),
     // The thread is hidden in the Calculator (JOURNEYS 2.7).
-    home: useUi.getState().mode === "calculator" ? null : threadHome(s.eye, jd),
+    home: useUi.getState().mode === "calculator" ? null : threadHome(s.eye, jd, drawn.seenFrom ? "seen" : "now"),
     tag: honestyTag(honestyItems(s, dataQuality(jd))),
+    speedC: world.observer.controller.kind === "fly" ? (s.speedC ?? 0) : null,
   };
 }

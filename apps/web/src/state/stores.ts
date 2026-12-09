@@ -1,9 +1,10 @@
 /** Zustand stores for React (ARCHITECTURE 6.1). The render loop never waits on these. */
 import { create } from "zustand";
 import type { MenuTarget } from "../world/menu.ts";
+import type { Position } from "@khu/frames";
 import type { HonestyTag, Hud } from "../world/hud.ts";
 import type { DataQuality } from "../world/clock.ts";
-import type { FocusId, HebrewDate, Lang, Mode, ViewV2 } from "../url.ts";
+import type { HebrewDate, Lang, Mode, ViewV2 } from "../url.ts";
 import type { Units } from "../ui/format.ts";
 
 export const useUi = create<{ mode: Mode; lang: Lang; setLang: (l: Lang) => void; setMode: (m: Mode) => void }>((set) => ({
@@ -61,8 +62,8 @@ export type WorldView = {
   jd: number;
   rate: number;
   playing: boolean;
-  /** The body the observer is at or flying to; null at a free point. */
-  focus: FocusId | null;
+  /** The body the observer is at or flying to (any body of the table, U2); null at a free point. */
+  focus: string | null;
   distanceMeters: number;
   quality: DataQuality;
   enlargement: number;
@@ -74,7 +75,8 @@ export type WorldView = {
   hud?: HudView;
 };
 
-export type HudView = Hud & { tag: HonestyTag };
+/** `speedC`: in Fly, the speed in units of the speed of light (JOURNEYS 3.1); null otherwise. */
+export type HudView = Hud & { tag: HonestyTag; speedC?: number | null };
 
 export const useWorldView = create<WorldView & { publish: (v: WorldView) => void }>((set) => ({
   jd: 0,
@@ -116,3 +118,56 @@ export type LessonPlay = {
 };
 export const LESSON_IDLE: LessonPlay = { id: null, phase: "idle", index: 0, overlays: [], refJd: null, presses: 0, choice: null, met: false, hint: false };
 export const useLesson = create<LessonPlay>(() => LESSON_IDLE);
+
+/**
+ * The instruments switched on in Explore (ARCHITECTURE 6.3, U2 item 9): the ruler's two ends (each a thing's name
+ * and where it is), the bodies with a trail, the shadow cones. Not in a link: an instrument is a tool, not a view.
+ */
+/** A ruler end: a body (it moves with the clock) or a fixed point in space. `name` is an i18n key. */
+export type RulerEnd = { name: string; body: string | null; point: Position | null };
+export type Instruments = {
+  ruler: { a: RulerEnd; b: RulerEnd | null } | null;
+  trails: string[];
+  cones: boolean;
+  card: string | null;
+  /** The world whose "Months and years here" panel is open (JOURNEYS 5.2). */
+  calendar: string | null;
+  set: (p: Partial<Omit<Instruments, "set">>) => void;
+};
+export const useInstruments = create<Instruments>((set) => ({ ruler: null, trails: [], cones: false, card: null, calendar: null, set: (p) => set(p) }));
+
+/**
+ * The eye (ARCHITECTURE 5.5): what it is set for and the faintest star shown, published at most 10 times a second
+ * by the frame loop; and "Shade your eyes", which the frame loop reads.
+ */
+export type EyeSetBy = { kind: "dark" | "sky" | "ground" | "source"; id?: string; day?: boolean };
+export type Eye = { by: EyeSetBy; limitMag: number; adapting: boolean; shade: boolean; set: (p: Partial<Omit<Eye, "set">>) => void };
+export const useEye = create<Eye>((set) => ({ by: { kind: "dark" }, limitMag: 6.5, adapting: false, shade: false, set: (p) => set(p) }));
+
+/**
+ * The picture tier (ARCHITECTURE 5.4, 11): the user's choice (stored as "khu.tier"), and the tier in use, which the
+ * frame loop sets once it knows what the device can draw.
+ */
+export type TierName = "low" | "mid" | "high";
+export type TierPick = TierName | "auto";
+const storedTier = (): TierPick => {
+  try {
+    const s = typeof localStorage === "undefined" ? null : localStorage.getItem("khu.tier");
+    return s === "low" || s === "mid" || s === "high" ? s : "auto";
+  } catch {
+    return "auto";
+  }
+};
+export const useTier = create<{ choice: TierPick; inUse: TierName | null; setChoice: (c: TierPick) => void; setInUse: (t: TierName) => void }>((set) => ({
+  choice: storedTier(),
+  inUse: null,
+  setChoice: (choice) => {
+    try {
+      localStorage.setItem("khu.tier", choice);
+    } catch {
+      // private mode: the choice lasts for this page only
+    }
+    set({ choice });
+  },
+  setInUse: (inUse) => set({ inUse }),
+}));

@@ -1,0 +1,15 @@
+{
+  "title": "The molad seen from the Moon",
+  "rosh.say": "The hilltop, the evening that begins 1 Tishrei 5787, 20 minutes after sunset. It is Rosh Hashanah by the fixed calendar. The Moon is 7.09° from the Sun and 0.38% lit. Can you find it? By the Rambam's reckoning it cannot be seen tonight.",
+  "turn.say": "Up the Thread to the Moon you could not see, and stand on it. The clock moves to the molad: 11 September 2026, 18:38 UT. Turn around and look at the hill. What will the Earth look like?",
+  "turn.thin": "A thin crescent",
+  "turn.half": "Half lit",
+  "turn.full": "Full",
+  "turn.reveal": "Full. When the Moon is new for us, the Earth is full for the Moon.",
+  "whole.say": "The Earth is 99.47% lit and 1.927° wide, 3.67 times the Moon's width in our sky. The hill sees the Moon 0.53% lit, 8.36° from the Sun. The two always add up to a whole: 100%.",
+  "light.say": "Earthlight on the ground here: 15.31 lux; the full Earth shines at magnitude −16.95. Under a full Moon at home: 0.31 lux. The full Earth is 48.8 times as bright. From the hill, this is the grey glow inside the crescent.",
+  "month.say": "Time runs. On the Moon the day is the month. The Earth never rises and never sets; it only rocks, about 8° east and west and about 7° north and south over a year, and shows its phases.",
+  "early.say": "Back to that month's true new Moon: 11 September 2026, 03:27 UT, 15.18 hours before the molad. The Earth is 99.98% lit. The molad is the average meeting of Sun and Moon; this month the sky ran 15 hours early.",
+  "eclipses.say": "14 March 2025: the Earth, 0.91° in radius, hides the whole Sun, 0.267°. An eclipse of the Moon is an eclipse of the Sun seen from the Moon. On 8 April 2024 a dark spot about 193 km wide crossed the Earth, 1.9′ from here.",
+  "seen.say": "Down the Thread to the hilltop, the next evening: the Moon is 19.43° from the Sun and 2.86% lit, and by the Rambam's reckoning it will be seen. On his own evening, 2 Iyar 4938, it was 1.09% lit, the Earth above it 98.91%."
+}

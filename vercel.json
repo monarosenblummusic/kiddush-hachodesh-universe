@@ -12,6 +12,10 @@
     {
       "source": "/learn/:path*",
       "destination": "/index.html"
+    },
+    {
+      "source": "/journey/:path*",
+      "destination": "/index.html"
     }
   ]
 }

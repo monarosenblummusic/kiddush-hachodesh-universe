@@ -54,11 +54,45 @@
     "sky": "The sky",
     "stars": "Stars",
     "molad-marker": "The molad's Moon",
-    "orbit-oval": "The Moon's oval"
+    "orbit-oval": "The Moon's oval",
+    "Phobos": "Phobos",
+    "Deimos": "Deimos",
+    "Io": "Io",
+    "Europa": "Europa",
+    "Ganymede": "Ganymede",
+    "Callisto": "Callisto",
+    "Amalthea": "Amalthea",
+    "Himalia": "Himalia",
+    "Mimas": "Mimas",
+    "Enceladus": "Enceladus",
+    "Tethys": "Tethys",
+    "Dione": "Dione",
+    "Rhea": "Rhea",
+    "Titan": "Titan",
+    "Hyperion": "Hyperion",
+    "Iapetus": "Iapetus",
+    "Phoebe": "Phoebe",
+    "Miranda": "Miranda",
+    "Ariel": "Ariel",
+    "Umbriel": "Umbriel",
+    "Titania": "Titania",
+    "Oberon": "Oberon",
+    "Triton": "Triton",
+    "Proteus": "Proteus",
+    "Nereid": "Nereid",
+    "Charon": "Charon",
+    "Pluto": "Pluto",
+    "Ceres": "Ceres",
+    "Vesta": "Vesta",
+    "Halley": "Halley's Comet",
+    "Voyager1": "Voyager 1",
+    "ground": "The ground",
+    "fly": "Your flight"
   },
   "focus": {
     "label": "Fly to",
-    "standJerusalem": "Stand in Jerusalem"
+    "standJerusalem": "Stand in Jerusalem",
+    "fly": "Fly freely"
   },
   "tag": {
     "real": "Real data",
@@ -72,7 +106,18 @@
   },
   "settings": {
     "trueScale": "True scale",
-    "reduceMotion": "Reduce motion"
+    "reduceMotion": "Reduce motion",
+    "lightTime": "As you would see it",
+    "cones": "Shadow cones",
+    "tier": "Picture:",
+    "tierAutoIs": "Auto ({{tier}})",
+    "tierName": {
+      "auto": "Auto",
+      "low": "Simple",
+      "mid": "Medium",
+      "high": "Full"
+    },
+    "tierReload": "Reload the page to use it."
   },
   "help": {
     "controls": "Drag to look around. Scroll or pinch to zoom."
@@ -262,19 +307,35 @@
       "flyTo": "Fly to",
       "flyHere": "Fly here",
       "orbit": "Orbit",
-      "lookFrom": "Look from here"
+      "lookFrom": "Look from here",
+      "landHere": "Land here",
+      "floatClouds": "Float at the cloud tops",
+      "takeHome": "Take me home",
+      "homeTime": "What time is it at home?",
+      "rideAlong": "Ride along",
+      "measure": "Measure from here",
+      "trail": "Trail",
+      "card": "Card",
+      "months": "Months and years here"
     },
     "kind": {
       "star": "star",
       "planet": "planet",
       "moon": "moon",
-      "point": "point in space"
+      "point": "point in space",
+      "dwarf": "dwarf planet",
+      "small": "small body",
+      "spacecraft": "spacecraft",
+      "thread": "the way back to the hilltop near Jerusalem"
     },
     "why": {
-      "sunNoGround": "The Sun has no ground. Try Orbit."
+      "sunNoGround": "The Sun has no ground. Try Orbit.",
+      "noGround": "This world has no ground, only deep air. Try \"Float at the cloud tops\"."
     },
     "au": "{{n}} AU",
-    "light": "light takes"
+    "light": "light takes",
+    "thread": "The Thread home",
+    "more": "More"
   },
   "hud": {
     "label": "Where you are",
@@ -301,9 +362,26 @@
       "gradient": "{{names}}: the sky is painted by the Sun's height, not computed from the air",
       "catalogue": "{{names}}: placed and brightened by the star catalogue",
       "moladMarker": "{{names}}: moves at the molad's even pace, not as the real Moon does",
-      "orbitOval": "{{names}}: its shape is exaggerated so it can be seen"
+      "orbitOval": "{{names}}: its shape is exaggerated so it can be seen",
+      "fittedMoon": "{{names}}: placed by an orbit fitted to JPL's, good to a few degrees",
+      "fittedMoonPlace": "{{names}}: the orbit is right, the place along it is approximate",
+      "fittedMoonOutside": "{{names}}: the fitted orbit is used outside the years it was checked (1970–2050)",
+      "twoBody": "{{names}}: an orbit from JPL's elements, without the pull of the planets",
+      "horizonsTable": "{{names}}: its path from JPL Horizons",
+      "plainGround": "{{names}}: the ground is drawn as a plain sphere of the world's mean radius",
+      "cloudTops": "{{names}}: no one can stand on a giant; the eye floats at the cloud tops",
+      "tidalTurn": "{{names}}: this moon is turned to keep one face to its planet, as most large moons do; no measured model is used",
+      "fasterThanLight": "{{names}}: faster than light, so this is a camera move, not a journey anything could make",
+      "adapting": "your eyes adjusting: real eyes take many minutes in the dark; here it takes seconds",
+      "rings": "Saturn's rings: their sizes are real; how much light they let through is drawn by eye",
+      "airGlow": "{{names}}: the glow of the air at the edge is drawn by eye",
+      "eclipseShadow": "{{names}}: the shadow on it is computed from round bodies; the Earth's shadow on the Moon is drawn a little larger, for the air",
+      "planetshine": "{{names}}: its night side is lit by its planet's light, worked out from the planet's brightness",
+      "lightRide": "Riding the light: the view at that speed would be bent, and it is not drawn"
     },
-    "millionMi": "{{n}} million mi"
+    "millionMi": "{{n}} million mi",
+    "speed": "Speed: {{v}} c",
+    "homeSeen": "Home: {{distance}} · light {{light}} · as seen"
   },
   "units": {
     "km": "km",
@@ -337,9 +415,12 @@
     "presses": "{{i}} of {{n}}",
     "source": "{{work}} {{ref}}",
     "work": {
-      "rambam": "Rambam, Hilchot Kiddush HaChodesh"
+      "rambam": "Rambam, Hilchot Kiddush HaChodesh",
+      "bereshit": "Bereshit (Genesis)"
     },
-    "moladConvention": "Calendar time is read as Jerusalem mean solar time."
+    "moladConvention": "Calendar time is read as Jerusalem mean solar time.",
+    "journeys": "Journeys",
+    "journeyNumber": "Journey {{n}}"
   },
   "overlay": {
     "clock": {
@@ -430,6 +511,10 @@
       "sun": "True Sun",
       "moon": "True Moon",
       "note": "Longitude on the ecliptic of date, 20 minutes after sunset in Jerusalem."
+    },
+    "lightRide": {
+      "title": "Riding the light",
+      "note": "At the speed of light the view would be bent and its colours shifted. That is not drawn: the planets are where they were."
     }
   },
   "credits": {
@@ -438,5 +523,113 @@
     "close": "Close",
     "intro": "The data and software this app is built from, each with its licence. Each credit is given in its original words.",
     "licence": "licence"
+  },
+  "ground": {
+    "globe": "Where you stand on {{world}}. Tap to stand somewhere else.",
+    "sunrise": "Follow the sunrise line",
+    "sunriseStop": "Stand still"
+  },
+  "fly": {
+    "stick": "Fly stick: push up to go ahead, down to go back, sideways to turn",
+    "keys": "Keys: W and S ahead and back, A and D turn, R and F nose up and down, Q and E roll"
+  },
+  "echo": {
+    "label": "{{name}} now · seen {{gap}} late",
+    "under": "seen {{gap}} late"
+  },
+  "thread": {
+    "open": "The Thread home: open its menu",
+    "timeNow": "At home now: {{time}} UT",
+    "timeSeen": "Home as you see it from here: {{time}} UT"
+  },
+  "ladder": {
+    "label": "Scale ladder",
+    "rung": {
+      "person": "A person",
+      "earth": "The Earth's width",
+      "moon-orbit": "Earth to Moon",
+      "au": "Earth to Sun",
+      "neptune": "Sun to Neptune",
+      "lightday": "One light-day",
+      "acen": "Sun to Alpha Centauri",
+      "eye": "Nine in ten naked-eye stars are nearer than this",
+      "centre": "Sun to the centre of the Galaxy"
+    },
+    "dark": "{{rung}}: not drawn yet",
+    "up": "Climb (hold)",
+    "down": "Descend (hold)",
+    "view": "The size of your view",
+    "home": "How far you are from home",
+    "unfold": "Show the whole ladder"
+  },
+  "ruler": {
+    "title": "Ruler",
+    "waiting": "From {{a}}: tap a second thing to end the ruler",
+    "reading": "{{a}} – {{b}}: {{angle}} apart on your sky · {{distance}} between them",
+    "clear": "Clear the ruler"
+  },
+  "card": {
+    "radius": "Radius",
+    "fromYou": "From you",
+    "lightFromYou": "Its light reaches you in",
+    "fromHome": "From home",
+    "fromSun": "From the Sun"
+  },
+  "trail": {
+    "clear": "Clear the trails"
+  },
+  "cal": {
+    "title": "Months and years on {{world}}",
+    "open": "Months and years here",
+    "close": "Close",
+    "ring": {
+      "day": "Day",
+      "month": "Month",
+      "year": "Year"
+    },
+    "sentence": "In one year here there are {{days}} days and {{months}} months.",
+    "sentenceNoMoon": "In one year here there are {{days}} days. No moon. No month.",
+    "periods": "Year {{year}} Earth days · day {{day}} hours · month {{month}} Earth days",
+    "periodsNoMoon": "Year {{year}} Earth days · day {{day}} Earth days",
+    "meet": "Make them meet",
+    "years": "Years in a cycle: {{n}}",
+    "left": "{{months}} months in {{years}} years: {{left}} days left over",
+    "short": "the months fall short; a leap month is owed",
+    "over": "the months run over",
+    "best": "One of the best cycles",
+    "daysOnly": "Days only: {{days}} days in {{years}} years, {{left}} days left over",
+    "compare": "Compare with home",
+    "home": "At home: {{days}} days and {{months}} months in a year",
+    "moon": "Moon",
+    "monthTag": "Model: every month here comes from the fitted moon orbits",
+    "foot": "This is arithmetic. It is not halacha. The Torah's calendar belongs to one sky.",
+    "lesson": {
+      "Earth": "Twelve months fall {{short12}} days short of a year. Nineteen years hold 235 months with {{left19}} of a day left over, about two hours.",
+      "EarthDays": "1,461 days in 4 years is a year of 365¼ days: the year of Shmuel, used for Birkat HaChamah. The next steps are finer.",
+      "MarsPhobos": "A month shorter than a day: {{local}} of a Mars day, {{perYear}} of them in a year. A month you cannot count by days cannot carry a calendar.",
+      "MarsDeimos": "A month of {{local}} Mars days. Six Mars years hold 3,259 months to within {{left6}} of a day. The fit is good; the month is too short to live by.",
+      "MarsDays": "{{days}} days in a year. A Mars calendar needs leap days, as ours does: 3,343 days in 5 years fits to 0.0307 of a day.",
+      "Jupiter": "Three big moons, three months, none of them fitting the year. And they keep step with each other instead.",
+      "SaturnTitan": "{{perYear}} months in a year. Call it 673 and the months run over by {{over}} of a day in one Saturn year. Titan nearly has what the Earth lacks: a year that is a whole number of months. (Titan circles Saturn in {{orbit}} days; new moon to new moon is {{month}}.)",
+      "UranusTitania": "The planet lies on its side, and the moon's orbit stands almost upright to the planet's path round the Sun: {{tilt}}°. \"Month\" is only an average here.",
+      "NeptuneTriton": "A large moon going the wrong way round. Its month is shorter than its orbit.",
+      "PlutoCharon": "The month is exactly one day. Pluto turns once in {{spin}} days and Charon circles once in {{orbit}} days. From the side that faces it, Charon hangs in one place and never sets. On Pluto there is no month to count.",
+      "Mercury": "The day is two years long.",
+      "Venus": "Fewer than two days in a year.",
+      "Moon": "The Moon's day is our month: {{day}} Earth days from sunrise to sunrise. A year holds {{perYear}} of them. So a calendar kept on the Moon by days has exactly our problem, and exactly our answer: 235 days in 19 years."
+    }
+  },
+  "eye": {
+    "set": "Your eyes are set for: {{what}}. Stars fainter than magnitude {{mag}} are hidden.",
+    "dark": "Your eyes are set for a dark sky: stars to magnitude {{mag}}.",
+    "what": {
+      "sky": "twilight",
+      "daySky": "daylight",
+      "ground": "sunlit ground",
+      "Sun": "the Sun",
+      "body": "the light of {{name}}"
+    },
+    "shade": "Shade your eyes",
+    "unshade": "Lower your hand"
   }
 }

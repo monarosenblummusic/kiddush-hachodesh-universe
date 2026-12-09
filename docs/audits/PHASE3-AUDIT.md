@@ -230,3 +230,46 @@ Two smaller things, for whenever the files are next touched: on a 1280 × 800 de
 ## Not checked
 
 Still the same as in the first audit: NAO Technical Note 69's own pages, performance on a real phone, and the picture on a real graphics card.
+
+---
+
+# Second addendum — the follow-up pull request (PR 8)
+
+Auditor: Claude Fable 5.2 · 8 December 2026, about 20:15 UTC
+Read: branch `claude/phone-lesson-topbar-1796759315` at `1276fdf`, four commits on `main` at `8ab79cf`. Seven files, 78 lines added, 8 removed.
+
+This addendum changes no code, no test and no Hebrew string.
+
+## Verdict: GO for the merge to `main`
+
+R1, R2 and R3 are fixed, and each fix has its test. Nothing frozen is touched. One of the two smaller fixes (O4) holds in English only; see N1. It does not hold the merge.
+
+## What I re-ran
+
+| Check | Result |
+|---|---|
+| `pnpm lint`, `pnpm typecheck` | Clean |
+| `pnpm test` | 56 files, 842 passed |
+| `node tools/guard.js origin/main` | 63 test files on `main`, 63 on the branch; no test deleted or loosened; frozen paths unchanged |
+| `pnpm e2e`, desktop and phone | 105 passed, 3 skipped on purpose (two older phone skips and the new O4 test on a phone) |
+| CI on `1276fdf` | `check`, `guard`, `e2e` and the Vercel preview all succeeded; GitHub reports the pull request mergeable and clean |
+
+## The items, one by one
+
+| Item | Now | How I checked |
+|---|---|---|
+| **R1** top bar reachable on a phone | Fixed. The panel starts 6 px under the bar at every size I tried: Pixel 7 in English (bar 118 px, three rows) and Hebrew (89 px), 320 × 568 (159 px), 640 × 360, and Pixel 7 with the "Rambam's calculation" tag added (165 px, so the measurement follows the bar as it grows). The language switch, units switch, Credits and honesty tag are each the element under their own centre in all of them, in the Prologue and in Lesson 3. The desktop is unchanged. | My own script in the built app, 24 combinations, not the branch's test. |
+| **R2** the Prologue's first step | Fixed. No body is named on the sky in the first step, in English or Hebrew. | In the built app. |
+| **R3** STATUS | Fixed. One statement: all approved at 19:15 UTC, the four later strings listed for the owner's glance. | Read. |
+| The verdict needed a scroll | Fixed. After the ninth press "It will be seen" is whole on screen, desktop and phone. The page itself does not scroll. I scrolled the panel back to the top, waited four seconds and pressed a top-bar button: it stayed where I put it, so the reader is not pulled back to the verdict. | In the built app. |
+| **O4** the Moon under the panel, Lesson 3 first step | Fixed in English only. See N1. | In the built app, both languages. |
+
+## Notes (none blocks the merge)
+
+- **N1. O4 moved from English to Hebrew.** The step now looks at azimuth 300°, which puts the Moon left of centre. In English the panel is on the right, so the Moon is clear. In Hebrew the panel is on the left (14 to 524 px on a 1280 × 800 screen) and the Moon's name sits at 450 to 475 px, under it. Before this pull request it was the other way round. The new test opens the lesson in English only. A fix would choose the side by the reading direction, or look high enough that the Moon stands below the panel, with the test run in both languages. On a phone the panel covers the Moon in this step in both languages, as before; the step is a question answered from the table, so nothing is lost that the lesson needs.
+- **N2. On a short, wide phone (640 × 360) the lesson panel is 45 px tall.** This is not new: the panel's height limit on phones (`100% - 21rem`) was not changed here. A lesson cannot be read on a phone held sideways.
+- **N3. Sky names draw over the top bar.** On a Pixel 7 in Lesson 3's stations, "Saturn" lies across the Learn button. Not new, and it does not block the press.
+
+## Not checked
+
+As before: NAO Technical Note 69's own pages, performance on a real phone, and the picture on a real graphics card.

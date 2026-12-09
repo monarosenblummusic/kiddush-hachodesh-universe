@@ -3,9 +3,10 @@
  * honesty tag. Pure apart from reading the cached ephemeris; published by the one publisher (state/publisher.ts).
  */
 import { cross, dot, length, normalize, vec3, type Position, type Vec3 } from "@khu/frames";
-import { BODY_RADIUS_KM, JERUSALEM, type Body } from "@khu/ephemeris";
+import { BODY_IDS, BODY_TABLE, JERUSALEM, bodyTag, groundKind, isBodyId, rotationSource, sunriseLongitude, type BodyId } from "@khu/ephemeris";
 import { observerAnchorId, observerPose, type Observer, type ObserverWorld } from "./observer.ts";
-import { positionsAt, tree } from "./world.ts";
+import { drawnPositionsAt, positionsAt, tree } from "./world.ts";
+import { occultersFor } from "./shadows.ts";
 import { MIN_ALPHA, solarPlacements } from "./solar.ts";
 import { DEFAULT_DISTANCE } from "./bodies.ts";
 import type { DataQuality } from "./clock.ts";
@@ -27,8 +28,6 @@ const ANCHOR_REACH = 2;
 /** A site within this of Jerusalem's, in degrees (about a kilometre), is the named site. */
 const SITE_DEG = 0.01;
 
-const PLANETS = ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"] as const;
-
 export type Where = {
   key: "hud.where.site" | "hud.where.latLon" | "hud.where.above" | "hud.where.from" | "hud.where.fromSun";
   world?: string;
@@ -38,15 +37,19 @@ export type Where = {
   distanceM?: number;
 };
 
-const radiusM = (id: string) => BODY_RADIUS_KM[id as Body] * 1000;
+const radiusM = (id: string) => BODY_TABLE[id as BodyId].radiusKm * 1000;
 const distM = (eye: Position, id: string, jd: number) =>
-  length(tree.relative(eye, positionsAt(jd).bodies.get(id as Body)!, jd, "EARTH")) * tree.get("EARTH").unitMeters;
+  length(tree.relative(eye, positionsAt(jd).bodies.get(id as BodyId)!, jd, "EARTH")) * tree.get("EARTH").unitMeters;
+/** Worlds the HUD may say you are near or inside the system of: planets, dwarf planets and moons. */
+const WORLDS = BODY_IDS.filter((id) => ["planet", "dwarf", "moon"].includes(BODY_TABLE[id].kind));
 
 /** Where the eye at `eye` is, told from `anchorId` where that makes sense (JOURNEYS 3.2). */
 export function whereFrom(anchorId: string | null, eye: Position, jd: number): Where {
-  const sunDist = (id: string) => distM(positionsAt(jd).bodies.get((id === "Moon" ? "Earth" : id) as Body)!, "Sun", jd);
+  // A moon's system share is its planet's.
+  const host = (id: string): BodyId => (BODY_TABLE[id as BodyId].parent ?? id) as BodyId;
+  const sunDist = (id: string) => distM(positionsAt(jd).bodies.get(host(id))!, "Sun", jd);
   const describe = (id: string, anchored = false): Where | null => {
-    if (!(id in BODY_RADIUS_KM)) return null;
+    if (!isBodyId(id) || !positionsAt(jd).bodies.has(id)) return null;
     const d = distM(eye, id, jd);
     const r = radiusM(id);
     if (d - r < ABOVE_RADII * r) return { key: "hud.where.above", world: id, distanceM: Math.max(0, d - r) };
@@ -59,7 +62,7 @@ export function whereFrom(anchorId: string | null, eye: Position, jd: number): W
   if (fromAnchor) return fromAnchor;
   // Near nothing you were anchored to: the nearest world that you are close to or inside the system of, else the Sun.
   let best: Where | null = null;
-  for (const id of [...PLANETS, "Moon"]) {
+  for (const id of WORLDS) {
     const w = describe(id);
     if (w && (!best || w.distanceM! < best.distanceM!)) best = w;
   }
@@ -72,17 +75,34 @@ export function whereAmI(o: Observer, w: ObserverWorld, jd: number, nowMs: numbe
   if (a?.kind === "site") {
     if (a.body === "Earth" && Math.abs(a.latDeg - JERUSALEM.lat) < SITE_DEG && Math.abs(a.lonDeg - JERUSALEM.lon) < SITE_DEG)
       return { key: "hud.where.site", world: a.body, site: "Jerusalem" };
-    return { key: "hud.where.latLon", world: a.body, latDeg: a.latDeg, lonDeg: a.lonDeg };
+    // On the sunrise line the place moves with the line (U2-AUDIT S5); the link still holds where it started (U2-A8).
+    const lonDeg = a.follow === "sunrise" && isBodyId(a.body) ? sunriseLongitude(a.body, a.latDeg, jd) : a.lonDeg;
+    return { key: "hud.where.latLon", world: a.body, latDeg: a.latDeg, lonDeg };
   }
   return whereFrom(observerAnchorId(o), observerPose(o, w, jd, nowMs).position, jd);
 }
 
-export type ThreadHome = { distanceM: number; lightTimeS: number; atHome: boolean };
+export type ThreadHome = { distanceM: number; lightTimeS: number; atHome: boolean; asSeen: boolean; home: Position };
 
-/** The thread home: from the eye to the hilltop, the TOPO origin (ARCHITECTURE 6.3). */
-export function threadHome(eye: Position, jd: number): ThreadHome {
-  const d = length(tree.relative(eye, { frame: "TOPO", x: 0, y: 0, z: 0 }, jd, "TOPO")) * tree.get("TOPO").unitMeters;
-  return { distanceM: d, lightTimeS: d / C_M_S, atHome: d < HOME_RADIUS_M };
+/**
+ * The thread home: from the eye to the hilltop, the TOPO origin (ARCHITECTURE 6.3). With light-time set to
+ * "as you would see it" it ends where you see the hilltop, where its light left it (JOURNEYS 3.3, "as seen").
+ */
+export function threadHome(eye: Position, jd: number, lightTime: "now" | "seen" = "now"): ThreadHome {
+  const km = tree.get("EARTH").unitMeters;
+  const hill: Position = { frame: "TOPO", x: 0, y: 0, z: 0 };
+  let home = hill;
+  if (lightTime === "seen") {
+    // The hilltop at jd − τ, held still in SOLAR, where τ is its own light-time to the eye (two rounds are enough).
+    let tau = 0;
+    for (let i = 0; i < 3; i++) {
+      const p = tree.toFrame(hill, "SOLAR", jd - tau / 86400);
+      home = { frame: "SOLAR", x: p.x, y: p.y, z: p.z };
+      tau = (length(tree.relative(eye, home, jd, "EARTH")) * km) / C_M_S;
+    }
+  }
+  const d = length(tree.relative(eye, home, jd, "EARTH")) * km;
+  return { distanceM: d, lightTimeS: d / C_M_S, atHome: d < HOME_RADIUS_M, asSeen: lightTime === "seen", home };
 }
 
 export const TAG_ORDER = ["real", "approximate", "model", "illustration"] as const;
@@ -103,34 +123,81 @@ export function honestyTag(items: readonly HonestyItem[]): HonestyTag {
   return { tag: list[0]?.tag ?? "real", list };
 }
 
-/** Is a direction (with an angular radius) inside the frame that `s` drew? */
+/**
+ * Does a disc (a direction and an angular radius) reach into the frame that `s` drew? Each of the four sides of the
+ * view is a plane through the eye; the disc is out only if it lies wholly outside one of them, or wholly behind the
+ * eye. A large disc off to one side, such as a world below you, counts as soon as its limb enters (U2-AUDIT B2).
+ * At a corner this can count a disc that just misses; for a tag that errs towards the weaker label.
+ */
 function onScreen(s: Shown, dir: Vec3, angularRadius: number): boolean {
   const f = normalize(s.look);
   let right = cross(f, s.up ?? vec3(0, 0, 1));
   if (length(right) < 1e-12) right = cross(f, vec3(1, 0, 0));
   right = normalize(right);
   const u = cross(right, f);
-  const z = dot(dir, f);
-  if (z <= -Math.sin(angularRadius)) return false;
-  const tanH = Math.tan(((s.fovDeg / 2) * Math.PI) / 180);
-  const slack = Math.tan(Math.min(angularRadius, 1.5));
-  const zz = Math.max(z, 1e-9);
-  return Math.abs(dot(dir, right) / zz) <= tanH * (s.width / s.height) + slack && Math.abs(dot(dir, u) / zz) <= tanH + slack;
+  const reach = Math.sin(Math.min(angularRadius, Math.PI / 2));
+  if (angularRadius >= Math.PI / 2) return true; // inside the sphere's horizon: it surrounds you
+  if (dot(dir, f) <= -reach) return false;
+  const v = Math.atan(Math.tan(((s.fovDeg / 2) * Math.PI) / 180));
+  const h = Math.atan(Math.tan(v) * (s.width / s.height));
+  const sides: Vec3[] = [];
+  for (const [axis, half] of [[right, h], [u, v]] as const) {
+    for (const sign of [1, -1]) {
+      const n = vec3(f.x * Math.sin(half) - sign * axis.x * Math.cos(half), f.y * Math.sin(half) - sign * axis.y * Math.cos(half), f.z * Math.sin(half) - sign * axis.z * Math.cos(half));
+      sides.push(n);
+    }
+  }
+  return sides.every((n) => dot(dir, n) >= -reach);
 }
 
 /** Overlays that are not real data: the molad's even Moon is a Model, the exaggerated oval an Illustration. */
 export const OVERLAY_TAGS: Readonly<Record<string, { tag: Tag; why: string }>> = {
   "molad-marker": { tag: "model", why: "moladMarker" },
   "orbit-oval": { tag: "illustration", why: "orbitOval" },
+  // Journey 1 beats 2 to 4 (JOURNEYS 6): at the speed of light the view would be distorted, and that is not drawn.
+  "light-ride": { tag: "illustration", why: "lightRide" },
 };
 
+const pixelsPerRadianOf = (s: Shown) => s.height / 2 / Math.tan(((s.fovDeg / 2) * Math.PI) / 180);
+
+/** A body drawn at true size: its tag from the body table (ARCHITECTURE 6.6). */
+function bodyItem(id: BodyId, jd: number, data: Tag): HonestyItem {
+  const kind = BODY_TABLE[id].kind;
+  if (kind === "spacecraft") return { id, tag: "real", why: "horizonsTable" };
+  const b = bodyTag(id, jd);
+  if (b.tag === "real-approx") return { id, tag: "approximate", why: kind === "small" || (kind === "dwarf" && id !== "Pluto") ? "twoBody" : "ephemeris" };
+  if (b.tag === "model") return { id, tag: "model", why: b.note === "place-approximate" ? "fittedMoonPlace" : "fittedMoon" };
+  if (b.tag === "illustration") return { id, tag: "illustration", why: "fittedMoonOutside" };
+  return { id, tag: data, why: "ephemeris" };
+}
+
 /** What `s` showed, each with its tag (ARCHITECTURE 6.6's table, for the things U1 draws). */
+/** Saturn's ring reach in Saturn radii (render/rings.ts SATURN_RINGS, A ring outer edge 136,775 km ÷ 58,232 km). */
+import { RIM_MIN_PX, RIM_WORLDS, rimFade } from "./air.ts";
+
+export const RING_REACH_SATURN = 136_775 / 58_232;
+
+/** A body is drawn with the eclipse factor and planetshine from this radius in pixels (render/layers). */
+export const ECLIPSE_MIN_PX = 2;
+
+/**
+ * Planetshine shows where a moon's night side faces the eye: at least a twentieth of the disc you see is unlit
+ * (phase angle over 26°). `rel`: eye to moon; `sun`: moon to Sun, both in EARTH axes.
+ */
+function nightSideShown(id: BodyId, rel: Vec3, sun: Vec3): boolean {
+  if (BODY_TABLE[id].kind !== "moon") return false;
+  const toEye = normalize(vec3(-rel.x, -rel.y, -rel.z));
+  const cosPhase = dot(toEye, normalize(sun));
+  return (1 - cosPhase) / 2 >= 0.05;
+}
+
 export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   const auM = tree.get("SOLAR").unitMeters;
   const data: Tag = quality === "real" ? "real" : quality === "approximate" ? "approximate" : "illustration";
   const out: HonestyItem[] = [];
-  for (const p of solarPlacements(s.eye, s.jd, s.factors)) {
-    if (p.id === "Earth" && s.standingOnEarth) continue;
+  const standingOn = s.standingOn ?? (s.standingOnEarth ? "Earth" : null);
+  for (const p of solarPlacements(s.eye, s.jd, { ...s.factors, pixelsPerRadian: pixelsPerRadianOf(s) })) {
+    if (p.id === standingOn) continue;
     const trueScale = (p.id === "Earth" || p.id === "Moon") && s.factors.earthMoonWeight >= 0.5;
     if (!trueScale && p.alpha <= MIN_ALPHA) continue;
     const d = length(p.rel);
@@ -139,14 +206,32 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
     const drawnM = (trueScale ? radiusM(p.id) : p.radius * auM) * (ground ? s.moonGround! : 1);
     if (!onScreen(s, normalize(p.rel), Math.asin(Math.min(1, drawnM / (d * auM))))) continue;
     const enlarged = drawnM > radiusM(p.id) * 1.05;
-    out.push(
-      ground
-        ? { id: p.id, tag: "illustration", why: "moonGround" }
-        : enlarged
-          ? { id: p.id, tag: "illustration", why: "enlarged" }
-          : { id: p.id, tag: data, why: "ephemeris" },
-    );
+    out.push(ground ? { id: p.id, tag: "illustration", why: "moonGround" } : enlarged ? { id: p.id, tag: "illustration", why: "enlarged" } : bodyItem(p.id, s.jd, data));
+    // Saturn's rings: their radii are sourced, how much light they let through is not yet (ARCHITECTURE 5.7).
+    const radiusPx = (drawnM / (d * auM)) * pixelsPerRadianOf(s);
+    if (p.id === "Saturn" && radiusPx * RING_REACH_SATURN >= 2) out.push({ id: "rings", tag: "illustration", why: "rings" });
+    // The `rim` glow of a world's air (ARCHITECTURE 5.6), drawn by eye.
+    if (RIM_WORLDS[p.id] && radiusPx >= RIM_MIN_PX && rimFade((d * auM) / drawnM) > 0) out.push({ id: p.id, tag: "illustration", why: "airGlow" });
+    // Eclipse shadows and planetshine are drawn on a body of 2 px or more (render/shade.ts); both are Models (6.6).
+    if (radiusPx >= ECLIPSE_MIN_PX) {
+      const pos = drawnPositionsAt(s.jd).bodies;
+      const o = occultersFor(p.id, s.jd, (b) => pos.get(b));
+      if (o && o.occulters.length > 0) out.push({ id: p.id, tag: "model", why: "eclipseShadow" });
+      if (o && nightSideShown(p.id, p.rel, o.sun)) out.push({ id: p.id, tag: "model", why: "planetshine" });
+    }
   }
+  // The ground of another world (U2): a plain sphere, the cloud tops of a giant, or a moon turned by assumption.
+  if (standingOn && standingOn !== "Earth" && isBodyId(standingOn)) {
+    if (groundKind(standingOn) === "cloudTops") out.push({ id: "ground", tag: "illustration", why: "cloudTops" });
+    else {
+      if (rotationSource(standingOn) === "tidal") out.push({ id: "ground", tag: "model", why: "tidalTurn" });
+      out.push({ id: "ground", tag: "illustration", why: "plainGround" });
+    }
+  }
+  // Fly above the speed of light: a camera move, not a trip (ARCHITECTURE 1.2 row 14).
+  if ((s.speedC ?? 0) > 1) out.push({ id: "fly", tag: "illustration", why: "fasterThanLight" });
+  // Real dark adaptation takes many minutes; the app compresses it into seconds (ARCHITECTURE 5.5).
+  if (s.adapting) out.push({ id: "eye", tag: "illustration", why: "adapting" });
   // The sky of the ground view is version 1's gradient (ARCHITECTURE 5.6); a star's place today is Real data (6.6).
   if (s.skyGradient) out.push({ id: "sky", tag: "illustration", why: "gradient" });
   if (s.starsShown) out.push({ id: "stars", tag: "real", why: "catalogue" });

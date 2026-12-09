@@ -31,6 +31,10 @@ export function starMaterial(pixelRatio: number): ShaderMaterial {
         if (r > 1.0) discard;
         float a = vAlpha * (1.0 - smoothstep(0.35, 1.0, r));
         gl_FragColor = vec4(vColor * a, a);
+        // The shared output (ARCHITECTURE 5.4): on the low tier the tone curve and sRGB here; into the scene
+        // buffer three leaves the linear value for the last pass.
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
       }
     `,
     transparent: true,

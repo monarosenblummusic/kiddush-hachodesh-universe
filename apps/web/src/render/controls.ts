@@ -1,6 +1,7 @@
 /** Drag to look around, wheel or pinch to zoom, arrow keys and +/− too (ARCHITECTURE 4.4). */
 import { observerWorld, world } from "../world/world.ts";
 import { stepObserver, type Input } from "../world/observer.ts";
+import { held, isFlyKey } from "../world/flyInput.ts";
 
 /** Input goes to the Observer's controller (ARCHITECTURE 4.4). */
 function toObserver(input: Input): void {
@@ -64,6 +65,14 @@ export function attachControls(el: HTMLElement, onTap?: (x: number, y: number, f
     e.preventDefault();
     zoomBy(Math.sign(e.deltaY) * Math.min(4, Math.abs(e.deltaY) / 50));
   };
+  // Fly's keys are held, not pressed, and work wherever the focus is except in a field: the loop reads them.
+  const typing = (e: KeyboardEvent) => e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement;
+  const flyDown = (e: KeyboardEvent) => {
+    if (world.observer.controller.kind !== "fly" || !isFlyKey(e.key) || typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    held.add(e.key.toLowerCase());
+    world.invalidate();
+  };
   const key = (e: KeyboardEvent) => {
     const map: Record<string, () => void> = {
       ArrowLeft: () => rotate(-20, 0),
@@ -86,7 +95,14 @@ export function attachControls(el: HTMLElement, onTap?: (x: number, y: number, f
   el.addEventListener("pointerup", up);
   el.addEventListener("pointercancel", up);
   el.addEventListener("wheel", wheel, { passive: false });
+  const keyUp = (e: KeyboardEvent) => {
+    if (isFlyKey(e.key)) held.delete(e.key.toLowerCase());
+  };
+  const blur = () => held.clear();
   el.addEventListener("keydown", key);
+  window.addEventListener("keydown", flyDown);
+  window.addEventListener("keyup", keyUp);
+  window.addEventListener("blur", blur);
   el.style.touchAction = "none";
   return () => {
     el.removeEventListener("pointerdown", down);
@@ -95,5 +111,8 @@ export function attachControls(el: HTMLElement, onTap?: (x: number, y: number, f
     el.removeEventListener("pointercancel", up);
     el.removeEventListener("wheel", wheel);
     el.removeEventListener("keydown", key);
+    window.removeEventListener("keydown", flyDown);
+    window.removeEventListener("keyup", keyUp);
+    window.removeEventListener("blur", blur);
   };
 }

@@ -4,6 +4,7 @@
  * and keeps /learn/<lesson>#<step> in the address bar. The only module that writes the `lesson` store.
  */
 import { LESSONS, type LessonFile } from "@khu/content";
+import { JOURNEYS } from "@khu/content/journeys";
 import { INITIAL, indexOfStep, observerOf, parseLesson, play, wordCount, type Lesson, type PlayerEvent, type PlayerState, type Step } from "@khu/lessons";
 import { edayToHebrew } from "@khu/calendar";
 import { JERUSALEM, sunset } from "@khu/ephemeris";
@@ -16,7 +17,8 @@ import { contextAt, goalMet, goalTarget, resolveTime, targetObserver, type Clock
 import type { ActionId, GoalId } from "./registry.ts";
 
 export type LoadedLesson = { lesson: Lesson; file: LessonFile };
-export const LESSON_LIST: readonly LoadedLesson[] = LESSONS.map((file) => ({ lesson: parseLesson(file.lesson), file }));
+/** The lessons, then the Journeys (JOURNEYS 1.3: a Journey is a lesson with kind "journey", same player). */
+export const LESSON_LIST: readonly LoadedLesson[] = [...LESSONS, ...JOURNEYS].map((file) => ({ lesson: parseLesson(file.lesson), file }));
 export const findLesson = (id: string) => LESSON_LIST.find((l) => l.lesson.id === id);
 
 /** The lesson's own text for a key, in the present language (the lesson's he.json or en.json). */
@@ -49,7 +51,8 @@ function current(): { l: LoadedLesson; step: Step } | null {
 function writeAddress(l: LoadedLesson | null, step: Step | null) {
   if (typeof history === "undefined") return;
   const lang = useUi.getState().lang;
-  const path = l ? `/learn/${l.lesson.id}` : "/learn";
+  // Journeys live at /journey/<journey> (ARCHITECTURE 6.1); lessons at /learn/<lesson>.
+  const path = l ? `/${l.lesson.kind === "journey" ? "journey" : "learn"}/${l.lesson.id}` : "/learn";
   const url = `${path}${lang === "he" ? "?lang=he" : ""}${step ? `#${step.id}` : ""}`;
   if (`${location.pathname}${location.search}${location.hash}` !== url) history.replaceState(null, "", url);
 }
@@ -265,7 +268,7 @@ export function followHash() {
 
 /** /learn, /learn/<lesson>: the lesson and step a path names, or null if it is not a Learn path. */
 export function learnPath(pathname: string, hash: string): { lesson: string | null; step: string | null } | null {
-  const m = /^\/learn(?:\/([^/]+))?\/?$/.exec(pathname);
+  const m = /^\/learn(?:\/([^/]+))?\/?$/.exec(pathname) ?? /^\/journey\/([^/]+)\/?$/.exec(pathname);
   if (!m) return null;
   return { lesson: m[1] ?? null, step: hash.length > 1 ? decodeURIComponent(hash.slice(1)) : null };
 }

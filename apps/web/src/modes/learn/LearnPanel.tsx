@@ -21,17 +21,24 @@ export function LearnPanel() {
     return (
       <aside className="calc learn" data-testid="learn" aria-label={t("mode.learn")}>
         <h2>{t("learn.title")}</h2>
-        <ol className="lesson-list">
-          {LESSON_LIST.map((x) => (
-            <li key={x.lesson.id}>
-              <button type="button" data-testid={`lesson-open-${x.lesson.id}`} onClick={() => startLesson(x.lesson.id)}>
-                <span className="lesson-number">{x.lesson.number === 0 ? t("learn.prologue") : t("learn.number", { n: x.lesson.number })}</span>{" "}
-                <span className="lesson-title">{lessonText(x, x.lesson.titleKey)}</span>{" "}
-                <span className="muted">{t("learn.minutes", { n: x.lesson.minutes })}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
+        {(["lesson", "journey"] as const).map((kind) => (
+          <section key={kind} aria-label={kind === "journey" ? t("learn.journeys") : t("learn.title")}>
+            {kind === "journey" && <h3>{t("learn.journeys")}</h3>}
+            <ol className="lesson-list">
+              {LESSON_LIST.filter((x) => (x.lesson.kind === "journey") === (kind === "journey")).map((x) => (
+                <li key={x.lesson.id}>
+                  <button type="button" data-testid={`lesson-open-${x.lesson.id}`} onClick={() => startLesson(x.lesson.id)}>
+                    <span className="lesson-number">
+                      {kind === "journey" ? t("learn.journeyNumber", { n: x.lesson.number }) : x.lesson.number === 0 ? t("learn.prologue") : t("learn.number", { n: x.lesson.number })}
+                    </span>{" "}
+                    <span className="lesson-title">{lessonText(x, x.lesson.titleKey)}</span>{" "}
+                    <span className="muted">{t("learn.minutes", { n: x.lesson.minutes })}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
       </aside>
     );
   }

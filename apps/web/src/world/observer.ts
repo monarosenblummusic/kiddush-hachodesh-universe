@@ -9,7 +9,10 @@ import {
   dot,
   length,
   normalize,
+  quatFromAxisAngle,
   quatFromBasis,
+  quatMultiply,
+  quatNormalize,
   quatRotate,
   scale,
   vec3,
@@ -20,22 +23,27 @@ import {
   type Vec3,
 } from "@khu/frames";
 import { cameraOffset, clampDistance, flyDuration, zoom, type Orbit } from "./camera.ts";
-import { BODY_RADIUS_KM } from "@khu/ephemeris";
+import { BODY_RADIUS_KM, groundKind, isBodyId, type BodyId } from "@khu/ephemeris";
+import type { SiteFollow } from "./frames.ts";
 import { DEFAULT_DISTANCE, minDistance } from "./bodies.ts";
-import type { FocusId, View, ViewV2 } from "../url.ts";
+import { FOCI, type FocusId, type View, type ViewV2 } from "../url.ts";
 
 export type ObjectId = string;
 
 export type Anchor =
   | { kind: "body"; id: ObjectId; axes: "inertial" | "orbit" }
-  | { kind: "site"; body: ObjectId; latDeg: number; lonDeg: number }
+  /** `follow: "sunrise"`: the place moves along the sunrise line at `latDeg`, and `lonDeg` is where it started (JOURNEYS 4.1). */
+  | { kind: "site"; body: ObjectId; latDeg: number; lonDeg: number; follow?: SiteFollow }
   | { kind: "point"; position: Position }
   | { kind: "path"; id: string };
 
-export type OrbitController = { kind: "orbit" } & Orbit;
+/** `ride`: Ride along (JOURNEYS 2.2): the loop keeps the eye behind the body, looking where it goes; a drag ends it. */
+export type OrbitController = { kind: "orbit"; ride?: true } & Orbit;
 export type StandController = { kind: "stand"; lookAzDeg: number; lookAltDeg: number };
+/** Fly (ARCHITECTURE 4.4): the throttle, −1 to 1, plus the observer's own orientation. The anchor is a free point. */
+export type FlyController = { kind: "fly"; throttle: number };
 export type FlightController = { kind: "flight"; from: Pose; fromDistanceM: number; to: Observer; startMs: number; durationS: number };
-export type Controller = OrbitController | StandController | FlightController;
+export type Controller = OrbitController | StandController | FlyController | FlightController;
 
 export type Observer = {
   readonly anchor: Anchor;
@@ -59,7 +67,7 @@ export type ObserverWorld = {
   readonly tree: FrameTree;
   bodyAt(id: ObjectId, jd: number): Position;
   /** The frame to stand in at a place (attached on demand). */
-  site(body: ObjectId, latDeg: number, lonDeg: number): FrameId;
+  site(body: ObjectId, latDeg: number, lonDeg: number, follow?: SiteFollow): FrameId;
 };
 
 export const FOV_DEG = 45;
@@ -95,9 +103,16 @@ export function orbitAt(id: ObjectId, orbit: Orbit, fovDeg = FOV_DEG): Observer 
   };
 }
 
-export function standAt(body: ObjectId, latDeg: number, lonDeg: number, look: { lookAzDeg: number; lookAltDeg: number } = DEFAULT_LOOK, fovDeg = FOV_DEG): Observer {
+export function standAt(
+  body: ObjectId,
+  latDeg: number,
+  lonDeg: number,
+  look: { lookAzDeg: number; lookAltDeg: number } = DEFAULT_LOOK,
+  fovDeg = FOV_DEG,
+  follow?: SiteFollow,
+): Observer {
   return {
-    anchor: { kind: "site", body, latDeg, lonDeg },
+    anchor: follow ? { kind: "site", body, latDeg, lonDeg, follow } : { kind: "site", body, latDeg, lonDeg },
     offsetM: vec3(0, 0, EYE_HEIGHT_M),
     orientation: orientationOf(enuLook(look.lookAzDeg, look.lookAltDeg), NORTH), // in east-north-up axes until posed
     fovDeg,
@@ -118,6 +133,18 @@ export function atPoint(position: Position, azimuth: number, elevation: number, 
   };
 }
 
+/** Fly at rest at a free point, with the orientation as a link writes it: [x, y, z, w], camera axes to ecliptic. */
+export function flyAt(position: Position, q: readonly [number, number, number, number], fovDeg = FOV_DEG): Observer {
+  return {
+    anchor: { kind: "point", position },
+    offsetM: vec3(0, 0, 0),
+    orientation: { x: q[0], y: q[1], z: q[2], w: q[3] },
+    fovDeg,
+    lightTime: "now",
+    controller: { kind: "fly", throttle: 0 },
+  };
+}
+
 /** ARCHITECTURE 6.5 rule 1: a version 1 view becomes Orbit at `focus`, `dist`, azimuth −1.2, elevation 0.35, 45°. */
 export function observerFromV1(view: View, hasDist: boolean): Observer {
   const focus = view.focus as FocusId;
@@ -126,20 +153,23 @@ export function observerFromV1(view: View, hasDist: boolean): Observer {
 }
 
 /**
- * ARCHITECTURE 6.5: the Observer a link opens. Without v=2 it is observerFromV1, exactly. U1 opens Orbit and
- * Stand on Earth; Stand with no site or on another world, and Fly, open as Orbit until U2.
+ * ARCHITECTURE 6.5: the Observer a link opens. Without v=2 it is observerFromV1, exactly. Orbit, and Stand on any
+ * world that has ground or cloud tops, and Fly with its pos and q (U2); Stand with no site, or where there is nothing
+ * to stand on, and Fly without pos and q, open Orbit.
  * In the Calculator, light time is ignored (rule 5).
  */
 export function observerFromView(view: View, hasDist: boolean): Observer {
   if (view.v !== 2) return observerFromV1(view, hasDist);
   let o: Observer;
-  if (view.point && (view.ctl ?? "orbit") === "orbit") {
+  if (view.ctl === "fly" && view.pos && view.q) {
+    o = flyAt(view.pos, view.q, view.fov ?? FOV_DEG);
+  } else if (view.point && (view.ctl ?? "orbit") === "orbit") {
     o = atPoint(view.point, view.az ?? -1.2, view.el ?? 0.35, view.fov ?? FOV_DEG);
-  } else if (view.ctl === "stand" && view.site && view.focus === "Earth") {
+  } else if (view.ctl === "stand" && view.site && groundKind(view.body ?? view.focus) !== null) {
     const look = view.look ? { lookAzDeg: view.look.az, lookAltDeg: view.look.alt } : DEFAULT_LOOK;
-    o = standAt("Earth", view.site.lat, view.site.lon, look, view.fov ?? FOV_DEG);
+    o = standAt(view.body ?? view.focus, view.site.lat, view.site.lon, look, view.fov ?? FOV_DEG);
   } else {
-    const focus = view.focus as FocusId;
+    const focus: BodyId = view.body ?? view.focus;
     const d = clampDistance(hasDist ? view.distanceMeters : DEFAULT_DISTANCE[focus], minDistance(focus));
     o = orbitAt(focus, { distanceMeters: d, azimuth: view.az ?? -1.2, elevation: view.el ?? 0.35 }, view.fov ?? FOV_DEG);
   }
@@ -154,13 +184,24 @@ export function linkFields(o: Observer): ViewV2 {
   if (t.fovDeg !== FOV_DEG) extra.fov = t.fovDeg;
   if (t.lightTime === "seen") extra.lt = true;
   if (c.kind === "stand" && t.anchor.kind === "site") {
-    return { v: 2, ctl: "stand", site: { lat: t.anchor.latDeg, lon: t.anchor.lonDeg }, look: { az: c.lookAzDeg, alt: c.lookAltDeg }, ...extra };
+    const b = t.anchor.body;
+    const body = !(FOCI as readonly string[]).includes(b) && isBodyId(b) ? { body: b } : {};
+    return { v: 2, ctl: "stand", ...body, site: { lat: t.anchor.latDeg, lon: t.anchor.lonDeg }, look: { az: c.lookAzDeg, alt: c.lookAltDeg }, ...extra };
+  }
+  if (c.kind === "fly" && t.anchor.kind === "point") {
+    const { frame, x, y, z } = t.anchor.position;
+    const q = t.orientation;
+    return { v: 2, ctl: "fly", pos: { frame, x, y, z }, q: [q.x, q.y, q.z, q.w], ...extra };
   }
   if (c.kind === "orbit" && t.anchor.kind === "point") {
     const { frame, x, y, z } = t.anchor.position;
     return { v: 2, ctl: "orbit", point: { frame, x, y, z }, az: c.azimuth, el: c.elevation, ...extra };
   }
-  if (c.kind === "orbit") return { v: 2, ctl: "orbit", az: c.azimuth, el: c.elevation, ...extra };
+  if (c.kind === "orbit") {
+    const a = t.anchor;
+    const body = a.kind === "body" && !(FOCI as readonly string[]).includes(a.id) ? { body: a.id as BodyId } : {};
+    return { v: 2, ctl: "orbit", ...body, az: c.azimuth, el: c.elevation, ...extra };
+  }
   return { v: 2, ...extra };
 }
 
@@ -199,7 +240,7 @@ function anchorPosition(a: Anchor, w: ObserverWorld, jd: number): Position {
     case "body":
       return w.bodyAt(a.id, jd);
     case "site":
-      return { frame: w.site(a.body, a.latDeg, a.lonDeg), x: 0, y: 0, z: 0 };
+      return { frame: a.follow ? w.site(a.body, a.latDeg, a.lonDeg, a.follow) : w.site(a.body, a.latDeg, a.lonDeg), x: 0, y: 0, z: 0 };
     case "point":
       return a.position;
     case "path":
@@ -304,18 +345,34 @@ export function settle(o: Observer, nowMs: number): Observer {
 
 export type Input = { kind: "drag"; dx: number; dy: number } | { kind: "zoom"; steps: number };
 
-function withOrbit(o: Observer, orbit: Orbit): Observer {
+function withOrbit(o: Observer, orbit: Orbit, ride?: true): Observer {
   const offsetM = cameraOffset(orbit);
   return {
     ...o,
     offsetM,
     // At zero distance (a point you flew to) the angles turn the view itself.
     orientation: orientationOf(scale(length(offsetM) > 0 ? offsetM : cameraOffset({ ...orbit, distanceMeters: 1 }), -1), NORTH),
-    controller: { kind: "orbit", distanceMeters: orbit.distanceMeters, azimuth: orbit.azimuth, elevation: orbit.elevation },
+    controller: { kind: "orbit", distanceMeters: orbit.distanceMeters, azimuth: orbit.azimuth, elevation: orbit.elevation, ...(ride ? { ride } : {}) },
   };
 }
 
-const anchorMin = (a: Anchor) => (a.kind === "body" && a.id in DEFAULT_DISTANCE ? minDistance(a.id as FocusId) : undefined);
+/** Ride along: the loop turns the orbit each frame to keep the eye behind the body (JOURNEYS 2.2). */
+export function rideTo(o: Observer, angles: { azimuth: number; elevation: number }): Observer {
+  const c = o.controller;
+  if (c.kind !== "orbit" || !c.ride) return o;
+  return withOrbit(o, { ...c, ...angles }, true);
+}
+
+const anchorMin = (a: Anchor) => (a.kind === "body" && a.id in DEFAULT_DISTANCE ? minDistance(a.id as BodyId) : undefined);
+
+/** Turn camera axes by yaw (about its up), pitch (about its right) and roll (about its forward), radians. */
+export function turnCamera(q: Quaternion, yawRad: number, pitchRad: number, rollRad: number): Quaternion {
+  let r = q;
+  if (yawRad !== 0) r = quatMultiply(r, quatFromAxisAngle(vec3(0, 1, 0), yawRad));
+  if (pitchRad !== 0) r = quatMultiply(r, quatFromAxisAngle(vec3(1, 0, 0), pitchRad));
+  if (rollRad !== 0) r = quatMultiply(r, quatFromAxisAngle(vec3(0, 0, -1), rollRad));
+  return quatNormalize(r);
+}
 
 /** One input applied by the observer's controller (ARCHITECTURE 4.4). The same arithmetic as controls.ts. */
 export function stepObserver(o: Observer, input: Input, w: ObserverWorld): Observer {
@@ -325,7 +382,7 @@ export function stepObserver(o: Observer, input: Input, w: ObserverWorld): Obser
     if (input.kind === "drag") {
       return withOrbit(o, { ...c, azimuth: c.azimuth - input.dx * 0.005, elevation: Math.max(-MAX_EL, Math.min(MAX_EL, c.elevation + input.dy * 0.005)) });
     }
-    return withOrbit(o, { ...c, distanceMeters: zoom(c.distanceMeters, input.steps, anchorMin(o.anchor)) });
+    return withOrbit(o, { ...c, distanceMeters: zoom(c.distanceMeters, input.steps, anchorMin(o.anchor)) }, c.ride);
   }
   if (c.kind === "stand") {
     if (input.kind === "drag") {
@@ -333,6 +390,14 @@ export function stepObserver(o: Observer, input: Input, w: ObserverWorld): Obser
       const lookAzDeg = (((c.lookAzDeg - input.dx * k) % 360) + 360) % 360;
       const lookAltDeg = Math.max(-MAX_ALT_DEG, Math.min(MAX_ALT_DEG, c.lookAltDeg + input.dy * k));
       return { ...o, controller: { kind: "stand", lookAzDeg, lookAltDeg }, orientation: orientationOf(enuLook(lookAzDeg, lookAltDeg), NORTH) };
+    }
+    return { ...o, fovDeg: Math.max(MIN_FOV_DEG, Math.min(MAX_FOV_DEG, o.fovDeg * 1.15 ** input.steps)) };
+  }
+  if (c.kind === "fly") {
+    // A drag turns the view, finer through a narrow field; a zoom changes the field of view, as in Stand.
+    if (input.kind === "drag") {
+      const k = (0.1 * DEG * o.fovDeg) / FOV_DEG;
+      return { ...o, orientation: turnCamera(o.orientation, -input.dx * k, -input.dy * k, 0) };
     }
     return { ...o, fovDeg: Math.max(MIN_FOV_DEG, Math.min(MAX_FOV_DEG, o.fovDeg * 1.15 ** input.steps)) };
   }
@@ -358,7 +423,7 @@ export function startFlight(current: Observer, target: Observer, w: ObserverWorl
 }
 
 /** Fly to a body, keeping the present viewing angles, to the body's default distance (FocusBar, "Fly to"). */
-export function flyToBody(current: Observer, id: FocusId, w: ObserverWorld, jd: number, nowMs: number, reduceMotion: boolean): Observer {
+export function flyToBody(current: Observer, id: BodyId, w: ObserverWorld, jd: number, nowMs: number, reduceMotion: boolean): Observer {
   const base = current.controller.kind === "flight" ? current.controller.to : current;
   const angles = base.controller.kind === "orbit" ? base.controller : { azimuth: -1.2, elevation: 0.35 };
   const target = orbitAt(id, { distanceMeters: clampDistance(DEFAULT_DISTANCE[id], minDistance(id)), azimuth: angles.azimuth, elevation: angles.elevation }, base.fovDeg);

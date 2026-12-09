@@ -167,6 +167,42 @@ function missing(need, have) {
 const base = (/** @type {string} */ p) => p.slice(p.lastIndexOf("/") + 1);
 
 /**
+ * U2's recorded replacements (owner decision U2-A9, 8 December 2026: "Update them, listed in STATUS"): U1's
+ * tests pinned what U1 had not built, and U2 builds it. Kept apart from the Phase 3 list, whose own test pins it.
+ * @type {readonly { file: string, test: string, from: string, to: string, why: string }[]}
+ */
+export const REPLACED_U2 = [
+  {
+    file: "menu.test.ts",
+    test: "menuFor (JOURNEYS 2.3) › in Stand, Look from here leads; in Orbit, Fly to leads (JOURNEYS 2.4)",
+    from: `expect(show(body("Earth"), "explore", "stand")).toBe("lookFrom flyTo orbit");`,
+    to: `expect(show(body("Earth"), "explore", "stand")).toBe("lookFrom flyTo orbit landHere rideAlong measure trail card months");`,
+    why: "Owner decision U2-A9 (8 Dec 2026): U1 pinned what it had not built; U2 items 3 and 9 add Land here, Ride along, Measure, Trail and Card, and item 10 Months and years here (at most five show, the rest under More, JOURNEYS 2.4)",
+  },
+  {
+    file: "menu.test.ts",
+    test: "menuFor (JOURNEYS 2.3) › in Stand, Look from here leads; in Orbit, Fly to leads (JOURNEYS 2.4)",
+    from: `expect(show(body("Earth"), "explore", "orbit")).toBe("flyTo orbit lookFrom");`,
+    to: `expect(show(body("Earth"), "explore", "orbit")).toBe("flyTo orbit lookFrom landHere rideAlong measure trail card months");`,
+    why: "Owner decision U2-A9 (8 Dec 2026): U1 pinned what it had not built; U2 items 3 and 9 add Land here, Ride along, Measure, Trail and Card, and item 10 Months and years here (at most five show, the rest under More, JOURNEYS 2.4)",
+  },
+  {
+    file: "tapmenu.spec.ts",
+    test: "the tap menu › a tap on the Earth offers Fly to, Orbit and Look from here; Esc closes it",
+    from: `await expect(menu.getByRole("button")).toHaveText(["×", "Fly to", "Orbit", "Look from here"]);`,
+    to: `await expect(menu.getByRole("button")).toHaveText(["×", "Fly to", "Orbit", "Look from here", "Land here", "Ride along", "More"]);`,
+    why: "Owner decision U2-A9 (8 Dec 2026): U1 pinned what it had not built; U2 items 3 and 9 add Land here, Ride along, Measure, Trail and Card, and item 10 Months and years here (at most five show, the rest under More, JOURNEYS 2.4)",
+  },
+  {
+    file: "tapmenu.spec.ts",
+    test: "the tap menu › a tap on empty space offers Fly here, and goes there",
+    from: `await expect(menu.locator(".actions button")).toHaveText(["Fly here"]);`,
+    to: `await expect(menu.locator(".actions button")).toHaveText(["Fly here", "Measure from here"]);`,
+    why: "U2-A16 (8 Dec 2026): Fable's U2 audit recommended Measure from here for a point (JOURNEYS 2.5), taken under the owner's standing instruction to take all of Fable's recommendations; U1 pinned what it had not built, as under U2-A9",
+  },
+];
+
+/**
  * Compare the test suite on main with the suite on the branch. Returns one message per violation.
  * @param {{ path: string, source: string }[]} mainFiles
  * @param {{ path: string, source: string }[]} branchFiles

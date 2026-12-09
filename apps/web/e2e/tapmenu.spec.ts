@@ -22,7 +22,7 @@ test.describe("the tap menu", () => {
     const menu = page.getByTestId("tapmenu");
     await expect(menu).toBeVisible();
     await expect(menu.getByRole("heading")).toHaveText("Earth");
-    await expect(menu.getByRole("button")).toHaveText(["×", "Fly to", "Orbit", "Look from here"]);
+    await expect(menu.getByRole("button")).toHaveText(["×", "Fly to", "Orbit", "Look from here", "Land here", "Ride along", "More"]);
     for (const b of await menu.locator(".actions button").all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
@@ -57,7 +57,7 @@ test.describe("the tap menu", () => {
     await page.mouse.click(box.x + box.width * 0.85, box.y + box.height * 0.6);
     const menu = page.getByTestId("tapmenu");
     await expect(menu.getByRole("heading")).toHaveText("Point in space");
-    await expect(menu.locator(".actions button")).toHaveText(["Fly here"]);
+    await expect(menu.locator(".actions button")).toHaveText(["Fly here", "Measure from here"]);
     const dist = () => new URL(page.url()).searchParams.get("dist");
     await expect.poll(dist).not.toBeNull();
     const before = dist();

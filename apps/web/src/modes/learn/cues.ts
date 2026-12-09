@@ -3,7 +3,7 @@
  * camera itself: it builds a target, and the caller starts a Flight. Pure apart from engine calls.
  */
 import { hebrewToEday, molad, monthOrder } from "@khu/calendar";
-import { JERUSALEM, horizontal, nextNewMoon, sunset, type Body } from "@khu/ephemeris";
+import { JERUSALEM, horizontal, horizontalFrom, nextNewMoon, sunset, type Body, type BodyId } from "@khu/ephemeris";
 import { jdFromChalakim } from "@khu/time";
 import { observerOf, type Lesson, type ObserverCue, type TimeCue } from "@khu/lessons";
 import { orbitAt, standAt, type Observer } from "../../world/observer.ts";
@@ -67,8 +67,13 @@ export function targetObserver(c: ObserverCue, jd: number): Observer {
   if (c.ctl === "orbit") return orbitAt(c.focus, { distanceMeters: c.distanceMeters, azimuth: c.az ?? -1.2, elevation: c.el ?? 0.35 }, c.fov);
   const site = c.site === "jerusalem" ? { lat: JERUSALEM.lat, lon: JERUSALEM.lon } : c.site;
   let look = { lookAzDeg: 270, lookAltDeg: 10 };
+  const world = (c.body ?? "Earth") as BodyId;
   if (c.look && "body" in c.look) {
-    const h = horizontal(c.look.body as Exclude<Body, "Earth">, jd, JERUSALEM);
+    // Faced from where the cue stands (U2-AUDIT B3): on the Earth as the sky is drawn there, elsewhere geometric.
+    const h =
+      world === "Earth"
+        ? horizontal(c.look.body as Exclude<Body, "Earth">, jd, { ...JERUSALEM, lat: site.lat, lon: site.lon })
+        : horizontalFrom(world, site.lat, site.lon, c.look.body as BodyId, jd);
     look = { lookAzDeg: h.az, lookAltDeg: h.alt };
   } else if (c.look) look = { lookAzDeg: c.look.az, lookAltDeg: c.look.alt };
   return standAt(c.body ?? "Earth", site.lat, site.lon, look, c.fov);

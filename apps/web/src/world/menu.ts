@@ -1,35 +1,55 @@
 /**
  * The tap menu (JOURNEYS 2): what it offers for what was tapped, and what each action does. Pure.
- * U1 builds Fly to (Fly here for a point), Orbit, and Look from here on the Earth; the rest arrive in U2.
+ * U1 built Fly to (Fly here for a point), Orbit, and Look from here on the Earth. U2 item 3 adds Look from here and
+ * Land here on every world with ground, and "Float at the cloud tops" on the four giants; item 6 adds the rest.
  */
 import { length, scale, type Vec3 } from "@khu/frames";
 import { clampDistance } from "./camera.ts";
-import { minDistance } from "./bodies.ts";
-import { DEFAULT_LOOK, atHome, flyToBody, observerPose, orbitAt, orientationOf, standAt, startFlight, type Observer, type ObserverWorld } from "./observer.ts";
-import type { FocusId, Mode } from "../url.ts";
+import { DEFAULT_DISTANCE, minDistance } from "./bodies.ts";
+import { DEFAULT_LOOK, atHome, flyToBody, observerPose, orbitAt, orientationOf, standAt, startFlight, type Observer, type ObserverWorld, type OrbitController } from "./observer.ts";
+import { groundKind, isBodyId, rotationSource, surfaceLatLon, type BodyId } from "@khu/ephemeris";
+import type { Mode } from "../url.ts";
+import { takeMeHome } from "./thread.ts";
+import { rideAngles } from "./instruments.ts";
+import { hasCalendar } from "./calendarHere.ts";
 
-export const ACTIONS = ["flyTo", "flyHere", "orbit", "lookFrom"] as const;
+export const ACTIONS = ["flyTo", "flyHere", "orbit", "lookFrom", "floatClouds", "landHere", "takeHome", "homeTime", "rideAlong", "measure", "trail", "card", "months"] as const;
 export type ActionId = (typeof ACTIONS)[number];
 
 export type MenuTarget =
   | { kind: "body"; id: string; surface?: { latDeg: number; lonDeg: number } }
-  | { kind: "point"; direction: Vec3; distanceM: number };
+  | { kind: "point"; direction: Vec3; distanceM: number }
+  /** The gold Thread home (JOURNEYS 3.3): its own two actions. */
+  | { kind: "thread" };
 export type MenuItem = { id: ActionId; state: "offered"; reason?: undefined } | { id: ActionId; state: "greyed"; reason: string };
 
 /** The ordered actions for a target (JOURNEYS 2.3, 2.4, 2.7). */
-export function menuFor(t: MenuTarget, mode: Mode, controller: "orbit" | "stand" | "flight"): MenuItem[] {
+export function menuFor(t: MenuTarget, mode: Mode, controller: "orbit" | "stand" | "fly" | "flight"): MenuItem[] {
   // The Calculator: time is locked, place is free. None of U1's actions runs the clock, so nothing changes.
   void mode;
-  if (t.kind === "point") return [{ id: "flyHere", state: "offered" }];
+  if (t.kind === "thread") return [{ id: "takeHome", state: "offered" }, { id: "homeTime", state: "offered" }];
+  // A point: Fly here, and Measure from here (JOURNEYS 2.5; U2-A16, approved on Fable's recommendation).
+  if (t.kind === "point") return [{ id: "flyHere", state: "offered" }, { id: "measure", state: "offered" }];
   const items: MenuItem[] = [
     { id: "flyTo", state: "offered" },
     { id: "orbit", state: "offered" },
   ];
-  if (t.id === "Earth") items.push({ id: "lookFrom", state: "offered" });
-  else if (t.id === "Sun") items.push({ id: "lookFrom", state: "greyed", reason: "menu.why.sunNoGround" });
-  // Other worlds: Look from here (and "Float at the cloud tops") arrive in U2.
+  const ground = isBodyId(t.id) ? groundKind(t.id) : null;
+  if (t.id === "Sun") {
+    items.push({ id: "lookFrom", state: "greyed", reason: "menu.why.sunNoGround" }, { id: "landHere", state: "greyed", reason: "menu.why.sunNoGround" });
+  } else if (ground === "ground") {
+    items.push({ id: "lookFrom", state: "offered" }, { id: "landHere", state: "offered" });
+  } else if (ground === "cloudTops") {
+    items.push({ id: "floatClouds", state: "offered" }, { id: "landHere", state: "greyed", reason: "menu.why.noGround" });
+  }
+  // A small body or a spacecraft, and a world nothing models the turning of: neither (JOURNEYS 2.3).
+  // Then the instruments (U2 item 9): everything that moves can be ridden; the Sun cannot.
+  if (t.id !== "Sun") items.push({ id: "rideAlong", state: "offered" });
+  items.push({ id: "measure", state: "offered" }, { id: "trail", state: "offered" }, { id: "card", state: "offered" });
+  // A calendar anywhere (JOURNEYS 5): every world with ground or cloud tops.
+  if (hasCalendar(t.id)) items.push({ id: "months", state: "offered" });
   if (controller === "stand") {
-    const i = items.findIndex((a) => a.id === "lookFrom");
+    const i = items.findIndex((a) => a.id === "lookFrom" || a.id === "floatClouds");
     if (i > 0) items.unshift(...items.splice(i, 1));
   }
   return items;
@@ -39,6 +59,8 @@ export function menuFor(t: MenuTarget, mode: Mode, controller: "orbit" | "stand"
 export function applyAction(a: ActionId, t: MenuTarget, current: Observer, w: ObserverWorld, jd: number, nowMs: number, reduceMotion: boolean): Observer {
   const eye = observerPose(current, w, jd, nowMs).position;
   const kmM = w.tree.get("EARTH").unitMeters;
+  // The Thread: Take me home flies; What time is it at home? only shows (the menu draws its two lines).
+  if (t.kind === "thread") return a === "takeHome" ? takeMeHome(current, w, jd, nowMs, reduceMotion) : current;
   if (t.kind === "point") {
     // Fly here: to the point, then Orbit at zero distance, looking along the tap.
     const p = w.tree.vectorToFrame(scale(t.direction, t.distanceM / kmM), "EARTH", eye.frame, jd);
@@ -55,7 +77,7 @@ export function applyAction(a: ActionId, t: MenuTarget, current: Observer, w: Ob
     };
     return startFlight(current, target, w, jd, nowMs, reduceMotion);
   }
-  const id = t.id as FocusId;
+  const id = t.id as BodyId;
   switch (a) {
     case "flyTo":
     case "flyHere":
@@ -67,9 +89,26 @@ export function applyAction(a: ActionId, t: MenuTarget, current: Observer, w: Ob
       const target = orbitAt(id, { distanceMeters: clampDistance(d, minDistance(id)), azimuth: Math.atan2(off.y, off.x), elevation: Math.asin(off.z / d) }, current.fovDeg);
       return startFlight(current, target, w, jd, nowMs, reduceMotion);
     }
-    case "lookFrom": {
-      if (id !== "Earth" || !t.surface) return current;
-      return startFlight(current, standAt("Earth", t.surface.latDeg, t.surface.lonDeg, DEFAULT_LOOK, current.fovDeg), w, jd, nowMs, reduceMotion);
+    case "lookFrom":
+    case "floatClouds":
+    case "landHere": {
+      if (!isBodyId(id) || groundKind(id) === null || rotationSource(id) === null) return current;
+      // The spot tapped; with none, the point of the world that faces the eye.
+      const facing = () => surfaceLatLon(id, w.tree.relative(w.bodyAt(id, jd), eye, jd, "EARTH"), jd);
+      const at = t.surface ?? facing();
+      return startFlight(current, standAt(id, at.latDeg, at.lonDeg, DEFAULT_LOOK, current.fovDeg), w, jd, nowMs, reduceMotion);
     }
+    case "rideAlong": {
+      if (!isBodyId(id)) return current;
+      const target = orbitAt(id, { distanceMeters: clampDistance(DEFAULT_DISTANCE[id], minDistance(id)), ...rideAngles(id, jd) }, current.fovDeg);
+      return startFlight(current, { ...target, lightTime: current.lightTime, controller: { ...(target.controller as OrbitController), ride: true } }, w, jd, nowMs, reduceMotion);
+    }
+    case "takeHome":
+    case "homeTime":
+    case "measure":
+    case "trail":
+    case "card":
+    case "months":
+      return current; // the Thread's own actions, above; the instruments draw and show, and move nothing
   }
 }

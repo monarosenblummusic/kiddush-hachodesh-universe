@@ -223,3 +223,42 @@ test("the Rambam's verdict under the stations is scrolled into view when it appe
   for (let i = 0; i < 9; i++) await page.getByTestId("lesson-press").click();
   await expect(page.getByTestId("stations-verdict")).toBeInViewport({ ratio: 1 });
 });
+
+for (const lang of ["en", "he"]) {
+  test(`PHASE3-AUDIT N1: on a desktop the panel does not cover the Moon in Lesson 3's first step (${lang})`, async ({ page, isMobile }) => {
+    test.skip(isMobile, "on a phone the panel takes the lower part of the screen");
+    await page.goto(`/learn/03-seeing?lang=${lang}#guess`);
+    await waiting(page);
+    const moon = page.locator('[data-label="Moon"]');
+    await expect(moon).toBeVisible();
+    const m = (await moon.boundingBox())!;
+    const p = (await page.getByTestId("learn").boundingBox())!;
+    const apart = m.x + m.width < p.x || m.x > p.x + p.width || m.y > p.y + p.height || m.y + m.height < p.y;
+    expect(apart).toBe(true);
+  });
+}
+
+test.describe("on a phone held sideways (640 × 360)", () => {
+  test.use({ viewport: { width: 640, height: 360 } });
+
+  test("PHASE3-AUDIT N2: the lesson panel has room to be read, between the top bar and the bottom bar", async ({ page }) => {
+    await page.goto("/learn/03-seeing?lang=en#guess");
+    await waiting(page);
+    const p = (await page.getByTestId("learn").boundingBox())!;
+    expect(p.height).toBeGreaterThanOrEqual(110);
+    const bottom = (await page.locator(".bottom").boundingBox())!;
+    const clock = (await page.locator(".bottom .clock").boundingBox())!;
+    expect(p.y + p.height).toBeLessThanOrEqual(Math.max(bottom.y, clock.y) + 1);
+  });
+});
+
+test("PHASE3-AUDIT N3: names on the sky do not draw across the top bar", async ({ page }) => {
+  await page.goto("/learn/03-seeing?lang=en#stations");
+  await waiting(page);
+  const bar = (await page.locator(".topbar").boundingBox())!;
+  // The names layer is clipped at the bar's foot: a point inside the bar is never inside the visible names.
+  const clip = await page.locator(".labels").evaluate((el) => getComputedStyle(el).clipPath);
+  expect(clip).toMatch(/inset\(/);
+  const top = parseFloat(clip.match(/inset\(([\d.]+)px/)![1]!);
+  expect(top).toBeGreaterThanOrEqual(bar.height - 1);
+});

@@ -18,6 +18,7 @@ export const PANEL_OVERLAYS = [
   "stations",
   "quick-rules",
   "rambam-compare",
+  "light-ride",
 ] as const;
 export const OVERLAY_IDS = [...SKY_OVERLAYS, ...PANEL_OVERLAYS] as const;
 export type OverlayId = (typeof OVERLAY_IDS)[number];

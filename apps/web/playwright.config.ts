@@ -12,6 +12,8 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:4173",
     trace: "off",
+    // A failed test keeps its last picture, so a failure only CI sees can be looked at.
+    screenshot: "only-on-failure",
     launchOptions: {
       ...(executablePath ? { executablePath } : {}),
       // Software WebGL so headless runs draw the sky.

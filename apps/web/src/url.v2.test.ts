@@ -131,9 +131,22 @@ describe("the Observer a version 2 link opens", () => {
 
   it("what U1 cannot open yet opens as Orbit: Stand with no site, Stand on another world, Fly", () => {
     const orbit = observerFromView(parseView(base, D), true);
-    for (const extra of ["&ctl=stand", "&ctl=stand&site=10,20", "&ctl=fly&pos=SOLAR:1,2,3&q=0,0,0,1"]) {
+    // U2 opens Stand on another world with a site, and Fly (owner decision U2-A9, 8 December 2026): those cases are tested below.
+    for (const extra of ["&ctl=stand"]) {
       expect(observerFromView(parseView(base + extra, D), true), extra).toStrictEqual(orbit);
     }
+  });
+
+  it("U2: Stand on another world with a site opens as Stand there (U2 item 3, decision U2-A9)", () => {
+    const o = observerFromView(parseView(`${base}&ctl=stand&site=10,20`, D), true);
+    expect(o.controller.kind).toBe("stand");
+    expect(o.anchor).toMatchObject({ kind: "site", body: "Mars", latDeg: 10, lonDeg: 20 });
+  });
+
+  it("U2: a Fly link opens Fly at its point and turn (U2 item 4, decision U2-A9)", () => {
+    const o = observerFromView(parseView(`${base}&ctl=fly&pos=SOLAR:1,2,3&q=0,0,0,1`, D), true);
+    expect(o.controller.kind).toBe("fly");
+    expect(o.anchor).toMatchObject({ kind: "point", position: { frame: "SOLAR", x: 1, y: 2, z: 3 } });
   });
 
   it("lt=1 is 'as you would see it'; in the Calculator it is ignored (rule 5)", () => {

@@ -22,6 +22,8 @@ import {
 } from "@khu/frames";
 import { J2000 } from "@khu/time";
 
+export * from "./bodies.ts";
+
 export const BODIES = ["Sun", "Mercury", "Venus", "Earth", "Moon", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"] as const;
 export type Body = (typeof BODIES)[number];
 export const PLANETS = ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"] as const;
@@ -381,4 +383,11 @@ export function crescent(from: number, site: Site): CrescentReport {
     band,
     brightLimbDeg: brightLimbAngle(moon, sun),
   };
+}
+export * from "./worlds.ts";
+
+/** The Moon's libration (astronomy-engine): where the Earth stands in the Moon's sky, as ecliptic longitude and latitude offsets, degrees. */
+export function libration(jd: number): { lonDeg: number; latDeg: number } {
+  const l = A.Libration(time(jd));
+  return { lonDeg: l.elon, latDeg: l.elat };
 }
