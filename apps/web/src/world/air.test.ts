@@ -1,6 +1,7 @@
 /** U2-AUDIT S4: the `rim` air glow stays at the limb of a world seen whole, and fades out as the world fills the view. */
 import { describe, expect, it } from "vitest";
-import { AIR_STEPS, EARTH_SHELL_KM, RIM_FADE, SKY_DAY_CD_M2, SKY_KEY, earthAir, rimFade, skyDisplayScale, spaceDisplayScale } from "./air.ts";
+import { AIR_STEPS, EARTH_SHELL_KM, MOON_CD_M2, RIM_FADE, SKY_DAY_CD_M2, SKY_KEY, SKY_MAX, SUN_CD_M2, earthAir, groundDisplayScale, rimFade, skyDisplayScale, skyGlowDir, spaceDisplayScale, sunDisplay } from "./air.ts";
+import { SCATTERING, horizonTint } from "./scattering.ts";
 
 describe("rimFade", () => {
   it("is whole from afar, nothing close up, and never goes back up as you near", () => {
@@ -55,5 +56,57 @@ describe("how bright the sky is drawn (a drawing decision: the eye adapts only p
   it("from space the air is drawn on the same scale as the sunlit ground under it", () => {
     // Ground of albedo 0.3 under an overhead Sun: radiance 0.3/π per lux.
     expect((0.3 / Math.PI) * spaceDisplayScale).toBeCloseTo(0.7, 9);
+  });
+});
+
+describe("U2-SCATTERING-AUDIT B1: the sky, the Moon and the Sun on one drawing scale", () => {
+  const DEG = Math.PI / 180;
+  const enu = (alt: number, az: number) => ({ x: Math.cos(alt * DEG) * Math.sin(az * DEG), y: Math.cos(alt * DEG) * Math.cos(az * DEG), z: Math.sin(alt * DEG) });
+  const Y = (c: readonly number[]) => 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+  const scaleFor = (sun: ReturnType<typeof enu>) => {
+    const zen = Y(SCATTERING.skyLuminance(enu(90, 0), sun, 2));
+    const glow = Y(SCATTERING.skyLuminance(skyGlowDir(sun), sun, 2));
+    return groundDisplayScale(zen, glow);
+  };
+
+  it("the Moon's and the Sun's surfaces are worked out from sourced numbers", () => {
+    // The Moon: geometric albedo 0.12 (NSSDC, the body table) under 126,382 lux: 0.12/π × 126,382 ≈ 4,830 cd/m².
+    expect(MOON_CD_M2).toBeCloseTo((0.12 / Math.PI) * 126382, -1);
+    // The Sun: its lux over its solid angle, about 1.9 × 10⁹ cd/m².
+    expect(SUN_CD_M2).toBeGreaterThan(1.5e9);
+    expect(SUN_CD_M2).toBeLessThan(2.2e9);
+  });
+
+  it("the brightest sky near the horizon is never drawn above SKY_MAX, so what is brighter still shows against it", () => {
+    for (const sunAlt of [-12, -8, -6, -4.5, -2, 0, 2, 5, 10, 30, 60]) {
+      const sun = enu(sunAlt, 250);
+      const s = scaleFor(sun);
+      expect(Y(SCATTERING.skyLuminance(skyGlowDir(sun), sun, 2)) * s, `Sun ${sunAlt}°`).toBeLessThanOrEqual(SKY_MAX + 1e-9);
+    }
+  });
+
+  it("the Moon is drawn brighter than the sky behind it, from sunset to night, low or high (Lesson 3's evenings)", () => {
+    for (const sunAlt of [-10, -8, -6, -4.5, -3, -1, 0, 3, 10, 40])
+      for (const moonAlt of [3, 5, 8, 12, 20, 40])
+        for (const dAz of [5, 10, 20, 40, 90, 180]) {
+          const sun = enu(sunAlt, 250);
+          const moonDir = enu(moonAlt, 250 + dAz);
+          const s = scaleFor(sun);
+          const sky = SCATTERING.skyLuminance(moonDir, sun, 2);
+          const t = horizonTint(moonAlt);
+          // The lit Moon's red and green (the crescent is white-yellow) against the sky's brightest channel there.
+          const moon = Math.max(MOON_CD_M2 * t[0], MOON_CD_M2 * t[1]) * s;
+          expect(moon, `Sun ${sunAlt}°, Moon ${moonAlt}° up, ${dAz}° along`).toBeGreaterThan(2 * Math.max(...sky) * s);
+        }
+  });
+
+  it("the Sun's disc is never darker than the sky round it", () => {
+    for (const sunAlt of [0.5, 2, 5, 10, 30, 60]) {
+      const sun = enu(sunAlt, 250);
+      const s = scaleFor(sun);
+      const t = horizonTint(sunAlt);
+      const near = SCATTERING.skyLuminance(enu(sunAlt + 1, 250), sun, 2);
+      for (let c = 0; c < 3; c++) expect(Math.min(sunDisplay(s, t)[c]!, 1), `Sun ${sunAlt}°`).toBeGreaterThanOrEqual(Math.min(near[c]! * s, 1));
+    }
   });
 });
