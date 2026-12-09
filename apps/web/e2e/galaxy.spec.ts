@@ -33,3 +33,37 @@ test("from the hilltop on a dark night the band is drawn; in the Calculator it i
   await page.waitForTimeout(3000);
   expect(await drawn(page)).toBe(0);
 });
+
+/** U4 step 6: the galaxies from anywhere (ARCHITECTURE 12.5 U4 item 2). */
+// 300 kpc from Andromeda (its place from the Local Group table, LOCAL pc), on the side of the Sun, looking at it.
+const ANDROMEDA = "mode=explore&jd=2461383.5&focus=@LOCAL:578315,305547,430445&v=2&ctl=orbit&pd=9.257e21&az=3.6&el=-0.6";
+// 1 Mpc out from the Sun toward l = 90, b = 0, looking on along the plane of the Milky Way, where no map can see.
+const STRIPE = "mode=explore&jd=2461383.5&focus=@LOCAL:49410943,-11099091,86228585&v=2&ctl=orbit&pd=3.0549e24&az=2.9206&el=-1.0398";
+const galaxiesDrawn = async (page: import("@playwright/test").Page) => Number((await page.locator("canvas").first().getAttribute("data-galaxies")) ?? "0");
+
+test("out among the galaxies: the map is drawn, and a tap on Andromeda opens its card", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto(`/?${ANDROMEDA}&lang=en`);
+  await expect.poll(() => galaxiesDrawn(page), { timeout: 30_000 }).toBeGreaterThan(80_000);
+  await expect(page.locator('[data-label="galaxy.Andromeda"]')).toBeVisible({ timeout: 10_000 });
+  const box = (await page.getByTestId("sky").boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  const menu = page.getByTestId("tapmenu");
+  await expect(menu.locator(".kind")).toHaveText("galaxy");
+  await expect(menu).toContainText("Andromeda Galaxy");
+  await expect(menu.locator(".actions button")).toHaveText(["Fly to", "Card"]);
+  await page.getByTestId("action-card").click();
+  await expect(page.getByTestId("galaxy-card-known")).toContainText("Local Group table");
+  await expect.poll(() => plain(page, "galaxy-card-fromSun")).toContain("2.55 million light-years");
+  await page.getByTestId("honesty-tag").click();
+  await expect(page.getByTestId("honesty-list")).toContainText("Cosmicflows-4");
+  expect(errors).toEqual([]);
+});
+
+test("looking along the plane of the Milky Way from outside it, the empty stripe is labelled, not filled", async ({ page }) => {
+  await page.goto(`/?${STRIPE}&lang=en`);
+  await expect.poll(() => galaxiesDrawn(page), { timeout: 30_000 }).toBeGreaterThan(80_000);
+  await expect(page.locator('[data-label="zone.notMapped"]')).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('[data-label="zone.notMapped"]')).toHaveText("Not mapped here (hidden behind the Milky Way)");
+});
