@@ -1,0 +1,73 @@
+import { expect, test } from "@playwright/test";
+
+/**
+ * U4 step 7 (ARCHITECTURE 12.5 U4 items 3 and 4): the ladder complete, from a person to the observable universe, and
+ * one unbroken climb from the hilltop out among the galaxies and back down to it, at the tier's frame rate.
+ */
+const HILL = "mode=explore&jd=2461383.5&focus=Earth&v=2&ctl=stand&site=31.778,35.2354&look=270,10";
+const power = async (page: import("@playwright/test").Page) => Number(await page.getByTestId("ladder-view").getAttribute("data-power"));
+
+test("every rung is lit; the top one flies out past the edge of the observable universe, drawn as a Model", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto(`/?mode=explore&focus=Earth&dist=2e7&lang=en`);
+  for (const id of ["centre", "andromeda", "web", "universe"]) await expect(page.getByTestId(`rung-${id}`)).toBeEnabled();
+  await page.getByTestId("ladder").evaluate((el) => el.classList.add("ladder-open"));
+  await page.getByTestId("rung-universe").click();
+  await expect.poll(() => power(page), { timeout: 20_000 }).toBeCloseTo(26.6, 1);
+  // The rung is the edge's own size, so the eye sits on it; out past it the whole outline comes into view.
+  const box = (await page.getByTestId("sky").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 100);
+  await expect.poll(() => power(page), { timeout: 10_000 }).toBeGreaterThan(27);
+  await expect(page.locator("canvas").first()).toHaveAttribute("data-universe-edge", "1", { timeout: 20_000 });
+  await expect(page.locator('[data-label="zone.edge"]')).toBeVisible();
+  await page.getByTestId("honesty-tag").click();
+  await expect(page.getByTestId("honesty-list")).toContainText("observable universe");
+  expect(errors).toEqual([]);
+});
+
+test("held at the top from the hilltop the climb reaches the galaxies, held at the bottom it lands home, and the frames keep coming", async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto(`/?${HILL}&lang=en`);
+  await expect(page.getByTestId("hud-where")).toContainText("Jerusalem", { timeout: 20_000 });
+  const hold = async (id: string, ms: number) => {
+    const box = (await page.getByTestId(id).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    // Frame intervals while held: requestAnimationFrame's own clock.
+    await page.evaluate(() => {
+      const w = window as unknown as { __frames: number[] };
+      w.__frames = [];
+      let last = performance.now();
+      const tick = (t: number) => {
+        w.__frames.push(t - last);
+        last = t;
+        if (w.__frames.length < 100_000) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await page.mouse.down();
+    await page.waitForTimeout(ms);
+    await page.mouse.up();
+    return page.evaluate(() => {
+      const f = (window as unknown as { __frames: number[] }).__frames.slice(2).sort((a, b) => a - b);
+      return { median: f[Math.floor(f.length / 2)]!, count: f.length };
+    });
+  };
+  // The same climb near the Earth first: the frame time this machine gives without the far layers, to compare.
+  const base = await hold("ladder-up", 3_000);
+  await page.goto(`/?${HILL}&lang=en`);
+  await expect(page.getByTestId("hud-where")).toContainText("Jerusalem", { timeout: 20_000 });
+  const up = await hold("ladder-up", 24_000);
+  await expect.poll(() => power(page), { timeout: 5_000 }).toBeGreaterThan(22);
+  await expect.poll(async () => Number(await page.locator("canvas").first().getAttribute("data-galaxies")), { timeout: 20_000 }).toBeGreaterThan(5000);
+  const down = await hold("ladder-down", 30_000);
+  await expect(page.getByTestId("hud-where")).toContainText("Jerusalem", { timeout: 10_000 });
+  test.info().annotations.push({ type: "frames", description: `near the Earth ${base.median.toFixed(1)} ms; up ${up.median.toFixed(1)} ms over ${up.count}; down ${down.median.toFixed(1)} ms over ${down.count}` });
+  // Out among the galaxies the frames come about as fast as near home (the tier's target is ARCHITECTURE 11's).
+  expect(up.median).toBeLessThan(2 * base.median + 5);
+  expect(down.median).toBeLessThan(2 * base.median + 5);
+  expect(errors).toEqual([]);
+});

@@ -268,3 +268,25 @@ describe("U4's recorded replacements (U4-A1, Fable's race note)", () => {
     expect(compareSuites([{ path, source: before }], [{ path, source: now }], [])).toHaveLength(3);
   });
 });
+
+describe("U4's ladder replacements (U4-A5, owner's decision)", () => {
+  it("are three lines, each now in its file in its new form, giving the owner's decision as the reason", async () => {
+    const { REPLACED_U4_LADDER } = await import("../../tools/guard-lib.js");
+    expect(REPLACED_U4_LADDER.map((r) => r.file)).toEqual(["ladderStars.test.ts", "ladder.test.ts", "thread.spec.ts"]);
+    const where = { "ladderStars.test.ts": "apps/web/src/world/", "ladder.test.ts": "apps/web/src/world/", "thread.spec.ts": "apps/web/e2e/" } as Record<string, string>;
+    for (const r of REPLACED_U4_LADDER) {
+      const src = readFileSync(new URL(`../../${where[r.file]}${r.file}`, import.meta.url), "utf8");
+      expect(src).toContain(r.to);
+      expect(src).not.toContain(r.from);
+      expect(r.why).toMatch(/U4-A5/);
+    }
+  });
+  it("are honoured by compareSuites, and only for their tests", async () => {
+    const { REPLACED_U4_LADDER } = await import("../../tools/guard-lib.js");
+    const path = "apps/web/src/world/ladderStars.test.ts";
+    const now = readFileSync(new URL("../../apps/web/src/world/ladderStars.test.ts", import.meta.url), "utf8");
+    const before = now.replace(`expect(BUILT).toBe("U4");`, `expect(BUILT).toBe("U3");`);
+    expect(compareSuites([{ path, source: before }], [{ path, source: now }], REPLACED_U4_LADDER)).toEqual([]);
+    expect(compareSuites([{ path, source: before }], [{ path, source: now }], [])).toHaveLength(1);
+  });
+});

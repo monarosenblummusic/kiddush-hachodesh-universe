@@ -40,12 +40,15 @@ const ANDROMEDA = "mode=explore&jd=2461383.5&focus=@LOCAL:578315,305547,430445&v
 // 1 Mpc out from the Sun toward l = 90, b = 0, looking on along the plane of the Milky Way, where no map can see.
 const STRIPE = "mode=explore&jd=2461383.5&focus=@LOCAL:49410943,-11099091,86228585&v=2&ctl=orbit&pd=3.0549e24&az=2.9206&el=-1.0398";
 const galaxiesDrawn = async (page: import("@playwright/test").Page) => Number((await page.locator("canvas").first().getAttribute("data-galaxies")) ?? "0");
+// ARCHITECTURE 11: the brightest 10,000 on the low tier, 43,533 on mid, all 87,581 on high.
+const CAP: Record<string, number> = { low: 10_000, mid: 43_533, high: 87_581 };
+const cap = async (page: import("@playwright/test").Page) => CAP[(await page.locator("canvas").first().getAttribute("data-tier")) ?? "low"]!;
 
 test("out among the galaxies: the map is drawn, and a tap on Andromeda opens its card", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.goto(`/?${ANDROMEDA}&lang=en`);
-  await expect.poll(() => galaxiesDrawn(page), { timeout: 30_000 }).toBeGreaterThan(80_000);
+  await expect.poll(async () => { const n = await galaxiesDrawn(page); return n > 0 && n === (await cap(page)); }, { timeout: 30_000 }).toBe(true);
   await expect(page.locator('[data-label="galaxy.Andromeda"]')).toBeVisible({ timeout: 10_000 });
   const box = (await page.getByTestId("sky").boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
@@ -63,7 +66,7 @@ test("out among the galaxies: the map is drawn, and a tap on Andromeda opens its
 
 test("looking along the plane of the Milky Way from outside it, the empty stripe is labelled, not filled", async ({ page }) => {
   await page.goto(`/?${STRIPE}&lang=en`);
-  await expect.poll(() => galaxiesDrawn(page), { timeout: 30_000 }).toBeGreaterThan(80_000);
+  await expect.poll(async () => { const n = await galaxiesDrawn(page); return n > 0 && n === (await cap(page)); }, { timeout: 30_000 }).toBe(true);
   await expect(page.locator('[data-label="zone.notMapped"]')).toBeVisible({ timeout: 10_000 });
   await expect(page.locator('[data-label="zone.notMapped"]')).toHaveText("Not mapped here (hidden behind the Milky Way)");
 });

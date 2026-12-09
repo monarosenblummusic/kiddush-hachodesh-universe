@@ -235,6 +235,33 @@ export const REPLACED_U4 = [
 ].map((from) => ({ file: "starTiers.spec.ts", test: J5_TIER_TEST, from, to: J5_TIER_TO, why: J5_TIER_WHY }));
 
 /**
+ * U4-A5, owner's decision (9 Dec 2026 18:29 UTC): U4 lights the ladder's last rungs, as ARCHITECTURE 12.5 plans (the
+ * Galaxy's centre, the nearest large galaxy, the galaxy map's reach, the observable universe). Three lines pinned the
+ * phase before it: the phase the build is at, the list of rungs, and the Galaxy's rung dark in the browser. Same
+ * pattern as U2-A9 and U3-A5.
+ */
+export const REPLACED_U4_LADDER = [
+  {
+    file: "ladderStars.test.ts",
+    test: "the star rungs (U3) › U3 lights Alpha Centauri and the naked-eye stars; the Galaxy's centre stays dark",
+    from: `expect(BUILT).toBe("U3");`,
+    to: `expect(BUILT).toBe("U4");`,
+  },
+  {
+    file: "ladder.test.ts",
+    test: "the rungs (JOURNEYS 3.4) › U2 lights the near rungs and the light-day; Alpha Centauri, the naked-eye stars and the Galaxy stay dark",
+    from: `expect(RUNGS.map((r) => r.id)).toEqual(["person", "earth", "moon-orbit", "au", "neptune", "lightday", "acen", "eye", "centre"]);`,
+    to: `expect(RUNGS.map((r) => r.id)).toEqual(["person", "earth", "moon-orbit", "au", "neptune", "lightday", "acen", "eye", "centre", "andromeda", "web", "universe"]);`,
+  },
+  {
+    file: "thread.spec.ts",
+    test: "the scale ladder: U2's rungs lit, the stars' and the Galaxy's dark; a rung flies to its scale",
+    from: "await expect(page.getByTestId(`rung-${id}`)).toBeDisabled();",
+    to: "await expect(page.getByTestId(`rung-${id}`)).toBeEnabled();",
+  },
+].map((r) => ({ ...r, why: "U4-A5 (owner, 9 Dec 2026): U4 lights the ladder's last rungs (ARCHITECTURE 12.5); same pattern as U2-A9 and U3-A5" }));
+
+/**
  * Compare the test suite on main with the suite on the branch. Returns one message per violation.
  * @param {{ path: string, source: string }[]} mainFiles
  * @param {{ path: string, source: string }[]} branchFiles

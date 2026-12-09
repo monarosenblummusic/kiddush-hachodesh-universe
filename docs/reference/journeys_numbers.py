@@ -20,6 +20,7 @@ Nobody edits a value by hand. Change the code or the inputs and run with --write
 """
 import csv
 import json
+import struct
 import math
 import os
 import sys
@@ -568,6 +569,9 @@ def calendar_anywhere():
 # The scale ladder (JOURNEYS section 3.3)
 # ---------------------------------------------------------------------------------------
 
+DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "apps", "web", "public", "data", "galaxies")
+
+
 def ladder():
     def rung(id_, what, metres, how):
         put("LAD-" + id_, what, [float("%.3g" % metres), round(math.log10(metres), 1)], "metres, power of ten", how, [0.01 * metres, 0.1])
@@ -579,6 +583,38 @@ def ladder():
     rung("lightday", "one light-day; Voyager 1 passed it in 2026 (vector LT-04)", C_KM_S * 86400.0 * 1e3, "c * 86400 s")
     rung("acen", "the Sun to Alpha Centauri", S.STARS["Rigil Kentaurus"]["dist_pc"] * 3.085677581491367e16, "catalog")
     rung("centre", "the Sun to the centre of the Galaxy (model value)", SUN_GALACTOCENTRIC_PC * 3.085677581491367e16, "SUN_GALACTOCENTRIC_PC")
+    # U4: the far rungs. The nearest large galaxy from the Local Group table the app draws (McConnachie 2012).
+    lg = json.load(open(os.path.join(DATA, "local-group.json")))
+    m31 = next(g for g in lg["galaxies"] if g["name"] == "Andromeda")
+    rung("andromeda", "the Sun to the Andromeda Galaxy, the nearest large galaxy (Local Group table)", m31["dKpc"] * 1e3 * 3.085677581491367e16,
+         "local-group.json dKpc")
+    # The cosmic web: how far the map of galaxies reaches; nine in ten of the galaxies the app draws are nearer than this.
+    with open(os.path.join(DATA, "galaxies.bin"), "rb") as fh:
+        b = fh.read()
+    magic, version, n = struct.unpack_from("<III", b, 0)
+    assert version == 1 and n > 80000
+    xyz = struct.unpack_from("<%df" % (4 * n), b, 12)
+    d = sorted(math.sqrt(xyz[4 * i] ** 2 + xyz[4 * i + 1] ** 2 + xyz[4 * i + 2] ** 2) for i in range(n))
+    rung("web", "nine in ten mapped galaxies are within (the cosmic web as the catalogues map it)", d[int(0.9 * n)] * 1e6 * 3.085677581491367e16,
+         "galaxies.bin, 90th percentile of distance")
+    # The observable universe: the comoving distance light has come since the beginning (the particle horizon), for
+    # Planck 2018's cosmology (TT,TE,EE+lowE+lensing+BAO: H0 67.66, matter 0.3111, radiation from T_CMB 2.7255 K and three
+    # neutrino species, flat).
+    h0, om, t_cmb = 67.66, 0.3111, 2.7255
+    h = h0 / 100.0
+    og = 2.469e-5 * (t_cmb / 2.7255) ** 4 / h ** 2
+    orad = og * (1.0 + 0.2271 * 3.046)
+    ol = 1.0 - om - orad
+    # integral over a of da / (a^2 E(a)), with u = sqrt(a) to tame the start (Simpson, 200,000 steps)
+    def f(u):
+        a = u * u
+        return 2.0 * u / (a * a * math.sqrt(orad / a ** 4 + om / a ** 3 + ol)) if u > 0 else 2.0 / math.sqrt(orad)
+    steps = 200000
+    hstep = 1.0 / steps
+    tot = f(0.0) + f(1.0) + sum((4 if k % 2 else 2) * f(k * hstep) for k in range(1, steps))
+    integral = tot * hstep / 3.0
+    horizon_m = C_KM_S / h0 * integral * 1e6 * 3.085677581491367e16
+    rung("universe", "the edge of the observable universe today (the particle horizon, Planck 2018)", horizon_m, "Planck 2018, flat, integral of c dt / a")
 
 
 def features():

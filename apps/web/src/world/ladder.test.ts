@@ -24,7 +24,7 @@ describe("the rungs (JOURNEYS 3.4)", () => {
   });
   it("U2 lights the near rungs and the light-day; Alpha Centauri, the naked-eye stars and the Galaxy stay dark", () => {
     expect(litRungs("U2").map((r) => r.id)).toEqual(["person", "earth", "moon-orbit", "au", "neptune", "lightday"]);
-    expect(RUNGS.map((r) => r.id)).toEqual(["person", "earth", "moon-orbit", "au", "neptune", "lightday", "acen", "eye", "centre"]);
+    expect(RUNGS.map((r) => r.id)).toEqual(["person", "earth", "moon-orbit", "au", "neptune", "lightday", "acen", "eye", "centre", "andromeda", "web", "universe"]);
   });
 });
 
