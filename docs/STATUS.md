@@ -22,9 +22,12 @@ What U3 hands over (ARCHITECTURE 12.5), and where each item is built. Each step 
 | 8 | Journeys 4 "The Sun as a star" and 5 "Orion falls apart" (JOURNEYS), every number a check; J1-AlphaCen (left out in U2-A21) now checked | 7 |
 | 9 | The scale ladder's star rungs lit (`LAD-acen`, `LAD-eye`); STATUS at the gate; new Hebrew listed in `docs/HEBREW-REVIEW-U3.md`; pull request for Fable's audit | — |
 
+**Progress.** Step 1 done: `packages/sky/src/stars.ts` (SPEC-SKY 3, 7, 8 from `sky_ref.py`), tests in `vectors.u3.test.ts`; with `vectors.test.ts` all 108 vectors pass (COL-14 as flag U3-A3 says).
+
 Flags for the owner:
 
 - **U3-A1: the Gaia licence (ARCHITECTURE 14 item 6).** ESA's Gaia page says free to use with credit "ESA/Gaia/DPAC"; ESA's archive terms say CC BY-NC 3.0 IGO, with commercial use needing ESA's permission. HYG is CC BY-SA 4.0, whose processed files must be shared under the same licence, so the two must not be mixed in one file. Recommended: use Gaia while the site is free, in its own tiles (a star found in both is kept once, from HYG), credited and marked non-commercial in the manifest, so a paid version can drop it with one build switch. Asked on a decision card; step 3 is built so either answer works.
+- **U3-A3: COL-14's input is rounded, its expected value is not.** `sky_ref.py` writes the input as `V_SUN_1AU` rounded to 4 decimals (−26.7421) but computes the expected 126,382 lux from the unrounded −26.742126; the rounded input gives 126,378.7, outside the 1 lux tolerance, in the Python reference too. No expected value was changed. The test runs the vector as it was generated (the Sun at 1 AU, `magnitudeToLux(V_SUN_1AU)`) and checks that the input is that number rounded. This line of the test was written after it first failed, for this reason only. For the owner or the spec's author: either the input should carry more decimals or the tolerance should be 4 lux.
 - **U3-A2: HYG has moved.** The HYG repository on GitHub now says HYG lives on Codeberg. The pinned v4.1 file is still served at the GitHub URL in the manifest and its SHA-256 still matches (checked 9 December 2026). Codeberg could not be reached from the build session. The pin stays.
 
 ## U2 step 12 audit and fixes

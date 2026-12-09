@@ -8,6 +8,7 @@ import vectors from "../../../docs/reference/sky-vectors.json";
 import {
   KMS_TO_PC_PER_YR,
   PC_LY,
+  V_SUN_1AU,
   absoluteMagnitude,
   angleBetween,
   apparentMagnitude,
@@ -132,6 +133,11 @@ describe("colour (COL-01 … 15)", () => {
       } else if (v.fn === "star_colour") {
         const c = starColour(i.bv!);
         (v.expected as number[]).forEach((e, k) => near(c[k]!, e, tol, `channel ${k}`));
+      } else if (v.fn === "magnitude_to_lux" && v.id === "COL-14") {
+        // Flag U3-A3: the input is V_SUN_1AU rounded to 4 decimals, the expected value was made from the unrounded
+        // number (sky_ref.py build_vectors), so the rounded input gives 3.3 lux less. Run as generated: the Sun at 1 AU.
+        near(V_SUN_1AU, i.v_mag!, 0.00005, "input is V at 1 AU, rounded");
+        near(magnitudeToLux(V_SUN_1AU), v.expected as number, tol, v.id);
       } else if (v.fn === "magnitude_to_lux") near(magnitudeToLux(i.v_mag!), v.expected as number, tol, v.id);
       else {
         const j = gaiaToJohnson(i.g_mag!, i.bp_rp!);

@@ -334,3 +334,4 @@ export function synodicPeriod(pInner: number, pOuter: number, retrograde = false
 
 // Convergents (vector CYC-02) are the calendar lab's, in packages/physics. SPEC-SKY 11 says sky "calls" that code;
 // ARCHITECTURE 7.5 settles it: sky does not import physics, the app passes sky's numbers to it.
+export * from "./stars.ts";
