@@ -5,7 +5,8 @@
 import { AU_M, PC_M, cross, dot, length, normalize, vec3, type Position, type Vec3 } from "@khu/frames";
 import { SYS_RADIUS_AU, starPositionPc, type NearStar } from "./nearStars.ts";
 import type { StarRef } from "./starSky.ts";
-import { BODY_IDS, BODY_TABLE, JERUSALEM, bodyTag, groundKind, isBodyId, rotationSource, sunriseLongitude, type BodyId } from "@khu/ephemeris";
+import { deepTag } from "./deepTime.ts";
+import { BODY_IDS, BODY_TABLE, JERUSALEM, constellationOf, bodyTag, groundKind, isBodyId, rotationSource, sunriseLongitude, type BodyId } from "@khu/ephemeris";
 import { observerAnchorId, observerPose, type Observer, type ObserverWorld } from "./observer.ts";
 import { drawnPositionsAt, positionsAt, tree } from "./world.ts";
 import { occultersFor } from "./shadows.ts";
@@ -31,7 +32,9 @@ const ANCHOR_REACH = 2;
 const SITE_DEG = 0.01;
 
 export type Where = {
-  key: "hud.where.site" | "hud.where.latLon" | "hud.where.above" | "hud.where.from" | "hud.where.fromSun" | "hud.where.fromStar";
+  key: "hud.where.site" | "hud.where.latLon" | "hud.where.above" | "hud.where.from" | "hud.where.fromSun" | "hud.where.fromStar" | "hud.where.toward";
+  /** For "hud.where.toward": the constellation the direction from the Sun to you falls in. */
+  constellation?: string;
   /** For "hud.where.fromStar": the nearest star. */
   star?: StarRef;
   world?: string;
@@ -94,10 +97,15 @@ export function whereAmI(o: Observer, w: ObserverWorld, jd: number, nowMs: numbe
       const d = Math.hypot(q[0] - p.x, q[1] - p.y, q[2] - p.z) * PC_M;
       if (!best || d < best.d) best = { s, d };
     }
-    if (best && best.d < here.distanceM!) {
+    // Within a star's own 15,000 AU, that star; elsewhere light-years from the Sun, toward the constellation (JOURNEYS 3.2).
+    if (best && best.d < SYS_RADIUS_AU * AU_M) {
       const s = best.s;
       return { key: "hud.where.fromStar", star: { source: s.source, id: s.id, key: s.key ?? "", pos: s.pos, vel: s.vel, absMag: s.absMag, bv: s.bv }, distanceM: best.d };
     }
+  }
+  if (here.key === "hud.where.fromSun" && here.distanceM! > SYS_RADIUS_AU * AU_M) {
+    const p = tree.toFrame(eye, "LOCAL", jd);
+    return { key: "hud.where.toward", constellation: constellationOf(vec3(p.x, p.y, p.z)), distanceM: here.distanceM! };
   }
   return here;
 }
@@ -218,6 +226,8 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   const standingOn = s.standingOn ?? (s.standingOnEarth ? "Earth" : null);
   for (const p of solarPlacements(s.eye, s.jd, { ...s.factors, pixelsPerRadian: pixelsPerRadianOf(s) })) {
     if (p.id === standingOn) continue;
+    // Under deep time only the Sun is drawn of the Solar System (ARCHITECTURE 3.2).
+    if (s.deepYears && p.id !== "Sun") continue;
     const trueScale = (p.id === "Earth" || p.id === "Moon") && s.factors.earthMoonWeight >= 0.5;
     if (!trueScale && p.alpha <= MIN_ALPHA) continue;
     const d = length(p.rel);
@@ -260,6 +270,9 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   // U3: from the tiles of HYG and Gaia, from wherever you are; a star's place within 100,000 years is Real data.
   if (s.starsShown) out.push({ id: "stars", tag: "real", why: s.starTiles ? "starTiles" : "catalogue" });
   if (s.starDisc) out.push({ id: "stars", tag: s.starDisc, why: "starRadius" });
+  // Deep time: the stars' straight lines and the long-term precession, Model to ±100,000 years (ARCHITECTURE 3.2).
+  const deep = deepTag(s.deepYears ?? 0);
+  if (deep) out.push({ id: "deepTime", tag: deep, why: "deepTime" });
   // Overlays that draw something other than the real sky carry their own tag.
   for (const id of s.overlays ?? []) {
     const o = OVERLAY_TAGS[id];

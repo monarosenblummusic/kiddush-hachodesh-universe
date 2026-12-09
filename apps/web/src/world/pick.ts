@@ -151,6 +151,8 @@ export type Shown = {
   earthAir?: boolean;
   /** Stars of the home file were drawn. */
   starsShown?: boolean;
+  /** U3: deep time, years (ARCHITECTURE 3.2); planets and moons are hidden while it is not zero. */
+  deepYears?: number;
   /** U3: a star drawn at its true width shows its radius, with this tag (SPEC-SKY 3.7). */
   starDisc?: "model" | "illustration" | null;
   /** U3: the tile sky drawn, for picking stars. */
@@ -189,7 +191,8 @@ export function tapTarget(s: Shown, x: number, y: number, radiusPx: number): { t
   // Inside the Solar System the reference plane is the plane of the planets, through the Sun.
   const auM = tree.get("SOLAR").unitMeters;
   const planeHeightM = tree.relative(pos.bodies.get("Sun")!, s.eye, s.jd, "SOLAR").z * auM;
-  const candidates = bodyCandidates(s.eye, s.jd, { ...s.factors, pixelsPerRadian }, s.standingOn ?? s.standingOnEarth);
+  // Under deep time only the Sun of the Solar System is drawn, so only the Sun can be tapped (ARCHITECTURE 3.2).
+  const candidates = bodyCandidates(s.eye, s.jd, { ...s.factors, pixelsPerRadian }, s.standingOn ?? s.standingOnEarth).filter((c) => !s.deepYears || c.id === "Sun");
   const hit = pick(ray, candidates, { radiusPx, pixelsPerRadian, anchorDistanceM: s.anchorDistanceM, planeHeightM });
   if (hit.kind === "point") {
     // U3: nothing of the Solar System there; a star, if one is drawn within reach of the tap.

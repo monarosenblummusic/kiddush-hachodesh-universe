@@ -4,6 +4,7 @@ import { civilFromJd, formatCivilDate, jdFromDate } from "@khu/time";
 import { RATES, clampJd, setRate, writeClock } from "../world/clock.ts";
 import { world } from "../world/world.ts";
 import { setLightTime } from "../world/lightTime.ts";
+import { DEEP_MAX_YEARS, writeDeepYears } from "../world/deepTime.ts";
 import { useSettings, useUi, useWorldView } from "../state/stores.ts";
 import { formatDateInput, parseDateInput } from "./dateInput.ts";
 import { hebrewJump } from "./hebrewJump.ts";
@@ -207,8 +208,46 @@ export function ClockPanel() {
           <input type="checkbox" checked={settings.reduceMotion} onChange={(e) => settings.set({ reduceMotion: e.target.checked })} />{" "}
           {t("settings.reduceMotion")}
         </label>
+        <label>
+          <input type="checkbox" data-testid="lines" checked={settings.lines} onChange={(e) => { settings.set({ lines: e.target.checked }); world.invalidate(); }} />{" "}
+          {t("settings.lines")}
+        </label>
+        <DeepDial pinned={pinned} />
       </div>
     </section>
   );
 }
 
+
+/** Deep time (ARCHITECTURE 3.2): a second dial that moves only the stars, by up to ±200,000 years. Off in the Calculator. */
+function DeepDial({ pinned }: { pinned: boolean }) {
+  const { t, i18n } = useTranslation();
+  const years = useWorldView((s) => s.deepYears ?? 0);
+  const set = (y: number) => {
+    if (writeDeepYears(y, "panel")) world.invalidate();
+  };
+  const n = `\u2066${Math.abs(years).toLocaleString(i18n.language === "he" ? "he-IL" : "en-GB")}\u2069`;
+  return (
+    <span className="deep">
+      <label>
+        {t("clock.deep")}{" "}
+        <input
+          type="range"
+          data-testid="deep-time"
+          min={-DEEP_MAX_YEARS}
+          max={DEEP_MAX_YEARS}
+          step={1000}
+          disabled={pinned}
+          value={years}
+          onChange={(e) => set(Number(e.target.value))}
+        />
+      </label>{" "}
+      <output data-testid="deep-time-value">{years === 0 ? t("clock.deepToday") : t(years > 0 ? "clock.deepAhead" : "clock.deepAgo", { n })}</output>
+      {years !== 0 && (
+        <button type="button" data-testid="deep-time-reset" disabled={pinned} onClick={() => set(0)}>
+          {t("clock.deepReset")}
+        </button>
+      )}
+    </span>
+  );
+}

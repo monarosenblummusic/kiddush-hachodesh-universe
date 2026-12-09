@@ -230,3 +230,24 @@ describe("the eye beside a star (ARCHITECTURE 5.5)", () => {
     expect(starLimit(away.luminance)).toBeGreaterThan(5);
   });
 });
+
+describe("the HUD among the stars, away from any star (JOURNEYS 3.2)", () => {
+  it("past 15,000 AU from the Sun and of every star: light-years from the Sun, toward the constellation you are in", async () => {
+    const { observerWorld } = await import("./world.ts");
+    const { whereAmI } = await import("./hud.ts");
+    const { orbitAt } = await import("./observer.ts");
+    const { constellationOf } = await import("@khu/ephemeris");
+    const jd = 2461395.4;
+    // Half way to Alpha Centauri: 2.16 light-years out, toward Centaurus.
+    const a = nearestStars(TILES, [0, 0, 0], jd).find((s) => s.source === "hyg" && s.id === 71456n)!;
+    const q = starPositionPc(a, jd);
+    const half: [number, number, number] = [q[0] / 2, q[1] / 2, q[2] / 2];
+    const W = { ...observerWorld, nearStars: () => nearestStars(TILES, half, jd) };
+    const o = { ...orbitAt("Sun", { distanceMeters: 0, azimuth: 0, elevation: 0 }), anchor: { kind: "point" as const, position: { frame: "LOCAL", x: half[0], y: half[1], z: half[2] } }, offsetM: { x: 0, y: 0, z: 0 } };
+    const w = whereAmI(o, W, jd, 0);
+    expect(w.key).toBe("hud.where.toward");
+    expect(w.constellation).toBe("Cen");
+    expect(w.constellation).toBe(constellationOf({ x: q[0], y: q[1], z: q[2] }));
+    expect(w.distanceM! / PC_M).toBeCloseTo(Math.hypot(...half), 6);
+  });
+});

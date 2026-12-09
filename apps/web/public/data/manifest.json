@@ -86,6 +86,24 @@
         "nonCommercial": true
       },
       "builtBy": "data/build/catalog.ts"
+    },
+    {
+      "path": "constellations.json",
+      "description": "IAU constellation stick figures, 88 constellations, 893 line places tied to 757 HYG stars within 0.3°",
+      "bytes": 97240,
+      "sha256": "6f0d0a968266153194a068c9022777423b09460897fbb2c8ab91db53a642f5a5",
+      "source": {
+        "name": "d3-celestial constellation lines and names",
+        "version": "master, read 9 December 2026",
+        "url": "https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.lines.json",
+        "namesUrl": "https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.json",
+        "sha256": "294f66bef5d5cf50b1e17f16d2efa1d97a15131612c68dd935adef6e7373e13c",
+        "namesSha256": "ab4ae692027cbc042c0d6791a84456a65eb7c55656107fd00c58ff6e55d4d8b2",
+        "licence": "BSD 3-Clause",
+        "credit": "Constellation lines and names from d3-celestial, Copyright (c) 2015, Olaf Frohn, BSD 3-Clause licence."
+      },
+      "stars": "HYG database (see stars/hyg/)",
+      "builtBy": "data/build/constellations.ts"
     }
   ],
   "libraries": [

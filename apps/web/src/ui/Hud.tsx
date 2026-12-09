@@ -3,6 +3,9 @@
  * It reads the published store only, so it never causes a frame to be drawn.
  */
 import { useEffect, useState } from "react";
+
+/** A Julian light-year, metres. */
+const LY_M = 299_792_458 * 365.25 * 86400;
 import { shown } from "../world/pick.ts";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -47,6 +50,13 @@ export function whereText(w: Where, lang: string, t: TFunction, starName = ""): 
       return t(w.key, { world, lat: angle(w.latDeg!, "hud.north", "hud.south", t), lon: angle(w.lonDeg!, "hud.east", "hud.west", t) });
     case "hud.where.fromStar":
       return t(w.key, { star: starName, distance });
+    case "hud.where.toward": {
+      // Light-years, as the star card gives them (JOURNEYS 3.2: "4.32 light-years from the Sun, toward …").
+      const ly = w.distanceM! / LY_M;
+      const d = ly >= 100 ? 0 : ly >= 10 ? 1 : ly >= 1 ? 2 : 3;
+      const n = iso(ly.toLocaleString(lang === "he" ? "he-IL" : "en-GB", { maximumFractionDigits: d, minimumFractionDigits: d }));
+      return t(w.key, { distance: t("card.star.ly", { n }), constellation: t(`constellation.${w.constellation}`) });
+    }
     default:
       return t(w.key, { world, distance });
   }

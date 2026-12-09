@@ -4,9 +4,11 @@
  * the home file (9.2) until then. Standing on the ground, each star is
  * lifted by refraction like every other body (5.6), and the sky's brightness sets which stars show.
  */
-import { BufferAttribute, BufferGeometry, PerspectiveCamera, Points, Scene } from "three";
+import { BufferAttribute, BufferGeometry, Color, LineBasicMaterial, LineSegments, PerspectiveCamera, Points, Scene } from "three";
+import { loadConstellations } from "../../data/constellations.ts";
+import { constellationSegments, type Constellations } from "../../world/constellationLines.ts";
 import { PC_M, quatRotate, vec3, type Quaternion } from "@khu/frames";
-import { starRadius, starRadiusTag } from "@khu/sky";
+import { matApply, starRadius, starRadiusTag, type Mat3 } from "@khu/sky";
 import { DISC_PX } from "../exposure.ts";
 import { homeSky, loadHome, type HomeStars } from "../../data/homeStars.ts";
 import { starField } from "../../data/starField.ts";
@@ -25,6 +27,10 @@ export type StarsCtx = {
   jd: number;
   /** Where the air is drawn by `scattering`: how it dims and reddens a star at an apparent altitude (ARCHITECTURE 5.6). */
   tint?: ((altDeg: number) => readonly [number, number, number]) | undefined;
+  /** Draw the constellations' stick figures (U3 item 5). */
+  lines?: boolean;
+  /** Deep time, standing: the precession turn (world/deepTime.ts deepTurn), J2000 ecliptic in and out. */
+  turn?: Mat3;
   /** Screen pixels per radian at the middle of the view: a star you are close to is drawn at least as wide as it is. */
   pxPerRad?: number;
 };
@@ -58,6 +64,10 @@ export function starDiscTag(sky: object, n: number, pxPerRad = 0): "model" | "il
   return tag;
 }
 
+/** The stick figures: faint, so they never outshine a star or the Moon (lessons count bright pixels). */
+const LINE_COLOUR = [0.32, 0.42, 0.62] as const;
+const LINE_OPACITY = 0.45;
+
 export class StarsLayer {
   readonly scene = new Scene();
   readonly camera = new PerspectiveCamera(45, 1, 0.01, 10);
@@ -69,7 +79,14 @@ export class StarsLayer {
   /** The radius tag of a star drawn at its width, if any (honesty, SPEC-SKY 3.7). */
   discTag: "model" | "illustration" | null = null;
 
+  private figures: Constellations | null = null;
+  private figureLines: LineSegments | null = null;
+
   constructor(onLoaded: () => void) {
+    void loadConstellations().then((c) => {
+      this.figures = c;
+      if (c) onLoaded();
+    });
     loadHome()
       .then((h) => {
         this.home = h;
@@ -106,7 +123,7 @@ export class StarsLayer {
     const tiles = starField.sky;
     if (!h && !tiles) return;
     const o = ctx.observerPc;
-    const key = [o.x.toPrecision(6), o.y.toPrecision(6), o.z.toPrecision(6), ctx.limitMag.toFixed(2), ctx.enuToEcliptic ? ctx.jd : "space", ctx.tint ? "air" : "", tiles ? starField.version : "home", Math.round(ctx.pxPerRad ?? 0)].join("|");
+    const key = [o.x.toPrecision(6), o.y.toPrecision(6), o.z.toPrecision(6), ctx.limitMag.toFixed(2), ctx.enuToEcliptic ? ctx.jd : "space", ctx.tint ? "air" : "", tiles ? starField.version : "home", Math.round(ctx.pxPerRad ?? 0), ctx.lines && this.figures ? "lines" : "", ctx.turn ? ctx.turn.flat().join(",") : ""].join("|");
     if (key === this.key) return;
     this.key = key;
     const sky = tiles ?? homeSky(h!, o);
@@ -123,6 +140,10 @@ export class StarsLayer {
     const zenith = ctx.enuToEcliptic ? quatRotate(ctx.enuToEcliptic, vec3(0, 0, 1)) : null;
     for (let i = 0; i < sky.mag.length; i++) {
       let d = { x: sky.dir[3 * i]!, y: sky.dir[3 * i + 1]!, z: sky.dir[3 * i + 2]! };
+      if (ctx.turn) {
+        const [x, y, z] = matApply(ctx.turn, [d.x, d.y, d.z]);
+        d = { x, y, z };
+      }
       if (ctx.enuToEcliptic) d = liftEcliptic(d, ctx.enuToEcliptic);
       // Ecliptic to three.js axes (render/toThree.ts): (x, y, z) → (x, z, −y).
       pos[3 * i] = d.x;
@@ -145,7 +166,45 @@ export class StarsLayer {
       if (alpha[i]! > 0.02) shown++;
     }
     this.shown = shown;
+    this.updateLines(ctx, o);
     this.discTag = starDiscTag(sky, n, ctx.pxPerRad);
     for (const name of ["position", "aColor", "aSize", "aAlpha"]) g.getAttribute(name).needsUpdate = true;
+  }
+
+  /** The stick figures from the eye, at the stars' date, through the same turn and refraction as the stars. */
+  private updateLines(ctx: StarsCtx, o: { x: number; y: number; z: number }): void {
+    const on = ctx.lines === true && this.figures !== null;
+    if (!on) {
+      if (this.figureLines) this.figureLines.visible = false;
+      return;
+    }
+    const seg = constellationSegments(this.figures!, [o.x, o.y, o.z], ctx.jd);
+    if (!this.figureLines || (this.figureLines.geometry.getAttribute("position").array as Float32Array).length !== seg.length) {
+      if (this.figureLines) {
+        this.scene.remove(this.figureLines);
+        this.figureLines.geometry.dispose();
+      }
+      const g = new BufferGeometry();
+      g.setAttribute("position", new BufferAttribute(new Float32Array(seg.length), 3));
+      const m = new LineBasicMaterial({ color: new Color(...LINE_COLOUR), transparent: true, opacity: LINE_OPACITY, depthTest: false, depthWrite: false });
+      this.figureLines = new LineSegments(g, m);
+      this.figureLines.frustumCulled = false;
+      this.figureLines.renderOrder = -1;
+      this.scene.add(this.figureLines);
+    }
+    const pos = this.figureLines.geometry.getAttribute("position").array as Float32Array;
+    for (let i = 0; i < seg.length; i += 3) {
+      let d = { x: seg[i]!, y: seg[i + 1]!, z: seg[i + 2]! };
+      if (ctx.turn) {
+        const [x, y, z] = matApply(ctx.turn, [d.x, d.y, d.z]);
+        d = { x, y, z };
+      }
+      if (ctx.enuToEcliptic) d = liftEcliptic(d, ctx.enuToEcliptic);
+      pos[i] = d.x;
+      pos[i + 1] = d.z;
+      pos[i + 2] = -d.y;
+    }
+    this.figureLines.geometry.getAttribute("position").needsUpdate = true;
+    this.figureLines.visible = true;
   }
 }

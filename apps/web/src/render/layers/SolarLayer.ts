@@ -80,6 +80,8 @@ export type SolarCtx = {
   focusId?: string | null;
   /** The world stood on: it is the ground (layer 1), so this layer does not draw it (ARCHITECTURE 4.3). */
   standingOn?: string | null;
+  /** Deep time: only the Sun is drawn; nothing true can be said of where the planets will be (ARCHITECTURE 3.2). */
+  onlySun?: boolean;
   /** Where the air is drawn by `scattering`: how it dims and reddens a body in this direction (ARCHITECTURE 5.6). */
   airTint?: ((rel: Vec3) => readonly [number, number, number]) | undefined;
   /** With airTint: the ground view's drawing scale, display value per cd/m² (U2-SCATTERING-AUDIT B1). */
@@ -217,7 +219,7 @@ export class SolarLayer {
     this.light.position.copy(sunRel);
     for (const o of this.orbits.values()) {
       o.line.position.copy(sunRel);
-      o.line.visible = ctx.standing !== true;
+      o.line.visible = ctx.standing !== true && ctx.onlySun !== true;
     }
 
     const placed = solarPlacements(camera, jd, {
@@ -240,6 +242,7 @@ export class SolarLayer {
       mesh.position.copy(v);
       mesh.scale.setScalar(radius);
       if (b === ctx.standingOn) return;
+      if (ctx.onlySun && b !== "Sun") return;
       mesh.visible = alpha > MIN_ALPHA;
       const mat = mesh.material as MeshStandardMaterial | MeshBasicMaterial;
       if (b === "Sun") {

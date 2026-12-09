@@ -27,6 +27,7 @@ import { EarthMoonLayer } from "./layers/EarthMoonLayer.ts";
 import { SolarLayer, bodyColor } from "./layers/SolarLayer.ts";
 import { StarsLayer } from "./layers/StarsLayer.ts";
 import { starField } from "../data/starField.ts";
+import { deepTurn, deepYears } from "../world/deepTime.ts";
 import { GroundLayer } from "./layers/GroundLayer.ts";
 import { OverlayLayer } from "./layers/OverlayLayer.ts";
 import { useLesson, useUi } from "../state/stores.ts";
@@ -284,8 +285,13 @@ export function Sky() {
     // U3: the star tiles of both catalogues, asked for from where the eye is (ARCHITECTURE 9.2).
     const tierNow = (gl.domElement.dataset.tier ?? "low") as Tier;
     starField.start(tierNow, () => world.invalidate());
-    starField.update([observerPc.x, observerPc.y, observerPc.z], limitMag, jd, now, tierNow);
-    layers.stars.update({ observerPc, limitMag, enuToEcliptic, jd, tint: airOn ? horizonTint : undefined, pxPerRad: height / 2 / Math.tan((fov * Math.PI) / 360) });
+    // Deep time (ARCHITECTURE 3.2) moves the stars along their lines and, from the ground, turns the sky by precession.
+    const deep = deepYears();
+    const starJd = jd + deep * 365.25;
+    starField.update([observerPc.x, observerPc.y, observerPc.z], limitMag, starJd, now, tierNow);
+    const nowYear = 2000 + (jd - 2451545) / 365.25;
+    const turn = deep !== 0 && enuToEcliptic ? deepTurn(nowYear, nowYear + deep) : undefined;
+    layers.stars.update({ observerPc, limitMag, enuToEcliptic, jd: starJd, tint: airOn ? horizonTint : undefined, pxPerRad: height / 2 / Math.tan((fov * Math.PI) / 360), lines: uiMode === "explore" && useSettings.getState().lines, ...(turn ? { turn } : {}) });
 
     // The lesson's overlays (ARCHITECTURE 6.3): only in Learn mode.
     const lesson = useLesson.getState();
@@ -315,7 +321,8 @@ export function Sky() {
       standingOnEarth,
       standingOn,
       anchorDistanceM: distanceMeters,
-      moonGround: moonFactor,
+      // Under deep time the Moon is hidden, so nothing is drawn larger than life.
+      moonGround: deep !== 0 ? 1 : moonFactor,
       skyGradient: standingOnEarth && !layers.ground.airShown,
       skyScattering: standingOnEarth && layers.ground.airShown,
       earthAir: layers.earth.shellShown,
@@ -327,6 +334,7 @@ export function Sky() {
       overlays: overlaysOn,
       ...(o.controller.kind === "fly" ? { speedC: speedInC(speedMS) } : {}),
       ...(eye.adapting ? { adapting: true } : {}),
+      ...(deep !== 0 ? { deepYears: deep } : {}),
     };
 
     const solarItems = layers.solar.update({
@@ -340,10 +348,11 @@ export function Sky() {
       ...(lift ? { lift } : {}),
       standing: standingOn !== null,
       standingOn,
+      onlySun: deep !== 0,
       airTint,
       ...(airTint ? { airScale: layers.ground.displayScale } : {}),
     });
-    const earthItems = layers.earth.update({ jd, camera, weight, pixelsPerRadian, standingOnEarth, standingOnMoon: standingOn === "Moon", moonFactor, ...(lift ? { lift } : {}), airTint, ...(airTint ? { airScale: layers.ground.displayScale } : {}) });
+    const earthItems = layers.earth.update({ jd, camera, weight: deep !== 0 ? 0 : weight, pixelsPerRadian, standingOnEarth, standingOnMoon: standingOn === "Moon", moonFactor, ...(lift ? { lift } : {}), airTint, ...(airTint ? { airScale: layers.ground.displayScale } : {}) });
 
     // Depth bands (ARCHITECTURE 4.3): each layer splits when its contents span more than 100,000 : 1.
     // Layers far to near, each layer's bands far to near, the depth buffer cleared between passes.

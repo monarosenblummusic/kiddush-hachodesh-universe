@@ -8,6 +8,7 @@ import { drawn, observerWorld, world } from "../world/world.ts";
 import { honestyItems, honestyTag, threadHome, whereAmI } from "../world/hud.ts";
 import { shown } from "../world/pick.ts";
 import { linkFields, observerAnchorId, viewDistance } from "../world/observer.ts";
+import { deepYears } from "../world/deepTime.ts";
 
 export const PUBLISH_INTERVAL_MS = 100;
 
@@ -60,7 +61,9 @@ export function worldViewAt(nowMs: number, enlargement: number): WorldView {
     quality: dataQuality(world.clock.jd),
     enlargement,
     moonGround: shown.current?.moonGround ?? 1,
-    link: linkFields(world.observer),
+    // Deep time rides in the link while it is not zero (ARCHITECTURE 6.5, `dy`).
+    link: deepYears() !== 0 ? { ...linkFields(world.observer), dy: deepYears() } : linkFields(world.observer),
+    deepYears: deepYears(),
     ...(shown.current ? { hud: hudView(nowMs) } : {}),
   };
 }
