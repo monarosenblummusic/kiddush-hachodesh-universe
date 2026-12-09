@@ -19,16 +19,16 @@
     },
     {
       "path": "exoplanets.json",
-      "description": "Known planets of 1175 stars in the catalogue (1713 of the archive's 6476 planets; hosts matched by Hipparcos number to HYG, 807, or by Gaia DR3 id to the Gaia tiles, 370)",
-      "bytes": 330058,
-      "sha256": "5cca0f137c2c687c5fd2e6598a1479290321a2164cc51152f6943decced490c3",
+      "description": "Known planets of 1175 stars in the catalogue (1713 of the archive's 6476 planets; hosts matched by Hipparcos number to HYG, 806, or by Gaia DR3 id to the Gaia tiles, 371); 1 moved with a star whose Gaia distance replaces Hipparcos's (R4)",
+      "bytes": 330073,
+      "sha256": "5b2e1ffee4129aa5c5a4f39ab320932ce45819634cf3beec9cfc4600c1dd7f1e",
       "report": {
         "planets": 6476,
         "hosts": 4868,
         "matchedHosts": 1175,
         "matchedPlanets": 1713,
-        "byHip": 807,
-        "byGaia": 370
+        "byHip": 806,
+        "byGaia": 371
       },
       "source": {
         "name": "NASA Exoplanet Archive, Planetary Systems Composite Parameters (pscomppars)",
@@ -61,8 +61,8 @@
     {
       "path": "stars/hyg/",
       "description": "HYG stars with a measured distance in an octree of 322 tiles (capacity 1024; format in packages/catalog/src/index.ts)",
-      "bytes": 4396608,
-      "count": 109400,
+      "bytes": 4387288,
+      "count": 109167,
       "source": {
         "name": "HYG database",
         "version": "4.1",
@@ -105,18 +105,19 @@
     },
     {
       "path": "stars/gaia/",
-      "description": "Gaia nearby stars not already in HYG, in their own octree of 1419 tiles (decision U3-A1)",
-      "bytes": 12389696,
-      "count": 307472,
+      "description": "Gaia nearby stars not already in HYG, in their own octree of 1425 tiles (decision U3-A1)",
+      "bytes": 12425560,
+      "count": 308359,
       "merge": {
         "rows": 331312,
         "noMagnitudeLeftOut": 431,
-        "mergedByHipparcos": 17453,
-        "mergedByPlace": 5956,
-        "mergedByPlaceOfThoseByBrightness": 479,
-        "mergedByPlaceOfThoseNakedEye": 20,
-        "mergedByPlaceOfThoseNearby": 740,
-        "kept": 307472,
+        "mergedByHipparcos": 17289,
+        "mergedByPlace": 5233,
+        "mergedByPlaceOfThoseByBrightness": 412,
+        "mergedByPlaceOfThoseNakedEye": 24,
+        "mergedByPlaceOfThoseNearby": 886,
+        "keptFromGaiaOverHipparcosDistance": 233,
+        "kept": 308359,
         "noColourTakenSunLike": 6574,
         "colourOutsideFitRange": 96
       },

@@ -118,7 +118,9 @@ const hygText = new TextDecoder().decode(hygRaw);
 const hygAll = parseHygCsv(hygText).filter((s) => s.id !== 0);
 const hygKnown = hygAll.filter((s) => s.distPc !== null);
 const hygUnknown = hygAll.filter((s) => s.distPc === null).sort((a, b) => a.mag - b.mag || a.id - b.id);
-const hygStars = hygKnown.map(hygToCatStar);
+let hygStars = hygKnown.map(hygToCatStar);
+/** R4 (U4): HYG rows whose Gaia parallax replaces Hipparcos's, by HYG id, with the Gaia source id that stands for them. */
+const movedToGaia = new Map<number, bigint>();
 
 // ---------------------------------------------------------------- Gaia
 const useGaia = process.env.KHU_NO_GAIA !== "1";
@@ -138,6 +140,10 @@ if (useGaia) {
     conv.map((c, i) => ({ sourceId: c.star.id, hip: rows[i]!.hip, pos: c.star.pos, absMag: c.star.absMag, star: c.star })),
   );
   gaiaStars = m.keep.map((k) => k.star);
+  // R4 (Fable's U3 re-audit): where Hipparcos and Gaia disagree on the distance more than 1.5 times, Gaia's stands.
+  const dropped = new Set(m.dropHyg);
+  for (const [id, g] of m.moved) movedToGaia.set(id, g.star.id);
+  hygStars = hygStars.filter((s) => !dropped.has(s.id as number));
   gaiaReport = {
     rows: allRows.length,
     noMagnitudeLeftOut: allRows.length - rows.length,
@@ -146,6 +152,7 @@ if (useGaia) {
     mergedByPlaceOfThoseByBrightness: m.byBrightness,
     mergedByPlaceOfThoseNakedEye: m.byNakedEye,
     mergedByPlaceOfThoseNearby: m.byNearby,
+    keptFromGaiaOverHipparcosDistance: m.byHipparcosDistance,
     kept: gaiaStars.length,
     noColourTakenSunLike: conv.filter((c) => c.noColour).length,
     colourOutsideFitRange: conv.filter((c) => c.colourFlagged).length,
@@ -234,6 +241,33 @@ const entries = [
       ]
     : []),
 ];
+// Planets whose host moved to Gaia's tiles (R4) follow it: "hyg:<id>" becomes "gaia:<source id>".
+{
+  const exoPath = join(OUT, "exoplanets.json");
+  if (existsSync(exoPath)) {
+    const exo = JSON.parse(readFileSync(exoPath, "utf8")) as { hosts: { star: string }[] };
+    let moved = 0;
+    for (const h of exo.hosts) {
+      const id = h.star.startsWith("hyg:") ? movedToGaia.get(Number(h.star.slice(4))) : undefined;
+      if (id !== undefined) {
+        h.star = `gaia:${id}`;
+        moved++;
+      }
+    }
+    if (moved > 0) {
+      const text = JSON.stringify(exo);
+      writeFileSync(exoPath, text);
+      const e = manifest.files.find((f) => f.path === "exoplanets.json") as (Entry & { bytes: number; sha256: string; description: string; report: { byHip: number; byGaia: number } }) | undefined;
+      if (e) {
+        e.bytes = Buffer.byteLength(text);
+        e.sha256 = sha256(text);
+        e.report.byHip -= moved;
+        e.report.byGaia += moved;
+        e.description = e.description.replace(/to HYG, \d+, or by Gaia DR3 id to the Gaia tiles, \d+/, `to HYG, ${e.report.byHip}, or by Gaia DR3 id to the Gaia tiles, ${e.report.byGaia}`) + `; ${moved} moved with a star whose Gaia distance replaces Hipparcos's (R4)`;
+      }
+    }
+  }
+}
 const ours = new Set(["stars/hyg/", "stars/nodist.bin", "names/hyg/", "stars/gaia/"]);
 manifest.files = [...manifest.files.filter((f) => !ours.has(f.path)), ...entries];
 writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
