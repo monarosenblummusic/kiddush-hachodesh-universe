@@ -48,10 +48,11 @@ describe("the star rungs (U3)", () => {
 });
 
 describe("a link made out among the stars", () => {
-  it("keeps its distance: 4.09 × 10¹⁶ m from the Sun reopens there; past the farthest it is refused", async () => {
+  it("a version 2 link keeps its distance: 4.09 × 10¹⁶ m from the Sun reopens there; past the farthest it is refused; version 1 is read as before", async () => {
     const { DEFAULT_VIEW, parseView } = await import("../url.ts");
-    expect(parseView("?focus=Sun&dist=4.09e16", DEFAULT_VIEW).distanceMeters).toBe(4.09e16);
-    expect(parseView("?focus=Sun&dist=1e21", DEFAULT_VIEW).distanceMeters).toBe(DEFAULT_VIEW.distanceMeters);
+    expect(parseView("?v=2&focus=Sun&dist=4.09e16", DEFAULT_VIEW).distanceMeters).toBe(4.09e16);
+    expect(parseView("?v=2&focus=Sun&dist=1e21", DEFAULT_VIEW).distanceMeters).toBe(DEFAULT_VIEW.distanceMeters);
+    expect(parseView("?focus=Sun&dist=4.09e16", DEFAULT_VIEW).distanceMeters).toBe(DEFAULT_VIEW.distanceMeters);
   });
 });
 

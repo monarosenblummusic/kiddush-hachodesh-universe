@@ -7,7 +7,7 @@ import { hebrewToEday } from "@khu/calendar";
 import { BODIES, isBodyId, type BodyId } from "@khu/ephemeris";
 import { jdFromDate } from "@khu/time";
 import { JD_MAX, JD_MIN } from "./world/clock.ts";
-import { MIN_DISTANCE_M, STAR_MAX_DISTANCE_M } from "./world/camera.ts";
+import { MAX_DISTANCE_M, MIN_DISTANCE_M, STAR_MAX_DISTANCE_M } from "./world/camera.ts";
 
 export const FOCI = BODIES;
 export type FocusId = (typeof FOCI)[number];
@@ -72,8 +72,7 @@ const fields = {
   mode: z.enum(MODES),
   jd: z.coerce.number().finite().min(JD_MIN).max(JD_MAX),
   focus: z.enum(FOCI),
-  // Up to the farthest Orbit among the stars (U3: the ladder's star rungs), so a link made out there reopens there.
-  dist: z.coerce.number().finite().min(MIN_DISTANCE_M).max(STAR_MAX_DISTANCE_M),
+  dist: z.coerce.number().finite().min(MIN_DISTANCE_M).max(MAX_DISTANCE_M),
   lang: z.enum(LANGS),
 };
 
@@ -147,6 +146,8 @@ function pick<T>(schema: z.ZodType<T>, raw: string | null, fallback: T): T {
   return r.success ? r.data : fallback;
 }
 
+const starDist = z.coerce.number().finite().min(MIN_DISTANCE_M).max(STAR_MAX_DISTANCE_M);
+
 export function parseView(search: string, defaults: View): View {
   const p = new URLSearchParams(search);
   const view: View = {
@@ -170,6 +171,9 @@ export function parseView(search: string, defaults: View): View {
   if (point) v2.point = point;
   const focus = p.get("focus");
   if (focus !== null && !(FOCI as readonly string[]).includes(focus) && isBodyId(focus)) v2.body = focus;
+  // A version 2 link may be made out among the stars (U3: the ladder's star rungs), past version 1's 670 AU.
+  const far = starDist.safeParse(p.get("dist"));
+  if (far.success && far.data > MAX_DISTANCE_M) view.distanceMeters = far.data;
   return { ...view, ...(v2 as ViewV2) };
 }
 
