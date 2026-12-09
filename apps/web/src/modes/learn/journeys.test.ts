@@ -69,6 +69,26 @@ describe("the Journeys of U2", () => {
           if (o.controller.kind === "stand") expect(o.controller.lookAltDeg, `${step.id}: ${cue.look.body}`).toBeGreaterThan(5);
         }
       });
+      it("and the body is still there when the flight lands and for 20 s after, however the clock runs (U2-REAUDIT R2)", () => {
+        const steps = parseLesson(f.lesson).steps;
+        const DEG = Math.PI / 180;
+        const dir = (az: number, alt: number) => [Math.cos(alt * DEG) * Math.sin(az * DEG), Math.cos(alt * DEG) * Math.cos(az * DEG), Math.sin(alt * DEG)];
+        for (const [i, step] of steps.entries()) {
+          const cue = step.observer;
+          if (!cue || cue.ctl !== "stand" || !cue.look || !("body" in cue.look)) continue;
+          const t = contextAt(parseLesson(f.lesson), i).time!;
+          const jd = resolveTime(t, 0).jd!;
+          const runs = t.playing === true ? (t.rate ?? 0) : 0;
+          const faced = targetObserver(cue, jd).controller;
+          const later = targetObserver(cue, jd + runs * ((cue.durationS ?? 0) + 20)).controller;
+          if (faced.kind !== "stand" || later.kind !== "stand") continue;
+          const a = dir(faced.lookAzDeg, faced.lookAltDeg);
+          const b = dir(later.lookAzDeg, later.lookAltDeg);
+          const sep = Math.acos(Math.min(1, a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]!)) / DEG;
+          expect(sep, `${step.id}: ${cue.look.body} moves ${sep.toFixed(1)}° from where you face it`).toBeLessThan(15);
+          expect(later.lookAltDeg, `${step.id}: ${cue.look.body} still up`).toBeGreaterThan(5);
+        }
+      });
       const lesson = parseLesson(f.lesson);
       for (const step of lesson.steps) {
         for (const [i, c] of (step.check ?? []).entries()) {
