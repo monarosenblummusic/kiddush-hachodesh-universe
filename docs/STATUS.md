@@ -1,6 +1,80 @@
 # STATUS
 
-Last updated: 8 December 2026 (U2 audit fixes; see "U2 audit and fixes")
+Last updated: 9 December 2026 (U2 step 12: Fable's re-audit B2 fixed, U2-A24 applied; back to Fable; see "U2 step 12 re-audit and fixes")
+
+## U2 step 12 re-audit and fixes
+
+Fable re-audited pull request 10 at `b7167ea`: B1 fixed, NO-GO on one new blocker (addendum in docs/audits/U2-SCATTERING-AUDIT.md, merged into this branch). Tests first: the new end-to-end tests failed on `b7167ea` in 7 of 12 cases (mid and high), as Fable saw.
+
+| Item | What was done | Tests |
+|---|---|---|
+| **B2** in a dark sky the Moon was not drawn on mid and high, and in late twilight it flooded the view white | The ground view's scale had no ceiling, so at night it and the Moon's colour ran past what the half-float buffer holds. Now `SCALE_MAX` = the scale for a zenith of 0.001 cd/m² (`SCALE_FLOOR_CD_M2`, about the darkest moonless sky): the eye adapts no further. The Moon's lit face is drawn by `moonDisplay`, held to `MOON_DRAWN_MAX` = 1.5, about what the low tier draws (colour 0xbdbdbd under the ground light, 1.46); the bloom shows its glare. It stays above twice `SKY_MAX`, so the dusk crescent still shows | `air.test.ts` "re-audit B2": the scale is finite and at most `SCALE_MAX` for the Sun from 12° to 90° down; the Moon's drawn value is finite and at most `MOON_DRAWN_MAX` at any scale; the Lesson 3 contrast test now uses the drawn (capped) Moon. New `e2e/moonNight.spec.ts`, low, mid and high, desktop and phone: Fable's four scenes (a nearly full Moon 57° up on 24 December 2026 at 20:00 UT; the half Moon of 16 December at 15:50, 16:48 and 18:00 UT): the disc is drawn (peak above 150), no white flood (under 1% of the view above 200), and stars still show away from the Moon |
+| **U2-A24** the red ring | Owner accepted Fable's recommendation (9 December 2026). Journey 2's beat 7 and its words are unchanged. JOURNEYS.md's builder note to beat 7 and the row in its table of honest limits now say the ring comes out of the `scattering` air only in a view close to the Earth; from the Moon's distance it is under a pixel and is not seen, and the eclipsed Moon's red stays decision S11's numbers. No close view is added | none (wording) |
+
+**Not done here, recorded for later (Fable's notes, not blockers):**
+- **R3.** On the mid tier, with no anti-aliasing, Lesson 3's one-pixel crescent and dotted outline mostly drop out (the same on `main`). `lessonTiers.spec.ts` can pass on the marker square alone. To do: draw the crescent and outline at least a pixel wide on mid, and make the test measure something the marker cannot satisfy.
+- `lighttime.spec.ts` flaked once under load on Fable's machine (passed 3 of 3 alone); not touched by this pull request.
+
+**Time box.** The glow's two sessions (U2-A1) are used up with this pass. If the next re-audit finds another blocker in the air, the fallback stands: `gradient` with a simple limb glow, `scattering` moves to Phase 7.
+
+**Checks.** Lint, typecheck, guard clean; 1,308 unit tests pass in 81 files; e2e 269 pass, 23 skipped (desktop 145 and 1 skipped, phone 124 and 22 skipped). No new Hebrew strings. Back to Fable for a re-audit.
+
+## U2 step 12 audit and fixes
+
+Fable audited pull request 10 at `70867a3`: NO-GO, one blocker (docs/audits/U2-SCATTERING-AUDIT.md, now merged into this branch). Under the owner's standing instruction all of Fable's recommendations are taken. Tests were written first and each new test was seen to fail on `70867a3` before the fix.
+
+| Item | What was done | Tests |
+|---|---|---|
+| **B1** the sky drawn brighter than the Moon and the Sun | One drawing scale for the ground view (`air.ts`). The eye still adapts three quarters of the way to the zenith (`skyDisplayScale`), with two limits. (1) The brightest near-horizon sky (`skyGlowDirs`: 3° up and the Sun's height + 10°, ±10° round the Sun's azimuth, brightest channel) is drawn at most `glowMax`: `SKY_MAX` = 0.5, below white, from sunset on, rising to `GLOW_MAX` = 4 once the Sun is 10° up. A first try held it at 0.5 by day too and made the midday sky dull (mean 46 of 255 in `tiers.spec.ts`), so by day the horizon may go white, where it hides nothing the air does not. (2) Where the Moon is up and outshines its sky 3 times or more, the sky behind it is drawn at most `SKY_MAX`. A daytime Moon the air hides changes nothing. The Moon and the Sun are drawn on that same scale from their sourced luminances: the Moon's lit face `MOON_CD_M2` = albedo 0.12 / π × the Sun's illuminance (about 4,830 cd/m²), the Sun's disc `SUN_CD_M2` = illuminance / its solid angle (about 1.9 × 10⁹ cd/m²), capped at 64 before tone mapping (`sunDisplay`). `GroundLayer` computes the scale when the Sun or the Moon moves; `EarthMoonLayer` and `SolarLayer` use it. | `air.test.ts` "one drawing scale": the glow never passes `glowMax`, and from sunset on never `SKY_MAX`; by day the zenith stays near `SKY_KEY`; a hidden daytime Moon does not darken the sky; wherever the Moon is physically more than 3× its sky (the eight Lesson 3 cases among them) the drawn Moon is more than 2× the drawn sky; the Sun's disc is not below the sky 1° above it. `e2e/tiers.spec.ts`: the Sun's disc is not darker than the sky round it, at noon and low in the west, mid and high. Before the fix: crescent 240 vs sky 229, disc 225 vs 228. |
+| **S1** lessons on the tiers people get | New `e2e/lessonTiers.spec.ts`, mid and high: Lesson 3 steps `spring`, `autumn`, `stations`, `compare`, the crescent's brightest pixels beat the sky beside it by more than 40; the Prologue's `find`, the Moon stands out of its sky. | as described |
+| **S2** violet twilight | Kept as sourced. With three colours the model's ozone takes green, so the twilight zenith comes out violet where a real one is blue. Known limit, recorded here; not tuned by eye. A spectral or more-colour sky would fix it and belongs with A22's Phase 4 work. | none (no change) |
+| **S3** orange ground glow at sunset | Gone: it was the over-bright sky lighting the ground through the same scale. With B1's cap the ground at sunset is dark on mid and high, as on low. Checked by eye at sunset on high. | covered by B1's cap test |
+| **S4** the red ring round a night-side Earth | Not drawn visibly: the air shell is 100 km thick, about 0.9′ seen from the Moon, under one pixel at the default field of view. Journey 2's words do not promise it (`eclipses.say` names only the sizes); the promise is in JOURNEYS.md's builder note to beat 7 and in its table of honest limits. **Flag U2-A24** below. | none |
+
+**U2-A22, split as Fable recommends.** Now: the sky, the Moon and the Sun in the ground view share one drawing scale (B1). Phase 4: the eye adapts to the computed sky, with the exposure constants of ARCHITECTURE 5.5 set again against the three scenes. Always: which stars show, and everything the Calculator and the Rambam's verdict say, stay on SPEC-SKY's rule; the computed sky changes how the picture looks, never what is counted as visible.
+
+**U2-A23, accepted as sourced.** Clean air, black ground, a day zenith near 1,000 cd/m². A hazier or brighter air needs its own source and goes with A22's Phase 4 work.
+
+**U2-A24 (new, for the owner).** JOURNEYS.md's builder note to Journey 2 beat 7 says the ring of red light round the eclipsed Earth "is drawn by the `scattering` atmosphere". At the beat's distance it is under a pixel, so it is not seen. The Journey's own words make no claim, so nothing a learner reads is wrong. Recommendation: leave the beat as it is and change the builder note to say the ring shows only close to the Earth (or in a later step add a close view, with a test). Not changed here because JOURNEYS.md is the owner's.
+
+**Checks.** Lint, typecheck, guard clean; 1,306 unit tests pass in 81 files; e2e 245 pass, 23 skipped (desktop 133 and 1 skipped, phone 112 and 22 skipped). No new Hebrew strings. **The owner approved all 208 U2 Hebrew strings on 9 December 2026 (02:55 UTC)**, and said to take Fable's recommendation on U2-A24. Back to Fable for a re-audit.
+
+## U2 step 12: the Earth's air (`scattering`) and Fable's R1, R2
+
+Pull request 9 (U2) merged to `main` on 9 December 2026 at 00:57 UTC after Fable's re-audit gave GO. Decision U2-A20 made the Earth's `scattering` its own step with its own audit, time boxed to two working sessions (U2-A1). Fable's two follow-ups from the re-audit come with it, under the owner's standing instruction: **R1**, no automated test draws the mid or high picture tier; **R2**, Journey 3's Phobos beat can arrive with Phobos out of sight, and its test leans on a 10-second wait.
+
+**Source of the air.** Hillaire, "A Scalable and Production Ready Sky and Atmosphere Rendering Technique", Computer Graphics Forum 39(4), 2020, doi 10.1111/cgf.14050; parameters as in the paper's reference code (`SetupEarthAtmosphere`, github.com/sebh/UnrealEngineSkyAtmosphere, MIT licence, read 9 December 2026), which takes them from Bruneton's precomputed atmospheric scattering (2017). Ground 6,360 km, top of the air 6,460 km; Rayleigh scattering 5.802, 13.558, 33.1 per 1,000 km (red, green, blue), scale height 8 km; Mie scattering 3.996 and extinction 4.40 per 1,000 km, scale height 1.2 km, phase g = 0.8; ozone absorption 0.650, 1.881, 0.085 per 1,000 km in a layer peaking at 25 km and gone at 10 and 40 km. The code here is written fresh from the paper's method; none of it is copied.
+
+| Part | What | Tests first |
+|---|---|---|
+| a | `world/scattering.ts`: the air on the CPU (transmittance, multiple scattering by Hillaire's approximation, sky luminance in cd/m²), behind ARCHITECTURE 5.6's `Atmosphere` | Zenith optical depth equals the closed form; a clear day sky's luminance and colour; twilight darkens; the Sun reddens at the horizon; the Earth's shadow |
+| b | GLSL: transmittance and multiple-scattering lookup tables, built once on the GPU; the ground sky on the mid (coarse) and high (fine) tiers; `gradient` stays on the low tier | The tier's atmosphere is chosen by a tested function; tags |
+| c | The shell seen from space: the blue limb, the red ring round a night-side Earth | Honesty items |
+| d | Sun, Moon and stars near the horizon dimmed and reddened by `transmittance`, where the tier draws `scattering` | Unit tests |
+| e | R1: end-to-end tests that force the mid and high tiers and read pixels of the sky | `e2e/tiers.spec.ts` |
+| f | R2: the Phobos beat starts when Phobos is up and clear of the panel | `journeys.test.ts`, `journeys.spec.ts` |
+
+**At the gate (9 December 2026), pull request into `main` from `claude/project-thread-2x96gc`, for Fable's audit. Claude does not merge it.** All six parts are built, within the first of the two sessions.
+
+| Part | As built | Tests |
+|---|---|---|
+| a | `world/scattering.ts`: `EARTH_AIR` (the source's numbers), `opticalDepth`, `transmittanceToTop`, Hillaire's multiple scattering (64 directions, Ψ = L₂ / (1 − f_ms)), `skyRadiance` per lux of sunlight, `SCATTERING` behind 5.6's `Atmosphere` (tag Model). Zenith with the Sun 45° up: about 1,250 cd/m²; 6° down: about 2.6 cd/m²; 18° down: below 10⁻⁵ | `scattering.test.ts` (16): source numbers, ozone tent, zenith optical depth equal to the closed form to 4 decimals, the ground blocks, sunset reddening, day sky blue and about a thousand cd/m² (hand check 1,040 in green), paler low down, forward glow, darkening with the Sun, civil and astronomical twilight, the glow over the set Sun |
+| b | `render/materials/atmosphere.ts`: the transmittance (256×64, Bruneton's parametrisation) and multiple-scattering (32×32) tables built once on the GPU in half float; the ground sky a full-screen pass that marches each pixel (16 steps mid, 32 high). The low tier keeps `gradient`. How bright the sky is drawn: the eye adapts only partly (`skyDisplayScale`, a drawing decision in `world/air.ts`) | `air.test.ts`: tier to air, steps, display scale (day zenith at the key, darker skies darker, night all but black) |
+| c | The shell from space: a sphere 100 km above the Earth, each pixel's ray marched, dimming what is behind it by its transmittance; drawn on the scale of the sunlit ground below (`spaceDisplayScale`). Checked by eye from four sides at 30,000 km: the glow sits on the lit limb only, the night limb stays dark | `ground.test.ts`: honesty items `sky` and `Earth`, both Model, "scattering" |
+| d | `horizonTint`: the air's own transmittance relative to the zenith; the Sun's and Moon's colours and every star's colour and magnitude (green transmittance in magnitudes) take it, only where `scattering` is drawn | `scattering.test.ts` (3) |
+| e | R1: `e2e/tiers.spec.ts` forces mid and high: the tier is in use; midday blue and bright; sunset red over the Sun; night all but black; the air from space and its honesty line; no shader or WebGL error on the console. The low tier keeps the gradient | 18 tests, both projects |
+| f | R2: the Phobos beat holds the clock (Play still runs it at 1.2 hours a second), so Phobos is where you land facing it | `journeys.test.ts`: every faced body within 15° of where you face it and above 5° from landing to 20 s after, however the clock runs (it failed first: Phobos had moved 65°). `journeys.spec.ts`: Phobos in view 1.5 s after landing and 3 s later. The B3 test's `{ timeout: 10_000 }` line is unchanged (the guard pins it) |
+
+Checks at the gate: 1,300 unit tests in 81 files; end to end 227 passed (desktop 119, phone 108) and 13 skipped; lint, typecheck and guard clean. One new Hebrew string (`hud.why.scattering`), listed in `docs/HEBREW-REVIEW-U2.md`; 208 in all.
+
+Flags for this gate:
+
+- **U2-A22: the eye still adapts to Phase 3's twilight number, not to the computed sky.** `render/eye.ts` keeps `luminanceForLimit(starLimitMag(sunAlt))` for the sky term, so the star limits, the Calculator and Phase 3's tests are unchanged. ARCHITECTURE 5.6 says the computed sky should feed the eye. The two disagree in level (the star-limit rule stands for about 0.5 cd/m² by day, the air computes about 1,000), so wiring it in needs the exposure constants of 5.5 set again against the three scenes. Recommended for Phase 4 with the light-in-lux materials (U2-A19). The sky's own drawn brightness uses `skyDisplayScale` meanwhile.
+- **U2-A23: the source's air is clean and its ground black.** A clear day zenith comes out near 1,000 cd/m² where hazier measured skies give a few thousand. Kept as sourced; a hazier row would need its own source.
+- **Not tests first:** the GPU code (b, c) and its end-to-end tests (e) were written together; those tests were not first seen to fail. The CPU model, the honesty items, `horizonTint` and R2 were tests first.
+- **The red ring round a night-side Earth** comes out of the model (sunlight grazing the terminator), but no test pins it. The Moon's red in a lunar eclipse is refraction, which this model does not have; the eclipse shader keeps decision S11's numbers.
+- The first time a mid or high tier stands on the Earth, the CPU builds its own small tables once (a fraction of a second).
+- Mars, Venus and Titan keep `rim` (ARCHITECTURE 14 item 7: no sourced parameters yet).
 
 ## U2 build plan (The Solar System, alive)
 
@@ -33,7 +107,7 @@ Carried in: the gold Thread drawn in the sky (U1 left it to U2's instruments), t
 
 Fable's audit of pull request 9 (`docs/audits/U2-AUDIT.md`, merged into this branch) gave NO-GO with three blockers and seven should-fixes. All are fixed on this branch, each with its tests first. The owner's standing instruction (8 December, 19:32 UTC) is to take all of Fable's recommendations, so its three answers are taken as decisions:
 
-- **U2-A20 (`scattering`):** its own step, on its own branch, with its own audit, after pull request 9 merges. Hand-over item 6 stays open and U2 is not called done until it lands. The Earth keeps no `rim` meanwhile; the low tier keeps `gradient`.
+- **U2-A20 (`scattering`):** its own step, on its own branch, with its own audit, after pull request 9 merges. Hand-over item 6 stays open and U2 is not called done until it lands. Built as U2 step 12 (above), at its gate 9 December 2026. The Earth keeps no `rim` meanwhile; the low tier keeps `gradient`.
 - **U2-A1 (time box):** one working session for this fix pass; two for the scattering step. If scattering is not at its gate by then, the owner is told and may ship `gradient` with a simple limb glow tagged Illustration and move scattering to Phase 7.
 - **U2-A16 (Measure from here on a point): approved and built.** One U1 line changed (`tapmenu.spec.ts`, "a tap on empty space offers Fly here"), recorded as the fourth entry of `REPLACED_U2`, whose own test now expects four. The data row `[point, "flyHere"]` in `menu.test.ts` became `"flyHere measure"` (a data row the guard does not see, audit O4).
 
@@ -78,7 +152,7 @@ CI prints each failed test's page snapshot and the element a tap lands on, since
 - `pnpm lint`, `pnpm typecheck`: clean. `node tools/guard.js`: no test deleted or loosened, frozen paths unchanged (63 test files on `main`, 92 on this branch); the three replaced lines of U2-A9 are recorded as `REPLACED_U2`.
 - `pnpm test`: 1,240 tests in 76 files pass.
 - End to end, desktop and phone: 193 passed, 5 skipped (desktop-only tests on the phone project), 0 failed, in 9.8 minutes.
-- New Hebrew: 202 strings in `docs/HEBREW-REVIEW-U2.md`, none approved yet.
+- New Hebrew: all 208 U2 strings in `docs/HEBREW-REVIEW-U2.md` approved by the owner on 9 December 2026.
 - For the owner: U2-A1 (time box), U2-A16 (Measure from here on empty space), and whether to record picture baselines.
 
 ### U2 flags

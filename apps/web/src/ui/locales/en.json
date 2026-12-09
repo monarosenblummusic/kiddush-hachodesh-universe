@@ -377,7 +377,8 @@
       "airGlow": "{{names}}: the glow of the air at the edge is drawn by eye",
       "eclipseShadow": "{{names}}: the shadow on it is computed from round bodies; the Earth's shadow on the Moon is drawn a little larger, for the air",
       "planetshine": "{{names}}: its night side is lit by its planet's light, worked out from the planet's brightness",
-      "lightRide": "Riding the light: the view at that speed would be bent, and it is not drawn"
+      "lightRide": "Riding the light: the view at that speed would be bent, and it is not drawn",
+      "scattering": "{{names}}: the air is worked out from how air, haze and ozone scatter and absorb sunlight (Hillaire, 2020)"
     },
     "millionMi": "{{n}} million mi",
     "speed": "Speed: {{v}} c",
