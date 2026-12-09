@@ -305,3 +305,9 @@ Written fresh from JOURNEYS 6, in both languages. Each number is checked in CI a
 | `overlay.lightRide.title` | רוכבים על האור | Riding the light |
 | `overlay.lightRide.note` | במהירות האור המראה היה מתעקם וצבעיו היו משתנים. זה אינו מצויר: כוכבי הלכת נמצאים במקומם. | At the speed of light the view would be bent and its colours shifted. That is not drawn: the planets are where they were. |
 | `hud.why.lightRide` | רוכבים על האור: המראה במהירות כזו היה מתעקם, והוא אינו מצויר | Riding the light: the view at that speed would be bent, and it is not drawn |
+
+## U2 step 12: the Earth's air by scattering
+
+| Key | Hebrew | English |
+|---|---|---|
+| `hud.why.scattering` | {{names}}: האוויר מחושב מן האופן שבו אוויר, אובך ואוזון מפזרים ובולעים את אור השמש (הילייר, 2020) | {{names}}: the air is worked out from how air, haze and ozone scatter and absorb sunlight (Hillaire, 2020) |
