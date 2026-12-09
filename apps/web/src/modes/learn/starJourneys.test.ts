@@ -47,7 +47,7 @@ describe("the Journeys of U3", () => {
   it("are Journeys 4 and 5, in order, each a lesson of kind journey, and the player lists them after Journeys 1–3", () => {
     expect(STAR_JOURNEYS.map((f) => f.lesson.id)).toEqual(["j4-sun-as-star", "j5-orion"]);
     for (const f of STAR_JOURNEYS) expect(parseLesson(f.lesson).kind).toBe("journey");
-    expect(LESSON_LIST.filter((l) => l.lesson.kind === "journey").map((l) => l.lesson.number)).toEqual([1, 2, 3, 4, 5]);
+    expect(LESSON_LIST.filter((l) => l.lesson.kind === "journey").map((l) => l.lesson.number)).toEqual([1, 2, 3, 4, 5, 6, 7]);
     expect(learnPath("/journey/j5-orion", "#deep")).toEqual({ lesson: "j5-orion", step: "deep" });
   });
 

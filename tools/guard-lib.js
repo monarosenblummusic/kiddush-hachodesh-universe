@@ -262,6 +262,25 @@ export const REPLACED_U4_LADDER = [
 ].map((r) => ({ ...r, why: "U4-A5 (owner, 9 Dec 2026): U4 lights the ladder's last rungs (ARCHITECTURE 12.5); same pattern as U2-A9 and U3-A5" }));
 
 /**
+ * U4-A6 (owner, 9 Dec 2026): Journeys 6 and 7 join the one Journey list, so the two lines that pin that list to
+ * Journeys 1–5 now pin it to Journeys 1–7. Same pattern as U3-A5.
+ */
+export const REPLACED_U4_JOURNEYS = [
+  {
+    file: "journeys.test.ts",
+    test: "the Journeys of U2 › are Journeys 1–3, in order, each a lesson of kind journey",
+    from: `expect(JOURNEYS.map((f) => f.lesson.id)).toEqual(["j1-beam", "j2-molad-moon", "j3-grand-tour", "j4-sun-as-star", "j5-orion"]);`,
+    to: `expect(JOURNEYS.map((f) => f.lesson.id)).toEqual(["j1-beam", "j2-molad-moon", "j3-grand-tour", "j4-sun-as-star", "j5-orion", "j6-milky-way", "j7-galaxies-hide"]);`,
+  },
+  {
+    file: "starJourneys.test.ts",
+    test: "the Journeys of U3 › are Journeys 4 and 5, in order, each a lesson of kind journey, and the player lists them after Journeys 1–3",
+    from: `expect(LESSON_LIST.filter((l) => l.lesson.kind === "journey").map((l) => l.lesson.number)).toEqual([1, 2, 3, 4, 5]);`,
+    to: `expect(LESSON_LIST.filter((l) => l.lesson.kind === "journey").map((l) => l.lesson.number)).toEqual([1, 2, 3, 4, 5, 6, 7]);`,
+  },
+].map((r) => ({ ...r, why: "U4-A6 (owner, 9 Dec 2026): Journeys 6 and 7 join the one Journey list (JOURNEYS 6); same pattern as U3-A5" }));
+
+/**
  * Compare the test suite on main with the suite on the branch. Returns one message per violation.
  * @param {{ path: string, source: string }[]} mainFiles
  * @param {{ path: string, source: string }[]} branchFiles
