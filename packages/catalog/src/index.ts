@@ -429,3 +429,4 @@ export function matchDuplicates<G extends GaiaKey>(
 }
 
 
+export * from "./galaxies.ts";
