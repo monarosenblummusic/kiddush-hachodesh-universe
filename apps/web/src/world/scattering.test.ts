@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EARTH_AIR, SCATTERING, densities, opticalDepth, skyRadiance, transmittanceToTop } from "./scattering.ts";
+import { EARTH_AIR, SCATTERING, densities, horizonTint, opticalDepth, skyRadiance, transmittanceToTop } from "./scattering.ts";
 
 const DEG = Math.PI / 180;
 const enu = (altDeg: number, azDeg: number) => ({
@@ -112,5 +112,32 @@ describe("the sky it makes (ARCHITECTURE 5.6)", () => {
     const r = skyRadiance(0.002, enu(90, 0), sunAt(45));
     const l = SCATTERING.skyLuminance(enu(90, 0), sunAt(45), 2);
     expect(l[1] / r[1]).toBeCloseTo(126382, -1);
+  });
+});
+
+describe("horizonTint: the Sun, Moon and stars low in the sky (ARCHITECTURE 5.6)", () => {
+  it("is 1 overhead and falls toward the horizon, never below 0", () => {
+    const z = horizonTint(90);
+    for (const c of z) expect(c).toBeCloseTo(1, 6);
+    let last = [2, 2, 2];
+    for (let alt = 90; alt >= 0; alt -= 1) {
+      const t = horizonTint(alt);
+      for (let c = 0; c < 3; c++) {
+        expect(t[c]).toBeLessThanOrEqual(last[c]! + 1e-9);
+        expect(t[c]).toBeGreaterThanOrEqual(0);
+      }
+      last = [...t];
+    }
+  });
+  it("reddens: at 2° up blue is dimmed far more than red, and it is the air's own transmittance relative to the zenith", () => {
+    const t = horizonTint(2);
+    expect(t[2]).toBeLessThan(t[0] / 3);
+    const direct = SCATTERING.transmittance(enu(30, 0), 2);
+    const zenith = SCATTERING.transmittance(enu(90, 0), 2);
+    const tint = horizonTint(30);
+    for (let c = 0; c < 3; c++) expect(tint[c]).toBeCloseTo(direct[c]! / zenith[c]!, 2);
+  });
+  it("below the horizon it holds the horizon's value (what is drawn there is hidden by the ground)", () => {
+    expect(horizonTint(-3)).toEqual(horizonTint(0));
   });
 });
