@@ -4,13 +4,13 @@
  * Ks from the eye = aK + 5 log10(distance from the eye), aK made once (CosmicLayer.build) as Ks from the Sun less
  * 5 log10(distance from the Sun), or for a galaxy with no Ks one of absolute Ks −23. Only the galaxies listed in the
  * index (the tier's brightest, remade now and then) are sent. Those fainter than the tier's cut (uMaxK) are not drawn. Size and opacity follow
- * the map's own brightness scale (uKMid), as the CPU drew them before. Float32 is enough: places are in Mpc.
+ * the map's own brightness scale (uKMid), as the CPU drew them before; uFeature (0 or 1) gives them a look of their own. Float32 is enough: places are in Mpc.
  */
 import { AdditiveBlending, ShaderMaterial, Vector3 } from "three";
 
 export function galaxyMaterial(pixelRatio: number): ShaderMaterial {
   return new ShaderMaterial({
-    uniforms: { uPixelRatio: { value: pixelRatio }, uEye: { value: new Vector3() }, uMaxK: { value: 1e9 }, uKMid: { value: 10 } },
+    uniforms: { uPixelRatio: { value: pixelRatio }, uEye: { value: new Vector3() }, uMaxK: { value: 1e9 }, uKMid: { value: 10 }, uFeature: { value: 0 } },
     vertexShader: /* glsl */ `
       attribute vec3 aColor;
       attribute float aK;
@@ -18,6 +18,7 @@ export function galaxyMaterial(pixelRatio: number): ShaderMaterial {
       uniform vec3 uEye;
       uniform float uMaxK;
       uniform float uKMid;
+      uniform float uFeature;
       varying vec3 vColor;
       varying float vAlpha;
       void main() {
@@ -26,10 +27,12 @@ export function galaxyMaterial(pixelRatio: number): ShaderMaterial {
         float k = aK + 5.0 * log(d) * 0.4342944819;
         float on = k <= uMaxK ? 1.0 : 0.0;
         float lift = (uKMid - k) / 2.5;
-        vColor = aColor;
-        vAlpha = on * clamp(0.3 + 0.3 * lift, 0.12, 0.9);
+        // Featured (a Journey's "galaxies" overlay, U4 audit B2): the galaxies are the subject, so each is a warm
+        // soft blot, larger and brighter than any star, with the same order of brightness among them.
+        vColor = mix(aColor, vec3(1.0, 0.68, 0.32), 0.8 * uFeature);
+        vAlpha = on * mix(clamp(0.3 + 0.3 * lift, 0.12, 0.9), clamp(0.75 + 0.15 * lift, 0.6, 1.0), uFeature);
         gl_Position = projectionMatrix * modelViewMatrix * vec4(rel / d, 1.0);
-        gl_PointSize = on * clamp(2.0 + lift, 1.6, 6.0) * uPixelRatio;
+        gl_PointSize = on * mix(clamp(2.0 + lift, 1.6, 6.0), clamp(7.0 + 2.0 * lift, 6.0, 14.0), uFeature) * uPixelRatio;
       }
     `,
     fragmentShader: /* glsl */ `

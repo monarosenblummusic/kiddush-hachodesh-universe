@@ -396,6 +396,7 @@
       "deepTime": "deep time: the stars moved along straight lines and the sky turned by precession; planets and moons hidden",
       "exoplanets": "planets of another star: their orbits' size and shape are measured; how the orbits are turned, where each planet is along its orbit, and how it looks are drawn by assumption",
       "milkyWay": "the Milky Way: a model built from measurements made inside it (a disc, a bar and four arms); nobody has seen it from outside",
+      "sunLap": "the Sun's place on its path round the centre of the Galaxy, in deep time: a model",
       "galaxyCatalogues": "the galaxies: directions and brightness from the 2MASS redshift survey, distances from Cosmicflows-4 and the Local Group table where measured",
       "redshiftPlaces": "where a galaxy has no measured distance, it is placed by its redshift (Hubble constant 70 km/s per megaparsec), so its place is a model",
       "universeEdge": "the edge of the observable universe: how far light has come to us since the beginning, 46 billion light-years by the Planck satellite's measurements, so it is a model"

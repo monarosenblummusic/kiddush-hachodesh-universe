@@ -82,6 +82,18 @@ export function notMappedPlaces(): Vec3[] {
 export const galaxiesShown = (eyeFromSunPc: number, overlays: readonly string[]): boolean => eyeFromSunPc > GALAXIES_FROM_PC || overlays.includes("galaxies");
 
 /**
+ * Where the Milky Way's glow may be drawn (U4-A4, as Fable's audit S1 has it). Explore: wherever the stars are, in
+ * Orbit and Fly as well as standing (dimmed by the eye's limit as the stars are). The Calculator: never (its sky is
+ * locked, ARCHITECTURE 3.1). The lessons: out past the Sun's reach, or when a Journey asks for it (overlay
+ * `milky-way`), since the Phase 3 lessons' pictures are tested as they are. A Journey can turn it off (`milky-way-off`).
+ */
+export function milkyWayAllowed(s: { mode: string; pastSun: boolean; standing: boolean; overlays: readonly string[] }): boolean {
+  if (s.mode === "calculator" || s.overlays.includes("milky-way-off")) return false;
+  if (s.mode === "explore") return true;
+  return s.pastSun || (s.standing && s.overlays.includes("milky-way"));
+}
+
+/**
  * The edge of the observable universe (U4, LAD-universe): how far light has come since the beginning, 4.37 × 10²⁶ m
  * (Planck 2018, a Model), in megaparsecs. It is centred on the Earth (on the Sun, at this scale).
  */

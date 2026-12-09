@@ -29,7 +29,7 @@ import { SYS_RADIUS_AU } from "../world/nearStars.ts";
 import { GalaxyLayer } from "./layers/GalaxyLayer.ts";
 import { CosmicLayer } from "./layers/CosmicLayer.ts";
 import { galaxyFile, loadGalaxies, localGroupNames } from "../data/galaxies.ts";
-import { galaxiesShown } from "../world/galaxySky.ts";
+import { galaxiesShown, milkyWayAllowed } from "../world/galaxySky.ts";
 import { StarsLayer } from "./layers/StarsLayer.ts";
 import { starField } from "../data/starField.ts";
 import { deepTurn, deepYears } from "../world/deepTime.ts";
@@ -333,14 +333,14 @@ export function Sky() {
     const eyeGal = tree.toFrame(camera, "GALAXY", jd);
     const pastSun = Math.hypot(observerPc.x, observerPc.y, observerPc.z) * (648000 / Math.PI) > SYS_RADIUS_AU;
     const ov = (id: string) => (overlaysOn as readonly string[]).includes(id);
-    const galaxyAllowed = uiMode !== "calculator" && !ov("milky-way-off") && (pastSun || (standingOn !== null && (uiMode === "explore" || ov("milky-way"))));
+    const galaxyAllowed = milkyWayAllowed({ mode: uiMode, pastSun, standing: standingOn !== null, overlays: overlaysOn as readonly string[] });
     const marks = { equator: ov("galactic-equator"), centre: ov("galactic-centre"), bubble: ov("eye-bubble") };
     layers.galaxy.update({ eye: [eyeGal.x, eyeGal.y, eyeGal.z], limitMag, tier: tierNow, deepYears: deep, allowed: galaxyAllowed, marks });
     // U4: the galaxies, from where the eye is (ARCHITECTURE 4.3 layer 6), once out past the Sun's neighbourhood.
     const fromSunPc = Math.hypot(observerPc.x, observerPc.y, observerPc.z);
     const galaxiesOn = uiMode !== "calculator" && galaxiesShown(fromSunPc, overlaysOn as readonly string[]);
     if (galaxiesOn) void loadGalaxies(() => world.invalidate());
-    layers.cosmic.update(galaxyFile(), [observerPc.x / 1e6, observerPc.y / 1e6, observerPc.z / 1e6], galaxiesOn, localGroupNames(), (gl.domElement.dataset.tier ?? "low") as Tier);
+    layers.cosmic.update(galaxyFile(), [observerPc.x / 1e6, observerPc.y / 1e6, observerPc.z / 1e6], galaxiesOn, localGroupNames(), (gl.domElement.dataset.tier ?? "low") as Tier, (overlaysOn as readonly string[]).includes("galaxies"));
     layers.stars.update({ observerPc, limitMag, enuToEcliptic, jd: starJd, tint: airOn ? horizonTint : undefined, pxPerRad: height / 2 / Math.tan((fov * Math.PI) / 360), lines: allLines, figures, ...(turn ? { turn } : {}) });
 
     layers.overlays.update({ jd, camera, active: overlaysOn, refJd: lesson.refJd, forward: normalize(look), stage: lesson.presses, ...(lift ? { lift } : {}) });
@@ -376,6 +376,7 @@ export function Sky() {
       earthAir: layers.earth.shellShown,
       starsShown: layers.stars.shown > 0,
       ...(layers.galaxy.shown > 0 || layers.galaxy.homeMarked ? { milkyWay: true } : {}),
+      ...(layers.galaxy.homeMarked && deep !== 0 ? { sunLap: true } : {}),
       ...(layers.cosmic.sky ? { galaxySky: layers.cosmic.sky, galaxies: layers.cosmic.redshiftPlaces ? "placesModel" : "real" } : {}),
       ...(layers.cosmic.edgeShown ? { universeEdge: true } : {}),
       starDisc: layers.stars.discTag,
@@ -440,6 +441,8 @@ export function Sky() {
     // For the tests: how many of the Milky Way's particles were drawn with any light, and whether home is marked.
     gl.domElement.dataset.galaxies = String(layers.cosmic.shown);
     gl.domElement.dataset.universeEdge = layers.cosmic.edgeShown ? "1" : "0";
+    // For the picture tests (U4 audit B2): the Galaxy's pole in the view, to tell each pixel's galactic latitude.
+    gl.domElement.dataset.galaxyPole = layers.cosmic.stripePole().map((v) => v.toFixed(6)).join(" ");
     gl.domElement.dataset.milkyWay = `${layers.galaxy.shown}${layers.galaxy.homeMarked ? " home" : ""}`;
     gl.domElement.dataset.galaxyMarks = layers.galaxy.marksShown.join(" ");
     background(layers.stars.scene, layers.stars.camera);

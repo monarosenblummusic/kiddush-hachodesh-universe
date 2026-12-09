@@ -5,6 +5,7 @@
  */
 import { BufferAttribute, BufferGeometry, LineBasicMaterial, LineLoop, PerspectiveCamera, Points, Scene, Vector3 } from "three";
 import type { GalaxyFile } from "@khu/catalog";
+import { galacticAxesEcl } from "@khu/sky";
 import { GALAXIES_DRAWN, TYPICAL_ABS_K, brightestCut, galaxySky, notMappedPlaces, universeEdge, type GalaxySky } from "../../world/galaxySky.ts";
 import type { Tier } from "../tier.ts";
 import { galaxyMaterial } from "../materials/galaxies.ts";
@@ -162,8 +163,19 @@ export class CosmicLayer {
     return s;
   }
 
+  /**
+   * For the tests (U4 audit B2): the Galaxy's north pole in the view's axes (x right, y up, z toward the viewer), the
+   * tangent of half the view's height and its aspect, so a test can tell each pixel's galactic latitude.
+   */
+  stripePole(): [number, number, number, number, number] {
+    this.camera.updateMatrixWorld();
+    const z = galacticAxesEcl().z as unknown as [number, number, number];
+    const v = new Vector3(z[0], z[2], -z[1]).transformDirection(this.camera.matrixWorldInverse);
+    return [v.x, v.y, v.z, Math.tan((this.camera.fov * Math.PI) / 360), this.camera.aspect];
+  }
+
   /** `eyeMpc`: the eye from the Sun, J2000 ecliptic, megaparsecs. `on`: whether the map is wanted at all. */
-  update(f: GalaxyFile | null, eyeMpc: readonly [number, number, number], on: boolean, ids: readonly (string | null)[], tier: Tier = "high"): void {
+  update(f: GalaxyFile | null, eyeMpc: readonly [number, number, number], on: boolean, ids: readonly (string | null)[], tier: Tier = "high", featured = false): void {
     if (!f || !on) {
       if (this.points) this.points.visible = false;
       this.shown = 0;
@@ -181,6 +193,7 @@ export class CosmicLayer {
     // The eye, for the GPU, every frame.
     const u = (this.points!.material as ReturnType<typeof galaxyMaterial>).uniforms;
     (u.uEye!.value as Vector3).set(eyeMpc[0], eyeMpc[2], -eyeMpc[1]);
+    u.uFeature!.value = featured ? 1 : 0;
     // The CPU's picture follows: at once when the eye is at rest, else at most every REMAKE_MS while it moves (the
     // cut and the brightness scale change slowly; a tap remakes it first, Sky.tsx).
     const key = eyeMpc.map((x) => x.toPrecision(5)).join("|") + tier;

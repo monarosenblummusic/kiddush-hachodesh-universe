@@ -1,3 +1,4 @@
+import { writeFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
@@ -20,6 +21,8 @@ async function pixels(page: Page): Promise<Picture> {
   await page.addStyleTag({ content: ".topbar, .bottom, .labels, [data-label], .hud, .ladder, .globe-inset, [data-testid=learn] { visibility: hidden !important; }" });
   await page.waitForTimeout(800);
   const png = await page.locator("canvas").first().screenshot();
+  await test.info().attach("picture", { body: png, contentType: "image/png" });
+  if (process.env.KEEP_PICTURES) writeFileSync(test.info().outputPath(`picture-${Date.now()}.png`), png);
   return page.evaluate(async (b64) => {
     const img = new Image();
     img.src = `data:image/png;base64,${b64}`;
@@ -61,10 +64,14 @@ function latitude(pole: number[], w: number, h: number, x: number, y: number): n
   return (Math.asin(Math.max(-1, Math.min(1, (vx * px + vy * py - pz) / n))) * 180) / Math.PI;
 }
 
-/** Lit galaxy pixels per area, in the stripe (|b| < 10°) and beside it (12° to 45°, north and south apart), clear of the panel. */
+/**
+ * Lit galaxy pixels per area, in the stripe and beside it (12° to 45°, north and south apart), clear of the panel.
+ * The stripe is |b| < 5°, the part the map leaves empty (2MRS stops at 5°, 8° toward the centre); between 5° and 10°,
+ * inside the lesson's 10° band, the map thins but is not empty.
+ */
 function stripeCounts(on: Frame, off: Frame) {
   const { w, h, d } = on.pic;
-  const c = { inArea: 0, inLit: 0, northArea: 0, northLit: 0, southArea: 0, southLit: 0 };
+  const c = { inArea: 0, inLit: 0, northArea: 0, northLit: 0, southArea: 0, southLit: 0, byFive: {} as Record<number, [number, number]> };
   const p = on.panel;
   for (let y = 0; y < h; y += 2)
     for (let x = 0; x < w; x += 2) {
@@ -72,7 +79,12 @@ function stripeCounts(on: Frame, off: Frame) {
       const i = (y * w + x) * 4;
       const lit = d[i]! + d[i + 1]! + d[i + 2]! - (off.pic.d[i]! + off.pic.d[i + 1]! + off.pic.d[i + 2]!) > 60;
       const b = latitude(on.pole, w, h, x, y);
-      if (Math.abs(b) < 10) {
+      // For the message: lit share by 5° of latitude.
+      const bin = Math.floor(b / 5) * 5;
+      const e = (c.byFive[bin] ??= [0, 0]);
+      e[0]++;
+      if (lit) e[1]++;
+      if (Math.abs(b) < 5) {
         c.inArea++;
         if (lit) c.inLit++;
       } else if (b >= 12 && b <= 45) {
@@ -92,17 +104,25 @@ for (const tier of ["low", "mid", "high"] as const) {
       test.setTimeout(240_000);
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(String(e)));
-      await page.addInitScript((t) => localStorage.setItem("khu.tier", t), tier);
+      // (Guarded: the init script also runs on about:blank, between the two frames, where storage is refused.)
+      await page.addInitScript((t) => {
+        try {
+          localStorage.setItem("khu.tier", t);
+        } catch {
+          /* about:blank */
+        }
+      }, tier);
       const a = await frame(page, tier, beat, false);
       expect(errors).toEqual([]);
       const b = await frame(page, tier, beat, true);
       const c = stripeCounts(a, b);
       const share = (lit: number, area: number) => lit / Math.max(1, area);
-      const msg = JSON.stringify(c);
+      const msg = JSON.stringify({ tier, beat, ...c, byFive: Object.fromEntries(Object.entries(c.byFive).sort((p, q) => Number(p[0]) - Number(q[0])).map(([k, [n, l]]) => [k, `${((100 * l) / n).toFixed(1)}% of ${n}`])) });
+      console.log(msg);
       // Sky on both sides of the stripe, clear of the panel.
       expect(c.northArea, msg).toBeGreaterThan(5000);
       expect(c.southArea, msg).toBeGreaterThan(5000);
-      expect(c.inArea, msg).toBeGreaterThan(5000);
+      expect(c.inArea, msg).toBeGreaterThan(3000);
       // A field: at least one sampled pixel in 60 lit by galaxies on each side.
       expect(share(c.northLit, c.northArea), msg).toBeGreaterThan(1 / 60);
       expect(share(c.southLit, c.southArea), msg).toBeGreaterThan(1 / 60);

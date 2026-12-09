@@ -8,7 +8,7 @@ import type { LessonInput } from "@khu/lessons";
 /** 22:00 in Jerusalem on 15 July 2026, the night after the new Moon. */
 const SUMMER = { civil: "2026-07-15", offsetMin: 1140, rate: 0, playing: false, deepYears: 0 } as const;
 const HILL = (az: number, alt: number, durationS = 4) => ({ ctl: "stand", site: "jerusalem", look: { az, alt }, durationS }) as const;
-const FAR = (place: "outside" | "wedges" | "stripe", durationS = 10) => ({ ctl: "far", place, durationS }) as const;
+const FAR = (place: "outside" | "wedges" | "stripe", durationS = 10, fov?: number) => ({ ctl: "far", place, durationS, ...(fov ? { fov } : {}) }) as const;
 const BAND = (path: string, near: number, tol: number) => ({ id: "J7-band", fn: "catalog.galaxiesInBand", args: [10], path, near, tol });
 
 export const lesson = {
@@ -35,10 +35,11 @@ export const lesson = {
     {
       id: "out",
       say: "out.say",
-      // Out past the Galaxy, its glow switched off: only the galaxies.
+      // Out past the Galaxy, its glow switched off: only the galaxies, drawn as the subject (U4 audit B2). A wide
+      // view, so that sky shows on both sides of the stripe.
       hide: ["milky-way", "galactic-equator", "ecliptic"],
       show: ["milky-way-off", "galaxies"],
-      observer: FAR("outside"),
+      observer: FAR("outside", 10, 60),
       act: { kind: "choose", options: [{ id: "none", label: "out.none" }, { id: "way", label: "out.way" }, { id: "looked", label: "out.looked" }], reveal: "out.reveal" },
       check: [{ id: "J7-band", fn: "catalog.galaxiesInBand", args: [10], path: "inside", equals: 2927 }, BAND("sharePct", 3.3, 0.1), BAND("skyPct", 17.4, 0.1)],
       next: "goal",
@@ -46,10 +47,10 @@ export const lesson = {
     {
       id: "us",
       say: "us.say",
-      // Home, with the glow back on: it lies on the stripe.
+      // Home, with the glow back on: it lies on the stripe. The galaxies keep their own look, in a wide view.
       hide: ["milky-way-off"],
       show: ["milky-way", "galaxies"],
-      observer: HILL(150, 25, 8),
+      observer: { ...HILL(150, 40, 8), fov: 70 },
       next: "tap",
     },
     {

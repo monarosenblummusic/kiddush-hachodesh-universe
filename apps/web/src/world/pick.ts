@@ -159,6 +159,8 @@ export type Shown = {
   galaxies?: "real" | "placesModel";
   /** U4: the edge of the observable universe is drawn (a Model). */
   universeEdge?: boolean;
+  /** U4: the Sun's lap round the centre of the Galaxy drawn, with home marked on it (under deep time the Sun's place there is a Model). */
+  sunLap?: boolean;
   /** U4: the Milky Way model drawn (a Model, ARCHITECTURE 9). */
   milkyWay?: boolean;
   /** U3: exoplanet orbits drawn (an Illustration, ARCHITECTURE 9). */

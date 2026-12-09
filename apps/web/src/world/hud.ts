@@ -235,6 +235,8 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   const data: Tag = quality === "real" ? "real" : quality === "approximate" ? "approximate" : "illustration";
   const out: HonestyItem[] = [];
   const standingOn = s.standingOn ?? (s.standingOnEarth ? "Earth" : null);
+  // The Earth's drawn radius, pixels, when it is on screen (-1 if not): its air is listed only where it shows (U4 audit S2).
+  let earthPx = -1;
   for (const p of solarPlacements(s.eye, s.jd, { ...s.factors, pixelsPerRadian: pixelsPerRadianOf(s) })) {
     if (p.id === standingOn) continue;
     // Under deep time only the Sun is drawn of the Solar System (ARCHITECTURE 3.2).
@@ -249,9 +251,12 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
     // Larger than life only where it shows: a disc under half a pixel is drawn as a point of light, whatever its
     // factor (U4: an Orbit about a point thousands of light-years out keeps the Solar System in view, far below a pixel).
     const enlarged = drawnM > radiusM(p.id) * 1.05 && (drawnM / (d * auM)) * pixelsPerRadianOf(s) >= ENLARGED_MIN_PX;
-    out.push(ground ? { id: p.id, tag: "illustration", why: "moonGround" } : enlarged ? { id: p.id, tag: "illustration", why: "enlarged" } : bodyItem(p.id, s.jd, data));
+    // Under deep time with the Sun's lap drawn, the Sun is shown at its place on the lap, a Model (U4 audit S2).
+    const onLap = p.id === "Sun" && !!s.deepYears && s.sunLap === true;
+    out.push(ground ? { id: p.id, tag: "illustration", why: "moonGround" } : enlarged ? { id: p.id, tag: "illustration", why: "enlarged" } : onLap ? { id: "Sun", tag: "model", why: "sunLap" } : bodyItem(p.id, s.jd, data));
     // Saturn's rings: their radii are sourced, how much light they let through is not yet (ARCHITECTURE 5.7).
     const radiusPx = (drawnM / (d * auM)) * pixelsPerRadianOf(s);
+    if (p.id === "Earth") earthPx = radiusPx;
     if (p.id === "Saturn" && radiusPx * RING_REACH_SATURN >= 2) out.push({ id: "rings", tag: "illustration", why: "rings" });
     // The `rim` glow of a world's air (ARCHITECTURE 5.6), drawn by eye.
     if (RIM_WORLDS[p.id] && radiusPx >= RIM_MIN_PX && rimFade((d * auM) / drawnM) > 0) out.push({ id: p.id, tag: "illustration", why: "airGlow" });
@@ -279,7 +284,7 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   if (s.skyGradient) out.push({ id: "sky", tag: "illustration", why: "gradient" });
   // On the mid and high tiers the Earth's air is `scattering`, a Model (5.6): from the ground, and from space.
   if (s.skyScattering) out.push({ id: "sky", tag: "model", why: "scattering" });
-  if (s.earthAir) out.push({ id: "Earth", tag: "model", why: "scattering" });
+  if (s.earthAir && earthPx >= RIM_MIN_PX) out.push({ id: "Earth", tag: "model", why: "scattering" });
   // U3: from the tiles of HYG and Gaia, from wherever you are; a star's place within 100,000 years is Real data.
   if (s.starsShown) out.push({ id: "stars", tag: "real", why: s.starTiles ? "starTiles" : "catalogue" });
   if (s.starDisc) out.push({ id: "stars", tag: s.starDisc, why: "starRadius" });
