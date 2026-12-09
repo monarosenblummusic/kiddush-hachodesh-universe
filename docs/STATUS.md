@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 8 December 2026 (U2 audit fixes; see "U2 audit and fixes")
+Last updated: 9 December 2026 (U2 step 12, the Earth's air, at its gate; see "U2 step 12")
 
 ## U2 step 12: the Earth's air (`scattering`) and Fable's R1, R2
 
@@ -16,6 +16,28 @@ Pull request 9 (U2) merged to `main` on 9 December 2026 at 00:57 UTC after Fable
 | d | Sun, Moon and stars near the horizon dimmed and reddened by `transmittance`, where the tier draws `scattering` | Unit tests |
 | e | R1: end-to-end tests that force the mid and high tiers and read pixels of the sky | `e2e/tiers.spec.ts` |
 | f | R2: the Phobos beat starts when Phobos is up and clear of the panel | `journeys.test.ts`, `journeys.spec.ts` |
+
+**At the gate (9 December 2026), pull request into `main` from `claude/project-thread-2x96gc`, for Fable's audit. Claude does not merge it.** All six parts are built, within the first of the two sessions.
+
+| Part | As built | Tests |
+|---|---|---|
+| a | `world/scattering.ts`: `EARTH_AIR` (the source's numbers), `opticalDepth`, `transmittanceToTop`, Hillaire's multiple scattering (64 directions, Ψ = L₂ / (1 − f_ms)), `skyRadiance` per lux of sunlight, `SCATTERING` behind 5.6's `Atmosphere` (tag Model). Zenith with the Sun 45° up: about 1,250 cd/m²; 6° down: about 2.6 cd/m²; 18° down: below 10⁻⁵ | `scattering.test.ts` (16): source numbers, ozone tent, zenith optical depth equal to the closed form to 4 decimals, the ground blocks, sunset reddening, day sky blue and about a thousand cd/m² (hand check 1,040 in green), paler low down, forward glow, darkening with the Sun, civil and astronomical twilight, the glow over the set Sun |
+| b | `render/materials/atmosphere.ts`: the transmittance (256×64, Bruneton's parametrisation) and multiple-scattering (32×32) tables built once on the GPU in half float; the ground sky a full-screen pass that marches each pixel (16 steps mid, 32 high). The low tier keeps `gradient`. How bright the sky is drawn: the eye adapts only partly (`skyDisplayScale`, a drawing decision in `world/air.ts`) | `air.test.ts`: tier to air, steps, display scale (day zenith at the key, darker skies darker, night all but black) |
+| c | The shell from space: a sphere 100 km above the Earth, each pixel's ray marched, dimming what is behind it by its transmittance; drawn on the scale of the sunlit ground below (`spaceDisplayScale`). Checked by eye from four sides at 30,000 km: the glow sits on the lit limb only, the night limb stays dark | `ground.test.ts`: honesty items `sky` and `Earth`, both Model, "scattering" |
+| d | `horizonTint`: the air's own transmittance relative to the zenith; the Sun's and Moon's colours and every star's colour and magnitude (green transmittance in magnitudes) take it, only where `scattering` is drawn | `scattering.test.ts` (3) |
+| e | R1: `e2e/tiers.spec.ts` forces mid and high: the tier is in use; midday blue and bright; sunset red over the Sun; night all but black; the air from space and its honesty line; no shader or WebGL error on the console. The low tier keeps the gradient | 18 tests, both projects |
+| f | R2: the Phobos beat holds the clock (Play still runs it at 1.2 hours a second), so Phobos is where you land facing it | `journeys.test.ts`: every faced body within 15° of where you face it and above 5° from landing to 20 s after, however the clock runs (it failed first: Phobos had moved 65°). `journeys.spec.ts`: Phobos in view 1.5 s after landing and 3 s later. The B3 test's `{ timeout: 10_000 }` line is unchanged (the guard pins it) |
+
+Checks at the gate: 1,300 unit tests in 81 files; end to end 227 passed (desktop 119, phone 108) and 13 skipped; lint, typecheck and guard clean. One new Hebrew string (`hud.why.scattering`), listed in `docs/HEBREW-REVIEW-U2.md`; 208 in all.
+
+Flags for this gate:
+
+- **U2-A22: the eye still adapts to Phase 3's twilight number, not to the computed sky.** `render/eye.ts` keeps `luminanceForLimit(starLimitMag(sunAlt))` for the sky term, so the star limits, the Calculator and Phase 3's tests are unchanged. ARCHITECTURE 5.6 says the computed sky should feed the eye. The two disagree in level (the star-limit rule stands for about 0.5 cd/m² by day, the air computes about 1,000), so wiring it in needs the exposure constants of 5.5 set again against the three scenes. Recommended for Phase 4 with the light-in-lux materials (U2-A19). The sky's own drawn brightness uses `skyDisplayScale` meanwhile.
+- **U2-A23: the source's air is clean and its ground black.** A clear day zenith comes out near 1,000 cd/m² where hazier measured skies give a few thousand. Kept as sourced; a hazier row would need its own source.
+- **Not tests first:** the GPU code (b, c) and its end-to-end tests (e) were written together; those tests were not first seen to fail. The CPU model, the honesty items, `horizonTint` and R2 were tests first.
+- **The red ring round a night-side Earth** comes out of the model (sunlight grazing the terminator), but no test pins it. The Moon's red in a lunar eclipse is refraction, which this model does not have; the eclipse shader keeps decision S11's numbers.
+- The first time a mid or high tier stands on the Earth, the CPU builds its own small tables once (a fraction of a second).
+- Mars, Venus and Titan keep `rim` (ARCHITECTURE 14 item 7: no sourced parameters yet).
 
 ## U2 build plan (The Solar System, alive)
 
@@ -48,7 +70,7 @@ Carried in: the gold Thread drawn in the sky (U1 left it to U2's instruments), t
 
 Fable's audit of pull request 9 (`docs/audits/U2-AUDIT.md`, merged into this branch) gave NO-GO with three blockers and seven should-fixes. All are fixed on this branch, each with its tests first. The owner's standing instruction (8 December, 19:32 UTC) is to take all of Fable's recommendations, so its three answers are taken as decisions:
 
-- **U2-A20 (`scattering`):** its own step, on its own branch, with its own audit, after pull request 9 merges. Hand-over item 6 stays open and U2 is not called done until it lands. The Earth keeps no `rim` meanwhile; the low tier keeps `gradient`.
+- **U2-A20 (`scattering`):** its own step, on its own branch, with its own audit, after pull request 9 merges. Hand-over item 6 stays open and U2 is not called done until it lands. Built as U2 step 12 (above), at its gate 9 December 2026. The Earth keeps no `rim` meanwhile; the low tier keeps `gradient`.
 - **U2-A1 (time box):** one working session for this fix pass; two for the scattering step. If scattering is not at its gate by then, the owner is told and may ship `gradient` with a simple limb glow tagged Illustration and move scattering to Phase 7.
 - **U2-A16 (Measure from here on a point): approved and built.** One U1 line changed (`tapmenu.spec.ts`, "a tap on empty space offers Fly here"), recorded as the fourth entry of `REPLACED_U2`, whose own test now expects four. The data row `[point, "flyHere"]` in `menu.test.ts` became `"flyHere measure"` (a data row the guard does not see, audit O4).
 
