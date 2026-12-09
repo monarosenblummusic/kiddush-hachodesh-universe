@@ -625,7 +625,7 @@ Names are suggestions. The numbers are not.
 
 ## 14. Test vectors
 
-All 108 are in `sky-vectors.json`, grouped as below. The star-radius vectors of section 3.7 (RAD-01 … 11, added in U3) are in their own file, `sky-radius-vectors.json`. Every record has `id`, `what`, `fn`,
+All 108 are in `sky-vectors.json`, grouped as below. The star-radius vectors of section 3.7 (RAD-01 … 11, added in U3) are in their own file, `sky-radius-vectors.json`, and the Galaxy's of section 17 (GAL-01 … 13, added in U4) in `sky-galaxy-vectors.json`. Every record has `id`, `what`, `fn`,
 `input`, `expected`, `tolerance` and `check`.
 
 | Group | IDs | Count | Checked against |
@@ -677,6 +677,7 @@ A few to know by heart:
 | 12 | Uranus's flattening in the paper. | Printed as 0.0022927. Looks like a misprint for 0.022927. Decision S8 makes it irrelevant. |
 | 13 | Time scales. | Horizons inputs are TDB; the app clock is UT. The 70-second difference is ignored. It matters for none of the tolerances above. |
 | 14 | Star radii (3.7, added in U3). | Flower's coefficients from Torres (2010) Table 1, read in the arXiv copy. Flower (1996) itself was not opened. Published radii from Wikipedia starboxes, each naming its paper; the papers were not opened. Red dwarfs and supergiants disagree and are tagged Illustration. |
+| 15 | The Galaxy (17, added in U4). | The Hipparcos Catalogue's section 1.5.3 itself was not opened; its three angles and matrix were read in ERFA's `icrs2g.c`, which cites it. Sgr A*'s l and b (GAL-04) are compared only with values from memory. Bland-Hawthorn & Gerhard (2016) was read in the arXiv copy. |
 
 Also for the reviewer: the JPL mean-elements finding (10.1) contradicts a line of
 UNIVERSE-PLAN. Please confirm the measured table before U2 begins.
@@ -698,6 +699,74 @@ UNIVERSE-PLAN. Please confirm the measured table before U2 begins.
 
 ---
 
+## 17. The Galaxy (added in U4)
+
+Added on 9 December 2026 for U4 (JOURNEYS 6 and 7, and JOURNEYS section 7's two open items:
+the pole of the Galaxy, and the Sun's lap). Vectors GAL-01 … 13 are in `sky-galaxy-vectors.json`
+(made by `sky_ref.py --galaxy`), so the 108 of section 14 and the RAD vectors are unchanged.
+
+### 17.1 The galactic frame
+
+The Hipparcos Catalogue (ESA SP-1200, 1997, vol. 1, section 1.5.3) defines galactic coordinates in
+the ICRS by three angles, held exact: the north galactic pole at right ascension 192.85948° and
+declination +27.12825°, and the ascending node of the galactic equator on the ICRS equator at
+galactic longitude 32.93192°. The same three angles, and the same matrix, are in SOFA/ERFA
+`eraIcrs2g`, read in liberfa/erfa `src/icrs2g.c` on 9 December 2026.
+
+```
+M_gal = R3(−32.93192°) · R1(90° − 27.12825°) · R3(90° + 192.85948°)     ICRS → galactic
+(l, b) = lon/lat of M_gal · unit(ra, dec)
+galactic axes in the J2000 ecliptic = equ_to_ecl(M_galᵀ · eᵢ)              section 1
+```
+
+This confirms the pole JOURNEYS section 7 had typed from memory: the `J7-` numbers stand
+(GAL-06 to 08 agree with `journeys-numbers.json` to 0.005°).
+
+| | Value | ID |
+|---|---|---|
+| The matrix | ERFA's to 1e-11 | GAL-01 |
+| The pole, from its own right ascension and declination | b = 90° | GAL-02 |
+| l = 0, b = 0 in the ICRS | 266.40500°, −28.93617° (the frame tree's direction to the centre) | GAL-03 |
+| Sgr A* (Reid & Brunthaler 2004 position) | l = 359.9443°, b = −0.0462° | GAL-04 |
+| The north galactic pole in J2000 ecliptic | longitude 180.023°, latitude +29.811° | GAL-05 |
+| The zero of longitude in J2000 ecliptic | longitude 266.840°, latitude −5.536° | GAL-06 |
+| Tilt of the galactic plane to the ecliptic | 60.189° | GAL-07 |
+| Where the galactic equator crosses the ecliptic | 90.023° and 270.023° | GAL-08 |
+
+The frame tree's GALAXY frame keeps J2000 ecliptic axes (ARCHITECTURE 4.1); the galactic axes
+above are a direction table inside it, used to lay the disc. The centre of the frame is the zero
+of galactic coordinates, not Sgr A* itself, which lies 0.07° from it: at 8.2 kpc that is 10 pc,
+far below anything drawn at the Galaxy's scale. The Sun is put in the galactic plane; it is in
+fact about 25 pc north of it (Bland-Hawthorn & Gerhard 2016, z0 = 25 ± 5 pc), which is left out.
+
+### 17.2 The Sun round the centre
+
+From Bland-Hawthorn & Gerhard (2016), *The Galaxy in Context*, ARA&A 54, 529 (arXiv:1602.07702,
+read 9 December 2026): R0 = 8.2 ± 0.1 kpc (section 3.2); the Sun's angular speed round the
+centre, from the proper motion of Sgr A*, Ω_g,⊙ = 30.24 ± 0.12 km s⁻¹ kpc⁻¹, so
+V_g,⊙ = 248 ± 3 km s⁻¹ (section 6.4.1); a circular orbit at the Sun, Θ0 = 238 ± 15 km s⁻¹ and
+Ω0 = 29.0 ± 1.8 km s⁻¹ kpc⁻¹ (section 6.4.2).
+
+```
+V          = R0 · Ω_g,⊙                                        247.97 km/s       GAL-09
+lap        = 2π / Ω_g,⊙                                        203.2 million years GAL-10
+lap (circular orbit at R0) = 2π / Ω0                           211.8 million years GAL-11
+arc in t years = R0 · Ω_g,⊙ · t                                200,000 years: 50.7 pc, 0.354°  GAL-12
+R0 in light-years                                              26,744.8           GAL-13
+```
+
+The Sun's lap is quoted as about 200 million years (Model). Its error from Ω_g,⊙ alone is
+±0.8 million years; the Sun's orbit is not a circle, and a circular orbit at R0 takes 200 to 225
+million years, so no more than two figures are claimed. The deep-time dial (±200,000 years)
+turns the Sun through 0.35° of its lap, one part in a thousand.
+
+| Use | Honesty tag |
+|---|---|
+| Galactic coordinates of a direction | Real data (a definition) |
+| The Sun's distance to the centre, its speed and its lap | Model |
+
+---
+
 ## Sources
 
 All opened on 8 December 2026.
@@ -716,3 +785,5 @@ All opened on 8 December 2026.
 - colour-science 0.4.7 (`CCT_to_xy_Kang2002`).
 - Wikipedia, read as raw text: Sirius; Alpha Centauri; Barnard's Star; Arcturus; Vega; Betelgeuse; Polaris; Thuban; Pole star; Planckian locus; sRGB; Lux; Illuminance; Sunlight; Absolute magnitude; Umbra, penumbra and antumbra; Metonic cycle; Voyager 1.
 - Torres, G. (2010), "On the use of empirical bolometric corrections for stars", AJ 140, 1158, arXiv:1008.3913 — Table 1 (Flower 1996 coefficients, corrected), read 9 December 2026
+- Bland-Hawthorn, J. & Gerhard, O. (2016), "The Galaxy in Context", ARA&A 54, 529, arXiv:1602.07702 — sections 3.2, 6.4.1, 6.4.2, read 9 December 2026
+- ERFA source code: `icrs2g.c` (the Hipparcos Catalogue's galactic frame, Perryman & ESA 1997, ESA SP-1200), read 9 December 2026

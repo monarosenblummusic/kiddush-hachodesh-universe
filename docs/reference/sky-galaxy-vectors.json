@@ -1,0 +1,257 @@
+{
+ "meta": {
+  "spec": "docs/SPEC-SKY.md section 17",
+  "generator": "docs/reference/sky_ref.py --galaxy",
+  "note": "expected = output of the reference implementation. check.published = an outside value it was compared with.",
+  "total": 13
+ },
+ "galaxy": [
+  {
+   "id": "GAL-01",
+   "what": "ICRS to galactic rotation matrix, row by row",
+   "fn": "icrs_to_galactic_matrix",
+   "input": {},
+   "expected": [
+    -0.054875560416,
+    -0.873437090235,
+    -0.483835015549,
+    0.494109427876,
+    -0.44482962996,
+    0.746982244497,
+    -0.867666149019,
+    -0.198076373431,
+    0.455983776175
+   ],
+   "tolerance": 1e-12,
+   "check": {
+    "published": [
+     -0.054875560416,
+     -0.873437090235,
+     -0.483835015549,
+     0.494109427876,
+     -0.44482962996,
+     0.746982244497,
+     -0.867666149019,
+     -0.198076373431,
+     0.455983776175
+    ],
+    "tolerance": 1e-11,
+    "source": "SOFA/ERFA eraIcrs2g (liberfa/erfa src/icrs2g.c, rev. 2023-04-16), from the Hipparcos Catalogue's three angles",
+    "status": "verified"
+   }
+  },
+  {
+   "id": "GAL-02",
+   "what": "the north galactic pole has latitude +90",
+   "fn": "galactic_from_radec",
+   "input": {
+    "ra_deg": 192.85948,
+    "dec_deg": 27.12825
+   },
+   "expected": {
+    "b": 90.0
+   },
+   "tolerance": 1e-06,
+   "check": {
+    "published": {
+     "b": 90.0
+    },
+    "tolerance": 1e-06,
+    "source": "definition (Hipparcos Catalogue vol. 1 section 1.5.3)",
+    "status": "verified"
+   }
+  },
+  {
+   "id": "GAL-03",
+   "what": "the zero of galactic longitude and latitude in the ICRS",
+   "fn": "radec_from_galactic",
+   "input": {
+    "l_deg": 0.0,
+    "b_deg": 0.0
+   },
+   "expected": {
+    "ra": 266.404995,
+    "dec": -28.936174
+   },
+   "tolerance": 1e-06,
+   "check": {
+    "published": {
+     "ra": 266.40499,
+     "dec": -28.93617
+    },
+    "tolerance": 1e-05,
+    "source": "the frame tree's direction to the centre, packages/ephemeris (typed in U1); agrees to 1e-5 deg",
+    "status": "verified",
+    "note": "this is the zero of galactic coordinates, not Sgr A* itself (GAL-04)"
+   }
+  },
+  {
+   "id": "GAL-04",
+   "what": "Sgr A* in galactic coordinates",
+   "fn": "galactic_from_radec",
+   "input": {
+    "ra_deg": 266.416837083,
+    "dec_deg": -29.007810556
+   },
+   "expected": {
+    "l": 359.944251,
+    "b": -0.046165
+   },
+   "tolerance": 1e-06,
+   "check": {
+    "status": "computed-only",
+    "reference": {
+     "l": 359.944,
+     "b": -0.046
+    },
+    "source": "position: Reid & Brunthaler (2004), as Wikipedia 'Sagittarius A*' gives it (17h45m40.0409s, -29d00m28.118s)",
+    "note": "l and b of Reid & Brunthaler's appendix were not read; the reference is from memory. Sgr A* lies 0.07 deg from the zero of longitude"
+   }
+  },
+  {
+   "id": "GAL-05",
+   "what": "the north galactic pole in J2000 ecliptic longitude and latitude",
+   "fn": "galactic_axes_ecl",
+   "input": {},
+   "expected": {
+    "lon": 180.023224,
+    "lat": 29.811439
+   },
+   "tolerance": 1e-06,
+   "check": {
+    "status": "computed-only"
+   }
+  },
+  {
+   "id": "GAL-06",
+   "what": "the zero of galactic longitude in J2000 ecliptic longitude and latitude",
+   "fn": "galactic_axes_ecl",
+   "input": {},
+   "expected": {
+    "lon": 266.839524,
+    "lat": -5.536326
+   },
+   "tolerance": 1e-06,
+   "check": {
+    "published": {
+     "lon": 266.84,
+     "lat": -5.54
+    },
+    "tolerance": 0.005,
+    "source": "docs/reference/journeys-numbers.json J6-centre-ecl (journeys_numbers.py)",
+    "status": "verified"
+   }
+  },
+  {
+   "id": "GAL-07",
+   "what": "tilt of the galactic plane to the J2000 ecliptic",
+   "fn": "galactic_plane_tilt_deg",
+   "input": {},
+   "expected": 60.188561,
+   "tolerance": 1e-06,
+   "check": {
+    "published": 60.19,
+    "tolerance": 0.005,
+    "source": "docs/reference/journeys-numbers.json J7-plane-tilt",
+    "status": "verified"
+   }
+  },
+  {
+   "id": "GAL-08",
+   "what": "J2000 ecliptic longitudes where the galactic equator crosses the ecliptic",
+   "fn": "galactic_crossings_ecl",
+   "input": {},
+   "expected": [
+    90.023224,
+    270.023224
+   ],
+   "tolerance": 1e-06,
+   "check": {
+    "published": [
+     90.02,
+     270.02
+    ],
+    "tolerance": 0.005,
+    "source": "docs/reference/journeys-numbers.json J7-crossings",
+    "status": "verified"
+   }
+  },
+  {
+   "id": "GAL-09",
+   "what": "the Sun's speed round the centre, R0 x Omega_g,sun, km/s",
+   "fn": "sun_galactic_speed_km_s",
+   "input": {
+    "r0_pc": 8200.0,
+    "omega": 30.24
+   },
+   "expected": 247.968,
+   "tolerance": 1e-06,
+   "check": {
+    "published": 248.0,
+    "tolerance": 3.0,
+    "source": "Bland-Hawthorn & Gerhard (2016) ARA&A 54:529, section 6.4.1: V_g,sun = 248 +/- 3 km/s",
+    "status": "verified"
+   }
+  },
+  {
+   "id": "GAL-10",
+   "what": "the Sun's lap round the centre at its own angular speed, years",
+   "fn": "lap_years",
+   "input": {
+    "omega": 30.24
+   },
+   "expected": 203163020.0,
+   "tolerance": 1.0,
+   "check": {
+    "status": "computed-only",
+    "note": "2 pi / Omega_g,sun; with the paper's +/-0.12 the lap is 202.4 to 204.0 million years"
+   }
+  },
+  {
+   "id": "GAL-11",
+   "what": "a circular orbit's lap at the Sun's distance, years",
+   "fn": "lap_years",
+   "input": {
+    "omega": 29.0
+   },
+   "expected": 211849990.0,
+   "tolerance": 1.0,
+   "check": {
+    "status": "computed-only",
+    "note": "2 pi / Omega_0 with Omega_0 = 29.0 +/- 1.8: 199.6 to 225.3 million years"
+   }
+  },
+  {
+   "id": "GAL-12",
+   "what": "how far the Sun goes round the centre in 200,000 years (the deep-time dial's reach)",
+   "fn": "sun_path_in_years",
+   "input": {
+    "years": 200000.0
+   },
+   "expected": {
+    "arc_pc": 50.719978,
+    "angle_deg": 0.354395
+   },
+   "tolerance": 1e-06,
+   "check": {
+    "status": "computed-only"
+   }
+  },
+  {
+   "id": "GAL-13",
+   "what": "the distance to the centre in light-years",
+   "fn": "pc_to_ly",
+   "input": {
+    "pc": 8200.0
+   },
+   "expected": 26744.823,
+   "tolerance": 0.001,
+   "check": {
+    "published": 26700.0,
+    "tolerance": 50.0,
+    "source": "docs/reference/journeys-numbers.json J6-centre-ly (rounded to hundreds)",
+    "status": "verified"
+   }
+  }
+ ]
+}
