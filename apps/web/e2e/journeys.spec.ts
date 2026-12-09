@@ -95,7 +95,7 @@ for (const lang of ["en", "he"] as const) {
       await page.goto(`/journey/j3-grand-tour?lang=${lang}#${beat}`);
       await waiting(page);
       const label = page.locator(`[data-label="${body}"]`);
-      await expect(label).toBeVisible({ timeout: 10_000 });
+      await expect(label).toBeVisible(); // no long wait: the body is there on landing (U2-REAUDIT R2)
       const m = (await label.boundingBox())!;
       const p = (await page.getByTestId("learn").boundingBox())!;
       const apart = m.x + m.width < p.x || m.x > p.x + p.width || m.y > p.y + p.height || m.y + m.height < p.y;
