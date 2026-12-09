@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@khu/calendar": "workspace:*",
+    "@khu/catalog": "workspace:*",
     "@khu/content": "workspace:*",
     "@khu/ephemeris": "workspace:*",
     "@khu/frames": "workspace:*",

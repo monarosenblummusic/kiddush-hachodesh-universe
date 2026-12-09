@@ -7,6 +7,8 @@
 import type { FrameId, FrameTree } from "@khu/frames";
 import { BODY_TABLE, JERUSALEM, bodyFrameId, frameFor, groundKind, isBodyId, observerPosition, siteFrame, sunriseLongitude, topoRotation, type BodyId } from "@khu/ephemeris";
 import type { Anchor, Observer } from "./observer.ts";
+import { starFrameId, starPositionPc, type NearStar } from "./nearStars.ts";
+import { AU_M } from "@khu/frames";
 
 export const UNHELD_TTL_MS = 10_000;
 export const MAX_RUNTIME_FRAMES = 64;
@@ -85,6 +87,27 @@ export class FrameManager {
       this.tree.attach(frameFor(body));
     }
     if (this.tree.runtimeFrames().includes(id)) this.lastWanted.set(id, Math.max(this.lastWanted.get(id) ?? -Infinity, nowMs));
+  }
+
+  /** Make sure a star's `SYS` frame exists (U3): a child of LOCAL, in AU, its origin the star moving on its line. */
+  ensureStar(s: NearStar, nowMs: number): FrameId {
+    const id = starFrameId(s);
+    if (!this.tree.has(id)) {
+      this.makeRoom(nowMs);
+      const star = { pos: s.pos, vel: s.vel };
+      this.tree.attach({
+        id,
+        parent: "LOCAL",
+        unitMeters: AU_M,
+        originInParent: (jd) => {
+          const p = starPositionPc(star, jd);
+          return { x: p[0], y: p[1], z: p[2] };
+        },
+        rotationToParent: () => ({ w: 1, x: 0, y: 0, z: 0 }),
+      });
+    }
+    this.lastWanted.set(id, nowMs);
+    return id;
   }
 
   /** Make sure the site's frame exists, and hold it. */

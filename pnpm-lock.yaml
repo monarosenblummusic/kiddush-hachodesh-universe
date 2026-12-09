@@ -35,6 +35,9 @@ importers:
       '@khu/calendar':
         specifier: workspace:*
         version: link:../../packages/calendar
+      '@khu/catalog':
+        specifier: workspace:*
+        version: link:../../packages/catalog
       '@khu/content':
         specifier: workspace:*
         version: link:../../content
