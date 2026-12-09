@@ -234,6 +234,9 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   if (s.adapting) out.push({ id: "eye", tag: "illustration", why: "adapting" });
   // The sky of the ground view is version 1's gradient (ARCHITECTURE 5.6); a star's place today is Real data (6.6).
   if (s.skyGradient) out.push({ id: "sky", tag: "illustration", why: "gradient" });
+  // On the mid and high tiers the Earth's air is `scattering`, a Model (5.6): from the ground, and from space.
+  if (s.skyScattering) out.push({ id: "sky", tag: "model", why: "scattering" });
+  if (s.earthAir) out.push({ id: "Earth", tag: "model", why: "scattering" });
   if (s.starsShown) out.push({ id: "stars", tag: "real", why: "catalogue" });
   // Overlays that draw something other than the real sky carry their own tag.
   for (const id of s.overlays ?? []) {

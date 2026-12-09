@@ -53,7 +53,8 @@ export const lesson = {
     {
       id: "phobos",
       say: "phobos.say",
-      time: { rate: 0.05, playing: true },
+      // The clock is held so Phobos is where you land facing it (U2-REAUDIT R2); Play runs it at 1.2 hours a second.
+      time: { rate: 0.05, playing: false },
       observer: STAND("Mars", -45, "Phobos"), // night: Phobos 24° up in the west, where it rose
       check: [
         { id: "J3-phobos-period", fn: "sky.moonRise", args: ["Phobos"], path: "periodH", near: 7.65, tol: 0.01 },

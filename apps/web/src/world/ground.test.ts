@@ -58,6 +58,21 @@ describe("the ground view's honesty tag (ARCHITECTURE 6.6)", () => {
   });
 });
 
+describe("the Earth's air by scattering (ARCHITECTURE 5.6; STATUS step 12)", () => {
+  it("on the tiers that draw it, the ground sky is a Model, and the gradient item is gone", () => {
+    const items = honestyItems(standingFrame({ skyGradient: false, skyScattering: true, moonGround: 1, fovDeg: 5 }), "real");
+    expect(items).toContainEqual({ id: "sky", tag: "model", why: "scattering" });
+    expect(items.find((i) => i.why === "gradient")).toBeUndefined();
+    expect(honestyTag(items).tag).toBe("model");
+  });
+  it("from space the Earth's air is a Model item while its shell is drawn", () => {
+    const items = honestyItems(standingFrame({ standingOnEarth: false, skyGradient: false, starsShown: false, moonGround: 1, earthAir: true }), "real");
+    expect(items).toContainEqual({ id: "Earth", tag: "model", why: "scattering" });
+    const none = honestyItems(standingFrame({ standingOnEarth: false, skyGradient: false, starsShown: false, moonGround: 1 }), "real");
+    expect(none.find((i) => i.why === "scattering")).toBeUndefined();
+  });
+});
+
 describe("refraction for vectors in ecliptic axes", () => {
   it("is the east-north-up lift, carried there and back", () => {
     const q = topoRotation(jd, JERUSALEM);

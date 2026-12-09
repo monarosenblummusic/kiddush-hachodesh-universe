@@ -9,6 +9,10 @@
 import {
   BackSide,
   Color,
+  Matrix3,
+  Matrix4,
+  Quaternion as ThreeQuaternion,
+  type ShaderMaterial,
   DoubleSide,
   BufferAttribute,
   BufferGeometry,
@@ -21,6 +25,9 @@ import {
 import type { Quaternion, Vec3 } from "@khu/frames";
 import { EYE_HEIGHT_M } from "../../world/observer.ts";
 import { GRADIENT, liftAltitude } from "../../world/sky.ts";
+import { SCATTERING, SUN_LUX_1AU } from "../../world/scattering.ts";
+import { skyDisplayScale } from "../../world/air.ts";
+import { groundSkyMaterial, groundSkyMesh, type AirLuts } from "../materials/atmosphere.ts";
 import { quatToThree } from "../toThree.ts";
 import type { LabelPoint } from "../labels.ts";
 
@@ -84,6 +91,12 @@ export class GroundLayer {
   labels: LabelPoint[] = [];
   /** The Sun's apparent altitude, degrees, as last drawn. */
   sunAltDeg = 0;
+  /** `scattering` (ARCHITECTURE 5.6) on the tiers that draw it; null: the `gradient` dome. */
+  private air: Mesh | null = null;
+  /** Whether the sky drawn now is `scattering` (the honesty tag reads it). */
+  airShown = false;
+  private airKey = "";
+  private readonly domeQ = new ThreeQuaternion();
 
   constructor() {
     // The dome: rings of altitude from −10° to the zenith, coloured per vertex from the gradient.
@@ -121,6 +134,25 @@ export class GroundLayer {
 
   private worldKey = "Earth";
 
+  /** Draw the Earth's sky by scattering (mid and high tiers), from tables already built on the GPU. */
+  enableAir(luts: AirLuts, steps: number): void {
+    if (this.air) return;
+    this.air = groundSkyMesh(groundSkyMaterial({ trans: luts.trans.texture, ms: luts.ms.texture }, steps));
+    this.air.renderOrder = 1;
+    this.skyScene.add(this.air);
+  }
+
+  /** Each pixel's ray, from clip space to the site's east-north-up axes, for the camera about to draw the sky. */
+  setView(camQ: ThreeQuaternion, fovDeg: number, aspect: number): void {
+    if (!this.air || !this.air.visible) return;
+    const ty = Math.tan((fovDeg * DEG) / 2);
+    const d = new Matrix3().set(ty * aspect, 0, 0, 0, ty, 0, 0, 0, -1);
+    const r = new Matrix3().setFromMatrix4(new Matrix4().makeRotationFromQuaternion(this.domeQ.clone().invert().multiply(camQ)));
+    // three's axes in the dome's frame to east, north, up: enuThree(e, n, u) = (e, u, −n).
+    const p = new Matrix3().set(1, 0, 0, 0, 0, -1, 0, 1, 0);
+    (this.air.material as ShaderMaterial).uniforms.uClipToEnu!.value.copy(p.multiply(r).multiply(d));
+  }
+
   update(ctx: GroundCtx): void {
     const q = quatToThree(ctx.enuToEcliptic);
     this.dome.quaternion.copy(q);
@@ -133,7 +165,10 @@ export class GroundLayer {
       this.ground.geometry.dispose();
       this.ground.geometry = groundGeometry(ctx.world ? ctx.world.radiusM : null);
     }
-    this.dome.visible = !ctx.world;
+    this.dome.visible = !ctx.world && !this.air;
+    if (this.air) this.air.visible = !ctx.world;
+    this.airShown = this.air !== null && !ctx.world;
+    this.domeQ.copy(q);
     if (ctx.world) {
       // No air: the Sun is where it is, and the ground is lit as soon as the Sun is up.
       const alt = Math.asin(Math.max(-1, Math.min(1, s.z))) / DEG;
@@ -151,6 +186,19 @@ export class GroundLayer {
     const sunAlt = liftAltitude(airless);
     this.sunAltDeg = sunAlt;
     const sun = enuThree(s.x, s.y, s.z).normalize();
+    if (this.air) {
+      const u = (this.air.material as ShaderMaterial).uniforms;
+      u.uSun!.value.set(s.x, s.y, s.z);
+      u.uHeightKm!.value = EYE_HEIGHT_M / 1000;
+      const k = `${s.x.toFixed(3)},${s.y.toFixed(3)},${s.z.toFixed(3)}`;
+      if (k !== this.airKey) {
+        this.airKey = k;
+        // The sky is drawn as the eye, partly adapted to it, sees it (world/air.ts): set by its zenith's luminance.
+        const z = SCATTERING.skyLuminance({ x: 0, y: 0, z: 1 }, s, EYE_HEIGHT_M);
+        const zl = 0.2126 * z[0] + 0.7152 * z[1] + 0.0722 * z[2];
+        u.uScale!.value = SUN_LUX_1AU * skyDisplayScale(zl);
+      }
+    }
     const key = `${sun.x.toFixed(4)},${sun.y.toFixed(4)},${sun.z.toFixed(4)}`;
     if (key !== this.lastSun) {
       this.lastSun = key;

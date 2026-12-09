@@ -6,7 +6,7 @@
 import { useEffect, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera, type Scene } from "three";
-import { add, normalize, quatConjugate, quatRotate, scale, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
+import { add, dot, normalize, quatConjugate, quatRotate, scale, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
 import { BODY_TABLE, isBodyId, type BodyId } from "@khu/ephemeris";
 import { toThree } from "./toThree.ts";
 import { MAX_PASSES, alongSight, coverSpan, depthBands, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
@@ -35,6 +35,9 @@ import { ADAPT_MAX_DT_S, adaptation, settled, starLimit, stepAdaptation } from "
 import { eyeScene } from "./eye.ts";
 import { Hdr, canHalfFloat } from "./hdr.ts";
 import { TIERS, chooseTier, isSoftwareRenderer, type Tier } from "./tier.ts";
+import { AirLuts } from "./materials/atmosphere.ts";
+import { AIR_STEPS, earthAir } from "../world/air.ts";
+import { horizonTint } from "../world/scattering.ts";
 import { placeLabels, placeThreadMarker } from "./labels.ts";
 import { threadHome } from "../world/hud.ts";
 import { EDGE_PX, threadDrawn, threadLine, threadMarker, threadShown } from "../world/thread.ts";
@@ -140,6 +143,17 @@ export function Sky() {
     () => ({ solar: new SolarLayer(), earth: new EarthMoonLayer(), stars: new StarsLayer(() => world.invalidate()), ground: new GroundLayer(), overlays: new OverlayLayer() }),
     [],
   );
+  // The Earth's air (ARCHITECTURE 5.6): `scattering` on the mid and high tiers, from tables built once on the GPU.
+  const air = useMemo(() => {
+    const tier = (gl.domElement.dataset.tier ?? "low") as Tier;
+    if (earthAir(tier) !== "scattering" || tier === "low") return null;
+    const luts = new AirLuts();
+    luts.build(gl);
+    layers.ground.enableAir(luts, AIR_STEPS[tier]);
+    layers.earth.enableAir(luts, AIR_STEPS[tier]);
+    return luts;
+  }, [gl, hdr, layers]);
+  useEffect(() => () => air?.dispose(), [air]);
   const aim = useMemo(() => new PerspectiveCamera(), []);
   const state = useMemo(() => ({ lastLabelMs: 0, lastSweepMs: 0, pokedMs: -Infinity }), []);
   const publisher = useMemo(() => new Publisher((v) => useWorldView.getState().publish(v), useWorldView.getState()), []);
@@ -259,7 +273,13 @@ export function Sky() {
       limitMag = Math.round(starLimit(eye.luminance, telescopeGain(fov)) * 20) / 20;
     }
     eye.limitMag = limitMag;
-    layers.stars.update({ observerPc, limitMag, enuToEcliptic, jd });
+    // The Earth's air by scattering dims and reddens what is low in the sky (ARCHITECTURE 5.6).
+    const airOn = standingOnEarth && layers.ground.airShown && enuToEcliptic !== null;
+    const zen = airOn ? quatRotate(enuToEcliptic!, vec3(0, 0, 1)) : null;
+    const airTint = zen
+      ? (rel: Vec3) => horizonTint((Math.asin(Math.max(-1, Math.min(1, dot(normalize(rel), zen)))) * 180) / Math.PI)
+      : undefined;
+    layers.stars.update({ observerPc, limitMag, enuToEcliptic, jd, tint: airOn ? horizonTint : undefined });
 
     // The lesson's overlays (ARCHITECTURE 6.3): only in Learn mode.
     const lesson = useLesson.getState();
@@ -290,7 +310,9 @@ export function Sky() {
       standingOn,
       anchorDistanceM: distanceMeters,
       moonGround: moonFactor,
-      skyGradient: standingOnEarth,
+      skyGradient: standingOnEarth && !layers.ground.airShown,
+      skyScattering: standingOnEarth && layers.ground.airShown,
+      earthAir: layers.earth.shellShown,
       starsShown: layers.stars.shown > 0,
       overlays: overlaysOn,
       ...(o.controller.kind === "fly" ? { speedC: speedInC(speedMS) } : {}),
@@ -308,8 +330,9 @@ export function Sky() {
       ...(lift ? { lift } : {}),
       standing: standingOn !== null,
       standingOn,
+      airTint,
     });
-    const earthItems = layers.earth.update({ jd, camera, weight, pixelsPerRadian, standingOnEarth, standingOnMoon: standingOn === "Moon", moonFactor, ...(lift ? { lift } : {}) });
+    const earthItems = layers.earth.update({ jd, camera, weight, pixelsPerRadian, standingOnEarth, standingOnMoon: standingOn === "Moon", moonFactor, ...(lift ? { lift } : {}), airTint });
 
     // Depth bands (ARCHITECTURE 4.3): each layer splits when its contents span more than 100,000 : 1.
     // Layers far to near, each layer's bands far to near, the depth buffer cleared between passes.
@@ -336,7 +359,10 @@ export function Sky() {
       cam.updateMatrixWorld();
       gl.render(scene, cam);
     };
-    if (standingOnEarth) background(layers.ground.skyScene, layers.ground.skyCamera);
+    if (standingOnEarth) {
+      layers.ground.setView(aim.quaternion, fov, width / height);
+      background(layers.ground.skyScene, layers.ground.skyCamera);
+    }
     background(layers.stars.scene, layers.stars.camera);
     for (const [layer, items, bands] of [
       [layers.solar, solarItems, solarBands],

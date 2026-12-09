@@ -143,6 +143,10 @@ export type Shown = {
   moonGround?: number;
   /** The gradient sky was drawn (ARCHITECTURE 5.6). */
   skyGradient?: boolean;
+  /** The ground sky was drawn by `scattering` (ARCHITECTURE 5.6; mid and high tiers). */
+  skyScattering?: boolean;
+  /** The Earth's air was drawn from space by `scattering`. */
+  earthAir?: boolean;
   /** Stars of the home file were drawn. */
   starsShown?: boolean;
   /** In Fly: the speed of the last step, in units of the speed of light (ARCHITECTURE 6.6). */

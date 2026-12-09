@@ -23,3 +23,30 @@ export function rimFade(distanceInRadii: number): number {
   const x = Math.min(1, Math.max(0, (distanceInRadii - RIM_FADE.gone) / (RIM_FADE.full - RIM_FADE.gone)));
   return x * x * (3 - 2 * x);
 }
+
+/** The Earth's air by picture tier (ARCHITECTURE 5.6, 11): `gradient` on the low tier, `scattering` on mid and high. */
+export type EarthAir = "gradient" | "scattering";
+export function earthAir(tier: "low" | "mid" | "high"): EarthAir {
+  return tier === "low" ? "gradient" : "scattering";
+}
+/** Steps along each ray: coarse on the mid tier, fine on the high (ARCHITECTURE 11). */
+export const AIR_STEPS = { mid: 16, high: 32 } as const;
+/** The air drawn round the Earth from space: the source's 100 km (world/scattering.ts). */
+export const EARTH_SHELL_KM = 100;
+
+/**
+ * How bright the ground sky is drawn. A drawing decision: the eye adapts to the sky, but only partly, so a darker sky
+ * looks darker, by the 0.25 power of the ratio (SKY_ADAPT 0.75). A day zenith of SKY_DAY_CD_M2 is drawn at SKY_KEY.
+ */
+export const SKY_KEY = 0.18;
+export const SKY_DAY_CD_M2 = 1000;
+export const SKY_ADAPT = 0.75;
+/** Display value per cd/m² for a sky whose zenith is `zenithCdM2`. */
+export function skyDisplayScale(zenithCdM2: number): number {
+  return (SKY_KEY / SKY_DAY_CD_M2) * (SKY_DAY_CD_M2 / Math.max(zenithCdM2, 1e-9)) ** SKY_ADAPT;
+}
+/**
+ * From space the air is drawn on the same scale as the sunlit ground below it: ground of albedo 0.3 under an overhead
+ * Sun (0.3/π per lux of sunlight) is drawn at 0.7. A drawing decision; radiances here are per lux of sunlight.
+ */
+export const spaceDisplayScale = (0.7 * Math.PI) / 0.3;

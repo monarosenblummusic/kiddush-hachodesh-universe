@@ -18,6 +18,7 @@ import {
   Points,
   PointsMaterial,
   SRGBColorSpace,
+  type ShaderMaterial,
   Scene,
   SphereGeometry,
   Vector3,
@@ -30,6 +31,8 @@ import { quatToThree, toThree } from "../toThree.ts";
 import { setEclipse, withEclipse, type EclipseUniforms } from "../materials/eclipse.ts";
 import { eclipseState } from "../shade.ts";
 import type { LabelPoint } from "../labels.ts";
+import { setShellInside, shellMaterial, type AirLuts } from "../materials/atmosphere.ts";
+import { EARTH_SHELL_KM, RIM_MIN_PX, spaceDisplayScale } from "../../world/air.ts";
 
 const MOON_ORBIT_SAMPLES = 240;
 const SIDEREAL_MONTH = 27.321661;
@@ -83,6 +86,8 @@ export type EarthMoonCtx = {
   standingOnEarth?: boolean;
   /** Standing on the Moon (U2): the Moon is the ground, so this layer does not draw it. */
   standingOnMoon?: boolean;
+  /** Where the air is drawn by `scattering`: how it dims and reddens a body in this direction (ARCHITECTURE 5.6). */
+  airTint?: ((rel: Vec3) => readonly [number, number, number]) | undefined;
   /** From the ground the Moon is drawn this many times larger (ARCHITECTURE 4.5); 1 by default. */
   moonFactor?: number;
   /** From the ground: refraction lifts the Moon as horizontal() does (ARCHITECTURE 5.6). Takes and gives EARTH-axis vectors. */
@@ -110,6 +115,19 @@ export class EarthMoonLayer {
   private orbitJd = Number.NaN;
   private orbitRefreshMs = 0;
   labels: LabelPoint[] = [];
+  /** The Earth's air seen from space (ARCHITECTURE 5.6), on the tiers that draw `scattering`. */
+  private shell: Mesh | null = null;
+  /** Whether the air's shell is drawn this frame (the honesty tag reads it). */
+  shellShown = false;
+
+  /** Draw the Earth's air from space by scattering, from tables already built on the GPU. */
+  enableAir(luts: AirLuts, steps: number): void {
+    if (this.shell) return;
+    this.shell = new Mesh(new SphereGeometry(BODY_RADIUS_KM.Earth + EARTH_SHELL_KM, 128, 64), shellMaterial({ trans: luts.trans.texture, ms: luts.ms.texture }, steps));
+    this.shell.name = "Earth.air";
+    this.shell.renderOrder = 1;
+    this.earth.add(this.shell);
+  }
 
   constructor() {
     const map = gridTexture();
@@ -187,6 +205,11 @@ export class EarthMoonLayer {
     this.orbit.visible = !onEarth && ctx.standingOnMoon !== true; // the real sky has no orbit lines
     // From the ground the Moon's light adds to the sky's: its night side hides nothing but a little earthshine.
     const moonMat = this.moon.material as MeshStandardMaterial;
+    moonMat.color.set(0xbdbdbd);
+    if (ctx.airTint) {
+      const t = ctx.airTint(moonRel);
+      moonMat.color.setRGB(moonMat.color.r * t[0], moonMat.color.g * t[1], moonMat.color.b * t[2]);
+    }
     const blending = onEarth ? AdditiveBlending : NormalBlending;
     if (moonMat.blending !== blending) {
       moonMat.blending = blending;
@@ -245,6 +268,24 @@ export class EarthMoonLayer {
     (this.jerusalem.material as PointsMaterial).opacity = weight;
 
     const px = (r: number, d: number) => (r / Math.max(d, 1e-9)) * ctx.pixelsPerRadian;
+    this.shellShown = false;
+    if (this.shell) {
+      const show = !onEarth && px(BODY_RADIUS_KM.Earth, length(earthRel)) >= RIM_MIN_PX;
+      this.shell.visible = show;
+      if (show) {
+        this.earth.updateMatrixWorld();
+        const mat = this.shell.material as ShaderMaterial;
+        const u = mat.uniforms;
+        const eye = this.earth.worldToLocal(new Vector3(0, 0, 0));
+        u.uEye!.value.copy(eye);
+        u.uSun!.value.copy(this.sun.position).normalize().applyQuaternion(this.earth.quaternion.clone().invert());
+        u.uGroundUnits!.value = BODY_RADIUS_KM.Earth;
+        u.uKmPerUnit!.value = 1;
+        u.uScale!.value = spaceDisplayScale * weight;
+        setShellInside(mat, eye.length() < BODY_RADIUS_KM.Earth + EARTH_SHELL_KM);
+        this.shellShown = true;
+      }
+    }
     this.markerPos.set([e.x, e.y, e.z, m.x, m.y, m.z]);
     this.markerCol[3] = px(BODY_RADIUS_KM.Earth, length(earthRel)) < 3 ? weight : 0;
     this.markerCol[7] = px(BODY_RADIUS_KM.Moon * moonFactor, length(moonRel)) < 3 ? weight : 0;
@@ -260,7 +301,7 @@ export class EarthMoonLayer {
 
     if (onEarth) this.markerCol[3] = 0;
     return [
-      ...(onEarth ? [] : [{ distance: length(earthRel), radius: BODY_RADIUS_KM.Earth, object: this.earth, rel: earthRel }]),
+      ...(onEarth ? [] : [{ distance: length(earthRel), radius: BODY_RADIUS_KM.Earth + (this.shellShown ? EARTH_SHELL_KM : 0), object: this.earth, rel: earthRel }]),
       { distance: length(moonRel), radius: BODY_RADIUS_KM.Moon * moonFactor, object: this.moon, rel: moonRel },
       { distance: length(earthRel), radius: 4.1e5, rel: earthRel }, // keep the whole orbit line in range
     ];
