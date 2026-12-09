@@ -22,7 +22,7 @@ What U3 hands over (ARCHITECTURE 12.5), and where each item is built. Each step 
 | 8 | Journeys 4 "The Sun as a star" and 5 "Orion falls apart" (JOURNEYS), every number a check; J1-AlphaCen (left out in U2-A21) now checked | 7 |
 | 9 | The scale ladder's star rungs lit (`LAD-acen`, `LAD-eye`); STATUS at the gate; new Hebrew listed in `docs/HEBREW-REVIEW-U3.md`; pull request for Fable's audit | — |
 
-**Progress.** Step 1 done: `packages/sky/src/stars.ts` (SPEC-SKY 3, 7, 8 from `sky_ref.py`), tests in `vectors.u3.test.ts`; with `vectors.test.ts` all 108 vectors pass (COL-14 as flag U3-A3 says).
+**Progress.** Step 1 done: `packages/sky/src/stars.ts` (SPEC-SKY 3, 7, 8 from `sky_ref.py`), tests in `vectors.u3.test.ts`; with `vectors.test.ts` all 108 vectors pass (COL-14 as flag U3-A3 says). Step 2 done: SPEC-SKY 3.7 (Flower 1996 bolometric correction with Torres 2010's corrected coefficients; R from L and T; Sun's BC from the same table), vectors RAD-01 … 11 in their own file `sky-radius-vectors.json` made by `sky_ref.py --radius` (the 108 are byte-for-byte unchanged); `starRadius` and `starRadiusTag` (Model 4,000–12,000 K and M_V ≥ −2, else Illustration: Barnard's Star comes out at half its size, Betelgeuse at two thirds).
 
 Flags for the owner:
 

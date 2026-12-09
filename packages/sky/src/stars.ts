@@ -236,3 +236,38 @@ export const obliquityOfDateDeg = (jyear: number): number => angleBetween(equato
 export function declinationOfDateDeg(dirEcl: Vec3, jyear: number): number {
   return 90 - angleBetween(equToEcl(equatorPoleEqu(jyear)), dirEcl) / DEG;
 }
+
+// ---------------------------------------------------------------- 3.7 how big a star is (added in U3)
+// Flower (1996) BC_V(T), coefficients as corrected by Torres (2010), AJ 140, 1158, Table 1.
+const BC_FLOWER = [
+  [-0.190537291496456e5, 0.155144866764412e5, -0.421278819301717e4, 0.381476328422343e3],
+  [-0.370510203809015e5, 0.385672629965804e5, -0.150651486316025e5, 0.261724637119416e4, -0.170623810323864e3],
+  [-0.118115450538963e6, 0.137145973583929e6, -0.636233812100225e5, 0.147412923562646e5, -0.170587278406872e4, 0.78873172180499e2],
+] as const;
+/** IAU 2015 B3 nominal effective temperature of the Sun. */
+export const T_SUN_K = 5772;
+
+export function bolometricCorrection(tKelvin: number): number {
+  const x = Math.log10(tKelvin);
+  const c = x < 3.7 ? BC_FLOWER[0] : x < 3.9 ? BC_FLOWER[1] : BC_FLOWER[2];
+  let s = 0;
+  for (let i = 0; i < c.length; i++) s += c[i]! * x ** i;
+  return s;
+}
+
+/** L / L☉ from M_V and T; the Sun's BC from the same table (Torres 2010, section 3). */
+export function starLuminosity(absMag: number, tKelvin: number): number {
+  return 10 ** (-0.4 * (absMag + bolometricCorrection(tKelvin) - (M_V_SUN + bolometricCorrection(T_SUN_K))));
+}
+
+/** R / R☉ = √(L / L☉) · (T☉ / T)², T from B−V (3.4). */
+export function starRadius(absMag: number, bv: number): number {
+  const t = bvToTemperature(bv);
+  return Math.sqrt(starLuminosity(absMag, t)) * (T_SUN_K / t) ** 2;
+}
+
+/** Model for 4,000–12,000 K and M_V ≥ −2; Illustration otherwise (red dwarfs, supergiants, the hottest stars). */
+export function starRadiusTag(absMag: number, bv: number): "model" | "illustration" {
+  const t = bvToTemperature(bv);
+  return t >= 4000 && t <= 12000 && absMag >= -2 ? "model" : "illustration";
+}
