@@ -1,6 +1,24 @@
 # STATUS
 
-Last updated: 10 December 2026 (Phase 4 at the gate: Lessons 4–10 built, pull request open for Fable's audit)
+Last updated: 10 December 2026 (Phase 4b at the gate: Journey extras, the eye on the computed sky, Lesson 10's ribbon; pull request open for Fable's audit)
+
+## Phase 4b at the gate
+
+All eight steps of the plan below are built on `claude/project-thread-i51h7f`, each with its tests. For Fable's audit; merges after GO and one finished green GitHub run on the final head.
+
+| Step | What was built | Tests |
+|---|---|---|
+| 1 | Lesson 7's third sign writes its dates for the language; Lessons 7–10 open still, on chosen views; Lesson 10 says "around the year 13,600" (STORYBOARDS: 2797 BCE); the phone's top bar keeps its buttons on one row | `lessonsP4.spec.ts` (top bar, failed before the fix) |
+| 2 | Far climb (R7): cause not found in the time box (see the note below); `starColour` remembers its colours. No bound changed | `ladderFar.spec.ts` unchanged |
+| 3 | Journey 1: the beam leaves the Sun 8.32 minutes before sunset on 4 October 2021 and is drawn from the Sun as it goes; a stopwatch panel (real time or 60 times faster) marks Mercury's and Venus's roads and lands at the hilltop at sunset | `beam.test.ts`, `journeyExtras.spec.ts` |
+| 4 | Journey 2: beat 3's two pictures (the Earth from the Moon beside the Moon from the hilltop, a day back and on, adding to a whole); beat 4's light meter (the Earth's light on the Moon against a full Moon at home); beat 7's shadow cones | `phasesAt.test.ts`, `journeyExtras.spec.ts` |
+| 5 | Journey 3: beat 5's lap counter (Io four, Europa two, Ganymede one); beat 8 goes on to Pluto once the guess is made, facing Charon, by a new optional step field `afterChoice` (P4b-A2); checks `CA-Pluto-lock` and `J3-sun-Pluto` | `schema.test.ts`, `afterChoice.test.ts`, `journeyExtras.spec.ts` |
+| 6 | U2-A22: under the scattering air the eye adapts to the computed sky in view (15 directions, cached); which stars show keeps Phase 3's sky term, so the star limit is unchanged on every tier (P4b-A4). The constants of ARCHITECTURE 5.5 hold against its scenes with the computed sky; none changed | `eyeSky.test.ts`, `eyeSky.spec.ts` (picture job) |
+| 7 | Lesson 10 beat 6: the calendar ribbon wound round the Earth's orbit, one machzor (5777–5795, 235 months), each month where the Earth was through it, Nisan gold and the added months orange, the coil widened 8% over the 19 years; a Model, with a key panel | `calendarRibbon.test.ts`, `lessonsP4.spec.ts` |
+
+**New Hebrew:** 31 new strings and 1 changed, in `docs/HEBREW-REVIEW-PHASE4B.md`, not yet approved. Still owed from Phase 4: 8 new and 2 changed strings at the end of `docs/HEBREW-REVIEW-PHASE4.md`.
+
+**Checks, 10 December 2026:** lint, typecheck, 2,227 unit tests, guard (161 test files on `main`, 168 here; no test deleted or loosened; frozen paths unchanged), end to end: the full local run is in progress; its result is added here before the audit starts.
 
 ## Phase 4b build plan (Journey extras, eye adaptation, leftovers)
 
