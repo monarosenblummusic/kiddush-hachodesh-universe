@@ -18,6 +18,8 @@ Started 10 December 2026 (~05:40 UTC) on branch `claude/project-thread-i51h7f`, 
 | 7 | Lesson 10 beat 6: the calendar ribbon round the Earth's orbit, if the owner chooses it (card posted 10 Dec) | PHASE4-AUDIT |
 | 8 | Full checks, new Hebrew listed in `docs/HEBREW-REVIEW-PHASE4B.md`, STATUS at the gate, pull request for Fable's audit | — |
 
+**Step 2, the far climb's frame time (time-boxed, not resolved).** Measured here, desktop, software renderer, the far part of the climb draws at 33.3 ms a frame and the Solar System part at 16.7 ms, so the test passes with one frame step of margin, as Fable found. What was ruled out: the Milky Way's particle count (10,000 instead of 30,000: no change), their sprite size (1 px: no change), the Galaxy layer's lines, the labels, and the GPU work itself (each layer's pass, timed between two `finish()` calls, takes 0.1–0.2 ms). What moves it: leaving the Galaxy layer's pass out, or hiding the canvas, gives 16.7 ms; so the cost is in getting the canvas to the screen while that pass draws, not in our drawing or our script (the script is about a quarter of the frame). Not found within the step's time box. One small saving kept: `starColour` remembers the colours it has worked out (the same numbers). The bound is unchanged; GitHub's runs pass it. Left as a remark for Fable.
+
 **Flags**
 
 - **P4b-A1: Journey 1's clock.** The beam leaves the Sun at the stated date's sunset less 499.005 seconds' light-time, so that it lands on the hilltop at sunset; beats 2–4 run the clock at the pace chosen (1 or 60 seconds a second). The planets' places stay Real data; the ride stays Illustration, as now.

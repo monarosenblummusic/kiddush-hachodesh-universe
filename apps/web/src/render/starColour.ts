@@ -24,8 +24,24 @@ export function temperatureToXy(tKelvin: number): { x: number; y: number } {
   return { x, y };
 }
 
+/**
+ * The colours already worked out, by B−V exactly (the catalogues hold a few thousand distinct values, and the sky is
+ * remade many times a second while the eye climbs: PHASE4-AUDIT R1). The same numbers, not an approximation.
+ */
+const COLOURS = new Map<number, Rgb>();
+const COLOURS_MAX = 20_000;
+
 /** Linear sRGB with its largest channel 1. Brightness comes from the magnitude, never from this. */
 export function starColour(bv: number): Rgb {
+  const known = COLOURS.get(bv);
+  if (known) return known;
+  const c = starColourOf(bv);
+  if (COLOURS.size >= COLOURS_MAX) COLOURS.clear();
+  COLOURS.set(bv, c);
+  return c;
+}
+
+function starColourOf(bv: number): Rgb {
   const { x, y } = temperatureToXy(bvToTemperature(Number.isFinite(bv) ? bv : 0.65));
   const X = x / y;
   const Y = 1;
