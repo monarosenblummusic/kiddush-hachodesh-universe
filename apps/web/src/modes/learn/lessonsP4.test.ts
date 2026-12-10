@@ -70,3 +70,28 @@ describe("Lesson 4: Beit Din and the witnesses", () => {
     expect((l().he as Record<string, string>)["judge.say"]).toMatch(/9 בדצמבר 2026/);
   });
 });
+
+describe("Lesson 5: the year of the Sun", () => {
+  const l = () => LESSONS_P4.find((f) => f.lesson.id === "05-sun-year")!;
+
+  it("has the six beats of STORYBOARDS 3, bridge beat 4a (U2) after the tilt, and the hand-over", () => {
+    expect(l().lesson.steps.map((s) => s.id)).toEqual(["noon", "orbit", "nearest", "tilt", "mars", "rulers", "tekufot", "spring"]);
+  });
+
+  it("the orbit diagram is an Illustration, the tilt slider a Model (P4-A4)", () => {
+    expect(OVERLAY_TAGS["tekufah-orbit"]?.tag).toBe("illustration");
+    expect(OVERLAY_TAGS["tilt-model"]?.tag).toBe("model");
+  });
+
+  it("the tilt Model: at 0° day equals night all year and the noon Sun never moves", () => {
+    const r = runCheck({ fn: "physics.tiltModel", args: [0], path: "dayWinter", equals: 12 } as never);
+    expect(r.actual).toBeCloseTo(12, 9);
+    const z = runCheck({ fn: "physics.tiltModel", args: [0], path: "noonSummer", equals: 0 } as never).actual as number;
+    expect(runCheck({ fn: "physics.tiltModel", args: [0], path: "noonWinter", equals: 0 } as never).actual).toBeCloseTo(z, 9);
+  });
+
+  it("says the dates of midwinter and midsummer, not Tevet and Tammuz (21 June 2027 is 17 Sivan)", () => {
+    expect((l().en as Record<string, string>)["noon.say"]).toMatch(/21 December/);
+    expect((l().en as Record<string, string>)["noon.say"]).not.toMatch(/Tammuz/);
+  });
+});

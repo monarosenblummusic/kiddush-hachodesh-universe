@@ -81,3 +81,23 @@ test("Lesson 4 in Hebrew runs right to left, with its panels in Hebrew", async (
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.getByTestId("overlay-beacons")).toContainText("הר המשחה");
 });
+
+test("Lesson 5 can be completed by taps alone; each press moves the clock to the next month's noon", async ({ page }) => {
+  const seen = await playByTaps(page, "05-sun-year");
+  expect(seen.map((s) => s.step)).toEqual(["noon", "orbit", "nearest", "tilt", "mars", "rulers", "tekufot", "spring"]);
+  expect(seen.find((s) => s.step === "noon")!.panels).toContain("noon-shadow");
+  expect(seen.find((s) => s.step === "tilt")!.panels).toContain("tilt-model");
+});
+
+test("Lesson 5: the noon Sun from midwinter to midsummer, and the tilt Model's tag", async ({ page }) => {
+  await page.goto("/learn/05-sun-year?lang=en#noon");
+  await waiting(page);
+  await expect(page.getByTestId("noon-altitude")).toHaveText("34.8°");
+  for (let i = 0; i < 6; i++) await page.getByTestId("lesson-press").click();
+  await expect(page.getByTestId("noon-altitude")).toHaveText(/^8[01]\.\d°$/);
+  await page.goto("/learn/05-sun-year?lang=en#tilt");
+  await waiting(page);
+  await expect(page.getByTestId("honesty-tag")).toContainText("Model");
+  await page.getByTestId("lesson-press").click();
+  await expect(page.getByTestId("tilt-day-winter")).toHaveText("12.0 h");
+});
