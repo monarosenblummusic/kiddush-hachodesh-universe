@@ -38,6 +38,18 @@ Then, in order of authority (if two disagree, the higher one wins; say so in STA
 - Build one phase at a time on its own branch (phase-N or uN). Open a pull request.
   Stop at the gate and report in STATUS.md.
 
+## Writing (owner's rule, 10 December 2026)
+All text and messaging in the app, English and Hebrew, is written for adults, not
+children: lessons, Journeys, HUD, menus, panels, cards, credits and errors.
+- Plain, factual sentences. No cute or playful asides, no talking down, no praise
+  for the reader ("Well done!", "Great job"), no exclamation marks except inside
+  a quotation (the Mishnah's "Mekudash!").
+- Do not give things feelings or wishes ("the months do not want to"). Say what
+  happens and why.
+- A question to the reader is fine where the beat asks for a guess or a search.
+- Tone edits never change a fact, a number or an honesty tag. Changed Hebrew goes
+  in a docs/HEBREW-REVIEW-*.md list for the owner.
+
 ## Stack (ARCHITECTURE 5.1 has versions and reasons)
 Vite 8, React 19, TypeScript 7 for type checking (6.0.3 only for ESLint parsing),
 three 0.187 with the classic WebGLRenderer, @react-three/fiber 9.x (not the 10 beta,
