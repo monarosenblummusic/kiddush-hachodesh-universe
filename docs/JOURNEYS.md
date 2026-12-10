@@ -522,7 +522,7 @@ One sentence each. These are the lines the panel shows under the rings.
 | **Jupiter** | Three big moons, three months, none of them fitting the year. And they keep step with each other instead (Journey 3). | `[CA-Jupiter-*]` |
 | **Saturn, Titan** | 672.982 months in a year. Call it 673 and the months run over by 0.2806 of a day in one Saturn year, which is 29.45 of ours. Titan nearly has what the Earth lacks: a year that is a whole number of months. (Titan circles Saturn in 15.945 days; from new moon to new moon is 15.9691.) | `[CA-Saturn-Titan]` `[CA-Saturn-Titan-cycles]` `[CA-Titan-days]` `[J3-year-Saturn]` |
 | **Uranus, Titania** | The planet lies on its side, and the moon's orbit stands almost upright to the planet's path round the Sun: 97.8°. "Month" is only an average here. | `[CA-retrograde]` `[J3-tilt-uranus]` |
-| **Neptune, Triton** | A large moon going the wrong way round. Its month is shorter than its orbit. | `[CA-Neptune-Triton]` |
+| **Neptune, Triton** | A large moon that orbits against its planet's turn (retrograde). Its month is shorter than its orbit. | `[CA-Neptune-Triton]` |
 | **Pluto, Charon** | The month is exactly one day. Pluto turns once in 6.3872 days and Charon circles once in 6.3872 days. From the side that faces it, Charon hangs in one place in the sky and never sets. On Pluto there is no month to count. | `[CA-Pluto-lock]` `[CA-Pluto-Charon]` |
 | **Mercury** | The day is two years long. | `[CA-Mercury]` |
 | **Venus** | Fewer than two days in a year. | `[CA-Venus]` |
@@ -601,8 +601,8 @@ Same beat tables as STORYBOARDS. "Camera and time" says where the observer is an
 |---|---|---|---|
 | 1 | Hilltop. The Sun is on the horizon. | **Guess first:** "Is the Sun where you see it?" Taps yes or no. | Light is fast and the Sun is far. The light in your eye left the Sun 8 minutes and 19 seconds ago. |
 | 2 | Up to the Sun. "Ride along" on one beam aimed at the Earth. Speed reads 1 c. A stopwatch runs. | Chooses the pace: real time, or sixty times faster. Looks around while riding. | Nothing can travel faster than this. Watch how long nothing happens. |
-| 3 | The beam crosses Mercury's distance at 3.07 minutes and Venus's at 6.06. | Taps each marker as it passes. | Three minutes to Mercury's road. Six to Venus's. Space is mostly waiting. |
-| 4 | Arrival. The last stretch, from the Moon's distance to the ground, takes 1.26 seconds. The Earth's whole width would take 42.6 thousandths of a second. | Watches the hilltop rush up. | You are the sunset now. You are 8 minutes and 19 seconds old. |
+| 3 | The beam crosses Mercury's distance at 3.07 minutes and Venus's at 6.06. | Taps each marker as it passes. | Three minutes to Mercury's road. Six to Venus's. Most of the trip crosses empty space. |
+| 4 | Arrival. The last stretch, from the Moon's distance to the ground, takes 1.26 seconds. The Earth's whole width would take 42.6 thousandths of a second. | Watches the hilltop rush up. | The sunset you see is this light, 8 minutes and 19 seconds old. |
 | 5 | Back at the Sun. Eight beams wait, one aimed at each planet. | **Guess first:** "How long until the last one lands?" 8 minutes, 4 hours, or 4 days. Then fires them and runs the clock. | See the table below. The last beam reaches Neptune after 4 hours and 9 minutes. |
 | 6 | Hilltop again. The switch "As you would see it" turns on. Each body gets its echo. | Flips the switch back and forth. | The Moon you see is 1.26 seconds old. Everything else is older. Looking is always looking back. |
 | 7 | Out along the Thread to Voyager 1 on 8 December 2026. Then the ladder shows the nearest star. | Reads the Thread: 24.03 light-hours. | The farthest thing people have made is one day of light away. The nearest star is 4.32 years of light away. |
@@ -663,12 +663,12 @@ Notes for the builder. Sizes and phases are computed from the Moon's centre; fro
 
 | Beat | Camera and time | The learner | Narration, in outline |
 |---|---|---|---|
-| 1 | Hilltop, the day of the molad of Tishrei 5787. A ruler is laid across the Sun: 0.531°. Then across the Moon, drawn in outline: 0.525°. | Measures both. | Here the Sun and the Moon are the same width. Remember that. Now let us see what other worlds get. |
+| 1 | Hilltop, the day of the molad of Tishrei 5787. A ruler is laid across the Sun: 0.531°. Then across the Moon, drawn in outline: 0.525°. | Measures both. | Here the Sun and the Moon are the same width. Keep that in mind. Now compare the other worlds. |
 | 2 | Stand on Mercury. The Sun is 82.6′ wide. Time runs. | **Guess first:** "Which is longer here, a day or a year?" Then runs the clock. | The year is 88 days. The day, from sunrise to sunrise, is 176. Here the day is two years long. |
 | 3 | Stand on Mars. The Sun is 20.98′ wide. The telescope finds the Earth: on 12 September 2026 the Earth and the Moon are 4.6′ apart. The Thread reads 14.9 light-minutes. | Uses the telescope and the ruler on home. | From here our whole story is two points of light. At its best the Earth shines at magnitude −2.5. |
 | 4 | Still on Mars. Phobos rises in the west and crosses the sky. It circles Mars in 7.65 hours, faster than Mars turns. | Opens "Months and years here". Runs a night. | Phobos comes round every 11.11 hours. There are 2,153 of its months in a year. Nobody could keep a calendar by that. |
 | 5 | Above Jupiter's pole. The Sun is 6.14′ wide. Io, Europa and Ganymede circle below. A counter ticks: four laps, two laps, one lap. | Runs the clock and watches the counter. | These moons do not keep step with the Sun. They keep step with each other: two to one, and two to one again. |
-| 6 | Saturn, with Titan. The Sun is 3.34′ wide. The year is 29.45 of ours. | Opens "Months and years here" and slides the cycle bar. | Titan gives Saturn 672.98 months in a year. Almost a whole number. Almost no leap months. We were not so lucky. |
+| 6 | Saturn, with Titan. The Sun is 3.34′ wide. The year is 29.45 of ours. | Opens "Months and years here" and slides the cycle bar. | Titan gives Saturn 672.98 months in a year. Almost a whole number. Almost no leap months. The Earth's Moon gives no such fit. |
 | 7 | Uranus, lying on its side: tilted 97.77°, against the Earth's 23.44° and Mars's 25.19°. Its year is 84.01 of ours. | Runs a year and watches where the Sun goes. | Tilt makes the seasons. Here the tilt is almost everything. |
 | 8 | Neptune, then Pluto. | **Guess first:** "At Neptune the Sun is…" too faint to see, like a bright star, or hundreds of full Moons. | The Sun is 1.06′ wide and still as bright as 447 full Moons. Neptune's year is 164.79 of ours. On Pluto the month and the day are the same. |
 | 9 | Home. The hilltop at the molad. | | A day you can live by. A month of 29½ days, long enough to count, short enough for twelve in a year. A Sun and a Moon the same width. The Torah calls them the two great lights. |
