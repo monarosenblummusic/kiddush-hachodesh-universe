@@ -196,6 +196,9 @@ export const OVERLAY_TAGS: Readonly<Record<string, { tag: Tag; why: string }>> =
   court: { tag: "illustration", why: "witnessSketches" },
   beacons: { tag: "illustration", why: "beaconSites" },
   messengers: { tag: "illustration", why: "messengers" },
+  // Lesson 5: a diagram not to scale, and a model of another tilt (P4-A4).
+  "tekufah-orbit": { tag: "illustration", why: "orbitDiagram" },
+  "tilt-model": { tag: "model", why: "tiltModel" },
 };
 
 const pixelsPerRadianOf = (s: Shown) => s.height / 2 / Math.tan(((s.fovDeg / 2) * Math.PI) / 180);

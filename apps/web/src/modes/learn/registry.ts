@@ -53,6 +53,14 @@ export const PANEL_OVERLAYS = [
   "mekudash",
   "beacons",
   "messengers",
+  // Lesson 5
+  "noon-shadow",
+  "tekufah-orbit",
+  "sun-distance",
+  "tilt-model",
+  "tilt-compare",
+  "three-rulers",
+  "tekufah-steps",
 ] as const;
 export const OVERLAY_IDS = [...SKY_OVERLAYS, ...PANEL_OVERLAYS] as const;
 export type OverlayId = (typeof OVERLAY_IDS)[number];
@@ -62,5 +70,5 @@ export const GOAL_IDS = ["sidereal-return", "new-moon", "sun-at-centre"] as cons
 export type GoalId = (typeof GOAL_IDS)[number];
 
 /** What a "press" act's button does. */
-export const ACTION_IDS = ["next-evening", "next-week", "plant-flags", "next-station", "open-calculator", "reveal"] as const;
+export const ACTION_IDS = ["next-evening", "next-week", "plant-flags", "next-station", "open-calculator", "reveal", "next-noon"] as const;
 export type ActionId = (typeof ACTION_IDS)[number];

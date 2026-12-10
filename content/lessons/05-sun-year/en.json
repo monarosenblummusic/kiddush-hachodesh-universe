@@ -1,0 +1,20 @@
+{
+  "title": "The year of the Sun",
+  "noon.say": "Jerusalem at noon, a month at a time. Watch the stick's shadow. On 21 December the noon Sun stands 35° high and the day lasts about 10 hours. By 21 June it stands 82° high, and the day lasts about 14.",
+  "noon.button": "Next month",
+  "orbit.say": "From above, the Earth goes round the Sun, and its axis keeps pointing the same way all year. Four places on the orbit are the four tekufot: Nisan, Tammuz, Tishrei and Tevet. There the Sun enters Aries, Cancer, Libra and Capricorn.",
+  "orbit.button": "Next tekufah",
+  "nearest.say": "Beside the Earth, its distance from the Sun through the year. When is the Earth nearest the Sun?",
+  "nearest.jan": "Early January",
+  "nearest.apr": "Early April",
+  "nearest.jul": "Early July",
+  "nearest.oct": "Early October",
+  "nearest.reveal": "Early January: on 3 January 2027, in the middle of the Jerusalem winter. The distance is not what makes the seasons.",
+  "tilt.say": "A model: the Earth with another tilt. Set it to 0°, then 45°, then back to 23.4°. At 0° there are no seasons: day equals night all year, and the noon shadow never changes.",
+  "tilt.button": "Next tilt",
+  "mars.say": "The real sky has run this experiment. Stand on Mars. It is tilted 25.19°, almost as we are at 23.44°, so it has seasons as we have. Its year is 1.88 of ours, so each season is nearly twice as long.",
+  "rulers.say": "Three rulers along one orbit. Shmuel's year: 365 days, 6 hours. Rav Ada's: 365 days, 5 hours, 997 chalakim, 48 regaim. The sky's today: 365 days, 5 hours, 48¾ minutes. Shmuel's is 11¼ minutes long, Rav Ada's 6⅔.",
+  "tekufot.say": "The Rambam's example, the year 4930. Tekufat Nisan: midnight entering Thursday. Add 91 days and 7½ hours each time. Tammuz: Thursday, 1½ hours into the day. Tishrei: Thursday, 9 hours in. Tevet: the eve of Friday, 4½ hours into the night.",
+  "tekufot.button": "Add 91 days 7½ hours",
+  "spring.say": "The Torah says to keep Pesach in the month of spring. So the months of the Moon must stay tied to this year of the Sun. They do not want to."
+}

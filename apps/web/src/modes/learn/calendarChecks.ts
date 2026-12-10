@@ -153,7 +153,25 @@ export function shmuelAfterEquinox(year: number): number {
   return jdFromChalakim(tekufaShmuel(year + 3760, 2)) - equinox(year, "march");
 }
 
+/**
+ * Lesson 5's tilt Model (P4-A4): for an Earth tilted `tiltDeg`, Jerusalem's noon Sun at midwinter and midsummer
+ * (geometric, 90° − latitude ∓ tilt) and the day's length there (sunrise to sunset of the Sun's centre, no air).
+ */
+export function tiltModel(tiltDeg: number, latDeg = JERUSALEM.lat) {
+  const r = Math.PI / 180;
+  const noon = (dec: number) => {
+    const a = 90 - latDeg + dec;
+    return a > 90 ? 180 - a : a;
+  };
+  const day = (dec: number) => {
+    const x = -Math.tan(latDeg * r) * Math.tan(dec * r);
+    return x <= -1 ? 24 : x >= 1 ? 0 : (2 * Math.acos(x)) / r / 15;
+  };
+  return { noonWinter: noon(-tiltDeg), noonSummer: noon(tiltDeg), dayWinter: day(-tiltDeg), daySummer: day(tiltDeg) };
+}
+
 export const CALENDAR_CHECKS: Record<string, Fn> = {
+  "physics.tiltModel": (tilt) => tiltModel(num(tilt, "tilt")),
   /* ---------- Lesson 4 ---------- */
   /** The Rambam's first longitude (orech rishon) for the evening that begins (y, m, d), degrees. */
   "calendar.firstLongitude": (y, m, d) => {

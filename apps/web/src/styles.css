@@ -350,3 +350,4 @@ select option { background: #111; }
 .court-pair { display: flex; gap: 0.6rem; align-items: flex-start; margin-block: 0.4rem; }
 .court-pair ul { margin: 0.2rem 0; padding-inline-start: 1.1rem; }
 .court-pair p { margin: 0.1rem 0; }
+.ruler-row { display: grid; grid-template-columns: 5rem 200px; gap: 0.1rem 0.5rem; align-items: center; margin-block: 0.3rem; }

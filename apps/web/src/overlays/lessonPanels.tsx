@@ -6,8 +6,13 @@
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { visibility } from "@khu/calendar";
-import { JERUSALEM, crescent, type CrescentReport } from "@khu/ephemeris";
-import { useLesson, useSettings } from "../state/stores.ts";
+import { JERUSALEM, bodyPosition, crescent, dayLengthHours, sunNoon, type CrescentReport } from "@khu/ephemeris";
+import { civilFromJd } from "@khu/time";
+import { useLesson, useSettings, useWorldView } from "../state/stores.ts";
+import { CALENDAR_CHECKS, tiltModel } from "../modes/learn/calendarChecks.ts";
+import { JOURNEY_CHECKS } from "../modes/learn/journeyChecks.ts";
+
+const CALENDAR_CHECKS_ALL = (fn: string, ...args: (string | number)[]) => (CALENDAR_CHECKS[fn] ?? JOURNEY_CHECKS[fn])!(...args);
 import { formatAngle } from "../modes/calculator/format.ts";
 import { jdOfIso } from "../modes/learn/checks.ts";
 
@@ -245,10 +250,245 @@ function Messengers() {
   );
 }
 
+/* ================= Lesson 5: the year of the Sun ================= */
+
+const isoOf = (jd: number) => {
+  const c = civilFromJd(jd);
+  return `${c.year}-${String(c.month).padStart(2, "0")}-${String(c.day).padStart(2, "0")}`;
+};
+/** 00:00 UT of the civil day in Jerusalem that jd falls in. */
+const dayOf = (jd: number) => Math.floor(jd + 0.5 + JERUSALEM.lon / 360) - 0.5;
+
+/** 00:00 UT, 21 December 2026: where Lesson 5's year starts. */
+const MIDWINTER_2026 = 2461395.5;
+
+/** A stick and its noon shadow, and the noon Sun's height through the year (Real data: astronomy-engine). */
+function NoonShadow() {
+  const { t } = useTranslation();
+  const jd = useWorldView((s) => s.jd);
+  const day = dayOf(jd);
+  const v = useMemo(() => ({ noon: sunNoon(day, JERUSALEM), len: dayLengthHours(day, JERUSALEM) }), [day]);
+  const year = useMemo(() => Array.from({ length: 13 }, (_, k) => sunNoon(MIDWINTER_2026 + k * 30.44, JERUSALEM)), []);
+  const alt = v.noon.altDeg;
+  const shadow = Math.min(150, 40 / Math.tan((alt * Math.PI) / 180));
+  return (
+    <section className="overlay" data-testid="overlay-noon-shadow">
+      <h3>{t("overlay.noon.title")}</h3>
+      <svg viewBox="0 0 200 80" width="200" height="80" aria-hidden="true">
+        <line x1="10" y1="70" x2="190" y2="70" stroke="currentColor" strokeOpacity="0.5" />
+        <line x1="30" y1="70" x2="30" y2="30" stroke="#e8c66a" strokeWidth="3" />
+        <line x1="30" y1="70" x2={30 + shadow} y2="70" stroke="#000" strokeWidth="5" strokeOpacity="0.8" />
+        <line x1="30" y1="30" x2={30 + shadow} y2="70" stroke="#e8c66a" strokeOpacity="0.4" strokeDasharray="2 2" />
+      </svg>
+      <p>
+        <bdi dir="ltr">{isoOf(v.noon.jd)}</bdi> · {t("overlay.noon.alt")} <span data-testid="noon-altitude">{alt.toFixed(1)}°</span> · {t("overlay.noon.day")}{" "}
+        <span data-testid="noon-daylength">{t("overlay.noon.hours", { h: v.len.toFixed(1) })}</span>
+      </p>
+      <svg viewBox="0 0 200 60" width="200" height="60" aria-label={t("overlay.noon.chart")}>
+        <polyline points={year.map((n, k) => `${10 + k * 15},${55 - (n.altDeg - 30) * 0.9}`).join(" ")} fill="none" stroke="currentColor" strokeOpacity="0.4" />
+      </svg>
+    </section>
+  );
+}
+
+/**
+ * The four tekufot on the orbit, the axis parallel all year (a diagram, not to scale: Illustration). Seen from
+ * the north, the Earth goes round counterclockwise: Nisan (left), Tammuz (bottom), Tishrei (right), Tevet (top).
+ */
+const TEKUFOT = [
+  { id: "nisan", sign: "aries", angle: 180 },
+  { id: "tammuz", sign: "cancer", angle: 90 },
+  { id: "tishrei", sign: "libra", angle: 0 },
+  { id: "tevet", sign: "capricorn", angle: 270 },
+] as const;
+function TekufahOrbit() {
+  const { t } = useTranslation();
+  const n = useLesson((s) => (s.overlays.includes("tekufah-orbit") ? s.presses : 0));
+  const shown = Math.max(1, Math.min(4, n + 1));
+  return (
+    <section className="overlay" data-testid="overlay-tekufah-orbit">
+      <h3>{t("overlay.tekufot.title")}</h3>
+      <svg viewBox="-30 0 260 200" width="260" height="200" aria-hidden="true">
+        <circle cx="100" cy="100" r="70" fill="none" stroke="currentColor" strokeOpacity="0.4" />
+        <circle cx="100" cy="100" r="10" fill="#ffd060" />
+        {TEKUFOT.slice(0, shown).map((q, i) => {
+          const a = (q.angle * Math.PI) / 180;
+          const x = 100 + 70 * Math.cos(a);
+          const y = 100 + 70 * Math.sin(a);
+          return (
+            <g key={q.id} data-testid={`tekufah-${q.id}`} opacity={i === shown - 1 ? 1 : 0.5}>
+              <circle cx={x} cy={y} r="6" fill="#4a90d9" />
+              {/* The axis: the same direction everywhere on the orbit, tilted toward the top right. */}
+              <line x1={x - 6} y1={y + 9} x2={x + 6} y2={y - 9} stroke="#f2f2f2" strokeWidth="1.5" />
+              <text x={x} y={y + (y > 100 ? 20 : -12)} fontSize="9" fill="currentColor" textAnchor="middle">
+                {t(`overlay.tekufot.${q.id}`)}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <p className="muted">{t(`overlay.tekufot.enters.${TEKUFOT[shown - 1]!.sign}`)}</p>
+    </section>
+  );
+}
+
+/** The Earth's distance from the Sun through 2027 (astronomy-engine), its least marked once the learner has guessed. */
+function SunDistance() {
+  const { t } = useTranslation();
+  const guessed = useLesson((s) => s.choice !== null);
+  const pts = useMemo(() => {
+    const j0 = 2461406.5; // 1 January 2027, 00:00 UT
+    return Array.from({ length: 74 }, (_, k) => {
+      const jd = j0 + k * 5;
+      const e = bodyPosition("Earth", jd);
+      const sun = bodyPosition("Sun", jd);
+      return { k, au: Math.hypot(e.x - sun.x, e.y - sun.y, e.z - sun.z) };
+    });
+  }, []);
+  const near = CALENDAR_CHECKS["ephemeris.perihelion"]!(2027) as string;
+  const y = (au: number) => 70 - (au - 0.98) * 1600;
+  return (
+    <section className="overlay" data-testid="overlay-sun-distance">
+      <h3>{t("overlay.distance.title")}</h3>
+      <svg viewBox="0 0 200 80" width="200" height="80" aria-label={t("overlay.distance.title")}>
+        <polyline points={pts.map((p) => `${10 + p.k * 2.5},${y(p.au)}`).join(" ")} fill="none" stroke="#4a90d9" strokeWidth="1.5" />
+        {guessed && <circle cx={10 + 0.4} cy={y(pts[0]!.au)} r="4" fill="#e8c66a" />}
+      </svg>
+      <p className="muted">{t("overlay.distance.axis")}</p>
+      {guessed && <p data-testid="perihelion">{t("overlay.distance.nearest", { date: near })}</p>}
+    </section>
+  );
+}
+
+/** The tilt Model (P4-A4): 23.4°, then 0°, 45° and back. */
+const TILTS = [23.44, 0, 45, 23.44];
+function TiltModel() {
+  const { t } = useTranslation();
+  const n = useLesson((s) => (s.overlays.includes("tilt-model") ? s.presses : 0));
+  const tilt = TILTS[Math.min(3, n)]!;
+  const m = tiltModel(tilt);
+  return (
+    <section className="overlay" data-testid="overlay-tilt-model">
+      <h3>{t("overlay.tilt.title")}</h3>
+      <p className="big" data-testid="tilt-value">{tilt.toFixed(1)}°</p>
+      <svg viewBox="0 0 80 80" width="80" height="80" aria-hidden="true">
+        <circle cx="40" cy="40" r="22" fill="#4a90d9" />
+        <line x1={40 - 34 * Math.sin((tilt * Math.PI) / 180)} y1={40 + 34 * Math.cos((tilt * Math.PI) / 180)} x2={40 + 34 * Math.sin((tilt * Math.PI) / 180)} y2={40 - 34 * Math.cos((tilt * Math.PI) / 180)} stroke="#f2f2f2" strokeWidth="2" />
+      </svg>
+      <table>
+        <thead>
+          <tr>
+            <th />
+            <th>{t("overlay.tilt.winter")}</th>
+            <th>{t("overlay.tilt.summer")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>{t("overlay.tilt.noon")}</th>
+            <td>{m.noonWinter.toFixed(1)}°</td>
+            <td>{m.noonSummer.toFixed(1)}°</td>
+          </tr>
+          <tr>
+            <th>{t("overlay.tilt.day")}</th>
+            <td data-testid="tilt-day-winter">{m.dayWinter.toFixed(1)} h</td>
+            <td>{m.daySummer.toFixed(1)} h</td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="muted">{t("overlay.tilt.note")}</p>
+    </section>
+  );
+}
+
+function TiltCompare() {
+  const { t } = useTranslation();
+  const v = useMemo(() => ({ mars: CALENDAR_CHECKS_ALL("physics.tilt", "Mars") as number, earth: CALENDAR_CHECKS_ALL("physics.tilt", "Earth") as number, year: CALENDAR_CHECKS_ALL("physics.yearInEarthYears", "Mars") as number }), []);
+  return (
+    <section className="overlay" data-testid="overlay-tilt-compare">
+      <h3>{t("overlay.marsTilt.title")}</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>{t("overlay.marsTilt.earth")}</th>
+            <td>{v.earth.toFixed(2)}°</td>
+            <td>1</td>
+          </tr>
+          <tr>
+            <th>{t("overlay.marsTilt.mars")}</th>
+            <td>{v.mars.toFixed(2)}°</td>
+            <td>{v.year.toFixed(2)}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="muted">{t("overlay.marsTilt.note")}</p>
+    </section>
+  );
+}
+
+/** Three rulers: the calendar's years against the sky's, the differences drawn 1,000 times larger. */
+function ThreeRulers() {
+  const { t } = useTranslation();
+  const over = (sys: string) => CALENDAR_CHECKS["ephemeris.yearMinutesOver"]!(sys, 2026) as number;
+  const rows = [
+    { id: "shmuel", sign: "365 · 6 · 0", min: over("shmuel") },
+    { id: "ada", sign: "365 · 5 · 997 · 48", min: over("ada") },
+    { id: "sky", sign: t("overlay.rulers.skySign"), min: 0 },
+  ];
+  return (
+    <section className="overlay" data-testid="overlay-three-rulers">
+      <h3>{t("overlay.rulers.title")}</h3>
+      {rows.map((r) => (
+        <div key={r.id} className="ruler-row" data-testid={`ruler-${r.id}`}>
+          <span>{t(`overlay.rulers.${r.id}`)}</span>
+          <svg viewBox="0 0 200 12" width="200" height="12" aria-hidden="true">
+            <rect x="0" y="2" width={160 + r.min * 3} height="8" fill={r.id === "sky" ? "#7fd48a" : "#e8c66a"} />
+          </svg>
+          <bdi dir="ltr" className="muted">{r.sign}</bdi>
+          {r.min > 0 && <span className="muted">{t("overlay.rulers.over", { m: r.min.toFixed(2) })}</span>}
+        </div>
+      ))}
+      <p className="muted">{t("overlay.rulers.note")}</p>
+    </section>
+  );
+}
+
+/** The four tekufot of 4930 on the chalakim clock's signs (SPEC-RAMBAM vectors S2–S5). */
+const STEPS: [number, 0 | 1 | 2 | 3, string][] = [
+  [4930, 2, "nisan"],
+  [4930, 3, "tammuz"],
+  [4931, 0, "tishrei"],
+  [4931, 1, "tevet"],
+];
+function TekufahSteps() {
+  const { t } = useTranslation();
+  const n = useLesson((s) => (s.overlays.includes("tekufah-steps") ? s.presses : 0));
+  return (
+    <section className="overlay" data-testid="overlay-tekufah-steps">
+      <h3>{t("overlay.tekufahSteps.title")}</h3>
+      <ol>
+        {STEPS.slice(0, n + 1).map(([y, q, id]) => (
+          <li key={id} data-testid={`tekufah-step-${id}`}>
+            {t(`overlay.tekufot.${id}`)}: <bdi dir="ltr">{CALENDAR_CHECKS["calendar.tekufah"]!(y, q) as string}</bdi> · {t(`overlay.tekufahSteps.${id}`)}
+          </li>
+        ))}
+      </ol>
+      <p className="muted">{t("overlay.tekufahSteps.note")}</p>
+    </section>
+  );
+}
+
 export const LESSON_PANELS = {
   "witness-map": WitnessMap,
   court: Court,
   mekudash: Mekudash,
   beacons: Beacons,
   messengers: Messengers,
+  "noon-shadow": NoonShadow,
+  "tekufah-orbit": TekufahOrbit,
+  "sun-distance": SunDistance,
+  "tilt-model": TiltModel,
+  "tilt-compare": TiltCompare,
+  "three-rulers": ThreeRulers,
+  "tekufah-steps": TekufahSteps,
 } as const;

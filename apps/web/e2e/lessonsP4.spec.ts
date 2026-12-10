@@ -89,7 +89,7 @@ test("Lesson 5 can be completed by taps alone; each press moves the clock to the
   expect(seen.find((s) => s.step === "tilt")!.panels).toContain("tilt-model");
 });
 
-test("Lesson 5: the noon Sun from midwinter to midsummer, and the tilt Model's tag", async ({ page }) => {
+test("Lesson 5: the noon Sun from midwinter to midsummer, and the tilt Model named in the honesty list", async ({ page }) => {
   await page.goto("/learn/05-sun-year?lang=en#noon");
   await waiting(page);
   await expect(page.getByTestId("noon-altitude")).toHaveText("34.8°");
@@ -97,7 +97,10 @@ test("Lesson 5: the noon Sun from midwinter to midsummer, and the tilt Model's t
   await expect(page.getByTestId("noon-altitude")).toHaveText(/^8[01]\.\d°$/);
   await page.goto("/learn/05-sun-year?lang=en#tilt");
   await waiting(page);
-  await expect(page.getByTestId("honesty-tag")).toContainText("Model");
+  // The weakest item sets the tag (the Moon drawn ×3 is an Illustration); the Model is named in the list.
+  await page.getByTestId("honesty-tag").click();
+  await expect(page.getByTestId("honesty-list")).toContainText("another tilt for the Earth: a model");
+  await page.getByTestId("honesty-tag").click();
   await page.getByTestId("lesson-press").click();
   await expect(page.getByTestId("tilt-day-winter")).toHaveText("12.0 h");
 });

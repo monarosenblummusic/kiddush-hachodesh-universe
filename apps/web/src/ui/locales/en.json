@@ -403,7 +403,9 @@
       "witnessMap": "the map and the witnesses: drawn for the story; places approximate",
       "witnessSketches": "the witnesses' sketches: drawings, one of them wrong on purpose",
       "beaconSites": "the beacon hills: places approximate, and their identifications are debated",
-      "messengers": "the messengers' circle: drawn for the story, not measured"
+      "messengers": "the messengers' circle: drawn for the story, not measured",
+      "orbitDiagram": "the orbit diagram: not to scale",
+      "tiltModel": "another tilt for the Earth: a model"
     },
     "millionMi": "{{n}} million mi",
     "speed": "Speed: {{v}} c",
@@ -600,6 +602,62 @@
       "reached": "Reached in time: one day of the festival",
       "notReached": "Not reached in time: two days, out of doubt",
       "fires": "False fires"
+    },
+    "noon": {
+      "title": "Noon in Jerusalem",
+      "alt": "Noon Sun",
+      "day": "Daylight",
+      "hours": "{{h}} hours",
+      "chart": "The noon Sun's height through a year"
+    },
+    "tekufot": {
+      "title": "The four tekufot",
+      "nisan": "Tekufat Nisan",
+      "tammuz": "Tekufat Tammuz",
+      "tishrei": "Tekufat Tishrei",
+      "tevet": "Tekufat Tevet",
+      "enters": {
+        "aries": "The Sun enters Aries",
+        "cancer": "The Sun enters Cancer",
+        "libra": "The Sun enters Libra",
+        "capricorn": "The Sun enters Capricorn"
+      }
+    },
+    "distance": {
+      "title": "The Earth's distance from the Sun, 2027",
+      "axis": "January to December; higher is nearer",
+      "nearest": "Nearest: {{date}}"
+    },
+    "tilt": {
+      "title": "Model: another tilt",
+      "winter": "Midwinter",
+      "summer": "Midsummer",
+      "noon": "Noon Sun",
+      "day": "Daylight",
+      "note": "Jerusalem's latitude; the Sun's centre, without the air."
+    },
+    "marsTilt": {
+      "title": "Two tilted worlds",
+      "earth": "Earth",
+      "mars": "Mars",
+      "note": "Tilt, and the year in Earth years."
+    },
+    "rulers": {
+      "title": "Three rulers",
+      "shmuel": "Shmuel",
+      "ada": "Rav Ada",
+      "sky": "The sky",
+      "over": "{{m}} minutes longer than the sky's",
+      "note": "The differences are drawn far larger than they are.",
+      "skySign": "365 d · 5 h · 48¾ min"
+    },
+    "tekufahSteps": {
+      "title": "The tekufot of 4930",
+      "nisan": "midnight entering Thursday",
+      "tammuz": "Thursday, 1½ hours into the day",
+      "tishrei": "Thursday, 9 hours into the day",
+      "tevet": "the eve of Friday, 4½ hours into the night",
+      "note": "Day of the week, hours and chalakim from the start of the night."
     }
   },
   "credits": {

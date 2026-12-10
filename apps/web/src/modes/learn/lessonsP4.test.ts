@@ -9,10 +9,11 @@ import en from "../../ui/locales/en.json";
 import he from "../../ui/locales/he.json";
 import { CHECKS, runCheck } from "./checks.ts";
 import { CALENDAR_CHECKS } from "./calendarChecks.ts";
+import { JOURNEY_CHECKS } from "./journeyChecks.ts";
 import { ACTION_IDS, GOAL_IDS, OVERLAY_IDS } from "./registry.ts";
 import { OVERLAY_TAGS } from "../../world/hud.ts";
 
-const REGISTRY = { overlays: OVERLAY_IDS, goals: GOAL_IDS, actions: ACTION_IDS, checks: [...Object.keys(CHECKS), ...Object.keys(CALENDAR_CHECKS)] };
+const REGISTRY = { overlays: OVERLAY_IDS, goals: GOAL_IDS, actions: ACTION_IDS, checks: [...Object.keys(CHECKS), ...Object.keys(CALENDAR_CHECKS), ...Object.keys(JOURNEY_CHECKS)] };
 
 describe("the lessons of Phase 4", () => {
   it("are numbered in order after Lesson 3, with distinct ids", () => {
