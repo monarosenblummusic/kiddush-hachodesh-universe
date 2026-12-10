@@ -18,7 +18,7 @@ All eight steps of the plan below are built on `claude/project-thread-i51h7f`, e
 
 **New Hebrew:** 31 new strings and 1 changed, in `docs/HEBREW-REVIEW-PHASE4B.md`, not yet approved. Still owed from Phase 4: 8 new and 2 changed strings at the end of `docs/HEBREW-REVIEW-PHASE4.md`.
 
-**Checks, 10 December 2026:** lint, typecheck, 2,227 unit tests, guard (161 test files on `main`, 168 here; no test deleted or loosened; frozen paths unchanged), end to end: the full local run is in progress; its result is added here before the audit starts.
+**Checks, 10 December 2026:** lint, typecheck, 2,227 unit tests, guard (161 test files on `main`, 168 here; no test deleted or loosened; frozen paths unchanged), end to end 469 passed and 59 skipped (46.8 minutes; `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`).
 
 ## Phase 4b build plan (Journey extras, eye adaptation, leftovers)
 
