@@ -864,6 +864,12 @@
       "lux": "{{lux}} lux",
       "home": "Under a full Moon at home: {{lux}} lux",
       "ratio": "{{n}} times a full Moon's light"
+    },
+    "laps": {
+      "title": "Lap counter",
+      "since": "Days since the counter started: {{days}}",
+      "row": "{{body}}: {{n}} laps",
+      "reset": "Start again"
     }
   },
   "credits": {

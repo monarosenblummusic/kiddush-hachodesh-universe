@@ -26,7 +26,7 @@ type Planet = keyof typeof NSSDC;
 const isPlanet = (id: string): id is Planet => id in NSSDC;
 
 /** Pluto's turn round its axis, NSSDC (153.2928 h, backwards): what "Pluto turns once in" means (CA-Pluto-lock). */
-const PLUTO_ROTATION_H = 153.2928;
+export const PLUTO_ROTATION_H = 153.2928;
 /** The Moon's trip round the Earth, as vector CYC-01. */
 const MOON_SIDEREAL_D = 27.321662;
 /** Mercury and Venus: JOURNEYS 5.4 counts their days against the year round the stars. */

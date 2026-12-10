@@ -9,7 +9,7 @@ import { length, sub, vec3, type Vec3 } from "@khu/frames";
 import { AU_KM, C_KM_S, EPS0_DEG, MOONS, magnitudeToLux, moonMagnitude, moonPeriodDays, planetMagnitude, shadowCones, sunMagnitude, type MoonName, type PlanetName } from "@khu/sky";
 import { civilFromJd, jdFromChalakim } from "@khu/time";
 import { hebrewToEday } from "@khu/calendar";
-import { NSSDC, worldCalendar } from "../../world/calendarHere.ts";
+import { NSSDC, PLUTO_ROTATION_H, worldCalendar } from "../../world/calendarHere.ts";
 import { pinTarget } from "../calculator/pin.ts";
 import { tree, positionsAt } from "../../world/world.ts";
 import { STAR_CHECKS } from "./starChecks.ts";
@@ -180,6 +180,14 @@ export const JOURNEY_CHECKS: Record<string, Fn> = {
     return { periodH: p * 24, riseH: rise * 24 };
   },
   /** A world's solar day and its year round the stars, in Earth days (NSSDC). */
+  /** Pluto's turn and Charon's lap, in days: the same, so the month is the day (CA-Pluto-lock; Phase 4b, Journey 3 beat 8). */
+  "physics.plutoCharon": () => ({ spinD: PLUTO_ROTATION_H / 24, monthD: moonPeriodDays("Charon") }),
+  /** Journey 3 beat 5's lap counter: whole laps of Io, Europa and Ganymede since a moment, and Ganymede's lap in days. */
+  "sky.jupiterLaps": (days) => {
+    const d = num(days);
+    const [io, eu, ga] = (["Io", "Europa", "Ganymede"] as const).map((m) => d / moonPeriodDays(m));
+    return { io: Math.floor(io!), europa: Math.floor(eu!), ganymede: Math.floor(ga!), ganymedeD: moonPeriodDays("Ganymede") };
+  },
   "physics.dayAndYear": (world) => {
     const w = NSSDC[str(world) as keyof typeof NSSDC];
     return { dayDays: w.dayH / 24, yearDays: w.yearD };

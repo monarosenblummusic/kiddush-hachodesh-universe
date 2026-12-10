@@ -2,7 +2,7 @@
  * Panels of Phase 4b for Journeys 1–3 (U2-AUDIT O1): Journey 1's stopwatch, Journey 2's two pictures and light meter,
  * Journey 3's lap counter. Each reads the clock and computes from the same engines as the Journey's checks.
  */
-import type { ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { useWorldView } from "../state/stores.ts";
 import { writeClock } from "../world/clock.ts";
@@ -78,7 +78,8 @@ function TwoPictures(): ReactElement {
   const jd = useWorldView((s) => s.jd);
   const p = JOURNEY_CHECKS["ephemeris.phasesAt"]!(jd) as unknown as { earthLit: number; moonLit: number };
   const day = (d: number) => {
-    if (writeClock({ jd: jd + d, playing: false }, "lesson")) world.invalidate();
+    // From the clock itself, not the last published moment, so quick presses each count a day.
+    if (writeClock({ jd: world.clock.jd + d, playing: false }, "lesson")) world.invalidate();
   };
   return (
     <section className="overlay" data-testid="overlay-two-pictures">
@@ -118,7 +119,35 @@ function LightMeter(): ReactElement {
   );
 }
 
+/** Journey 3, beat 5: whole laps of Io, Europa and Ganymede since the counter opened. Four, two, one. */
+function LapCounter(): ReactElement {
+  const { t, i18n } = useTranslation();
+  const jd = useWorldView((s) => s.jd);
+  const [start, setStart] = useState(jd);
+  const laps = JOURNEY_CHECKS["sky.jupiterLaps"]!(Math.max(0, jd - start)) as unknown as Record<"io" | "europa" | "ganymede", number>;
+  const rows = [
+    ["Io", laps.io],
+    ["Europa", laps.europa],
+    ["Ganymede", laps.ganymede],
+  ] as const;
+  return (
+    <section className="overlay" data-testid="overlay-lap-counter">
+      <h3>{t("overlay.laps.title")}</h3>
+      <p className="muted">{t("overlay.laps.since", { days: num(Math.max(0, jd - start), 1, i18n.language) })}</p>
+      <ul className="beam-marks">
+        {rows.map(([id, n]) => (
+          <li key={id} data-testid={`laps-${id}`} data-laps={n}>
+            {t("overlay.laps.row", { body: t(`body.${id}`), n: num(n, 0, i18n.language) })}
+          </li>
+        ))}
+      </ul>
+      <button type="button" data-testid="laps-reset" onClick={() => setStart(world.clock.jd)}>{t("overlay.laps.reset")}</button>
+    </section>
+  );
+}
+
 export const JOURNEY_PANELS = {
+  "lap-counter": LapCounter,
   "beam-stopwatch": BeamStopwatch,
   "two-pictures": TwoPictures,
   "light-meter": LightMeter,

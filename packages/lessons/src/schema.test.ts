@@ -32,6 +32,15 @@ describe("Step", () => {
     expect(StepSchema.safeParse(step({ labels: false })).success).toBe(false);
   });
 
+  it("Phase 4b (P4b-A2): a choice may go on somewhere else and say one more thing there; nothing else may", () => {
+    const choose = { kind: "choose", options: [{ id: "a", label: "s1.a" }, { id: "b", label: "s1.b" }], reveal: "s1.reveal" };
+    const after = { observer: { ctl: "stand", body: "Pluto", site: { lat: 10, lon: 0 }, look: { body: "Charon" } }, say: "s1.after" };
+    expect(StepSchema.safeParse(step({ act: choose, next: "goal", afterChoice: after })).success).toBe(true);
+    expect(StepSchema.safeParse(step({ afterChoice: after })).success).toBe(false);
+    expect(StepSchema.safeParse(step({ act: choose, next: "goal", afterChoice: { say: "s1.after" } })).success).toBe(false);
+    expect(StepSchema.safeParse(step({ act: choose, next: "goal", afterChoice: { ...after, extra: 1 } })).success).toBe(false);
+  });
+
   it("refuses a step with no narration key or no way on", () => {
     expect(StepSchema.safeParse({ id: "s1", next: "tap" }).success).toBe(false);
     expect(StepSchema.safeParse({ id: "s1", say: "x" }).success).toBe(false);

@@ -54,6 +54,7 @@ export const PANEL_OVERLAYS = [
   "beam-stopwatch",
   "two-pictures",
   "light-meter",
+  "lap-counter",
   // Phase 4, Lesson 4 (overlays/lessonPanels.tsx)
   "witness-map",
   "court",

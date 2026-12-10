@@ -205,6 +205,8 @@ export function choose(optionId: string) {
   if (c?.step.act?.kind !== "choose" || useLesson.getState().phase !== "waiting") return;
   useLesson.setState({ choice: optionId });
   meet();
+  // The step goes on somewhere else once the guess is made (P4b-A2: Journey 3, Neptune then Pluto).
+  if (c.step.afterChoice) applyObserver(undefined, c.step.afterChoice.observer);
 }
 
 /** A tap in the sky: in a "tap" act, tapping its target meets the goal. Returns true if the lesson took it. */

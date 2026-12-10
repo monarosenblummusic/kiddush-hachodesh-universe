@@ -80,3 +80,28 @@ test("Journey 2 in Hebrew: the two pictures and the light meter", async ({ page 
   await expect(page.getByTestId("overlay-two-pictures").locator("h3")).toHaveText("שתי תמונות");
   await expect(page.getByTestId("two-on")).toHaveText("יום קדימה");
 });
+
+test("Journey 3: the lap counter ticks four laps of Io and two of Europa for one of Ganymede", async ({ page }) => {
+  await page.goto("/journey/j3-grand-tour?lang=en#jupiter");
+  await waiting(page);
+  await expect(page.getByTestId("overlay-lap-counter")).toBeVisible();
+  await page.getByTestId("laps-reset").click();
+  await expect(page.getByTestId("laps-Ganymede")).toHaveAttribute("data-laps", "1", { timeout: 30_000 });
+  const io = Number(await page.getByTestId("laps-Io").getAttribute("data-laps"));
+  const eu = Number(await page.getByTestId("laps-Europa").getAttribute("data-laps"));
+  expect(io).toBe(4);
+  expect(eu).toBe(2);
+});
+
+test("Journey 3: after the guess at Neptune the beat goes on to Pluto, with Charon hanging in its sky", async ({ page, isMobile }) => {
+  await page.goto("/journey/j3-grand-tour?lang=en#neptune");
+  await waiting(page);
+  await expect(page.getByTestId("lesson-after-choice")).toHaveCount(0);
+  await page.getByTestId("lesson-choice-moons").click();
+  await expect(page.getByTestId("lesson-reveal")).toBeVisible();
+  await expect(page.getByTestId("lesson-after-choice")).toContainText("Pluto");
+  if (!isMobile) await expect(page.locator('[data-label="Charon"]')).toBeVisible({ timeout: 15_000 });
+  // Still the same beat: Next goes home.
+  await page.getByTestId("lesson-next").click();
+  await expect(page.getByTestId("learn")).toHaveAttribute("data-step", "home", { timeout: 20_000 });
+});
