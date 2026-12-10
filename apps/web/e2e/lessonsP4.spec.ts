@@ -267,3 +267,15 @@ for (const id of ["04-witnesses", "05-sun-year", "06-moon-year", "07-leap-year",
     expect(errors).toEqual([]);
   });
 }
+
+// PHASE4-AUDIT R4: with two tags showing, the units, Credits and language buttons stay on one row.
+test("the top bar keeps its buttons on one row when two tags show", async ({ page }) => {
+  for (const at of ["06-moon-year?lang=en#ribbon", "06-moon-year?lang=he#ribbon", "07-leap-year?lang=en#designer"]) {
+    await page.goto(`/learn/${at}`);
+    await waiting(page);
+    const y = async (id: string) => (await page.getByTestId(id).boundingBox())!.y;
+    const lang = await y("lang-switch");
+    expect(Math.abs((await y("units-switch")) - lang)).toBeLessThan(4);
+    expect(Math.abs((await y("credits-open")) - lang)).toBeLessThan(4);
+  }
+});

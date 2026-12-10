@@ -737,8 +737,9 @@ function CalendarDesigner() {
 function ThreeSigns() {
   const { t } = useTranslation();
   const n = Math.min(3, useLesson((s) => (s.overlays.includes("three-signs") ? s.presses : 0)));
-  const tekufah = String(CALENDAR_CHECKS_ALL("calendar.tekufahCivil", 5787, 2));
-  const pesach = String(CALENDAR_CHECKS_ALL("calendar.pesachCivil", 5787));
+  const civil = useCivilDate();
+  const tekufah = civil(String(CALENDAR_CHECKS_ALL("calendar.tekufahCivil", 5787, 2)));
+  const pesach = civil(String(CALENDAR_CHECKS_ALL("calendar.pesachCivil", 5787)));
   return (
     <section className="overlay" data-testid="overlay-three-signs">
       <h3>{t("overlay.signs.title")}</h3>

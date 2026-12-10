@@ -14,6 +14,9 @@ export const lesson = {
   steps: [
     {
       id: "rulers",
+      // A still, chosen view (PHASE4-AUDIT R2): the hilltop at sunset on the March equinox of 2027, the clock stopped.
+      time: { civil: "2027-03-20", at: "sunset", offsetMin: 20, rate: 0, playing: false },
+      observer: { ctl: "stand", site: "jerusalem", look: { az: 270, alt: 8 }, fov: 60, durationS: 3 },
       say: "rulers.say",
       sources: [
         { work: "rambam", ref: "9:1" },
@@ -55,6 +58,7 @@ export const lesson = {
         { id: "PRE-11", fn: "sky.poleNearest", args: [POLARIS, 1900, 2300, 1], path: "polarDistance", near: 0.4603, tol: 0.0001 },
         { id: "PRE-12", fn: "sky.poleNearest", args: [THUBAN, -3500, -2000, 1], path: "year", near: -2796, tol: 1 },
         { id: "PRE-12", fn: "sky.poleNearest", args: [THUBAN, -3500, -2000, 1], path: "polarDistance", near: 0.0977, tol: 0.0001 },
+        // The words round it to "around the year 13,600" (PHASE4-AUDIT R3): a Model of a 26,000-year turn.
         { id: "PRE-13", fn: "sky.poleNearest", args: [VEGA, 12000, 16000, 2], path: "year", near: 13594, tol: 2 },
         { id: "PRE-13", fn: "sky.poleNearest", args: [VEGA, 12000, 16000, 2], path: "declination", near: 84.324, tol: 0.001 },
       ],

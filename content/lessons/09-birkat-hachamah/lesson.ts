@@ -9,6 +9,9 @@ export const lesson = {
   steps: [
     {
       id: "fourth",
+      // A still, chosen view (PHASE4-AUDIT R2): the hilltop at sunset on 7 April 2037, as the night of Wednesday begins.
+      time: { civil: "2037-04-07", at: "sunset", rate: 0, playing: false },
+      observer: { ctl: "stand", site: "jerusalem", look: { az: 280, alt: 5 }, fov: 60, durationS: 3 },
       say: "fourth.say",
       sources: [{ work: "berachot", ref: "59b" }],
       check: [{ fn: "calendar.tekufah", args: [1, 2], equals: "4-0-0" }],

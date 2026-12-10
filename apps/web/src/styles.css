@@ -110,6 +110,11 @@ select option { background: #111; }
   /* On a phone the Calculator needs the room; flying between bodies is an Explore task. */
   .mode-calculator .focus { display: none; }
   .topbar { flex-wrap: wrap; }
+  /* The tags take what room is left and stack inside it, so the units, Credits and language buttons keep their row (PHASE4-AUDIT R4). */
+  .topbar .modes { flex: 1 0 100%; }
+  .topbar .tags { flex: 1 1 0; min-inline-size: 0; justify-content: flex-end; }
+  .topbar .tag { white-space: nowrap; }
+  .topbar .units, .topbar .credits-open, .topbar .lang { flex: none; }
   /* One row that scrolls sideways, so the bar never climbs over the sky as buttons are added. */
   .focus { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .focus > * { flex: none; }

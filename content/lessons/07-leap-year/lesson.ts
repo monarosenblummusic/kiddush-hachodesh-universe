@@ -9,6 +9,9 @@ export const lesson = {
   steps: [
     {
       id: "jar",
+      // A still, chosen view (PHASE4-AUDIT R2): the hilltop on the evening of 1 Nisan 5787, a leap year, the clock stopped.
+      time: { hebrew: { y: 5787, m: 1, d: 1 }, at: "sunset", offsetMin: 20, rate: 0, playing: false },
+      observer: { ctl: "stand", site: "jerusalem", look: { az: 270, alt: 8 }, fov: 60, durationS: 3 },
       say: "jar.say",
       sources: [{ work: "rambam", ref: "6:10–11" }],
       show: ["leap-jar"],
