@@ -65,6 +65,12 @@ export const PANEL_OVERLAYS = [
   "twelve-moons",
   "calendar-ribbon",
   "leap-game",
+  "leap-jar",
+  "cycle-tally",
+  "cycle-leftovers",
+  "calendar-designer",
+  "three-signs",
+  "three-ribbons",
 ] as const;
 export const OVERLAY_IDS = [...SKY_OVERLAYS, ...PANEL_OVERLAYS] as const;
 export type OverlayId = (typeof OVERLAY_IDS)[number];

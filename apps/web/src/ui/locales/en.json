@@ -407,7 +407,10 @@
       "orbitDiagram": "the orbit diagram: not to scale",
       "tiltModel": "another tilt for the Earth: a model",
       "moonOnlyCalendar": "a calendar of the Moon alone: a model",
-      "leapGame": "your own leap years: a model of the sky's mean year and month"
+      "leapGame": "your own leap years: a model of the sky's mean year and month",
+      "calendarDesigner": "the calendar designer: cycles worked out from mean years and months",
+      "threeRibbons": "three calendars drawn from the mean year and month",
+      "threeSigns": "the three signs, drawn for the story"
     },
     "millionMi": "{{n}} million mi",
     "speed": "Speed: {{v}} c",
@@ -687,6 +690,47 @@
       "again": "Start again",
       "kept": "19 years, and 15 Nisan stayed in spring, with {{n}} added months.",
       "left": "In year {{n}}, 15 Nisan left spring."
+    },
+    "jar": {
+      "title": "The jar of nineteenths",
+      "level": "Year {{year}}: the jar holds {{n}} of 19",
+      "leaps": "Years with an Adar Sheni:"
+    },
+    "tally": {
+      "title": "Nineteen years of months",
+      "sum": "{{plain}} + {{leap}} = {{n}} months"
+    },
+    "leftovers": {
+      "title": "What 19 years leave over",
+      "nothing": "nothing",
+      "hp": "{{h}} h {{p}} chalakim",
+      "sky": "about {{h}} hours"
+    },
+    "designer": {
+      "title": "Calendar designer",
+      "world": "{{world}} and {{moon}}",
+      "moonWorld": "On the Moon: its days in its year",
+      "years": "Years",
+      "months": "Months",
+      "days": "Days",
+      "error": "Error",
+      "hours": "{{h}} h",
+      "next": "The next better cycle is {{years}} years long."
+    },
+    "signs": {
+      "title": "The court's three signs",
+      "aviv": "The grain: has the barley ripened?",
+      "fruit": "The fruit of the trees",
+      "tekufah": "The tekufah: Shmuel's tekufat Nisan falls on {{when}}, Pesach on {{pesach}}",
+      "two": "Two signs together were enough to add a month."
+    },
+    "ribbons": {
+      "title": "Pesach over a hundred years",
+      "moon": "The Moon alone",
+      "sun": "The Sun alone",
+      "hebrew": "The Hebrew calendar",
+      "spread": "From {{y0}} to {{y1}} the Hebrew calendar's Pesach falls between {{a}} and {{b}} days after the March equinox.",
+      "equinox": "equinox"
     }
   },
   "credits": {

@@ -28,6 +28,7 @@ import {
 import { JERUSALEM, dayLengthHours, equinox, perihelion, sunNoon } from "@khu/ephemeris";
 import { calendarLab } from "@khu/physics";
 import { civilFromJd, formatMoladSign, jdFromChalakim, jdFromCivil, jdnFromEday } from "@khu/time";
+import { worldCalendar, type MoonName } from "../../world/calendarHere.ts";
 
 type Scalar = number | string | boolean;
 type Fn = (...args: Scalar[]) => unknown;
@@ -148,6 +149,12 @@ export function jarYears(start: number): { leaps: number[]; level: number[] } {
 /** Pesach's first day (15 Nisan) as a civil date, for a Hebrew year. */
 export const pesachCivil = (y: number) => civilOfJdn(jdnFromEday(hebrewToEday(y, 1, 15)));
 
+/** Days from the March equinox of the same civil year to Pesach of Hebrew year y. */
+export function pesachDayOfYear(y: number): number {
+  const jdn = jdnFromEday(hebrewToEday(y, 1, 15));
+  return jdn + 0.5 - equinox(civilFromJd(jdn).year, "march");
+}
+
 /** Shmuel's tekufat Nisan minus the March equinox of the same spring, days. */
 export function shmuelAfterEquinox(year: number): number {
   return jdFromChalakim(tekufaShmuel(year + 3760, 2)) - equinox(year, "march");
@@ -198,6 +205,11 @@ export const CALENDAR_CHECKS: Record<string, Fn> = {
   "calendar.tekufahStep": () => dhp(SHMUEL_QUARTER),
   /** Tekufat Shmuel as weekday-hours-chalakim: "5-6-0" (q: 0 Tishrei, 1 Tevet, 2 Nisan, 3 Tammuz). */
   "calendar.tekufah": (y, q) => formatMoladSign(tekufaShmuel(num(y, "y"), num(q, "q") as Quarter)),
+  /** Shmuel's tekufah of year y, quarter q, as a civil date in Jerusalem (YYYY-MM-DD, proleptic Gregorian). */
+  "calendar.tekufahCivil": (y, q) => {
+    const c = civilFromJd(jdFromChalakim(tekufaShmuel(num(y, "y"), num(q, "q") as Quarter)) + JERUSALEM.lon / 360);
+    return `${c.year}-${String(c.month).padStart(2, "0")}-${String(Math.floor(c.day)).padStart(2, "0")}`;
+  },
 
   /* ---------- Lesson 6 ---------- */
   "calendar.twelveMonths": () => dhp(12 * MONTH),
@@ -210,6 +222,8 @@ export const CALENDAR_CHECKS: Record<string, Fn> = {
 
   /* ---------- Lesson 7 ---------- */
   "calendar.jar": (start) => jarYears(num(start, "start")).leaps.join(","),
+  /** What the jar holds after nineteen years, in nineteenths. */
+  "calendar.jarEnd": (start) => jarYears(num(start, "start")).level[18],
   /** The leap years of a cycle by the calendar's own rule (isLeap), years 1…19 of cycle 300. */
   "calendar.leapYearsOfCycle": () => Array.from({ length: 19 }, (_, i) => i + 1).filter((k) => isLeap(299 * 19 + k)).join(","),
   "calendar.cycleMonths": () => 12 * 19 + 7,
@@ -224,6 +238,27 @@ export const CALENDAR_CHECKS: Record<string, Fn> = {
   "ephemeris.cycleMinusSkyHours": (year) => (235 * SYNODIC_MONTH - 19 * tropicalYear(num(year, "year"))) * 24,
   /** The calendar lab's best cycles for the sky's year and month: their lengths in years. */
   "physics.earthCycleYears": () => calendarLab(tropicalYear(2026), SYNODIC_MONTH, 7).map((c) => c.years).join(","),
+  /** What a cycle of that many years leaves over against the sky, hours (absolute). */
+  "physics.earthCycleHours": (years) => {
+    const c = calendarLab(tropicalYear(2026), SYNODIC_MONTH, 7).find((x) => x.years === num(years, "years"));
+    if (!c) throw new Error("not one of the best cycles");
+    return Math.abs(c.leftOverDays) * 24;
+  },
+  /** "A calendar anywhere" (world/calendarHere.ts): a world with a moon, its best cycles as months/years. */
+  "physics.worldCycles": (world, moon) => {
+    const m = worldCalendar(str(world, "world"), str(moon, "moon") as MoonName).month;
+    if (!m) throw new Error("no month there");
+    return m.cycles.map((c) => `${c.months}/${c.years}`).join(",");
+  },
+  /** A world's day and its days in a year (the Moon's day is our synodic month). */
+  "physics.worldDay": (world) => {
+    const c = worldCalendar(str(world, "world"), null);
+    return { dayDays: c.dayDays, daysInYear: c.daysInYear };
+  },
+  "physics.worldDayCycles": (world) => {
+    const c = worldCalendar(str(world, "world"), null).dayCycles;
+    return { cycles: c.map((x) => `${x.months}/${x.years}`).join(","), has235in19: c.some((x) => x.months === 235 && x.years === 19) };
+  },
 
   /* ---------- Lesson 8 ---------- */
   "calendar.roshHashanah": (y) => {
@@ -276,6 +311,8 @@ export const CALENDAR_CHECKS: Record<string, Fn> = {
   "calendar.talUmatar": (y) => civilOfJdn(talUmatarStart(num(y, "y")).eveningJdn),
 
   /* ---------- Lesson 10 ---------- */
+  /** 15 Nisan of Hebrew year y, civil (YYYY-MM-DD). */
+  "calendar.pesachCivil": (y) => pesachCivil(num(y, "y")),
   "calendar.pesachRange": (y0, y1) => {
     let first = "99-99";
     let last = "00-00";
@@ -285,6 +322,18 @@ export const CALENDAR_CHECKS: Record<string, Fn> = {
       if (md > last) last = md;
     }
     return { first, last };
+  },
+  /** How many days Pesach's civil date spreads over in years y0…y1 (the Hebrew ribbon's swing). */
+  "calendar.pesachSpreadDays": (y0, y1) => {
+    const off: number[] = [];
+    for (let y = num(y0, "y0"); y <= num(y1, "y1"); y++) off.push(pesachDayOfYear(y));
+    return Math.max(...off) - Math.min(...off);
+  },
+  /** Days from the March equinox to Pesach, least and most over years y0…y1. */
+  "ephemeris.pesachAfterEquinox": (y0, y1) => {
+    const off: number[] = [];
+    for (let y = num(y0, "y0"); y <= num(y1, "y1"); y++) off.push(pesachDayOfYear(y));
+    return { min: Math.min(...off), max: Math.max(...off) };
   },
   /** The molad's month less the sky's mean synodic month, seconds. */
   "ephemeris.moladMonthOverSkySeconds": () => (MONTH / DAY - SYNODIC_MONTH) * 86400,

@@ -9,7 +9,9 @@ import { visibility } from "@khu/calendar";
 import { JERUSALEM, bodyPosition, crescent, dayLengthHours, sunNoon, type CrescentReport } from "@khu/ephemeris";
 import { civilFromJd } from "@khu/time";
 import { useLesson, useSettings, useWorldView } from "../state/stores.ts";
-import { CALENDAR_CHECKS, SYNODIC_MONTH, tiltModel } from "../modes/learn/calendarChecks.ts";
+import { CALENDAR_CHECKS, SYNODIC_MONTH, jarYears, pesachDayOfYear, tiltModel, tropicalYear } from "../modes/learn/calendarChecks.ts";
+import { calendarLab } from "@khu/physics";
+import { worldCalendar } from "../world/calendarHere.ts";
 import { MOON_YEAR_SHORTFALL, REAL_LEAPS, SKY_YEAR, START_OFFSET, YEARS, leapGame, seasonOf } from "./leapGame.ts";
 import { JOURNEY_CHECKS } from "../modes/learn/journeyChecks.ts";
 
@@ -595,6 +597,202 @@ function LeapGame() {
   );
 }
 
+/* ---------- Lesson 7 ---------- */
+
+const JAR = jarYears(1);
+/** Lesson 7, beats 1–2: the jar of nineteenths (Rambam 6:10–11). Beat 1 counts presses as years; beat 2 runs to 19. */
+function LeapJar() {
+  const { t } = useTranslation();
+  const index = useLesson((s) => s.index);
+  const presses = useLesson((s) => (s.overlays.includes("leap-jar") ? s.presses : 0));
+  const run = index >= 1 && presses >= 1;
+  const ran = useChain(19, run, 350);
+  const years = index === 0 ? Math.min(4, presses) : run ? Math.max(4, ran) : 4;
+  const level = years === 0 ? 1 : JAR.level[years - 1]!;
+  const full = JAR.leaps.filter((y) => y <= years);
+  const H0 = 150;
+  return (
+    <section className="overlay" data-testid="overlay-leap-jar">
+      <h3>{t("overlay.jar.title")}</h3>
+      <svg viewBox="0 0 120 170" width="120" height="170" role="img" aria-label={t("overlay.jar.title")}>
+        <rect x="30" y="10" width="60" height={H0} rx="6" fill="none" stroke="currentColor" strokeOpacity="0.6" />
+        <rect x="31" y={10 + H0 - (level / 19) * H0} width="58" height={(level / 19) * H0} fill="#7fb0ff" fillOpacity="0.6" />
+        {Array.from({ length: 18 }, (_, k) => (
+          <line key={k} x1="30" x2="38" y1={10 + H0 - ((k + 1) / 19) * H0} y2={10 + H0 - ((k + 1) / 19) * H0} stroke="currentColor" strokeOpacity="0.4" />
+        ))}
+      </svg>
+      <p>{t("overlay.jar.level", { year: years, n: level })}</p>
+      <p>
+        {t("overlay.jar.leaps")} <span data-testid="jar-leaps">{full.join(", ")}</span>
+      </p>
+    </section>
+  );
+}
+
+/** Lesson 7, beat 3: twelve years of twelve months and seven of thirteen. */
+function CycleTally() {
+  const { t } = useTranslation();
+  const months = Number(CALENDAR_CHECKS_ALL("calendar.cycleMonths"));
+  return (
+    <section className="overlay" data-testid="overlay-cycle-tally">
+      <h3>{t("overlay.tally.title")}</h3>
+      <svg viewBox="0 0 230 80" width="230" height="80" role="img" aria-label={t("overlay.tally.title")}>
+        {Array.from({ length: 19 }, (_, k) => {
+          const leap = JAR.leaps.includes(k + 1);
+          return (
+            <g key={k}>
+              {Array.from({ length: leap ? 13 : 12 }, (_, m) => (
+                <rect key={m} x={4 + k * 12} y={62 - m * 4.4} width="9" height="3.4" fill={m === 12 ? "#ffd060" : "#7fb0ff"} />
+              ))}
+              <text x={8.5 + k * 12} y="76" fontSize="7" fill="currentColor" textAnchor="middle">{k + 1}</text>
+            </g>
+          );
+        })}
+      </svg>
+      <p data-testid="tally-months">{t("overlay.tally.sum", { plain: 12 * 12, leap: 7 * 13, n: months })}</p>
+    </section>
+  );
+}
+
+/** "d-h-ch-r" → "h:ch" words. */
+const leftOverText = (t: (k: string, o?: Record<string, unknown>) => string, dhpr: string) => {
+  const [d, h, ch] = dhpr.split("-").map(Number) as [number, number, number];
+  return d === 0 && h === 0 && ch === 0 ? t("overlay.leftovers.nothing") : t("overlay.leftovers.hp", { h: h + 24 * d, p: ch });
+};
+/** Lesson 7, beat 4: 235 months against 19 years on the three rulers (Rambam 9:1, 10:1, and the sky). */
+function CycleLeftovers() {
+  const { t } = useTranslation();
+  const ada = String(CALENDAR_CHECKS_ALL("calendar.cycleLeftover", "ada"));
+  const shmuel = String(CALENDAR_CHECKS_ALL("calendar.cycleLeftover", "shmuel"));
+  const sky = Number(CALENDAR_CHECKS_ALL("ephemeris.cycleMinusSkyHours", 2026));
+  return (
+    <section className="overlay" data-testid="overlay-cycle-leftovers">
+      <h3>{t("overlay.leftovers.title")}</h3>
+      <p className="ruler-row">{t("overlay.rulers.ada")}: {leftOverText(t, ada)}</p>
+      <p className="ruler-row">{t("overlay.rulers.shmuel")}: {leftOverText(t, shmuel)}</p>
+      <p className="ruler-row" data-testid="leftovers-sky">{t("overlay.rulers.sky")}: {t("overlay.leftovers.sky", { h: sky.toFixed(1) })}</p>
+    </section>
+  );
+}
+
+const WORLDS: [string, string][] = [["Earth", "Moon"], ["Mars", "Deimos"], ["Saturn", "Titan"]];
+/** Lesson 7, beats 5, 5a and 5b: the calendar designer (Model; packages/physics calendarLab, ARCHITECTURE 7.5). */
+function CalendarDesigner() {
+  const { t } = useTranslation();
+  const index = useLesson((s) => s.index);
+  const presses = useLesson((s) => s.presses);
+  const onMoon = index >= 6;
+  const w = index === 5 ? WORLDS[Math.min(2, presses)]! : WORLDS[0]!;
+  const cycles = useMemo(() => {
+    if (onMoon) return worldCalendar("Moon", null).dayCycles;
+    if (w[0] === "Earth") return calendarLab(tropicalYear(2026), SYNODIC_MONTH, 7);
+    return worldCalendar(w[0], w[1] as never).month!.cycles;
+  }, [onMoon, w]);
+  const shown = index === 4 ? Math.min(cycles.length - 1, 2 + presses) : cycles.length;
+  const rows = cycles.slice(0, shown);
+  const next = cycles[shown];
+  return (
+    <section className="overlay" data-testid="overlay-calendar-designer">
+      <h3>{t("overlay.designer.title")}</h3>
+      <p className="muted" data-testid="designer-world">
+        {onMoon ? t("overlay.designer.moonWorld") : t("overlay.designer.world", { world: t(`body.${w[0]}`), moon: t(`body.${w[1]}`) })}
+      </p>
+      <table className="designer-table">
+        <thead>
+          <tr>
+            <th>{t("overlay.designer.years")}</th>
+            <th>{onMoon ? t("overlay.designer.days") : t("overlay.designer.months")}</th>
+            <th>{t("overlay.designer.error")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((c) => (
+            <tr key={c.years} data-testid="designer-row">
+              <td>{c.years}</td>
+              <td>{c.months.toLocaleString("en-US")}</td>
+              <td>{t("overlay.designer.hours", { h: (Math.abs(c.leftOverDays) * 24).toFixed(1) })}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {index === 4 && shown === cycles.length - 1 && next && <p className="muted">{t("overlay.designer.next", { years: next.years })}</p>}
+    </section>
+  );
+}
+
+/** Lesson 7, beat 6: the court's three signs (Rambam 4:2–3; Sanhedrin 11b). Illustration. */
+function ThreeSigns() {
+  const { t } = useTranslation();
+  const n = Math.min(3, useLesson((s) => (s.overlays.includes("three-signs") ? s.presses : 0)));
+  const tekufah = String(CALENDAR_CHECKS_ALL("calendar.tekufahCivil", 5787, 2));
+  const pesach = String(CALENDAR_CHECKS_ALL("calendar.pesachCivil", 5787));
+  return (
+    <section className="overlay" data-testid="overlay-three-signs">
+      <h3>{t("overlay.signs.title")}</h3>
+      <ol>
+        <li>{t("overlay.signs.aviv")}</li>
+        {n >= 1 && <li>{t("overlay.signs.fruit")}</li>}
+        {n >= 2 && <li data-testid="signs-tekufah">{t("overlay.signs.tekufah", { when: tekufah, pesach })}</li>}
+      </ol>
+      {n >= 3 && <p className="muted">{t("overlay.signs.two")}</p>}
+    </section>
+  );
+}
+
+/** Lesson 7, beat 7: Pesach over a hundred years on three calendars (Model; the mean sky). */
+const RIBBON_Y0 = 5787;
+const RIBBON_N = 100;
+function ThreeRibbons() {
+  const { t } = useTranslation();
+  const lines = useMemo(() => {
+    const heb = Array.from({ length: RIBBON_N }, (_, k) => pesachDayOfYear(RIBBON_Y0 + k));
+    const sun = heb[0]!;
+    const moon = heb.map((_, k) => {
+      const v = sun - k * MOON_YEAR_SHORTFALL;
+      return ((((v + 10) % SKY_YEAR) + SKY_YEAR) % SKY_YEAR) - 10;
+    });
+    return { heb, sun, moon };
+  }, []);
+  const X = (k: number) => 10 + k * 2.2;
+  const Y = (d: number) => 130 - (d + 10) * 1.6;
+  const seg = (vals: number[]) => {
+    const out: string[][] = [[]];
+    vals.forEach((v, k) => {
+      if (k > 0 && v > vals[k - 1]! + 100) out.push([]);
+      out[out.length - 1]!.push(`${X(k).toFixed(1)},${Y(v).toFixed(1)}`);
+    });
+    return out;
+  };
+  const range = CALENDAR_CHECKS_ALL("ephemeris.pesachAfterEquinox", RIBBON_Y0, RIBBON_Y0 + RIBBON_N - 1) as unknown as { min: number; max: number };
+  return (
+    <section className="overlay" data-testid="overlay-three-ribbons">
+      <h3>{t("overlay.ribbons.title")}</h3>
+      <svg viewBox="0 0 240 140" width="240" height="140" role="img" aria-label={t("overlay.ribbons.title")}>
+        <defs>
+          <clipPath id="ribbons-clip">
+            <rect x="0" y="0" width="240" height="134" />
+          </clipPath>
+        </defs>
+        <line x1="10" x2="230" y1={Y(0)} y2={Y(0)} stroke="currentColor" strokeOpacity="0.4" strokeDasharray="3 3" />
+        <text x="12" y={Y(0) + 10} fontSize="8" fill="currentColor" opacity="0.7">{t("overlay.ribbons.equinox")}</text>
+        <g clipPath="url(#ribbons-clip)">
+          {seg(lines.moon).map((p, k) => (
+            <polyline key={k} points={p.join(" ")} fill="none" stroke="#c9c9c9" strokeWidth="1.2" />
+          ))}
+        </g>
+        <line x1={X(0)} x2={X(RIBBON_N - 1)} y1={Y(lines.sun)} y2={Y(lines.sun)} stroke="#ff9a3c" strokeWidth="1.5" />
+        <polyline points={lines.heb.map((v, k) => `${X(k).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")} fill="none" stroke="#7fd48a" strokeWidth="1.5" />
+      </svg>
+      <ul className="ribbon-legend">
+        <li style={{ color: "#c9c9c9" }}>{t("overlay.ribbons.moon")}</li>
+        <li style={{ color: "#ff9a3c" }}>{t("overlay.ribbons.sun")}</li>
+        <li style={{ color: "#7fd48a" }}>{t("overlay.ribbons.hebrew")}</li>
+      </ul>
+      <p className="muted" data-testid="ribbons-spread">{t("overlay.ribbons.spread", { a: Math.floor(range.min), b: Math.ceil(range.max), y0: RIBBON_Y0, y1: RIBBON_Y0 + RIBBON_N - 1 })}</p>
+    </section>
+  );
+}
+
 export const LESSON_PANELS = {
   "witness-map": WitnessMap,
   court: Court,
@@ -611,4 +809,10 @@ export const LESSON_PANELS = {
   "twelve-moons": TwelveMoons,
   "calendar-ribbon": CalendarRibbon,
   "leap-game": LeapGame,
+  "leap-jar": LeapJar,
+  "cycle-tally": CycleTally,
+  "cycle-leftovers": CycleLeftovers,
+  "calendar-designer": CalendarDesigner,
+  "three-signs": ThreeSigns,
+  "three-ribbons": ThreeRibbons,
 } as const;

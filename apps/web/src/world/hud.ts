@@ -202,6 +202,9 @@ export const OVERLAY_TAGS: Readonly<Record<string, { tag: Tag; why: string }>> =
   // Lesson 6: calendars that are not the real one.
   "calendar-ribbon": { tag: "model", why: "moonOnlyCalendar" },
   "leap-game": { tag: "model", why: "leapGame" },
+  "calendar-designer": { tag: "model", why: "calendarDesigner" },
+  "three-ribbons": { tag: "model", why: "threeRibbons" },
+  "three-signs": { tag: "illustration", why: "threeSigns" },
 };
 
 const pixelsPerRadianOf = (s: Shown) => s.height / 2 / Math.tan(((s.fovDeg / 2) * Math.PI) / 180);
