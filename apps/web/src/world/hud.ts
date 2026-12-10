@@ -207,6 +207,8 @@ export const OVERLAY_TAGS: Readonly<Record<string, { tag: Tag; why: string }>> =
   "three-signs": { tag: "illustration", why: "threeSigns" },
   "day-designer": { tag: "model", why: "calendarDesigner" },
   "pole-circle": { tag: "model", why: "poleCircle" },
+  // Lesson 8, beat 3: the calendar with a gate taken out never ran (PHASE4-AUDIT S5).
+  "gate-removed": { tag: "model", why: "gateRemoved" },
 };
 
 const pixelsPerRadianOf = (s: Shown) => s.height / 2 / Math.tan(((s.fovDeg / 2) * Math.PI) / 180);

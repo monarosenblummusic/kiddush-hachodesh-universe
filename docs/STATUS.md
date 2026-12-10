@@ -2,6 +2,25 @@
 
 Last updated: 10 December 2026 (Phase 4 at the gate: Lessons 4–10 built, pull request open for Fable's audit)
 
+## Phase 4 audit and fixes
+
+Fable's audit of pull request 13 (`docs/audits/PHASE4-AUDIT.md`, merged in from `claude/project-thread-hlgtie`): NO-GO, one blocker. Every number the lessons state held against Fable's own calendar and PyEphem. Fixed on this branch, tests with each fix:
+
+| Item | Fix | Test |
+|---|---|---|
+| B1 Lesson 8's year field turned a typed year into 9999 | The field keeps what is typed (empty, part of a number). A four-figure Hebrew year counts at once; a shorter one on Enter or on leaving the field, so deleting key by key does not pass through 578, 57 and 5. A line under the field says it is a Hebrew year (5787 began in September 2026) or that it is still showing the last year. The narration says "a Hebrew year" | `e2e/lessonsP4.spec.ts`: two tests that delete and type with the keyboard, desktop and phone; `overlays/lessonText.test.ts` |
+| S1 Lesson 7, the Moon-alone ribbon ran out of the chart | One dot a year, drawn only inside the chart, clipped | picture checked by hand |
+| S2 Lesson 10 rows squeezed into a 5 rem column | Text rows use their own `.lesson-row` (whole width, bar under the sentence) in Lessons 7–10 | picture checked by hand |
+| S3 The siman reordered the English sentence | Isolated (U+2068 … U+2069) | picture checked by hand |
+| S4 Raw ISO dates | Every lesson panel date is written for the language ("12 September 2026"); before 15 October 1582 it says "(Julian calendar)", and years before the common era say BCE | `lessonText.test.ts`; e2e reads "12 September 2026", "30 September 1989" and "(Julian calendar)" |
+| S5 "A gate taken out" tagged Real data | Tagged Model (`hud.why.gateRemoved`) | `lessonText.test.ts` |
+| S6 "זוג A" in Hebrew | Letters from i18n: א׳, ב׳, ג׳ | `lessonText.test.ts` |
+| S7 No Hebrew run-through of Lessons 4–10 | One test per lesson, taps alone, Hebrew, both projects, no page error | `e2e/lessonsP4.spec.ts` |
+| S8 "the night of Wednesday 8 April" | "the evening of Tuesday 7 April 2037, as the night of Wednesday begins", the date computed, with a new check `calendar.tekufahCivil(5797, 2) = 2037-04-07` in Lesson 9 | lesson checks |
+| S9 Gate declared with a red typecheck | Each command's exit status is read; the gate claim rests on the finished GitHub run on the head | process |
+
+Remarks: R1 (U4's far-climb frame test, one frame step of margin) goes to Phase 4b with the picture work, no bound changed; R2–R4 noted for Phase 4b. The Lesson 10 ribbon round the orbit also goes on Phase 4b's list. 8 new and 2 changed strings since the owner's approval are listed at the end of `docs/HEBREW-REVIEW-PHASE4.md`.
+
 ## Phase 4 gate (ARCHITECTURE 12.5)
 
 Phase 4 stops here for Fable's audit. Do not merge before Fable's GO and one finished green GitHub run on the final head.

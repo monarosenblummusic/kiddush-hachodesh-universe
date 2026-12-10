@@ -21,6 +21,14 @@ import { JOURNEY_CHECKS } from "../modes/learn/journeyChecks.ts";
 const CALENDAR_CHECKS_ALL = (fn: string, ...args: (string | number)[]) => (CALENDAR_CHECKS[fn] ?? JOURNEY_CHECKS[fn])!(...args);
 import { formatAngle } from "../modes/calculator/format.ts";
 import { jdOfIso } from "../modes/learn/checks.ts";
+import { civilDateText, parseHebrewYear } from "./lessonText.ts";
+
+const useCivilDate = () => {
+  const { t, i18n } = useTranslation();
+  return (iso: string) => civilDateText(t, i18n.language, iso);
+};
+/** Keeps a run of the other direction (a Hebrew siman in English) from reordering the sentence round it. */
+const isolate = (x: string | number) => `\u2068${x}\u2069`;
 
 /* ---------- a small map of the Land (Illustration: places approximate) ---------- */
 
@@ -121,13 +129,14 @@ function Sketch({ limbDeg, thin = 0.18 }: { limbDeg: number; thin?: number }) {
 
 function PairCard({ p, c, wrong, calc }: { p: "a" | "b" | "c"; c: CrescentReport; wrong?: boolean; calc?: string }) {
   const { t } = useTranslation();
+  const civil = useCivilDate();
   const side = t(c.moonAzDeg > c.sunAzDeg ? "overlay.court.north" : "overlay.court.south");
   return (
     <div className="court-pair" data-testid={`court-pair-${p}`}>
       <Sketch limbDeg={wrong ? c.brightLimbDeg + 180 : c.brightLimbDeg} />
       <div>
-        <strong>{t("overlay.court.pair", { p: p.toUpperCase() })}</strong>
-        {p === "c" && <p className="muted">{t("overlay.court.evening", { date: PAIR_C })}</p>}
+        <strong>{t("overlay.court.pair", { p: t(`overlay.court.letter.${p}`) })}</strong>
+        {p === "c" && <p className="muted">{t("overlay.court.evening", { date: civil(PAIR_C) })}</p>}
         <ul>
           <li>{t("overlay.court.before")}</li>
           <li>{t("overlay.court.sideOf", { side })}</li>
@@ -341,6 +350,7 @@ function TekufahOrbit() {
 /** The Earth's distance from the Sun through 2027 (astronomy-engine), its least marked once the learner has guessed. */
 function SunDistance() {
   const { t } = useTranslation();
+  const civil = useCivilDate();
   const guessed = useLesson((s) => s.choice !== null);
   const pts = useMemo(() => {
     const j0 = 2461406.5; // 1 January 2027, 00:00 UT
@@ -361,7 +371,7 @@ function SunDistance() {
         {guessed && <circle cx={10 + 0.4} cy={y(pts[0]!.au)} r="4" fill="#e8c66a" />}
       </svg>
       <p className="muted">{t("overlay.distance.axis")}</p>
-      {guessed && <p data-testid="perihelion">{t("overlay.distance.nearest", { date: near })}</p>}
+      {guessed && <p data-testid="perihelion">{t("overlay.distance.nearest", { date: civil(near) })}</p>}
     </section>
   );
 }
@@ -671,9 +681,9 @@ function CycleLeftovers() {
   return (
     <section className="overlay" data-testid="overlay-cycle-leftovers">
       <h3>{t("overlay.leftovers.title")}</h3>
-      <p className="ruler-row">{t("overlay.rulers.ada")}: {leftOverText(t, ada)}</p>
-      <p className="ruler-row">{t("overlay.rulers.shmuel")}: {leftOverText(t, shmuel)}</p>
-      <p className="ruler-row" data-testid="leftovers-sky">{t("overlay.rulers.sky")}: {t("overlay.leftovers.sky", { h: sky.toFixed(1) })}</p>
+      <p className="lesson-row">{t("overlay.rulers.ada")}: {leftOverText(t, ada)}</p>
+      <p className="lesson-row">{t("overlay.rulers.shmuel")}: {leftOverText(t, shmuel)}</p>
+      <p className="lesson-row" data-testid="leftovers-sky">{t("overlay.rulers.sky")}: {t("overlay.leftovers.sky", { h: sky.toFixed(1) })}</p>
     </section>
   );
 }
@@ -758,14 +768,8 @@ function ThreeRibbons() {
   }, []);
   const X = (k: number) => 10 + k * 2.2;
   const Y = (d: number) => 130 - (d + 10) * 1.6;
-  const seg = (vals: number[]) => {
-    const out: string[][] = [[]];
-    vals.forEach((v, k) => {
-      if (k > 0 && v > vals[k - 1]! + 100) out.push([]);
-      out[out.length - 1]!.push(`${X(k).toFixed(1)},${Y(v).toFixed(1)}`);
-    });
-    return out;
-  };
+  // The Moon-alone Pesach moves 11 days a year round the whole year: one dot a year, and only the years it is inside the chart.
+  const CHART_TOP = 4;
   const range = CALENDAR_CHECKS_ALL("ephemeris.pesachAfterEquinox", RIBBON_Y0, RIBBON_Y0 + RIBBON_N - 1) as unknown as { min: number; max: number };
   return (
     <section className="overlay" data-testid="overlay-three-ribbons">
@@ -773,15 +777,15 @@ function ThreeRibbons() {
       <svg viewBox="0 0 240 140" width="240" height="140" role="img" aria-label={t("overlay.ribbons.title")}>
         <defs>
           <clipPath id="ribbons-clip">
-            <rect x="0" y="0" width="240" height="134" />
+            <rect x="0" y={CHART_TOP} width="240" height={134 - CHART_TOP} />
           </clipPath>
         </defs>
         <line x1="10" x2="230" y1={Y(0)} y2={Y(0)} stroke="currentColor" strokeOpacity="0.4" strokeDasharray="3 3" />
         <text x="12" y={Y(0) + 10} fontSize="8" fill="currentColor" opacity="0.7">{t("overlay.ribbons.equinox")}</text>
-        <g clipPath="url(#ribbons-clip)">
-          {seg(lines.moon).map((p, k) => (
-            <polyline key={k} points={p.join(" ")} fill="none" stroke="#c9c9c9" strokeWidth="1.2" />
-          ))}
+        <g clipPath="url(#ribbons-clip)" data-testid="ribbons-moon">
+          {lines.moon.map((v, k) =>
+            Y(v) >= CHART_TOP ? <circle key={k} cx={X(k)} cy={Y(v)} r="1.4" fill="#c9c9c9" /> : null,
+          )}
         </g>
         <line x1={X(0)} x2={X(RIBBON_N - 1)} y1={Y(lines.sun)} y2={Y(lines.sun)} stroke="#ff9a3c" strokeWidth="1.5" />
         <polyline points={lines.heb.map((v, k) => `${X(k).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")} fill="none" stroke="#7fd48a" strokeWidth="1.5" />
@@ -802,33 +806,52 @@ type RhOut = { molad: string; rules: string; weekday: number; civil: string };
 const rhOf = (y: number) => CALENDAR_CHECKS_ALL("calendar.roshHashanah", y) as unknown as RhOut;
 const MACHINE_GATES = ["ZAKEN", "GATRAD", "BETUTAKPAT", "ADU"] as const;
 const GATE_YEARS = [5788, 5786, 5789, 5766];
-const YEAR_MIN = 2;
-const YEAR_MAX = 9999;
-const clampYear = (v: number) => Math.min(YEAR_MAX, Math.max(YEAR_MIN, Math.round(v)));
 
 function YearInput({ value, onChange, testId }: { value: number; onChange: (y: number) => void; testId: string }) {
   const { t } = useTranslation();
+  const [text, setText] = useState(String(value));
+  // A four-figure year counts at once; a shorter one on Enter or on leaving the field, so that
+  // deleting "5787" key by key does not pass through the years 578, 57 and 5.
+  const ok = parseHebrewYear(text) === value;
+  const commit = () => {
+    const y = parseHebrewYear(text);
+    if (y !== null) onChange(y);
+  };
   return (
-    <label className="year-input">
-      {t("overlay.machine.year")}{" "}
-      <input
-        type="number"
-        min={YEAR_MIN}
-        max={YEAR_MAX}
-        value={value}
-        data-testid={testId}
-        onChange={(e) => {
-          const v = Number(e.target.value);
-          if (Number.isFinite(v) && v >= YEAR_MIN) onChange(clampYear(v));
-        }}
-      />
-    </label>
+    <div className="year-input">
+      <label>
+        {t("overlay.machine.year")}{" "}
+        <input
+          type="text"
+          inputMode="numeric"
+          enterKeyHint="done"
+          autoComplete="off"
+          maxLength={4}
+          value={text}
+          aria-invalid={!ok}
+          data-testid={testId}
+          onChange={(e) => {
+            setText(e.target.value);
+            const y = parseHebrewYear(e.target.value);
+            if (y !== null && e.target.value.trim().length === 4) onChange(y);
+          }}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") commit();
+          }}
+        />
+      </label>
+      <p className={ok ? "muted" : "muted year-wait"} data-testid={`${testId}-hint`}>
+        {ok ? t("overlay.machine.hint") : t("overlay.machine.wait", { y: value })}
+      </p>
+    </div>
   );
 }
 
 /** Lesson 8, beats 1, 2 and 6: the Rosh Hashanah machine (Rambam 7:1–8). The engine of packages/calendar decides. */
 function RhMachine() {
   const { t } = useTranslation();
+  const civil = useCivilDate();
   const index = useLesson((s) => s.index);
   const presses = useLesson((s) => s.presses);
   const [own, setOwn] = useState(5787);
@@ -852,7 +875,7 @@ function RhMachine() {
       </ol>
       {ran && (
         <p className="verdict verdict-VISIBLE" data-testid="rh-out">
-          {t("overlay.machine.out", { day: t(`calc.weekday.${r.weekday - 1}`), date: r.civil })}
+          {t("overlay.machine.out", { day: t(`calc.weekday.${r.weekday - 1}`), date: civil(r.civil) })}
         </p>
       )}
     </section>
@@ -894,6 +917,7 @@ const shapeOf = (y: number) => CALENDAR_CHECKS_ALL("calendar.yearShape", y) as u
 /** Lesson 8, beat 4: two years side by side (Rambam 8:5–8). */
 function YearLengths() {
   const { t } = useTranslation();
+  const civil = useCivilDate();
   const lengths = String(CALENDAR_CHECKS_ALL("calendar.yearLengths", 1, 6000)).split(",").join(", ");
   return (
     <section className="overlay" data-testid="overlay-year-lengths">
@@ -901,8 +925,8 @@ function YearLengths() {
       {[5787, 5788].map((y) => {
         const s = shapeOf(y);
         return (
-          <p key={y} className="ruler-row" data-testid="year-length">
-            {t("overlay.lengths.row", { y, from: rhOf(y).civil, to: rhOf(y + 1).civil, n: s.length, kind: t(`overlay.lengths.${s.kind}`), ch: s.cheshvan, ki: s.kislev })}
+          <p key={y} className="lesson-row" data-testid="year-length">
+            {t("overlay.lengths.row", { y, from: civil(rhOf(y).civil), to: civil(rhOf(y + 1).civil), n: s.length, kind: t(`overlay.lengths.${s.kind}`), ch: s.cheshvan, ki: s.kislev })}
           </p>
         );
       })}
@@ -929,7 +953,7 @@ function KeviyotWall() {
           </span>
         ))}
       </div>
-      <p data-testid="keviyah-says">{t("overlay.wall.says", { y: year, k: lit, n: s.length, kind: t(`overlay.lengths.${s.kind}`) })}</p>
+      <p data-testid="keviyah-says">{t("overlay.wall.says", { y: year, k: isolate(lit), n: s.length, kind: t(`overlay.lengths.${s.kind}`) })}</p>
       <p className="muted">{t("overlay.wall.key")}</p>
     </section>
   );
@@ -994,6 +1018,7 @@ function WeekWheel() {
 /** Lesson 9, beat 4: the three mornings (calendar.birkatMorning); the clock goes to each (`birkat-morning`). */
 function BirkatTimeline() {
   const { t } = useTranslation();
+  const civil = useCivilDate();
   const k = useLesson((s) => (s.overlays.includes("birkat-timeline") ? s.presses : 0));
   const mornings = [5741, 5769, 5797].map((y) => ({ y, date: String(CALENDAR_CHECKS_ALL("calendar.birkatMorning", y)) }));
   return (
@@ -1002,7 +1027,7 @@ function BirkatTimeline() {
       <ol>
         {mornings.map((m, i) => (
           <li key={m.y} className={k > 0 && (k - 1) % 3 === i ? "gate-closed" : undefined}>
-            {t("overlay.birkat.row", { y: m.y, date: m.date })}
+            {t("overlay.birkat.row", { y: m.y, date: civil(m.date) })}
           </li>
         ))}
       </ol>
@@ -1015,6 +1040,8 @@ function BirkatTimeline() {
 function ShmuelGap() {
   const { t } = useTranslation();
   const eq = String(CALENDAR_CHECKS_ALL("ephemeris.marchEquinox", 2037));
+  const tq = String(CALENDAR_CHECKS_ALL("calendar.tekufahCivil", 5797, 2));
+  const civil = useCivilDate();
   const gap = Number(CALENDAR_CHECKS_ALL("ephemeris.shmuelAfterEquinox", 2037));
   const per = Number(CALENDAR_CHECKS_ALL("ephemeris.shmuelGapPer128", 2037));
   const X = (d: number) => 10 + d * 7;
@@ -1027,8 +1054,8 @@ function ShmuelGap() {
         <line x1={X(gap)} x2={X(gap)} y1="12" y2="38" stroke="#e8c66a" strokeWidth="3" />
         <text x={X(gap / 2)} y="20" fontSize="9" fill="currentColor" textAnchor="middle">{t("overlay.gap.days", { d: gap.toFixed(1) })}</text>
       </svg>
-      <p style={{ color: "#7fd48a" }}>{t("overlay.gap.equinox", { date: eq })}</p>
-      <p style={{ color: "#e8c66a" }}>{t("overlay.gap.shmuel")}</p>
+      <p style={{ color: "#7fd48a" }}>{t("overlay.gap.equinox", { date: civil(eq) })}</p>
+      <p style={{ color: "#e8c66a" }}>{t("overlay.gap.shmuel", { date: civil(tq) })}</p>
       <p className="muted">{t("overlay.gap.grows", { d: per.toFixed(2) })}</p>
     </section>
   );
@@ -1069,13 +1096,14 @@ function DayDesigner() {
 /** Lesson 9, beat 6: the first request for rain outside Israel (Taanit 10a; SPEC 3.3). */
 function TalUmatar() {
   const { t } = useTranslation();
+  const civil = useCivilDate();
   const rows = [5787, 5788, 5789, 5861, 5864].map((y) => ({ y, date: String(CALENDAR_CHECKS_ALL("calendar.talUmatar", y)) }));
   return (
     <section className="overlay" data-testid="overlay-tal-umatar">
       <h3>{t("overlay.rain.title")}</h3>
       <ul>
         {rows.map((r) => (
-          <li key={r.y}>{t("overlay.rain.row", { y: r.y, date: r.date })}</li>
+          <li key={r.y}>{t("overlay.rain.row", { y: r.y, date: civil(r.date) })}</li>
         ))}
       </ul>
     </section>
@@ -1093,9 +1121,9 @@ function FourRulers() {
   return (
     <section className="overlay" data-testid="overlay-four-rulers">
       <h3>{t("overlay.fourRulers.title")}</h3>
-      <p className="ruler-row">{t("overlay.rulers.sky")}: {t("overlay.rulers.skySign")}</p>
+      <p className="lesson-row">{t("overlay.rulers.sky")}: {t("overlay.rulers.skySign")}</p>
       {rows.map((r) => (
-        <div key={r.k} className="ruler-row">
+        <div key={r.k} className="lesson-row">
           <span>{t(`overlay.fourRulers.${r.k}`)}: {t("overlay.fourRulers.over", { m: r.m.toFixed(2) })}</span>
           <svg viewBox={`0 0 ${W} 8`} width={W} height="8" aria-hidden="true">
             <rect x="0" y="1" width={(r.m / 12) * W} height="6" fill="#e8c66a" />
@@ -1221,7 +1249,7 @@ function MoladDrift() {
       <h3>{t("overlay.moladDrift.title")}</h3>
       <p>{t("overlay.moladDrift.month", { s: over.toFixed(2) })}</p>
       {rows.map((r) => (
-        <p key={r.a} className="ruler-row">
+        <p key={r.a} className="lesson-row">
           {t("overlay.moladDrift.row", { a: r.a, b: r.b, h: Math.abs(r.mean).toFixed(1) })}
         </p>
       ))}

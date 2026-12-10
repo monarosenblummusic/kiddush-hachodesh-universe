@@ -144,12 +144,59 @@ test("Lesson 8: the machine runs 5787, and a year of one's own lights one of fou
   await page.goto("/learn/08-fixed-calendar?lang=en#machine");
   await waiting(page);
   await page.getByTestId("lesson-press").click();
-  await expect(page.getByTestId("rh-out")).toContainText("2026-09-12");
+  await expect(page.getByTestId("rh-out")).toContainText("12 September 2026");
   await page.goto("/learn/08-fixed-calendar?lang=en#wall");
   await waiting(page);
   await page.getByTestId("keviyah-year").fill("5788");
   await expect(page.locator("[data-testid=keviyah][data-lit=true]")).toHaveCount(1);
   await expect(page.locator("[data-testid=keviyah]")).toHaveCount(14);
+});
+
+/** Clear a field the way a person does: put the cursor at the end and delete until it is empty. */
+async function clearByKeys(page: Page, testId: string) {
+  const field = page.getByTestId(testId);
+  await field.click();
+  await page.keyboard.press("End");
+  for (let i = 0; i < 6; i++) await page.keyboard.press("Backspace");
+  await expect(field).toHaveValue("");
+}
+
+// PHASE4-AUDIT B1: a year typed key by key, after deleting, on the desktop and on the phone.
+test("Lesson 8: a Hebrew year typed key by key lights its keviyah, and an empty field waits", async ({ page }) => {
+  await page.goto("/learn/08-fixed-calendar?lang=en#wall");
+  await waiting(page);
+  await clearByKeys(page, "keviyah-year");
+  await expect(page.getByTestId("keviyah-year-hint")).toContainText("Type a whole Hebrew year");
+  await page.keyboard.type("5750");
+  await expect(page.getByTestId("keviyah-year")).toHaveValue("5750");
+  await expect(page.getByTestId("keviyah-says")).toContainText("5750:");
+  await expect(page.locator("[data-testid=keviyah][data-lit=true]")).toHaveText("זשג");
+  await expect(page.getByTestId("keviyah-year-hint")).toContainText("A Hebrew year");
+  // Select all and type over it, as on a desktop.
+  await page.getByTestId("keviyah-year").click();
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.type("5787");
+  await expect(page.getByTestId("keviyah-year")).toHaveValue("5787");
+  await expect(page.getByTestId("keviyah-says")).toContainText("5787:");
+});
+
+test("Lesson 8: the machine runs a Hebrew year typed key by key", async ({ page }) => {
+  await page.goto("/learn/08-fixed-calendar?lang=en#yours");
+  await waiting(page);
+  await clearByKeys(page, "rh-year");
+  await page.keyboard.type("5750");
+  await expect(page.getByTestId("rh-year")).toHaveValue("5750");
+  await expect(page.getByTestId("rh-out")).toContainText("30 September 1989");
+  await clearByKeys(page, "rh-year");
+  await expect(page.getByTestId("rh-year-hint")).toContainText("Still showing 5750");
+  await expect(page.getByTestId("rh-out")).toContainText("30 September 1989");
+  await page.keyboard.type("1");
+  await expect(page.getByTestId("rh-year-hint")).toContainText("Still showing 5750");
+  // A short year counts on Enter.
+  await page.keyboard.type("78");
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("rh-year-hint")).toContainText("A Hebrew year");
+  await expect(page.getByTestId("rh-out")).toContainText("(Julian calendar)");
 });
 
 test("Lesson 9 can be completed by taps alone", async ({ page }) => {
@@ -208,3 +255,15 @@ test("STORYBOARDS 7.5: Lesson 10's end offers its three Journeys, Lesson 7's the
   await page.getByTestId("lesson-offer-calendar-anywhere").click();
   await expect(page.getByTestId("calendar")).toBeVisible();
 });
+
+// PHASE4-AUDIT S7: each lesson of Phase 4 runs through in Hebrew, right to left, by taps alone.
+for (const id of ["04-witnesses", "05-sun-year", "06-moon-year", "07-leap-year", "08-fixed-calendar", "09-birkat-hachamah", "10-long-view"]) {
+  test(`${id} can be completed by taps alone in Hebrew`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const seen = await playByTaps(page, id, "he");
+    expect(seen.length).toBeGreaterThan(3);
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    expect(errors).toEqual([]);
+  });
+}

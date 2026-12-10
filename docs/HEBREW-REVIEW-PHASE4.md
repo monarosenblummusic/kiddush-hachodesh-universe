@@ -354,3 +354,27 @@ Every new user-facing string of Phase 4 (Lessons 4–10), with its English, made
 | `proof.say` | הרמב״ם חותם את הפרקים האלה: דבר שנתברר בראיות ברורות, סומכים על הראיה, יהיה מי שיהיה מי שכתב אותו ראשון. | The Rambam closes these chapters: when a thing is proven by clear evidence, we rely on the proof, whoever first wrote it down. |
 | `statement.say` | הלוח הקבוע הוא הלוח שנוהגים לפיו. היישום הזה מראה איך הוא עומד מול השמים. הוא אינו פוסק דבר. | The fixed calendar is the calendar in force. This app shows how it sits against the sky. It decides nothing. |
 | `pullback.say` | התרחקות אחרונה. החזיקו את הסולם וטפסו, מהגבעה אל מעבר לשנת השמש ולכוכבים ועד רשת הגלקסיות, ואז חזרו במורד החוט. ירח קטן, כדור ארץ נטוי, ואנשים שהביטו למעלה. | One last pull-back. Hold the ladder and climb, from the hilltop out past the Sun's year and the stars to the web of galaxies, then come back down the Thread. A small Moon, a tilted Earth, and people who looked up. |
+
+## After the approval: the audit fix pass (PHASE4-AUDIT B1, S3–S8)
+
+These came after the owner's approval of 10 December, 03:26 UTC, and are **not yet approved**: 8 new strings and 2 changed.
+
+**Changed**
+
+| Key | Hebrew | English | Why |
+|---|---|---|---|
+| `overlay.gap.shmuel` | תקופת ניסן של שמואל: ערב יום שלישי, {{date}}, בתחילת ליל רביעי | Shmuel's tekufat Nisan: the evening of Tuesday {{date}}, as the night of Wednesday begins | S8: the moment is Tuesday evening, 7 April; the date is now computed and checked |
+| Lesson 8 `wall.say` | קיר של ארבעה עשר לוחות קטנים. כל שנה שהייתה או שתהיה היא אחד מארבעה עשר אלה. הקלידו שנה עברית, אולי שנת לידתכם, וראו איזה לוח נדלק. | A wall of fourteen small calendars. Every year that ever was or will be is one of these fourteen. Enter a Hebrew year, perhaps the one you were born in, and see which one lights up. | B1: the field takes a Hebrew year, and the narration says so |
+
+**New**
+
+| Key | Hebrew | English |
+|---|---|---|
+| `overlay.machine.hint` | שנה עברית, מ־2 עד 9999. שנת 5787 החלה בספטמבר 2026. | A Hebrew year, 2 to 9999. The year 5787 began in September 2026. |
+| `overlay.machine.wait` | הקלידו שנה עברית שלמה מ־2 עד 9999 (לשנה קצרה, הקישו Enter). עדיין מוצגת שנת {{y}}. | Type a whole Hebrew year from 2 to 9999 (for a short one, press Enter). Still showing {{y}}. |
+| `overlay.court.letter.a` | א׳ | A |
+| `overlay.court.letter.b` | ב׳ | B |
+| `overlay.court.letter.c` | ג׳ | C |
+| `overlay.date.julian` | {{date}} (בלוח היוליאני) | {{date}} (Julian calendar) |
+| `overlay.date.bce` | {{y}} לפנה״ס | {{y}} BCE |
+| `hud.why.gateRemoved` | שער שהוצא: לוח שמעולם לא נהג, מודל | a gate taken out: a calendar that never ran, a model |

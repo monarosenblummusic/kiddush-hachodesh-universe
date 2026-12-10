@@ -411,7 +411,8 @@
       "calendarDesigner": "the calendar designer: cycles worked out from mean years and months",
       "threeRibbons": "three calendars drawn from the mean year and month",
       "threeSigns": "the three signs, drawn for the story",
-      "poleCircle": "the pole's circle: the precession of SPEC-SKY 7, a model"
+      "poleCircle": "the pole's circle: the precession of SPEC-SKY 7, a model",
+      "gateRemoved": "a gate taken out: a calendar that never ran, a model"
     },
     "millionMi": "{{n}} million mi",
     "speed": "Speed: {{v}} c",
@@ -585,7 +586,12 @@
       "wide": "A thin thread of light",
       "evening": "The evening of {{date}}",
       "calcNo": "The calculation for that evening: not seen (first longitude {{long1}})",
-      "waiting": "Waiting to be heard"
+      "waiting": "Waiting to be heard",
+      "letter": {
+        "a": "A",
+        "b": "B",
+        "c": "C"
+      }
     },
     "mekudash": {
       "title": "Mekudash",
@@ -743,7 +749,9 @@
       "molad": "Molad of Tishrei: {{day}}, {{h}} hours and {{p}} chalakim",
       "open": "open",
       "closed": "closes, one day on",
-      "out": "Rosh Hashanah: {{day}}, {{date}}"
+      "out": "Rosh Hashanah: {{day}}, {{date}}",
+      "hint": "A Hebrew year, 2 to 9999. The year 5787 began in September 2026.",
+      "wait": "Type a whole Hebrew year from 2 to 9999 (for a short one, press Enter). Still showing {{y}}."
     },
     "removed": {
       "title": "A gate taken out, 5001 to 6000",
@@ -790,7 +798,7 @@
       "title": "Shmuel's tekufah and the equinox, 2037",
       "days": "{{d}} days",
       "equinox": "The March equinox: {{date}}",
-      "shmuel": "Shmuel's tekufat Nisan: the start of the night of Wednesday 8 April",
+      "shmuel": "Shmuel's tekufat Nisan: the evening of Tuesday {{date}}, as the night of Wednesday begins",
       "grows": "The gap grows by {{d}} days every 128 years."
     },
     "rain": {
@@ -825,6 +833,10 @@
       "title": "The molad and the true new Moon",
       "month": "The molad's month is {{s}} seconds longer than the sky's mean month.",
       "row": "{{a}}–{{b}}: the true new Moon came on average {{h}} hours before the molad."
+    },
+    "date": {
+      "julian": "{{date}} (Julian calendar)",
+      "bce": "{{y}} BCE"
     }
   },
   "credits": {

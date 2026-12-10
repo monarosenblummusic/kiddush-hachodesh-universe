@@ -63,6 +63,7 @@ export const lesson = {
       observer: { ctl: "orbit", focus: "Sun", distanceMeters: 6e11, az: 0, el: 1.4, durationS: 6 },
       check: [
         { fn: "ephemeris.marchEquinox", args: [2037], equals: "2037-03-20" },
+        { fn: "calendar.tekufahCivil", args: [5797, 2], equals: "2037-04-07" },
         { fn: "ephemeris.shmuelAfterEquinox", args: [2037], near: 18.4, tol: 0.05 },
         { fn: "ephemeris.shmuelGapPer128", args: [2037], near: 1, tol: 0.05 },
       ],
