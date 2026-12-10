@@ -29,6 +29,8 @@ import { JERUSALEM, dayLengthHours, equinox, perihelion, sunNoon } from "@khu/ep
 import { calendarLab } from "@khu/physics";
 import { civilFromJd, formatMoladSign, jdFromChalakim, jdFromCivil, jdnFromEday } from "@khu/time";
 import { worldCalendar, type MoonName } from "../../world/calendarHere.ts";
+import { namedStar, starAt } from "../../world/starCatalogue.ts";
+import { declinationOfDateDeg } from "@khu/sky";
 
 type Scalar = number | string | boolean;
 type Fn = (...args: Scalar[]) => unknown;
@@ -144,6 +146,23 @@ export function keviyah(y: number): string {
   const rh = weekdayOf(roshHashanah(y).eday);
   const pesach = weekdayOf(hebrewToEday(y, 1, 15));
   return WEEKDAY_LETTERS[rh - 1]! + { chaser: "ח", kesidran: "כ", shalem: "ש" }[yearShape(y).kind] + WEEKDAY_LETTERS[pesach - 1]!;
+}
+
+/* ---------- the pole's circle (Lesson 10, bridge 2a) ---------- */
+
+/** A star's declination on the mean equator of year y (the catalogue is J2000 ecliptic, parsecs). */
+export function starDeclinationOf(id: string, y: number): number {
+  const p = starAt(namedStar(id), y - 2000);
+  const r = Math.hypot(p.x, p.y, p.z);
+  return declinationOfDateDeg([p.x / r, p.y / r, p.z / r], y);
+}
+export function poleNearest(id: string, y0: number, y1: number, step: number): { year: number; polarDistance: number; declination: number } {
+  let best = { year: y0, declination: -90 };
+  for (let y = y0; y <= y1; y += step) {
+    const d = starDeclinationOf(id, y);
+    if (d > best.declination) best = { year: y, declination: d };
+  }
+  return { ...best, polarDistance: 90 - best.declination };
 }
 
 /* ---------- the jar (Lesson 7) ---------- */
@@ -361,6 +380,11 @@ export const CALENDAR_CHECKS: Record<string, Fn> = {
     for (let y = num(y0, "y0"); y <= num(y1, "y1"); y++) off.push(pesachDayOfYear(y));
     return { min: Math.min(...off), max: Math.max(...off) };
   },
+  /**
+   * Bridge 2a (P4-A1): a star (HYG id) nearest the sky's pole over years y0…y1 (SPEC-SKY 7, vectors PRE-11…13):
+   * the year, its distance from the pole and its declination then (degrees).
+   */
+  "sky.poleNearest": (id, y0, y1, step) => poleNearest(str(id, "id"), num(y0, "y0"), num(y1, "y1"), num(step, "step")),
   /** The molad's month less the sky's mean synodic month, seconds. */
   "ephemeris.moladMonthOverSkySeconds": () => (MONTH / DAY - SYNODIC_MONTH) * 86400,
 };

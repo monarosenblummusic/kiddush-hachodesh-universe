@@ -169,3 +169,24 @@ test("Lesson 9: 28 years bring the tekufah home after 35 days, and the mornings 
   for (let i = 0; i < 3; i++) await page.getByTestId("lesson-press").click();
   await expect(page.getByTestId("clock-date")).toContainText("2037-04-08");
 });
+
+test("Lesson 10 can be completed by taps alone", async ({ page }) => {
+  const seen = await playByTaps(page, "10-long-view");
+  expect(seen.map((s) => s.step)).toEqual(["rulers", "pesach", "pole", "molad", "proof", "statement", "pullback"]);
+  expect(seen.find((s) => s.step === "pole")!.panels).toContain("pole-circle");
+});
+
+test("Lesson 10: Pesach drifts later over 3,000 years; the pole's circle names Vega; the ladder is there to climb", async ({ page }) => {
+  await page.goto("/learn/10-long-view?lang=en#pesach");
+  await waiting(page);
+  await page.getByTestId("lesson-press").click();
+  await page.getByTestId("lesson-press").click();
+  await expect(page.getByTestId("pesach-range")).toHaveAttribute("data-range", "04-09/05-08");
+  await page.goto("/learn/10-long-view?lang=en#pole");
+  await waiting(page);
+  for (let i = 0; i < 3; i++) await page.getByTestId("lesson-press").click();
+  await expect(page.getByTestId("pole-year")).toHaveText("13594", { timeout: 15_000 });
+  await page.goto("/learn/10-long-view?lang=en#pullback");
+  await waiting(page);
+  await expect(page.getByTestId("ladder")).toBeVisible();
+});

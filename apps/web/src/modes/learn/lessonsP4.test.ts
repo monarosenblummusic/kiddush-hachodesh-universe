@@ -194,3 +194,34 @@ describe("Lesson 9: Birkat HaChamah", () => {
   });
 });
 
+describe("Lesson 10: the long view", () => {
+  const l = () => LESSONS_P4.find((f) => f.lesson.id === "10-long-view")!;
+
+  it("has the six beats of STORYBOARDS 3 and bridge beat 2a (P4-A1: a panel, no deep time)", () => {
+    expect(l().lesson.steps.map((s) => s.id)).toEqual(["rulers", "pesach", "pole", "molad", "proof", "statement", "pullback"]);
+    expect(l().lesson.steps.some((s) => s.time && "deepYears" in s.time)).toBe(false);
+  });
+
+  it("checks PRE-11, PRE-12 and PRE-13 by their ids, with the vectors' tolerances", async () => {
+    const vectors = (await import("../../../../../docs/reference/sky-vectors.json")).default as unknown as {
+      precession: { id: string; expected: Record<string, number>; tolerance: Record<string, number> }[];
+    };
+    const checks = l().lesson.steps.flatMap((s) => s.check ?? []);
+    for (const id of ["PRE-11", "PRE-12", "PRE-13"]) {
+      const v = vectors.precession.find((x) => x.id === id)!;
+      const mine = checks.filter((c) => c.id === id);
+      expect(mine.length).toBeGreaterThan(0);
+      for (const c of mine) {
+        const key = c.path === "polarDistance" ? "polar_distance_deg" : c.path === "declination" ? "declination_deg" : "year";
+        expect(c.near).toBe(v.expected[key]);
+        expect(c.tol).toBeLessThanOrEqual(v.tolerance[key]!);
+      }
+    }
+  });
+
+  it("its panels are registered; the pole's circle is a Model; the ladder may be shown in a lesson", () => {
+    for (const p of ["four-rulers", "pesach-drift", "pole-circle", "molad-drift", "scale-ladder"]) expect(OVERLAY_IDS).toContain(p);
+    expect(OVERLAY_TAGS["pole-circle"]?.tag).toBe("model");
+  });
+});
+
