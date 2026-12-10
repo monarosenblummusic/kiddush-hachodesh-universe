@@ -1,0 +1,83 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Phase 4: every lesson of Phase 4 can be completed by taps alone (ARCHITECTURE 7.6, 12.1), its panels drawn.
+
+const step = (page: Page) => page.getByTestId("learn").getAttribute("data-step");
+
+async function waiting(page: Page) {
+  await expect(page.getByTestId("learn")).toHaveAttribute("data-phase", "waiting", { timeout: 20_000 });
+}
+
+/** As learn.spec.ts: a choice, a button pressed as often as it asks, a tap alternative, or Next. */
+async function doStep(page: Page) {
+  const choices = page.locator("[data-testid^=lesson-choice-]");
+  if (await choices.count()) {
+    await choices.first().click();
+    await expect(page.getByTestId("lesson-reveal")).toBeVisible();
+  }
+  const press = page.getByTestId("lesson-press");
+  if (await press.count()) {
+    const id = await step(page);
+    while ((await step(page)) === id && (await press.count()) && (await press.isEnabled())) await press.click();
+    if ((await step(page)) === id && (await page.getByTestId("lesson-next").isEnabled())) await page.getByTestId("lesson-next").click();
+    return;
+  }
+  const alt = page.getByTestId("lesson-alt");
+  if (await alt.count()) {
+    const id = await step(page);
+    await alt.click();
+    await expect(page.getByTestId("learn")).not.toHaveAttribute("data-step", id!, { timeout: 20_000 });
+    return;
+  }
+  await page.getByTestId("lesson-next").click();
+}
+
+/** Play a lesson from its start by taps; returns the step ids seen and the panels seen on each. */
+async function playByTaps(page: Page, id: string, lang = "en") {
+  await page.goto(`/learn?lang=${lang}`);
+  await page.getByTestId(`lesson-open-${id}`).click();
+  const seen: { step: string; panels: string[] }[] = [];
+  for (let i = 0; i < 16 && !(await page.getByTestId("lesson-done").count()); i++) {
+    await waiting(page);
+    const s = (await step(page))!;
+    const panels = await page.locator("[data-testid^=overlay-]").evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")!.slice(8)));
+    if (!seen.some((x) => x.step === s)) seen.push({ step: s, panels });
+    await doStep(page);
+    await page.waitForFunction(
+      (prev) => {
+        const el = document.querySelector("[data-testid=learn]");
+        return !el || el.getAttribute("data-step") !== prev || document.querySelector("[data-testid=lesson-done]") !== null;
+      },
+      s,
+      { timeout: 20_000 },
+    );
+  }
+  await expect(page.getByTestId("lesson-done")).toBeVisible();
+  return seen;
+}
+
+test("Lesson 4 can be completed by taps alone, with its map, court, beacons and messengers", async ({ page }) => {
+  const seen = await playByTaps(page, "04-witnesses");
+  expect(seen.map((s) => s.step)).toEqual(["road", "court", "judge", "mekudash", "beacons", "riders", "counting"]);
+  expect(seen.find((s) => s.step === "road")!.panels).toContain("witness-map");
+  expect(seen.find((s) => s.step === "court")!.panels).toContain("court");
+  expect(seen.find((s) => s.step === "beacons")!.panels).toContain("beacons");
+  expect(seen.find((s) => s.step === "riders")!.panels).toContain("messengers");
+});
+
+test("Lesson 4's court: three sketches, Pair B's horns toward the Sun, Pair C's evening not seen by the calculation", async ({ page }) => {
+  await page.goto("/learn/04-witnesses?lang=en#court");
+  await waiting(page);
+  for (let i = 0; i < 3; i++) await page.getByTestId("lesson-press").click();
+  await expect(page.getByTestId("court-pair-a")).toBeVisible();
+  await expect(page.getByTestId("court-pair-b")).toContainText("toward the Sun");
+  await expect(page.getByTestId("court-pair-c")).toContainText("not seen");
+  await expect(page.getByTestId("honesty-tag")).toContainText("Illustration");
+});
+
+test("Lesson 4 in Hebrew runs right to left, with its panels in Hebrew", async ({ page }) => {
+  await page.goto("/learn/04-witnesses?lang=he#beacons");
+  await waiting(page);
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByTestId("overlay-beacons")).toContainText("הר המשחה");
+});

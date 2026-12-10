@@ -1,0 +1,72 @@
+/**
+ * Phase 4 (ARCHITECTURE 12.5): Lessons 4–10, every commit. The same rules as lessons.test.ts (schema, both
+ * languages, narration length, registered names, every check), and what each lesson adds.
+ */
+import { describe, expect, it } from "vitest";
+import { LESSONS_P4 } from "@khu/content";
+import { parseLesson, validateLesson } from "@khu/lessons";
+import en from "../../ui/locales/en.json";
+import he from "../../ui/locales/he.json";
+import { CHECKS, runCheck } from "./checks.ts";
+import { CALENDAR_CHECKS } from "./calendarChecks.ts";
+import { ACTION_IDS, GOAL_IDS, OVERLAY_IDS } from "./registry.ts";
+import { OVERLAY_TAGS } from "../../world/hud.ts";
+
+const REGISTRY = { overlays: OVERLAY_IDS, goals: GOAL_IDS, actions: ACTION_IDS, checks: [...Object.keys(CHECKS), ...Object.keys(CALENDAR_CHECKS)] };
+
+describe("the lessons of Phase 4", () => {
+  it("are numbered in order after Lesson 3, with distinct ids", () => {
+    const n = LESSONS_P4.map((f) => f.lesson.number);
+    expect(n).toEqual(n.map((_, i) => i + 4));
+    expect(new Set(LESSONS_P4.map((f) => f.lesson.id)).size).toBe(LESSONS_P4.length);
+  });
+
+  for (const f of LESSONS_P4) {
+    describe(f.lesson.id, () => {
+      it("is valid: schema, both languages, narration length, registered names", () => {
+        expect(validateLesson(f.lesson, { he: f.he, en: f.en }, REGISTRY)).toEqual([]);
+      });
+
+      it("names every source's work in both languages", () => {
+        for (const s of f.lesson.steps)
+          for (const r of s.sources ?? []) {
+            expect((en.learn.work as Record<string, string>)[r.work], `${s.id} ${r.work}`).toBeTruthy();
+            expect((he.learn.work as Record<string, string>)[r.work], `${s.id} ${r.work}`).toBeTruthy();
+          }
+      });
+
+      const lesson = parseLesson(f.lesson);
+      for (const step of lesson.steps) {
+        for (const [i, c] of (step.check ?? []).entries()) {
+          it(`${step.id} check ${i + 1}: ${c.fn}${c.path ? `.${c.path}` : ""}`, () => {
+            const r = runCheck(c);
+            expect(r.ok, r.message).toBe(true);
+          });
+        }
+      }
+    });
+  }
+});
+
+describe("Lesson 4: Beit Din and the witnesses", () => {
+  const l = () => LESSONS_P4.find((f) => f.lesson.id === "04-witnesses")!;
+
+  it("has the seven beats of STORYBOARDS 3, in order", () => {
+    expect(l().lesson.steps.map((s) => s.id)).toEqual(["road", "court", "judge", "mekudash", "beacons", "riders", "counting"]);
+  });
+
+  it("the map, the court's sketches, the beacons and the messengers are Illustrations (sites approximate)", () => {
+    for (const id of ["witness-map", "court", "beacons", "messengers"]) expect(OVERLAY_TAGS[id]?.tag, id).toBe("illustration");
+  });
+
+  it("the court accepts Pair A only", () => {
+    const judge = l().lesson.steps.find((s) => s.id === "judge")!;
+    expect(judge.act?.kind).toBe("choose");
+    expect((l().en as Record<string, string>)["judge.reveal"]).toMatch(/^Pair A only/);
+  });
+
+  it("names Pair C's evening as the one the check holds, in both languages", () => {
+    expect((l().en as Record<string, string>)["judge.say"]).toMatch(/9 December 2026/);
+    expect((l().he as Record<string, string>)["judge.say"]).toMatch(/9 בדצמבר 2026/);
+  });
+});
