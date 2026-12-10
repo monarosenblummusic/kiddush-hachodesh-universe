@@ -107,3 +107,42 @@ loosens nothing.
 ## To reach GO
 
 Fix B1 as above (S1 to S4 are welcome in the same pass), then one finished green GitHub run on the new head.
+
+---
+
+# Re-audit after the fix pass
+
+Auditor: Fable. Date: 10 December 2026, about 09:45 UTC. Head audited: `ff17156` (one commit on `506fa5f`).
+
+## Verdict: GO
+
+The merge waits only for GitHub's e2e and e2e-pictures jobs to finish green on `ff17156`; guard and check are green.
+
+## What was checked
+
+- **B1, fixed.** Each month of the ribbon now starts on the app's own clock. `ribbonFacts()` gives −7.40 and 19.86,
+  which are the figures my own calculation gave; the lesson's two checks and the unit test hold those values, and the
+  unit test also pins 1 Nisan 5787 to 7 April 2027 15:39 UT. The panel reads "between 7 days before and 20 days after
+  the spring equinox" in English and in Hebrew, on the desktop and on the phone. The values changed were wrong values
+  written in this pull request; nothing was loosened, and the guard agrees.
+- **S1, fixed.** Opened by a link and after a reload, the lap counter starts near zero and reaches Io 4, Europa 2,
+  Ganymede 1. Walked into, it starts at zero as before. A test now opens it both ways without "Start again".
+- **S2, fixed.** The meter's line reads "This moment's earthlight: 49.3 times a full Moon's light".
+- **S3, fixed.** The stopwatch stops at 8:19.2 with "Landed" and stays there. A test holds it.
+- **S4, fixed.** "Together: very nearly 100%".
+- **R3, taken.** A picture test at 1.5 AU counts the ribbon's blue and Nisan's gold.
+- **R5, taken.** The new Hebrew panels say הגבעה and לבנה מלאה. The changed strings are listed for the owner.
+- Local on `ff17156`: lint, typecheck, 2,227 unit tests in 132 files, guard (161 test files on `main`, 168 here; none
+  deleted or loosened; frozen paths unchanged), build. `journeyExtras.spec.ts` and `lessonsP4.spec.ts`: 72 passed,
+  1 skipped, 1 failed once (N1 below). No page error in any probe.
+
+## Notes, none blocking
+
+- **N1. A race in a test, not in the app.** "Journey 2: the two pictures add up to a whole…" failed here once on the
+  desktop with a sum of 106.46 and then passed 8 times of 8. It presses "A day on" three times, waits only for the
+  date to differ from the first, then reads the Earth's percent and the Moon's percent in two separate reads; a press
+  that lands between them gives two different days. The panel itself draws both from one moment. The test is as it was
+  at `506fa5f`. It should wait for the third day's date before reading. It can fail a GitHub run at random until then.
+- **N2. R1 stands.** The far-climb frame test is still unresolved; a red e2e run caused only by it, or by N1, says
+  nothing about this change and wants a re-run, not a code change.
+- **N3. R2 stands.** PR 14 and PR 15 conflict only in `docs/STATUS.md`; the second to merge takes `main` in first.
