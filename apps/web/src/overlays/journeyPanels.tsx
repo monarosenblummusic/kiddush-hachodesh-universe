@@ -8,6 +8,7 @@ import { useWorldView } from "../state/stores.ts";
 import { writeClock } from "../world/clock.ts";
 import { world } from "../world/world.ts";
 import { BEAM_PACES, beamAt, beamMarks } from "../modes/learn/beam.ts";
+import { JOURNEY_CHECKS } from "../modes/learn/journeyChecks.ts";
 
 const num = (x: number, d: number, lang: string) => `⁦${x.toLocaleString(lang === "he" ? "he-IL" : "en-GB", { minimumFractionDigits: d, maximumFractionDigits: d })}⁩`;
 
@@ -54,6 +55,71 @@ function BeamStopwatch(): ReactElement {
   );
 }
 
+/** A disc lit to `pct` per cent, its lit side to the right (or left): the terminator is an ellipse. */
+function Phase({ pct, r, litRight, fill, label }: { pct: number; r: number; litRight: boolean; fill: string; label: string }): ReactElement {
+  const k = Math.min(1, Math.max(0, pct / 100));
+  // The lit limb is a half circle; the terminator a half ellipse of semi-axis r·|1 − 2k|, bulging out past the
+  // middle when more than half is lit.
+  const rx = Math.abs(1 - 2 * k) * r;
+  const sweepLimb = litRight ? 1 : 0;
+  const sweepTerm = (k > 0.5) === litRight ? 1 : 0;
+  const d = `M 0 ${-r} A ${r} ${r} 0 0 ${sweepLimb} 0 ${r} A ${rx} ${r} 0 0 ${sweepTerm} 0 ${-r} Z`;
+  return (
+    <g role="img" aria-label={label}>
+      <circle r={r} fill="#1b1f27" stroke="#3a4150" />
+      {k > 0.0005 && <path d={d} fill={fill} />}
+    </g>
+  );
+}
+
+/** Journey 2, beat 3: the Earth as the Moon sees it beside the Moon as the hilltop sees it; the two add up to a whole. */
+function TwoPictures(): ReactElement {
+  const { t, i18n } = useTranslation();
+  const jd = useWorldView((s) => s.jd);
+  const p = JOURNEY_CHECKS["ephemeris.phasesAt"]!(jd) as unknown as { earthLit: number; moonLit: number };
+  const day = (d: number) => {
+    if (writeClock({ jd: jd + d, playing: false }, "lesson")) world.invalidate();
+  };
+  return (
+    <section className="overlay" data-testid="overlay-two-pictures">
+      <h3>{t("overlay.twoPictures.title")}</h3>
+      <svg viewBox="-110 -48 220 96" width="220" height="96">
+        <g transform="translate(-55 0)">
+          <Phase pct={p.earthLit} r={40} litRight={false} fill="#7fb3ff" label={t("overlay.twoPictures.earth")} />
+        </g>
+        <g transform="translate(55 0)">
+          <Phase pct={p.moonLit} r={40} litRight fill="#e9e4d4" label={t("overlay.twoPictures.moon")} />
+        </g>
+      </svg>
+      <p data-testid="two-earth">{t("overlay.twoPictures.earthLit", { pct: num(p.earthLit, 2, i18n.language) })}</p>
+      <p data-testid="two-moon">{t("overlay.twoPictures.moonLit", { pct: num(p.moonLit, 2, i18n.language) })}</p>
+      <p className="muted" data-testid="two-sum">{t("overlay.twoPictures.sum", { pct: num(p.earthLit + p.moonLit, 1, i18n.language) })}</p>
+      <div className="row">
+        <button type="button" data-testid="two-back" onClick={() => day(-1)}>{t("overlay.twoPictures.back")}</button>{" "}
+        <button type="button" data-testid="two-on" onClick={() => day(1)}>{t("overlay.twoPictures.on")}</button>
+      </div>
+    </section>
+  );
+}
+
+/** Journey 2, beat 4: the Earth's light on the ground of the Moon, against a full Moon's at home. */
+function LightMeter(): ReactElement {
+  const { t, i18n } = useTranslation();
+  const jd = useWorldView((s) => s.jd);
+  const here = (JOURNEY_CHECKS["ephemeris.phasesAt"]!(jd) as unknown as { earthLux: number }).earthLux;
+  const home = Number(JOURNEY_CHECKS["sky.magnitudeToLux"]!(-12.717));
+  return (
+    <section className="overlay" data-testid="overlay-light-meter">
+      <h3>{t("overlay.lightMeter.title")}</h3>
+      <p className="stopwatch" data-testid="meter-lux">{t("overlay.lightMeter.lux", { lux: num(here, 2, i18n.language) })}</p>
+      <p>{t("overlay.lightMeter.home", { lux: num(home, 2, i18n.language) })}</p>
+      <p className="muted" data-testid="meter-ratio">{t("overlay.lightMeter.ratio", { n: num(here / home, 1, i18n.language) })}</p>
+    </section>
+  );
+}
+
 export const JOURNEY_PANELS = {
   "beam-stopwatch": BeamStopwatch,
+  "two-pictures": TwoPictures,
+  "light-meter": LightMeter,
 } as const;

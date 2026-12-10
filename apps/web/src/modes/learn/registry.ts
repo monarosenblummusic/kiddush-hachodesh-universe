@@ -52,6 +52,8 @@ export const PANEL_OVERLAYS = [
   "light-ride",
   // Phase 4b: Journey 1's stopwatch, Journey 2's two pictures and light meter, Journey 3's lap counter.
   "beam-stopwatch",
+  "two-pictures",
+  "light-meter",
   // Phase 4, Lesson 4 (overlays/lessonPanels.tsx)
   "witness-map",
   "court",

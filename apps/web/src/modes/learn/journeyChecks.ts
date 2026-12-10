@@ -81,6 +81,12 @@ export const JOURNEY_CHECKS: Record<string, Fn> = {
   /* ---------- Journey 2 ---------- */
   "time.moladJd": (y, k) => moladJd(num(y), num(k)),
   "time.moladCivil": (y, k) => civilText(moladJd(num(y), num(k))),
+  /** Journey 2's two pictures and light meter (Phase 4b): the same quantities as atMolad, at any moment. */
+  "ephemeris.phasesAt": (jd) => {
+    const g = geo(num(jd));
+    const vEarth = planetMagnitude("Earth", { rAu: g.rSunAu, dAu: g.dKm / AU_KM, alphaDeg: g.e }).v;
+    return { earthLit: 50 * (1 + Math.cos(g.e * DEG)), moonLit: 50 * (1 + Math.cos(g.aMoon * DEG)), earthLux: magnitudeToLux(vEarth) };
+  },
   "ephemeris.atMolad": (y, k) => {
     const g = geo(moladJd(num(y), num(k)));
     const vEarth = planetMagnitude("Earth", { rAu: g.rSunAu, dAu: g.dKm / AU_KM, alphaDeg: g.e }).v;

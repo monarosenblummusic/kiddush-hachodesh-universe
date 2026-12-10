@@ -195,6 +195,8 @@ export class OverlayLayer {
   private instrumentsAdded = false;
   /** Whether the beam was drawn in the last update (for the tests). */
   beamShown = false;
+  /** Whether the shadow cones were drawn last frame (for tests). */
+  conesShown = false;
   updateInstruments(i: { trails: Vec3[][]; ruler: [Vec3, Vec3] | null; cones: [Vec3, Vec3][]; beam?: [Vec3, Vec3] | null }): void {
     if (!this.instrumentsAdded) {
       for (const o of [...this.trailLines, this.ruler, this.rulerEnds, this.cones, this.beam, this.beamHead]) this.scene.add(o);
@@ -211,7 +213,7 @@ export class OverlayLayer {
       write(this.ruler, r);
       write(this.rulerEnds, r);
     }
-    this.cones.visible = i.cones.length > 0;
+    this.conesShown = this.cones.visible = i.cones.length > 0;
     if (this.cones.visible) write(this.cones, withinFar(i.cones.slice(0, CONE_SEGMENTS).flat()));
     this.beamShown = this.beam.visible = this.beamHead.visible = !!i.beam;
     if (i.beam) {

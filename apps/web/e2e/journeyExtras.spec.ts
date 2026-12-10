@@ -37,3 +37,46 @@ test("Journey 1 in Hebrew: the stopwatch reads left to right", async ({ page }) 
   await expect(page.getByTestId("beam-time")).toHaveAttribute("dir", "ltr");
   await expect(page.getByTestId("beam-pace-fast")).toHaveText("פי 60 מהר יותר");
 });
+
+const pct = async (page: Page, id: string) => Number(((await page.getByTestId(id).textContent()) ?? "").replace(/[^\d.]/g, ""));
+
+test("Journey 2: the two pictures add up to a whole and change together a day on and a day back", async ({ page }) => {
+  await page.goto("/journey/j2-molad-moon?lang=en#whole");
+  await waiting(page);
+  await expect(page.getByTestId("overlay-two-pictures")).toBeVisible();
+  // At the molad of Tishrei 5787 (the beat's checks): Earth 99.47 %, Moon 0.53 %.
+  expect(await pct(page, "two-earth")).toBeCloseTo(99.47, 1);
+  expect(await pct(page, "two-moon")).toBeCloseTo(0.53, 1);
+  const date = await page.getByTestId("clock-date").textContent();
+  for (let i = 0; i < 3; i++) await page.getByTestId("two-on").click();
+  await expect(page.getByTestId("clock-date")).not.toHaveText(date!);
+  const earth = await pct(page, "two-earth");
+  const moon = await pct(page, "two-moon");
+  expect(moon).toBeGreaterThan(5);
+  expect(earth).toBeLessThan(95);
+  expect(earth + moon).toBeGreaterThan(99);
+  expect(earth + moon).toBeLessThan(101);
+  for (let i = 0; i < 3; i++) await page.getByTestId("two-back").click();
+  await expect(page.getByTestId("clock-date")).toHaveText(date!);
+});
+
+test("Journey 2: the light meter reads the full Earth's light against a full Moon's at home; the eclipse beat draws the shadow cones", async ({ page }) => {
+  await page.goto("/journey/j2-molad-moon?lang=en#light");
+  await waiting(page);
+  await expect(page.getByTestId("overlay-two-pictures")).toHaveCount(0);
+  await expect(page.getByTestId("overlay-light-meter")).toBeVisible();
+  const ratio = await pct(page, "meter-ratio");
+  expect(ratio).toBeGreaterThan(30);
+  expect(ratio).toBeLessThan(60);
+  await page.goto("/journey/j2-molad-moon?lang=en#eclipses");
+  await waiting(page);
+  await expect(page.getByTestId("overlay-light-meter")).toHaveCount(0);
+  await expect(page.locator("canvas").first()).toHaveAttribute("data-cones", "1");
+});
+
+test("Journey 2 in Hebrew: the two pictures and the light meter", async ({ page }) => {
+  await page.goto("/journey/j2-molad-moon?lang=he#whole");
+  await waiting(page);
+  await expect(page.getByTestId("overlay-two-pictures").locator("h3")).toHaveText("שתי תמונות");
+  await expect(page.getByTestId("two-on")).toHaveText("יום קדימה");
+});

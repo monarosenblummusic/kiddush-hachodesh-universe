@@ -371,6 +371,7 @@ export function Sky() {
     const instrumentsOn = useUi.getState().mode === "explore" || lessonShows.includes("light-beam") || lessonShows.includes("shadow-cones");
     layers.overlays.updateInstruments(instrumentsOn ? instrumentsAt(camera, jd, world.observer, lessonShows) : NO_INSTRUMENTS);
     gl.domElement.dataset.beam = layers.overlays.beamShown ? "1" : "0";
+    gl.domElement.dataset.cones = layers.overlays.conesShown ? "1" : "0";
 
     // What this frame shows, so that a tap can be turned into a ray without any work per frame (ARCHITECTURE 4.9).
     const factors = { earthMoonWeight: weight, planetFactor, sunFactor: sunEnlargement(planetFactor), pixelsPerRadian, focusId: observerAnchorId(world.observer) };

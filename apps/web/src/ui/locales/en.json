@@ -848,6 +848,22 @@
       "pace": "Pace:",
       "real": "Real time",
       "fast": "60 times faster"
+    },
+    "twoPictures": {
+      "title": "Two pictures",
+      "earth": "The Earth, seen from the Moon",
+      "moon": "The Moon, seen from the hilltop",
+      "earthLit": "The Earth from the Moon: {{pct}}% lit",
+      "moonLit": "The Moon from the hilltop: {{pct}}% lit",
+      "sum": "Together: {{pct}}%",
+      "back": "A day back",
+      "on": "A day on"
+    },
+    "lightMeter": {
+      "title": "Light meter",
+      "lux": "{{lux}} lux",
+      "home": "Under a full Moon at home: {{lux}} lux",
+      "ratio": "{{n}} times a full Moon's light"
     }
   },
   "credits": {
