@@ -133,3 +133,28 @@ describe("the leap game (Lesson 6, beat 5)", () => {
     expect(leapGame([false, false, false]).allSpring).toBe(false);
   });
 });
+
+describe("Lesson 7: the secret of the leap year", () => {
+  const l = () => LESSONS_P4.find((f) => f.lesson.id === "07-leap-year")!;
+
+  it("has the seven beats of STORYBOARDS 3, bridge beats 5a and 5b (U2), and the hand-over", () => {
+    expect(l().lesson.steps.map((s) => s.id)).toEqual(["jar", "cycle", "tally", "leftovers", "designer", "worlds", "moonworld", "signs", "ribbons", "day"]);
+  });
+
+  it("the jar ends where it began, and its full years are the calendar's leap years", () => {
+    expect(runCheck({ fn: "calendar.jarEnd", args: [1], equals: 1 } as never).ok).toBe(true);
+  });
+
+  it("the designer and the worlds are Models; the three signs an Illustration", () => {
+    expect(OVERLAY_TAGS["calendar-designer"]?.tag).toBe("model");
+    expect(OVERLAY_TAGS["three-ribbons"]?.tag).toBe("model");
+    expect(OVERLAY_TAGS["three-signs"]?.tag).toBe("illustration");
+  });
+
+  it("the designer's answer for the Earth equals vector CYC-02 (STORYBOARDS 7.3)", async () => {
+    const vectors = (await import("../../../../../docs/reference/sky-vectors.json")).default as unknown as { cycles: { id: string; expected: number[][] }[] };
+    const want = vectors.cycles.find((v) => v.id === "CYC-02")!.expected;
+    const got = runCheck({ fn: "physics.worldCycles", args: ["Earth", "Moon"], equals: "" } as never).actual as string;
+    expect(got.split(",").slice(0, 6)).toEqual(want.slice(0, 6).map(([m, y]) => `${m}/${y}`));
+  });
+});

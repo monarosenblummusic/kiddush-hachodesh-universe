@@ -119,3 +119,17 @@ test("Lesson 6's leap game: the calendar's own seven leap years keep Pesach in s
   await expect(page.getByTestId("leap-game-count")).toHaveText("7");
   await expect(page.getByTestId("leap-game-result")).toContainText("spring");
 });
+
+test("Lesson 7 can be completed by taps alone; the jar fills in the calendar's leap years", async ({ page }) => {
+  const seen = await playByTaps(page, "07-leap-year");
+  expect(seen.map((s) => s.step)).toEqual(["jar", "cycle", "tally", "leftovers", "designer", "worlds", "moonworld", "signs", "ribbons", "day"]);
+  expect(seen.find((s) => s.step === "jar")!.panels).toContain("leap-jar");
+  expect(seen.find((s) => s.step === "designer")!.panels).toContain("calendar-designer");
+});
+
+test("Lesson 7: after nineteen years the jar names גו״ח אדז״ט's years", async ({ page }) => {
+  await page.goto("/learn/07-leap-year?lang=en#cycle");
+  await waiting(page);
+  await page.getByTestId("lesson-press").click();
+  await expect(page.getByTestId("jar-leaps")).toHaveText("3, 6, 8, 11, 14, 17, 19", { timeout: 15_000 });
+});
