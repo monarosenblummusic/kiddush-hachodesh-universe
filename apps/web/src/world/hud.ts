@@ -205,6 +205,7 @@ export const OVERLAY_TAGS: Readonly<Record<string, { tag: Tag; why: string }>> =
   "calendar-designer": { tag: "model", why: "calendarDesigner" },
   "three-ribbons": { tag: "model", why: "threeRibbons" },
   "three-signs": { tag: "illustration", why: "threeSigns" },
+  "day-designer": { tag: "model", why: "calendarDesigner" },
 };
 
 const pixelsPerRadianOf = (s: Shown) => s.height / 2 / Math.tan(((s.fovDeg / 2) * Math.PI) / 180);

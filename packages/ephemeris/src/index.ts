@@ -150,6 +150,8 @@ function nextEvent(body: A.Body, direction: 1 | -1, jd: number, site: Site): num
 
 /** The first sunset after jd, or null if the Sun does not set within two days. */
 export const sunset = (jd: number, site: Site) => nextEvent(A.Body.Sun, -1, jd, site);
+/** The first sunrise after jd, or null if the Sun does not rise within two days. */
+export const sunrise = (jd: number, site: Site) => nextEvent(A.Body.Sun, 1, jd, site);
 /** The first moonset after jd, or null if the Moon does not set within two days. */
 export const moonset = (jd: number, site: Site) => nextEvent(A.Body.Moon, -1, jd, site);
 /** The first true (astronomical) new moon after jd. */

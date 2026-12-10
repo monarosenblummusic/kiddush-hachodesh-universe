@@ -932,6 +932,153 @@ function KeviyotWall() {
   );
 }
 
+/* ---------- Lesson 9 ---------- */
+
+/** Steps a shown count toward a target, one every `ms` (at once with reduced motion). */
+function useStepTo(target: number, ms: number): number {
+  const reduce = useSettings((s) => s.reduceMotion);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (reduce) return setN(target);
+    const id = setInterval(() => setN((k) => (k < target ? k + 1 : k > target ? target : k)), ms);
+    return () => clearInterval(id);
+  }, [target, reduce, ms]);
+  return n;
+}
+
+/** Lesson 9, beat 2: the wheel of the week; Shmuel's year moves tekufat Nisan on 1¼ days (Rambam 9:3). */
+function WeekWheel() {
+  const { t } = useTranslation();
+  const presses = useLesson((s) => (s.overlays.includes("week-wheel") ? s.presses : 0));
+  const n = useStepTo(presses >= 2 ? 28 : presses >= 1 ? 4 : 0, 250);
+  const shift = Number(CALENDAR_CHECKS_ALL("calendar.shmuelCycleDays", 1));
+  const days = n * shift;
+  // The week starts at the evening that begins Sunday; tekufat Nisan of year 1 is at the evening that begins Wednesday (day 4).
+  const at = 3 + days;
+  const angle = (d: number) => ((d % 7) / 7) * 2 * Math.PI - Math.PI / 2;
+  const R = 70;
+  const hand = angle(at);
+  return (
+    <section className="overlay" data-testid="overlay-week-wheel">
+      <h3>{t("overlay.wheel.title")}</h3>
+      <svg viewBox="-100 -100 200 200" width="200" height="200" role="img" aria-label={t("overlay.wheel.title")}>
+        <circle r={R} fill="none" stroke="currentColor" strokeOpacity="0.5" />
+        {Array.from({ length: 28 }, (_, q) => {
+          const a = angle(q / 4);
+          const r0 = q % 4 === 0 ? R - 10 : R - 4;
+          return <line key={q} x1={r0 * Math.cos(a)} y1={r0 * Math.sin(a)} x2={R * Math.cos(a)} y2={R * Math.sin(a)} stroke="currentColor" strokeOpacity={q % 4 === 0 ? 0.8 : 0.4} />;
+        })}
+        {Array.from({ length: 7 }, (_, d) => {
+          const a = angle(d + 0.5);
+          return (
+            <text key={d} x={(R + 16) * Math.cos(a)} y={(R + 16) * Math.sin(a) + 3} fontSize="8" fill="currentColor" textAnchor="middle">
+              {t(`overlay.wheel.day.${d}`)}
+            </text>
+          );
+        })}
+        <line x1="0" y1="0" x2={(R - 14) * Math.cos(hand)} y2={(R - 14) * Math.sin(hand)} stroke="#e8c66a" strokeWidth="3" />
+        <circle r="3" fill="#e8c66a" />
+      </svg>
+      <p>
+        {t("overlay.wheel.years", { n })} <span data-testid="wheel-days">{String(days)}</span> {t("overlay.wheel.days")}
+      </p>
+      {n === 4 && <p className="muted">{t("overlay.wheel.four")}</p>}
+      {n === 28 && <p className="verdict verdict-VISIBLE">{t("overlay.wheel.home")}</p>}
+    </section>
+  );
+}
+
+/** Lesson 9, beat 4: the three mornings (calendar.birkatMorning); the clock goes to each (`birkat-morning`). */
+function BirkatTimeline() {
+  const { t } = useTranslation();
+  const k = useLesson((s) => (s.overlays.includes("birkat-timeline") ? s.presses : 0));
+  const mornings = [5741, 5769, 5797].map((y) => ({ y, date: String(CALENDAR_CHECKS_ALL("calendar.birkatMorning", y)) }));
+  return (
+    <section className="overlay" data-testid="overlay-birkat-timeline">
+      <h3>{t("overlay.birkat.title")}</h3>
+      <ol>
+        {mornings.map((m, i) => (
+          <li key={m.y} className={k > 0 && (k - 1) % 3 === i ? "gate-closed" : undefined}>
+            {t("overlay.birkat.row", { y: m.y, date: m.date })}
+          </li>
+        ))}
+      </ol>
+      <p className="muted">{t("overlay.birkat.next", { y: String(CALENDAR_CHECKS_ALL("calendar.birkatYears", 5798, 5830)) })}</p>
+    </section>
+  );
+}
+
+/** Lesson 9, beat 5: Shmuel's tekufat Nisan against the real equinox, 2037. */
+function ShmuelGap() {
+  const { t } = useTranslation();
+  const eq = String(CALENDAR_CHECKS_ALL("ephemeris.marchEquinox", 2037));
+  const gap = Number(CALENDAR_CHECKS_ALL("ephemeris.shmuelAfterEquinox", 2037));
+  const per = Number(CALENDAR_CHECKS_ALL("ephemeris.shmuelGapPer128", 2037));
+  const X = (d: number) => 10 + d * 7;
+  return (
+    <section className="overlay" data-testid="overlay-shmuel-gap">
+      <h3>{t("overlay.gap.title")}</h3>
+      <svg viewBox="0 0 230 50" width="230" height="50" role="img" aria-label={t("overlay.gap.title")}>
+        <line x1="10" x2="220" y1="25" y2="25" stroke="currentColor" strokeOpacity="0.5" />
+        <line x1={X(0)} x2={X(0)} y1="12" y2="38" stroke="#7fd48a" strokeWidth="3" />
+        <line x1={X(gap)} x2={X(gap)} y1="12" y2="38" stroke="#e8c66a" strokeWidth="3" />
+        <text x={X(gap / 2)} y="20" fontSize="9" fill="currentColor" textAnchor="middle">{t("overlay.gap.days", { d: gap.toFixed(1) })}</text>
+      </svg>
+      <p style={{ color: "#7fd48a" }}>{t("overlay.gap.equinox", { date: eq })}</p>
+      <p style={{ color: "#e8c66a" }}>{t("overlay.gap.shmuel")}</p>
+      <p className="muted">{t("overlay.gap.grows", { d: per.toFixed(2) })}</p>
+    </section>
+  );
+}
+
+/** Lesson 9, beat 5a: the calendar designer counting days in years (Model; world/calendarHere.ts). */
+function DayDesigner() {
+  const { t } = useTranslation();
+  const presses = useLesson((s) => (s.overlays.includes("day-designer") ? s.presses : 0));
+  const cycles = useMemo(() => worldCalendar("Earth", null).dayCycles, []);
+  const rows = cycles.slice(0, Math.min(cycles.length, 2 + presses));
+  return (
+    <section className="overlay" data-testid="overlay-day-designer">
+      <h3>{t("overlay.designer.title")}</h3>
+      <p className="muted">{t("overlay.designer.earthDays")}</p>
+      <table className="designer-table">
+        <thead>
+          <tr>
+            <th>{t("overlay.designer.years")}</th>
+            <th>{t("overlay.designer.days")}</th>
+            <th>{t("overlay.designer.error")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((c) => (
+            <tr key={c.years} data-testid="designer-row">
+              <td>{c.years}</td>
+              <td>{c.months.toLocaleString("en-US")}</td>
+              <td>{t("overlay.designer.hours", { h: (Math.abs(c.leftOverDays) * 24).toFixed(1) })}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+/** Lesson 9, beat 6: the first request for rain outside Israel (Taanit 10a; SPEC 3.3). */
+function TalUmatar() {
+  const { t } = useTranslation();
+  const rows = [5787, 5788, 5789, 5861, 5864].map((y) => ({ y, date: String(CALENDAR_CHECKS_ALL("calendar.talUmatar", y)) }));
+  return (
+    <section className="overlay" data-testid="overlay-tal-umatar">
+      <h3>{t("overlay.rain.title")}</h3>
+      <ul>
+        {rows.map((r) => (
+          <li key={r.y}>{t("overlay.rain.row", { y: r.y, date: r.date })}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export const LESSON_PANELS = {
   "witness-map": WitnessMap,
   court: Court,
@@ -958,4 +1105,9 @@ export const LESSON_PANELS = {
   "gate-removed": GateRemoved,
   "year-lengths": YearLengths,
   "keviyot-wall": KeviyotWall,
+  "week-wheel": WeekWheel,
+  "birkat-timeline": BirkatTimeline,
+  "shmuel-gap": ShmuelGap,
+  "day-designer": DayDesigner,
+  "tal-umatar": TalUmatar,
 } as const;

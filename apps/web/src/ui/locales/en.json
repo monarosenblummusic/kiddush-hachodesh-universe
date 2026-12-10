@@ -715,7 +715,8 @@
       "days": "Days",
       "error": "Error",
       "hours": "{{h}} h",
-      "next": "The next better cycle is {{years}} years long."
+      "next": "The next better cycle is {{years}} years long.",
+      "earthDays": "Earth: its days in its year"
     },
     "signs": {
       "title": "The court's three signs",
@@ -760,6 +761,38 @@
       "title": "The fourteen keviyot",
       "says": "{{y}}: {{k}}, {{n}} days, {{kind}}",
       "key": "Each siman: the day of Rosh Hashanah, ח chaser, כ kesidran or ש shalem, and the day of Pesach (א Sunday … ז Shabbat)."
+    },
+    "wheel": {
+      "title": "The wheel of the week",
+      "years": "After {{n}} years the tekufah has moved on",
+      "days": "days.",
+      "four": "Four years: the same hour, but five days on.",
+      "home": "28 years: 35 days, five whole weeks. Home.",
+      "day": {
+        "0": "Sun",
+        "1": "Mon",
+        "2": "Tue",
+        "3": "Wed",
+        "4": "Thu",
+        "5": "Fri",
+        "6": "Shabbat"
+      }
+    },
+    "birkat": {
+      "title": "The mornings of the blessing",
+      "row": "{{y}}: {{date}}",
+      "next": "And after them, {{y}}."
+    },
+    "gap": {
+      "title": "Shmuel's tekufah and the equinox, 2037",
+      "days": "{{d}} days",
+      "equinox": "The March equinox: {{date}}",
+      "shmuel": "Shmuel's tekufat Nisan: the start of the night of Wednesday 8 April",
+      "grows": "The gap grows by {{d}} days every 128 years."
+    },
+    "rain": {
+      "title": "Asking for rain outside Israel",
+      "row": "{{y}}: the evening of {{date}}"
     }
   },
   "credits": {
