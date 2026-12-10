@@ -158,3 +158,20 @@ describe("Lesson 7: the secret of the leap year", () => {
     expect(got.split(",").slice(0, 6)).toEqual(want.slice(0, 6).map(([m, y]) => `${m}/${y}`));
   });
 });
+
+describe("Lesson 8: the fixed calendar", () => {
+  const l = () => LESSONS_P4.find((f) => f.lesson.id === "08-fixed-calendar")!;
+
+  it("has the six beats of STORYBOARDS 3", () => {
+    expect(l().lesson.steps.map((s) => s.id)).toEqual(["machine", "gates", "removed", "lengths", "wall", "yours"]);
+  });
+
+  it("checks vectors A9, A11, A12, A13 and A14 by their ids", () => {
+    const ids = new Set(l().lesson.steps.flatMap((s) => (s.check ?? []).map((c) => c.id)));
+    for (const id of ["A9", "A11", "A12", "A13", "A14"]) expect(ids.has(id)).toBe(true);
+  });
+
+  it("the machine's panels are registered", () => {
+    for (const p of ["rh-machine", "gate-removed", "year-lengths", "keviyot-wall"]) expect(OVERLAY_IDS).toContain(p);
+  });
+});

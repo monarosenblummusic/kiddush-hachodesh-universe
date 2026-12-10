@@ -104,6 +104,19 @@ describe("Lesson 8: the fixed calendar", () => {
     expect(run("calendar.yearLengths", 1, 6000)).toBe("353,354,355,383,384,385");
     expect(run("calendar.keviyot", 1, 6000)).toBe(14);
   });
+
+  it("the fourteen keviyot are the traditional simanim (Tur, Orach Chaim 428)", () => {
+    const plain = ["בחג", "בשה", "גכה", "הכז", "השא", "זחא", "זשג"];
+    const leap = ["בחה", "בשז", "גכז", "החא", "השג", "זחג", "זשה"];
+    expect((run("calendar.keviyotList", 1, 6000) as string).split(",").sort()).toEqual([...plain, ...leap].sort());
+    expect(run("calendar.keviyah", 5787)).toBe("זשה");
+    expect(run("calendar.keviyah", 5786)).toBe("גכה");
+  });
+
+  it("a year's shape: its length, and Cheshvan and Kislev", () => {
+    expect(run("calendar.yearShape", 5787)).toEqual({ length: 385, leap: true, kind: "shalem", cheshvan: 30, kislev: 30 });
+    expect(run("calendar.yearShape", 5786)).toEqual({ length: 354, leap: false, kind: "kesidran", cheshvan: 29, kislev: 30 });
+  });
 });
 
 describe("Lesson 9: Birkat HaChamah", () => {

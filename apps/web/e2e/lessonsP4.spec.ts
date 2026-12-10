@@ -133,3 +133,21 @@ test("Lesson 7: after nineteen years the jar names גו״ח אדז״ט's years",
   await page.getByTestId("lesson-press").click();
   await expect(page.getByTestId("jar-leaps")).toHaveText("3, 6, 8, 11, 14, 17, 19", { timeout: 15_000 });
 });
+
+test("Lesson 8 can be completed by taps alone; the machine gives Shabbat 12 September 2026 for 5787", async ({ page }) => {
+  const seen = await playByTaps(page, "08-fixed-calendar");
+  expect(seen.map((s) => s.step)).toEqual(["machine", "gates", "removed", "lengths", "wall", "yours"]);
+  expect(seen.find((s) => s.step === "machine")!.panels).toContain("rh-machine");
+});
+
+test("Lesson 8: the machine runs 5787, and a year of one's own lights one of fourteen", async ({ page }) => {
+  await page.goto("/learn/08-fixed-calendar?lang=en#machine");
+  await waiting(page);
+  await page.getByTestId("lesson-press").click();
+  await expect(page.getByTestId("rh-out")).toContainText("2026-09-12");
+  await page.goto("/learn/08-fixed-calendar?lang=en#wall");
+  await waiting(page);
+  await page.getByTestId("keviyah-year").fill("5788");
+  await expect(page.locator("[data-testid=keviyah][data-lit=true]")).toHaveCount(1);
+  await expect(page.locator("[data-testid=keviyah]")).toHaveCount(14);
+});
