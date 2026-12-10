@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BUILT, RUNGS, climb, climbStepS, flyToScale, litRungs, type Rung } from "../world/ladder.ts";
 import { observerWorld, world } from "../world/world.ts";
-import { useSettings, useUi, useWorldView } from "../state/stores.ts";
+import { useLesson, useSettings, useUi, useWorldView } from "../state/stores.ts";
 
 /** The ladder's span, in powers of ten of metres: a little below a person to a little above the Galaxy's centre. */
 const LO = -0.5;
@@ -56,8 +56,9 @@ export function ScaleLadder() {
   const home = useWorldView((s) => s.hud?.home ?? null);
   const [open, setOpen] = useState(false);
   const { start, stop } = useClimb();
-  // The Calculator and the lessons set the scale themselves.
-  if (mode !== "explore") return null;
+  const lessonLadder = useLesson((s) => s.overlays.includes("scale-ladder"));
+  // The Calculator and the lessons set the scale themselves, except a lesson beat that hands the ladder over (Lesson 10).
+  if (mode !== "explore" && !(mode === "learn" && lessonLadder)) return null;
   const view = Math.log10(Math.max(distanceMeters, 1e-3));
   const homePower = home && !home.atHome ? Math.log10(home.distanceM) : null;
   // Folded: the two rungs nearest the bright bar.
@@ -76,7 +77,7 @@ export function ScaleLadder() {
     onPointerLeave: stop,
   });
   return (
-    <nav className={`ladder${open ? " ladder-open" : ""}`} aria-label={t("ladder.label")} data-testid="ladder">
+    <nav className={`ladder${open ? " ladder-open" : ""}${mode === "learn" ? " ladder-learn" : ""}`} aria-label={t("ladder.label")} data-testid="ladder">
       <button type="button" className="ladder-end" data-testid="ladder-up" aria-label={t("ladder.up")} {...hold(1)}>
         ▲
       </button>

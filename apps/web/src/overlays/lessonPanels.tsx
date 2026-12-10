@@ -9,7 +9,9 @@ import { visibility } from "@khu/calendar";
 import { JERUSALEM, bodyPosition, crescent, dayLengthHours, sunNoon, type CrescentReport } from "@khu/ephemeris";
 import { civilFromJd } from "@khu/time";
 import { useLesson, useSettings, useWorldView } from "../state/stores.ts";
-import { CALENDAR_CHECKS, SYNODIC_MONTH, jarYears, pesachDayOfYear, tiltModel, tropicalYear } from "../modes/learn/calendarChecks.ts";
+import { CALENDAR_CHECKS, SYNODIC_MONTH, jarYears, pesachDayOfYear, poleNearest, refStarDirection, tiltModel, tropicalYear } from "../modes/learn/calendarChecks.ts";
+import { equatorPoleEqu, equToEcl } from "@khu/sky";
+import { CHECKS } from "../modes/learn/checks.ts";
 import { calendarLab } from "@khu/physics";
 import { worldCalendar } from "../world/calendarHere.ts";
 import { MOON_YEAR_SHORTFALL, REAL_LEAPS, SKY_YEAR, START_OFFSET, YEARS, leapGame, seasonOf } from "./leapGame.ts";
@@ -1079,6 +1081,153 @@ function TalUmatar() {
   );
 }
 
+/* ---------- Lesson 10 ---------- */
+
+/** Lesson 10, beat 1: four rulers against the sky's year (minutes too long; Rav Ada's day in ~216 years). */
+function FourRulers() {
+  const { t } = useTranslation();
+  const rows = (["shmuel", "ada", "civil"] as const).map((k) => ({ k, m: Number(CALENDAR_CHECKS_ALL("ephemeris.yearMinutesOver", k, 2026)) }));
+  const perDay = Number(CALENDAR_CHECKS_ALL("ephemeris.yearsPerDay", "ada", 2026));
+  const W = 180;
+  return (
+    <section className="overlay" data-testid="overlay-four-rulers">
+      <h3>{t("overlay.fourRulers.title")}</h3>
+      <p className="ruler-row">{t("overlay.rulers.sky")}: {t("overlay.rulers.skySign")}</p>
+      {rows.map((r) => (
+        <div key={r.k} className="ruler-row">
+          <span>{t(`overlay.fourRulers.${r.k}`)}: {t("overlay.fourRulers.over", { m: r.m.toFixed(2) })}</span>
+          <svg viewBox={`0 0 ${W} 8`} width={W} height="8" aria-hidden="true">
+            <rect x="0" y="1" width={(r.m / 12) * W} height="6" fill="#e8c66a" />
+          </svg>
+        </div>
+      ))}
+      <p className="muted">{t("overlay.fourRulers.adaDay", { n: Math.round(perDay) })}</p>
+    </section>
+  );
+}
+
+const PESACH_SPANS: [number, number][] = [
+  [5761, 5860],
+  [6761, 6860],
+  [8761, 8860],
+];
+/** Lesson 10, beat 2: the civil date of 15 Nisan, one dot a year, now and 1,000 and 3,000 years on. */
+function PesachDrift() {
+  const { t, i18n } = useTranslation();
+  const n = Math.min(2, useLesson((s) => (s.overlays.includes("pesach-drift") ? s.presses : 0)));
+  const [y0, y1] = PESACH_SPANS[n]!;
+  const dots = useMemo(() => {
+    const out: { k: number; d: number }[] = [];
+    for (let y = y0; y <= y1; y++) {
+      const iso = String(CALENDAR_CHECKS_ALL("calendar.pesachCivil", y));
+      const [, mm, dd] = iso.split("-").map(Number) as [number, number, number];
+      out.push({ k: y - y0, d: (mm - 3) * 31 + dd });
+    }
+    return out;
+  }, [y0, y1]);
+  const r = CALENDAR_CHECKS_ALL("calendar.pesachRange", y0, y1) as unknown as { first: string; last: string };
+  const fmt = (md: string) => new Intl.DateTimeFormat(i18n.language, { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`2001-${md}T12:00:00Z`));
+  const X = (k: number) => 10 + k * 2.2;
+  const Y = (d: number) => 100 - (d - 20) * 1.6;
+  return (
+    <section className="overlay" data-testid="overlay-pesach-drift">
+      <h3>{t("overlay.pesach.title")}</h3>
+      <svg viewBox="0 0 240 110" width="240" height="110" role="img" aria-label={t("overlay.pesach.title")}>
+        {[["03-31", 31], ["04-30", 61]].map(([lab, d]) => (
+          <g key={lab as string}>
+            <line x1="10" x2="230" y1={Y(d as number)} y2={Y(d as number)} stroke="currentColor" strokeOpacity="0.25" />
+          </g>
+        ))}
+        {dots.map((p) => (
+          <circle key={p.k} cx={X(p.k)} cy={Y(p.d)} r="1.4" fill="#7fd48a" />
+        ))}
+      </svg>
+      <p className="muted">{t("overlay.pesach.lines", { a: fmt("03-31"), b: fmt("04-30") })}</p>
+      <p data-testid="pesach-range" data-range={`${r.first}/${r.last}`}>
+        {t("overlay.pesach.range", { y0, y1, first: fmt(r.first), last: fmt(r.last) })}
+      </p>
+    </section>
+  );
+}
+
+const POLE_STARS: { id: string; key: string; y0: number; y1: number; step: number }[] = [
+  { id: "Thuban", key: "thuban", y0: -3500, y1: -2000, step: 1 },
+  { id: "Polaris", key: "polaris", y0: 1900, y1: 2300, step: 1 },
+  { id: "Vega", key: "vega", y0: 12000, y1: 16000, step: 2 },
+];
+/** Lesson 10, bridge 2a (P4-A1): the pole's slow circle, a Model panel from packages/sky's precession (SPEC-SKY 7). */
+function PoleCircle() {
+  const { t } = useTranslation();
+  const n = Math.min(3, useLesson((s) => (s.overlays.includes("pole-circle") ? s.presses : 0)));
+  // Looking down on the north pole of the ecliptic (the catalogue's own J2000 ecliptic axes), the sky seen from inside.
+  const S = 3.2; // px a degree from the ecliptic pole
+  const proj = (v: readonly [number, number, number]) => {
+    const d = Math.acos(Math.max(-1, Math.min(1, v[2]))) / (Math.PI / 180);
+    const a = Math.atan2(v[1], v[0]);
+    return [d * S * Math.cos(a), d * S * Math.sin(a)] as const;
+  };
+  const path = useMemo(() => {
+    const pts: string[] = [];
+    for (let y = -13000; y <= 13000; y += 250) {
+      const [x, z] = proj(equToEcl(equatorPoleEqu(y)) as [number, number, number]);
+      pts.push(`${x.toFixed(1)},${z.toFixed(1)}`);
+    }
+    return pts.join(" ");
+  }, []);
+  const shown = n === 0 ? null : POLE_STARS[n - 1]!;
+  const result = useMemo(() => (shown ? poleNearest(shown.id, shown.y0, shown.y1, shown.step) : null), [shown]);
+  const year = result?.year ?? 2026;
+  const [px, py] = proj(equToEcl(equatorPoleEqu(year)) as [number, number, number]);
+  const starPts = POLE_STARS.map((s) => ({ s, xy: proj(refStarDirection(s.id, year)) }));
+  return (
+    <section className="overlay" data-testid="overlay-pole-circle">
+      <h3>{t("overlay.pole.title")}</h3>
+      <svg viewBox="-110 -110 220 220" width="170" height="170" role="img" aria-label={t("overlay.pole.title")}>
+        <polyline points={path} fill="none" stroke="currentColor" strokeOpacity="0.4" strokeDasharray="2 3" />
+        <circle r="2" fill="currentColor" opacity="0.6" />
+        {starPts.map(({ s, xy }) => (
+          <g key={s.id}>
+            <circle cx={xy[0]} cy={xy[1]} r="2.5" fill="#cfd8ff" />
+            <text x={xy[0] + 5} y={xy[1] + 3} fontSize="9" fill="currentColor">{t(`overlay.pole.${s.key}`)}</text>
+          </g>
+        ))}
+        <circle cx={px} cy={py} r="4" fill="none" stroke="#e8c66a" strokeWidth="2" />
+      </svg>
+      <p className="muted">{t("overlay.pole.key")}</p>
+      {result && shown ? (
+        <p>
+          {t("overlay.pole.year")} <span data-testid="pole-year">{String(result.year)}</span>:{" "}
+          {t(shown.key === "vega" ? "overlay.pole.highest" : "overlay.pole.nearest", { star: t(`overlay.pole.${shown.key}`), d: shown.key === "vega" ? result.declination.toFixed(2) : result.polarDistance.toFixed(2) })}
+        </p>
+      ) : (
+        <p>{t("overlay.pole.now")}</p>
+      )}
+    </section>
+  );
+}
+
+/** Lesson 10, beat 3: the molad against the true new Moon, the Rambam's time and ours (ephemeris.newMoonMinusMolad). */
+function MoladDrift() {
+  const { t } = useTranslation();
+  const over = Number(CALENDAR_CHECKS_ALL("ephemeris.moladMonthOverSkySeconds"));
+  const rows = useMemo(
+    () =>
+      ([[4938, 4947], [5780, 5789]] as const).map(([a, b]) => ({ a, b, mean: (CHECKS["ephemeris.newMoonMinusMolad"]!(a, b) as { mean: number }).mean })),
+    [],
+  );
+  return (
+    <section className="overlay" data-testid="overlay-molad-drift">
+      <h3>{t("overlay.moladDrift.title")}</h3>
+      <p>{t("overlay.moladDrift.month", { s: over.toFixed(2) })}</p>
+      {rows.map((r) => (
+        <p key={r.a} className="ruler-row">
+          {t("overlay.moladDrift.row", { a: r.a, b: r.b, h: Math.abs(r.mean).toFixed(1) })}
+        </p>
+      ))}
+    </section>
+  );
+}
+
 export const LESSON_PANELS = {
   "witness-map": WitnessMap,
   court: Court,
@@ -1110,4 +1259,8 @@ export const LESSON_PANELS = {
   "shmuel-gap": ShmuelGap,
   "day-designer": DayDesigner,
   "tal-umatar": TalUmatar,
+  "four-rulers": FourRulers,
+  "pesach-drift": PesachDrift,
+  "pole-circle": PoleCircle,
+  "molad-drift": MoladDrift,
 } as const;

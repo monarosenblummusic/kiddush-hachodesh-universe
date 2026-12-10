@@ -31,6 +31,9 @@ import fixedCalendarEn from "./08-fixed-calendar/en.json" with { type: "json" };
 import { lesson as birkat } from "./09-birkat-hachamah/lesson.ts";
 import birkatHe from "./09-birkat-hachamah/he.json" with { type: "json" };
 import birkatEn from "./09-birkat-hachamah/en.json" with { type: "json" };
+import { lesson as longView } from "./10-long-view/lesson.ts";
+import longViewHe from "./10-long-view/he.json" with { type: "json" };
+import longViewEn from "./10-long-view/en.json" with { type: "json" };
 
 export type LessonFile = { lesson: LessonInput; he: Record<string, string>; en: Record<string, string> };
 
@@ -49,4 +52,5 @@ export const LESSONS_P4: readonly LessonFile[] = [
   { lesson: leapYear, he: leapYearHe, en: leapYearEn },
   { lesson: fixedCalendar, he: fixedCalendarHe, en: fixedCalendarEn },
   { lesson: birkat, he: birkatHe, en: birkatEn },
+  { lesson: longView, he: longViewHe, en: longViewEn },
 ];

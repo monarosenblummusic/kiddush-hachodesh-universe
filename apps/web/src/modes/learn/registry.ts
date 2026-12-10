@@ -80,8 +80,15 @@ export const PANEL_OVERLAYS = [
   "shmuel-gap",
   "day-designer",
   "tal-umatar",
+  // Lesson 10
+  "four-rulers",
+  "pesach-drift",
+  "pole-circle",
+  "molad-drift",
 ] as const;
-export const OVERLAY_IDS = [...SKY_OVERLAYS, ...PANEL_OVERLAYS] as const;
+/** Parts of the app a lesson may bring out (U4: Lesson 10 beat 6 lets the learner climb the scale ladder). */
+export const UI_OVERLAYS = ["scale-ladder"] as const;
+export const OVERLAY_IDS = [...SKY_OVERLAYS, ...PANEL_OVERLAYS, ...UI_OVERLAYS] as const;
 export type OverlayId = (typeof OVERLAY_IDS)[number];
 
 /** Moments a "stop the clock" act aims at. */

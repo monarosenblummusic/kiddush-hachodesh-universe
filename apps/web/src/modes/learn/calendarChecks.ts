@@ -29,8 +29,7 @@ import { JERUSALEM, dayLengthHours, equinox, perihelion, sunNoon } from "@khu/ep
 import { calendarLab } from "@khu/physics";
 import { civilFromJd, formatMoladSign, jdFromChalakim, jdFromCivil, jdnFromEday } from "@khu/time";
 import { worldCalendar, type MoonName } from "../../world/calendarHere.ts";
-import { namedStar, starAt } from "../../world/starCatalogue.ts";
-import { declinationOfDateDeg } from "@khu/sky";
+import { REF_STARS, declinationOfDateDeg, starPosition, starStateFromRow } from "@khu/sky";
 
 type Scalar = number | string | boolean;
 type Fn = (...args: Scalar[]) => unknown;
@@ -150,16 +149,21 @@ export function keviyah(y: number): string {
 
 /* ---------- the pole's circle (Lesson 10, bridge 2a) ---------- */
 
-/** A star's declination on the mean equator of year y (the catalogue is J2000 ecliptic, parsecs). */
-export function starDeclinationOf(id: string, y: number): number {
-  const p = starAt(namedStar(id), y - 2000);
-  const r = Math.hypot(p.x, p.y, p.z);
-  return declinationOfDateDeg([p.x / r, p.y / r, p.z / r], y);
+/** Where a star the vectors name points in year y (J2000 ecliptic, unit), from its row as the vectors read it. */
+export function refStarDirection(name: string, y: number): [number, number, number] {
+  const row = REF_STARS[name];
+  if (!row) throw new Error(`no reference star ${name}`);
+  const s = starStateFromRow(row);
+  const p = starPosition(s.r0, s.v, 2000, y);
+  const r = Math.hypot(p[0], p[1], p[2]);
+  return [p[0] / r, p[1] / r, p[2] / r];
 }
-export function poleNearest(id: string, y0: number, y1: number, step: number): { year: number; polarDistance: number; declination: number } {
+/** A star's declination on the mean equator of year y (SPEC-SKY 7). */
+export const starDeclinationOf = (name: string, y: number): number => declinationOfDateDeg(refStarDirection(name, y), y);
+export function poleNearest(name: string, y0: number, y1: number, step: number): { year: number; polarDistance: number; declination: number } {
   let best = { year: y0, declination: -90 };
   for (let y = y0; y <= y1; y += step) {
-    const d = starDeclinationOf(id, y);
+    const d = starDeclinationOf(name, y);
     if (d > best.declination) best = { year: y, declination: d };
   }
   return { ...best, polarDistance: 90 - best.declination };
@@ -384,7 +388,7 @@ export const CALENDAR_CHECKS: Record<string, Fn> = {
    * Bridge 2a (P4-A1): a star (HYG id) nearest the sky's pole over years y0…y1 (SPEC-SKY 7, vectors PRE-11…13):
    * the year, its distance from the pole and its declination then (degrees).
    */
-  "sky.poleNearest": (id, y0, y1, step) => poleNearest(str(id, "id"), num(y0, "y0"), num(y1, "y1"), num(step, "step")),
+  "sky.poleNearest": (star, y0, y1, step) => poleNearest(str(star, "star"), num(y0, "y0"), num(y1, "y1"), num(step, "step")),
   /** The molad's month less the sky's mean synodic month, seconds. */
   "ephemeris.moladMonthOverSkySeconds": () => (MONTH / DAY - SYNODIC_MONTH) * 86400,
 };

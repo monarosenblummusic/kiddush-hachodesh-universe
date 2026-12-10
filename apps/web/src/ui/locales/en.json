@@ -410,7 +410,8 @@
       "leapGame": "your own leap years: a model of the sky's mean year and month",
       "calendarDesigner": "the calendar designer: cycles worked out from mean years and months",
       "threeRibbons": "three calendars drawn from the mean year and month",
-      "threeSigns": "the three signs, drawn for the story"
+      "threeSigns": "the three signs, drawn for the story",
+      "poleCircle": "the pole's circle: the precession of SPEC-SKY 7, a model"
     },
     "millionMi": "{{n}} million mi",
     "speed": "Speed: {{v}} c",
@@ -793,6 +794,35 @@
     "rain": {
       "title": "Asking for rain outside Israel",
       "row": "{{y}}: the evening of {{date}}"
+    },
+    "fourRulers": {
+      "title": "Four rulers",
+      "shmuel": "Shmuel",
+      "ada": "Rav Ada",
+      "civil": "The civil year",
+      "over": "{{m}} minutes too long",
+      "adaDay": "Rav Ada's year gains a day in about {{n}} years."
+    },
+    "pesach": {
+      "title": "The first day of Pesach, one dot a year",
+      "lines": "Lines: {{a}} and {{b}}.",
+      "range": "{{y0}} to {{y1}}: from {{first}} to {{last}}"
+    },
+    "pole": {
+      "title": "The pole's slow circle",
+      "thuban": "Thuban",
+      "polaris": "Polaris",
+      "vega": "Vega",
+      "key": "The dashed circle: where the sky's pole points over 26,000 years. The gold ring: the pole that year.",
+      "year": "Year",
+      "nearest": "{{star}} {{d}}° from the pole",
+      "highest": "{{star}} as high as it comes, declination {{d}}°",
+      "now": "Today the pole is near Polaris."
+    },
+    "moladDrift": {
+      "title": "The molad and the true new Moon",
+      "month": "The molad's month is {{s}} seconds longer than the sky's mean month.",
+      "row": "{{a}}–{{b}}: the true new Moon came on average {{h}} hours before the molad."
     }
   },
   "credits": {

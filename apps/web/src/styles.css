@@ -274,6 +274,8 @@ select option { background: #111; }
   inset-block-start: calc(var(--topbar-h, 3rem) + 4.5rem); inset-block-end: calc(var(--bottom-h, 9rem) + 0.6rem);
   inline-size: 2.2rem; display: flex; flex-direction: column; align-items: center; gap: 0.2rem;
 }
+/* In a lesson (Lesson 10 beat 6) the ladder starts below the lesson panel. */
+.ladder-learn { inset-block-start: calc(var(--topbar-h, 3rem) + var(--learn-h, 14rem) + 1.2rem); }
 .ladder-end { min-block-size: 32px; min-inline-size: 32px; padding: 0; font-size: 0.8rem; touch-action: none; }
 .ladder-rail { position: relative; flex: 1; inline-size: 100%; border-inline-end: 2px solid var(--line); }
 .rung {
