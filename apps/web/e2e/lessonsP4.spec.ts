@@ -104,3 +104,18 @@ test("Lesson 5: the noon Sun from midwinter to midsummer, and the tilt Model nam
   await page.getByTestId("lesson-press").click();
   await expect(page.getByTestId("tilt-day-winter")).toHaveText("12.0 h");
 });
+
+test("Lesson 6 can be completed by taps alone; the twelve new Moons leave the Earth short of its start", async ({ page }) => {
+  const seen = await playByTaps(page, "06-moon-year");
+  expect(seen.map((s) => s.step)).toEqual(["twelve", "ribbon", "lap", "verse", "thirteenth", "seven"]);
+  expect(seen.find((s) => s.step === "twelve")!.panels).toContain("twelve-moons");
+  expect(seen.find((s) => s.step === "thirteenth")!.panels).toContain("leap-game");
+});
+
+test("Lesson 6's leap game: the calendar's own seven leap years keep Pesach in spring", async ({ page }) => {
+  await page.goto("/learn/06-moon-year?lang=en#thirteenth");
+  await waiting(page);
+  await page.getByTestId("leap-game-real").click();
+  await expect(page.getByTestId("leap-game-count")).toHaveText("7");
+  await expect(page.getByTestId("leap-game-result")).toContainText("spring");
+});

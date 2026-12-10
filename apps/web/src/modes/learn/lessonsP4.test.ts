@@ -96,3 +96,40 @@ describe("Lesson 5: the year of the Sun", () => {
     expect((l().en as Record<string, string>)["noon.say"]).not.toMatch(/Tammuz/);
   });
 });
+
+describe("Lesson 6: the year of the Moon", () => {
+  const l = () => LESSONS_P4.find((f) => f.lesson.id === "06-moon-year")!;
+
+  it("has the five beats of STORYBOARDS 3 and the hand-over", () => {
+    expect(l().lesson.steps.map((s) => s.id)).toEqual(["twelve", "ribbon", "lap", "verse", "thirteenth", "seven"]);
+  });
+
+  it("a calendar of the Moon alone is a Model", () => {
+    expect(OVERLAY_TAGS["calendar-ribbon"]?.tag).toBe("model");
+    expect(OVERLAY_TAGS["leap-game"]?.tag).toBe("model");
+  });
+});
+
+describe("the leap game (Lesson 6, beat 5)", () => {
+  it("starts in spring; a plain year moves Pesach 10.88 days earlier, a leap year 18.66 days later", async () => {
+    const { leapGame } = await import("../../overlays/leapGame.ts");
+    const g0 = leapGame([]);
+    expect(g0.offset).toBeGreaterThanOrEqual(0);
+    const g1 = leapGame([false]);
+    expect(g0.offset - g1.offset).toBeCloseTo(10.88, 2);
+    const g2 = leapGame([true]);
+    expect(g2.offset - g0.offset).toBeCloseTo(18.66, 2);
+  });
+
+  it("the calendar's own leap years keep Pesach in spring for 19 years, with 7 leap months", async () => {
+    const { leapGame, REAL_LEAPS } = await import("../../overlays/leapGame.ts");
+    const g = leapGame(REAL_LEAPS);
+    expect(REAL_LEAPS.filter(Boolean).length).toBe(7);
+    expect(g.allSpring).toBe(true);
+  });
+
+  it("never adding a month leaves spring within three years", async () => {
+    const { leapGame } = await import("../../overlays/leapGame.ts");
+    expect(leapGame([false, false, false]).allSpring).toBe(false);
+  });
+});
