@@ -17,7 +17,7 @@ A browser-based 3D universe where every zoom level leads back to one question: h
 
 **What "the whole universe" means here.** Real data where it exists and matters: about 120,000 named stars and tens of thousands of real galaxies. Procedural rendering fills the rest, such as the Milky Way's arms and distant galaxy fields, and it is labeled as illustrative. Planets are shown enlarged by default, and a "true scale" toggle shows how empty space really is.
 
-**Audience (to confirm):** yeshiva and day-school students, adults learning Kiddush HaChodesh, and curious general users. Usable on a phone, and best on a laptop or tablet.
+**Audience (to confirm):** yeshiva and day-school students, adults learning Kiddush HaChodesh, and curious general users. **Tone (owner, 10 December 2026):** every text and message in the app is written for adults, not children; see CLAUDE.md, "Writing". Usable on a phone, and best on a laptop or tablet.
 
 ## Where to use Fable vs Opus
 

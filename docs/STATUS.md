@@ -2,6 +2,10 @@
 
 Last updated: 10 December 2026 (Phase 4b audit fixes done; back to Fable for re-audit)
 
+## Tone pass (owner's rule, 10 December 2026)
+
+The owner asked that all text in the app suit adults, not children. The rule is in CLAUDE.md ("Writing") and noted in PLAN.md beside the audience. A survey of every user-facing string, English and Hebrew, found the copy already plain; seven lines were rewritten (Journey 1 twice, Journey 3 twice, Lesson 5, the week wheel, Triton's calendar card), with JOURNEYS.md and STORYBOARDS.md to match. No fact, number, tag or test changed. Six changed Hebrew strings await the owner in `docs/HEBREW-REVIEW-TONE.md`.
+
 ## Phase 4b audit and fixes
 
 Fable's audit of pull request 15 at `506fa5f` (`docs/audits/PHASE4B-AUDIT.md`, brought in from `claude/project-thread-hlgtie`): NO-GO, one blocker. Every other number held against Fable's own calculation. Under the owner's standing instruction all of it is taken:

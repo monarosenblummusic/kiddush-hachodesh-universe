@@ -148,7 +148,7 @@ About 90 seconds. It plays once on first visit and is skippable.
 | 5 | Three rulers laid along one orbit. | Compares them. | Shmuel: 365 days and 6 hours. Rav Ada: 365 days, 5 hours, 997 chalakim, 48 regaim. The sky today: 365 days, 5 hours, 48¾ minutes. |
 | 6 | The chalakim clock. The Rambam's example for the year 4930. | Steps through the four tekufot, adding 91 days 7½ hours each time. | Nisan at midnight entering Thursday; Tammuz on Thursday, 1½ hours into the day; Tishrei on Thursday, 9 hours into the day; Tevet on the eve of Friday at 4½ hours. |
 
-**Sources:** Rambam 9:1–8, chapter 10. **Hands on:** "The Torah says to keep Pesach in the month of spring. So the months of the Moon must stay tied to this year of the Sun. They do not want to."
+**Sources:** Rambam 9:1–8, chapter 10. **Hands on:** "The Torah says to keep Pesach in the month of spring. So the months of the Moon must stay tied to this year of the Sun. On their own, they do not stay."
 
 **Checks:** noon altitudes 34.8° and 81.7°; day lengths 10.1 h and 14.2 h; perihelion 3 January 2027; vectors S2–S6; Shmuel's year exceeds the modern one by 11¼ minutes, Rav Ada's by 6⅔ minutes.
 
@@ -210,7 +210,7 @@ About 90 seconds. It plays once on first visit and is skippable.
 | Beat | Camera and time | The learner | Narration, in outline |
 |---|---|---|---|
 | 1 | The fourth day of Creation, told in one line. | | The lights were set in the sky on the fourth day. By tradition, tekufat Nisan stood at the very start of that night. |
-| 2 | A wheel of the week: seven days, each with four quarter marks. A pointer shows tekufat Nisan. | Presses "next year": the pointer moves 1 day and 6 hours. | After 4 years the hour is right but the day is wrong. After 28 years, 35 days have passed: five whole weeks. Home. |
+| 2 | A wheel of the week: seven days, each with four quarter marks. A pointer shows tekufat Nisan. | Presses "next year": the pointer moves 1 day and 6 hours. | After 4 years the hour is right but the day is wrong. After 28 years, 35 days have passed: five whole weeks. The tekufah is back where it began. |
 | 3 | The Gemara's line. | | One who sees the Sun at its turning point says a blessing. Abaye: every 28 years, when tekufat Nisan falls on the evening that begins Wednesday. |
 | 4 | Timeline: 8 April 1981, 8 April 2009 (erev Pesach 5769), 8 April 2037. Then sunrise over Jerusalem on that Wednesday in 2037. | Jumps between them. | The blessing is said that morning. |
 | 5 | The orbit, with two marks: Shmuel's tekufah and the real equinox. | Measures the gap. | In 2037 the real equinox is on 20 March. Shmuel's count runs about 18 days after it, and the gap grows by a day every 128 years. The blessing follows Shmuel's count. |

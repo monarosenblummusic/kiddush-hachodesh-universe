@@ -779,7 +779,7 @@
       "years": "After {{n}} years the tekufah has moved on",
       "days": "days.",
       "four": "Four years: the same hour, but five days on.",
-      "home": "28 years: 35 days, five whole weeks. Home.",
+      "home": "28 years: 35 days, five whole weeks. The tekufah is back where it began.",
       "day": {
         "0": "Sun",
         "1": "Mon",
@@ -1004,7 +1004,7 @@
       "Jupiter": "Three big moons, three months, none of them fitting the year. And they keep step with each other instead.",
       "SaturnTitan": "{{perYear}} months in a year. Call it 673 and the months run over by {{over}} of a day in one Saturn year. Titan nearly has what the Earth lacks: a year that is a whole number of months. (Titan circles Saturn in {{orbit}} days; new moon to new moon is {{month}}.)",
       "UranusTitania": "The planet lies on its side, and the moon's orbit stands almost upright to the planet's path round the Sun: {{tilt}}°. \"Month\" is only an average here.",
-      "NeptuneTriton": "A large moon going the wrong way round. Its month is shorter than its orbit.",
+      "NeptuneTriton": "A large moon that orbits against its planet's turn (retrograde). Its month is shorter than its orbit.",
       "PlutoCharon": "The month is exactly one day. Pluto turns once in {{spin}} days and Charon circles once in {{orbit}} days. From the side that faces it, Charon hangs in one place and never sets. On Pluto there is no month to count.",
       "Mercury": "The day is two years long.",
       "Venus": "Fewer than two days in a year.",

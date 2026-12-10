@@ -1,6 +1,6 @@
 {
   "title": "Grand tour of the planets",
-  "widths.say": "The hilltop, the day of the molad of Tishrei 5787. Measure the Sun with the ruler: 0.531°. Then the Moon: 0.525°. Here the Sun and the Moon are the same width. Remember that. Now let us see what other worlds get.",
+  "widths.say": "The hilltop, the day of the molad of Tishrei 5787. Measure the Sun with the ruler: 0.531°. Then the Moon: 0.525°. Here the Sun and the Moon are the same width. Keep that in mind. Now compare the other worlds.",
   "mercury.say": "Stand on Mercury. The Sun is 82.6′ wide. Which is longer here, a day or a year?",
   "mercury.day": "The day",
   "mercury.year": "The year",
@@ -8,7 +8,7 @@
   "mars.say": "Stand on Mars, where the Sun is 20.98′ wide and the year is 1.88 of ours. Find home with the telescope: the Earth and the Moon, 4.6′ apart, 14.9 light-minutes away. At its best the Earth shines here at magnitude −2.5.",
   "phobos.say": "Phobos circles Mars in 7.65 hours, faster than Mars turns, so it rises in the west every 11.11 hours. Deimos takes 131.4. Phobos makes 2,153 months in a year. Nobody could keep a calendar by that.",
   "jupiter.say": "Above Jupiter's pole. The Sun is 6.14′ wide; the year is 11.86 of ours. Io, Europa and Ganymede keep step with each other: Europa's lap is 2.007 of Io's, Ganymede's 2.015 of Europa's. Two to one, and two to one again.",
-  "saturn.say": "Saturn. The Sun is 3.34′ wide; the year is 29.45 of ours. Titan gives Saturn 672.98 months in a year. Almost a whole number: almost no leap months. We were not so lucky.",
+  "saturn.say": "Saturn. The Sun is 3.34′ wide; the year is 29.45 of ours. Titan gives Saturn 672.98 months in a year. Almost a whole number: almost no leap months. The Earth's Moon gives no such fit.",
   "uranus.say": "Uranus lies on its side: tilted 97.77°, against the Earth's 23.44° and Mars's 25.19°. Its year is 84.01 of ours. Tilt makes the seasons; here the tilt is almost everything.",
   "neptune.say": "Neptune, the last of the planets. From here the Sun is…",
   "neptune.faint": "Too faint to see",
