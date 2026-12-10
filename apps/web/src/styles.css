@@ -375,3 +375,4 @@ select option { background: #111; }
 .stopwatch { font-size: 1.8rem; font-variant-numeric: tabular-nums; margin: 0.2rem 0 0; }
 .beam-marks { margin: 0.3rem 0; padding-inline-start: 1.1rem; }
 .beam-passed { color: #e8c66a; }
+.ribbon-swatch { display: inline-block; inline-size: 0.9em; block-size: 0.5em; border-radius: 2px; vertical-align: middle; }

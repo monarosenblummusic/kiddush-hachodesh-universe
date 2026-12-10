@@ -32,6 +32,8 @@ export const SKY_OVERLAYS = [
   // Phase 4b: drawn by the Overlay layer with the instruments (render/Sky.tsx instrumentsAt).
   "light-beam",
   "shadow-cones",
+  // Lesson 10 beat 6: the calendar ribbon round the Earth's orbit (Phase 4b).
+  "orbit-ribbon",
 ] as const;
 /** The overlays above that the Galaxy and Cosmic layers draw (U4). */
 export const GALAXY_OVERLAYS = ["milky-way", "milky-way-off", "galaxies", "galactic-equator", "galactic-centre", "eye-bubble"] as const;
@@ -55,6 +57,7 @@ export const PANEL_OVERLAYS = [
   "two-pictures",
   "light-meter",
   "lap-counter",
+  "orbit-ribbon-key",
   // Phase 4, Lesson 4 (overlays/lessonPanels.tsx)
   "witness-map",
   "court",

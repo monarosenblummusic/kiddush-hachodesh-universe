@@ -22,6 +22,7 @@ const CALENDAR_CHECKS_ALL = (fn: string, ...args: (string | number)[]) => (CALEN
 import { formatAngle } from "../modes/calculator/format.ts";
 import { jdOfIso } from "../modes/learn/checks.ts";
 import { civilDateText, parseHebrewYear } from "./lessonText.ts";
+import { RIBBON_FIRST_YEAR, RIBBON_YEARS, ribbonFacts } from "../world/calendarRibbon.ts";
 
 const useCivilDate = () => {
   const { t, i18n } = useTranslation();
@@ -1185,6 +1186,24 @@ const POLE_STARS: { id: string; key: string; y0: number; y1: number; step: numbe
   { id: "Polaris", key: "polaris", y0: 1900, y1: 2300, step: 1 },
   { id: "Vega", key: "vega", y0: 12000, y1: 16000, step: 2 },
 ];
+/** Lesson 10 beat 6 (Phase 4b): the key to the calendar ribbon drawn round the Earth's orbit (overlay "orbit-ribbon"). */
+function OrbitRibbonKey() {
+  const { t } = useTranslation();
+  const f = useMemo(() => ribbonFacts(), []);
+  return (
+    <section className="overlay" data-testid="overlay-orbit-ribbon-key">
+      <h3>{t("overlay.orbitRibbon.title")}</h3>
+      <p>{t("overlay.orbitRibbon.body", { from: isolate(RIBBON_FIRST_YEAR), to: isolate(RIBBON_FIRST_YEAR + RIBBON_YEARS - 1), years: isolate(RIBBON_YEARS), months: isolate(f.months) })}</p>
+      <p data-testid="ribbon-nisan">
+        <span className="ribbon-swatch" style={{ background: "#ffd36e" }} /> {t("overlay.orbitRibbon.nisan", { before: isolate(Math.round(-f.nisanEarliestDays)), after: isolate(Math.round(f.nisanLatestDays)) })}
+      </p>
+      <p data-testid="ribbon-added">
+        <span className="ribbon-swatch" style={{ background: "#ff8a65" }} /> {t("overlay.orbitRibbon.added", { n: isolate(f.leapYears) })}
+      </p>
+    </section>
+  );
+}
+
 /** Lesson 10, bridge 2a (P4-A1): the pole's slow circle, a Model panel from packages/sky's precession (SPEC-SKY 7). */
 function PoleCircle() {
   const { t } = useTranslation();
@@ -1292,5 +1311,6 @@ export const LESSON_PANELS = {
   "four-rulers": FourRulers,
   "pesach-drift": PesachDrift,
   "pole-circle": PoleCircle,
+  "orbit-ribbon-key": OrbitRibbonKey,
   "molad-drift": MoladDrift,
 } as const;

@@ -279,3 +279,21 @@ test("the top bar keeps its buttons on one row when two tags show", async ({ pag
     expect(Math.abs((await y("credits-open")) - lang)).toBeLessThan(4);
   }
 });
+
+test("Phase 4b: Lesson 10's pull-back winds the calendar ribbon round the Earth's orbit, a Model with its key", async ({ page }) => {
+  await page.goto("/learn/10-long-view?lang=en#pullback");
+  await waiting(page);
+  const text = (id: string) => page.getByTestId(id).evaluate((el) => (el.textContent ?? "").replace(/[\u2066-\u2069]/g, ""));
+  await expect(page.getByTestId("overlay-orbit-ribbon-key")).toBeVisible();
+  expect(await text("overlay-orbit-ribbon-key")).toContain("19 years and 235 months");
+  expect(await text("ribbon-nisan")).toContain("between 8 days before and 19 days after the spring equinox");
+  expect(await text("ribbon-added")).toContain("the 7 leap years");
+  await page.getByTestId("honesty-tag").click();
+  await expect(page.getByTestId("honesty-list")).toContainText("a calendar ribbon round the orbit");
+});
+
+test("Phase 4b: the ribbon's key in Hebrew", async ({ page }) => {
+  await page.goto("/learn/10-long-view?lang=he#pullback");
+  await waiting(page);
+  await expect(page.getByTestId("overlay-orbit-ribbon-key").locator("h3")).toHaveText("הלוח סביב המסלול");
+});
