@@ -16,7 +16,7 @@ Phase 4 stops here for Fable's audit. Do not merge before Fable's GO and one fin
 | New Hebrew listed | 311 strings, none approved yet | `docs/HEBREW-REVIEW-PHASE4.md` |
 | Halachic review of the lesson text | For the owner's reviewer | `docs/HALACHIC-REVIEW-PHASE4.md` |
 
-**Checks, 10 December 2026 ~03:05 UTC:** lint, typecheck, 2,185 unit tests, guard (155 test files on `main`, 159 here; no test deleted or loosened; frozen paths unchanged), end to end 429 passed and 57 skipped (41.6 minutes; `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`).
+**Checks, 10 December 2026 ~03:05 UTC:** lint, typecheck, 2,185 unit tests, guard (155 test files on `main`, 160 here; no test deleted or loosened; frozen paths unchanged), end to end 429 passed and 57 skipped (41.6 minutes; `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`).
 
 **Open for the owner:** the Hebrew list; the halachic review list (STORYBOARDS points 1, 3–10, and five findings: Lesson 9's tradition of year 1 and the morning of the blessing, Lesson 7's "two signs", "2797 BCE" for STORYBOARDS' "2796 BCE", the keviyot simanim); P4-A3 (Phase 4b for U2-AUDIT O1 and U2-A22, recommended). Known gaps: Lesson 10 beat 6 does not draw "the calendar ribbon wound round the Earth's orbit"; Hebrew is not covered by an end-to-end test of its own for Lessons 4–10 (the lesson tests check both languages' strings exist and fit 45 words).
 
