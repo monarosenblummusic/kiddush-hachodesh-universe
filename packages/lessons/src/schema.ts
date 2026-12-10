@@ -162,6 +162,11 @@ export const StepSchema = z
     /** The toy model's parameters arrive with packages/physics; until then only the real world. */
     world: z.union([z.literal("real"), z.record(z.string(), finite)]).optional(),
     act: InteractionSchema.optional(),
+    /**
+     * Once a choice is made, the step goes on somewhere else and says one more thing there (Phase 4b, flag P4b-A2:
+     * Journey 3 reaches Pluto inside its beat 8, which keeps the Journey to 9 beats).
+     */
+    afterChoice: z.object({ observer: ObserverCueSchema, say: key }).strict().optional(),
     /** "hidden": no labels on the sky while the learner looks for something, until the hint (PHASE3-AUDIT S3). */
     labels: z.enum(["hidden", "shown"]).optional(),
     check: z.array(AssertionSchema).optional(),
@@ -169,7 +174,8 @@ export const StepSchema = z
   })
   .strict()
   .refine((s) => !(s.observer && s.camera), "observer or camera, not both")
-  .refine((s) => s.next !== "goal" || s.act !== undefined, "a goal step needs something to do");
+  .refine((s) => s.next !== "goal" || s.act !== undefined, "a goal step needs something to do")
+  .refine((s) => !s.afterChoice || s.act?.kind === "choose", "afterChoice needs a choice");
 
 export const LessonSchema = z
   .object({

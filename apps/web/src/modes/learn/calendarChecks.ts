@@ -29,6 +29,7 @@ import { JERUSALEM, dayLengthHours, equinox, perihelion, sunNoon } from "@khu/ep
 import { calendarLab } from "@khu/physics";
 import { civilFromJd, formatMoladSign, jdFromChalakim, jdFromCivil, jdnFromEday } from "@khu/time";
 import { worldCalendar } from "../../world/calendarHere.ts";
+import { ribbonFacts } from "../../world/calendarRibbon.ts";
 import type { MoonName } from "@khu/sky";
 import { REF_STARS, declinationOfDateDeg, starPosition, starStateFromRow } from "@khu/sky";
 
@@ -220,6 +221,8 @@ export function tiltModel(tiltDeg: number, latDeg = JERUSALEM.lat) {
 }
 
 export const CALENDAR_CHECKS: Record<string, Fn> = {
+  /** Lesson 10 beat 6 (Phase 4b): the calendar ribbon round the orbit, one machzor (world/calendarRibbon.ts). */
+  "calendar.orbitRibbon": () => ribbonFacts(),
   "physics.tiltModel": (tilt) => tiltModel(num(tilt, "tilt")),
   /* ---------- Lesson 4 ---------- */
   /** The Rambam's first longitude (orech rishon) for the evening that begins (y, m, d), degrees. */

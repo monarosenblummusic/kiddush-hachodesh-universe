@@ -9,6 +9,9 @@ export const lesson = {
   steps: [
     {
       id: "machine",
+      // A still, chosen view (PHASE4-AUDIT R2): the hilltop as Rosh Hashanah 5787 begins, the clock stopped.
+      time: { hebrew: { y: 5787, m: 7, d: 1 }, at: "sunset", offsetMin: 20, rate: 0, playing: false },
+      observer: { ctl: "stand", site: "jerusalem", look: { az: 270, alt: 8 }, fov: 60, durationS: 3 },
       say: "machine.say",
       sources: [{ work: "rambam", ref: "7:1" }],
       show: ["rh-machine"],

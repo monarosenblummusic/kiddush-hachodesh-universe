@@ -412,7 +412,8 @@
       "threeRibbons": "three calendars drawn from the mean year and month",
       "threeSigns": "the three signs, drawn for the story",
       "poleCircle": "the pole's circle: the precession of SPEC-SKY 7, a model",
-      "gateRemoved": "a gate taken out: a calendar that never ran, a model"
+      "gateRemoved": "a gate taken out: a calendar that never ran, a model",
+      "orbitRibbon": "a calendar ribbon round the orbit: real dates, the coil widened to show the years, a model"
     },
     "millionMi": "{{n}} million mi",
     "speed": "Speed: {{v}} c",
@@ -837,6 +838,45 @@
     "date": {
       "julian": "{{date}} (Julian calendar)",
       "bce": "{{y}} BCE"
+    },
+    "beam": {
+      "title": "The stopwatch",
+      "since": "minutes and seconds since this light left the Sun",
+      "distance": "{{km}} million km from the Sun",
+      "mark": "{{body}}'s road at {{min}} minutes",
+      "home": "The hilltop at {{min}} minutes",
+      "landed": "Landed: this light reaches the hilltop at sunset.",
+      "pace": "Pace:",
+      "real": "Real time",
+      "fast": "60 times faster"
+    },
+    "twoPictures": {
+      "title": "Two pictures",
+      "earth": "The Earth, seen from the Moon",
+      "moon": "The Moon, seen from the hilltop",
+      "earthLit": "The Earth from the Moon: {{pct}}% lit",
+      "moonLit": "The Moon from the hilltop: {{pct}}% lit",
+      "sum": "Together: very nearly {{pct}}%",
+      "back": "A day back",
+      "on": "A day on"
+    },
+    "lightMeter": {
+      "title": "Light meter",
+      "lux": "{{lux}} lux",
+      "home": "Under a full Moon at home: {{lux}} lux",
+      "ratio": "This moment's earthlight: {{n}} times a full Moon's light"
+    },
+    "laps": {
+      "title": "Lap counter",
+      "since": "Days since the counter started: {{days}}",
+      "row": "{{body}}: {{n}} laps",
+      "reset": "Start again"
+    },
+    "orbitRibbon": {
+      "title": "The calendar round the orbit",
+      "body": "One cycle of the fixed calendar, the years {{from}} to {{to}}: {{years}} years and {{months}} months, each month a band where the Earth was through it. The coil widens a little each year so the laps lie side by side.",
+      "nisan": "Gold: Nisan. Every 1 Nisan of the cycle falls between {{before}} days before and {{after}} days after the spring equinox.",
+      "added": "Orange: the added month of the {{n}} leap years."
     }
   },
   "credits": {

@@ -45,6 +45,8 @@ export const lesson = {
     {
       id: "whole",
       say: "whole.say",
+      // Beside the Earth in the sky, the Moon as the hilltop sees it; a day back and on (U2-AUDIT O1).
+      show: ["two-pictures"],
       check: [
         AT("J2-earth-lit", "earthLit", 99.47, 0.02),
         AT("J2-moon-lit", "moonLit", 0.53, 0.02),
@@ -58,6 +60,8 @@ export const lesson = {
     {
       id: "light",
       say: "light.say",
+      hide: ["two-pictures"],
+      show: ["light-meter"],
       check: [
         AT("J2-earth-lux", "earthLux", 15.31, 0.05),
         AT("J2-earth-mag", "earthMag", -16.95, 0.02),
@@ -69,6 +73,7 @@ export const lesson = {
     {
       id: "month",
       say: "month.say",
+      hide: ["light-meter"],
       sources: [{ work: "rambam", ref: "6:3" }],
       time: { rate: 1, playing: true },
       check: [
@@ -94,6 +99,8 @@ export const lesson = {
     {
       id: "eclipses",
       say: "eclipses.say",
+      // The Earth's and the Moon's shadow cones (U2-AUDIT O1).
+      show: ["shadow-cones"],
       time: { jd: 2460748.7908, rate: 0, playing: false },
       observer: ON_MOON,
       check: [
@@ -108,6 +115,7 @@ export const lesson = {
     {
       id: "seen",
       say: "seen.say",
+      hide: ["shadow-cones"],
       sources: [{ work: "rambam", ref: "17" }],
       time: { hebrew: { y: 5787, m: 7, d: 2 }, at: "sunset", offsetMin: 20, rate: 0, playing: false },
       observer: HILL_WEST,

@@ -67,6 +67,8 @@ export const lesson = {
     {
       id: "jupiter",
       say: "jupiter.say",
+      // The counter ticks: four laps of Io, two of Europa, one of Ganymede (U2-AUDIT O1).
+      show: ["lap-counter"],
       time: { rate: 1, playing: true },
       observer: { ctl: "orbit", focus: "Jupiter", distanceMeters: 2.5e9, az: 0, el: 1.45, durationS: 6 },
       check: [
@@ -74,6 +76,10 @@ export const lesson = {
         { id: "J3-io-europa", fn: "sky.jupiterResonance", path: "europaIo", near: 2.0073, tol: 0.0005 },
         { id: "J3-io-europa", fn: "sky.jupiterResonance", path: "ganymedeEuropa", near: 2.0147, tol: 0.0005 },
         { id: "J3-laplace", fn: "sky.jupiterResonance", path: "residual", near: 0, tol: 0.002 },
+        // One lap of Ganymede holds four of Io and two of Europa (the counter's numbers).
+        { fn: "sky.jupiterLaps", args: [7.2], path: "io", equals: 4 },
+        { fn: "sky.jupiterLaps", args: [7.2], path: "europa", equals: 2 },
+        { fn: "sky.jupiterLaps", args: [7.2], path: "ganymede", equals: 1 },
         YEAR("Jupiter", 11.86),
       ],
       next: "tap",
@@ -81,6 +87,7 @@ export const lesson = {
     {
       id: "saturn",
       say: "saturn.say",
+      hide: ["lap-counter"],
       time: { rate: 0, playing: false },
       observer: { ctl: "orbit", focus: "Saturn", distanceMeters: 6e8, az: 2.2, el: -0.4, durationS: 6 },
       check: [...SUN("Saturn", 3.34), YEAR("Saturn", 29.45), { fn: "physics.monthsPerYear", args: ["Saturn", "Titan"], near: 672.98, tol: 0.05 }],
@@ -103,7 +110,15 @@ export const lesson = {
       say: "neptune.say",
       observer: { ctl: "orbit", focus: "Neptune", distanceMeters: 2.5e8, az: 1, el: 0.3, durationS: 6 },
       act: { kind: "choose", options: [{ id: "faint", label: "neptune.faint" }, { id: "star", label: "neptune.star" }, { id: "moons", label: "neptune.moons" }], reveal: "neptune.reveal" },
-      check: [...SUN("Neptune", 1.06, 447), YEAR("Neptune", 164.79)],
+      // Then on to Pluto, inside this beat (P4b-A2): stand where Charon hangs high and never moves.
+      afterChoice: { observer: STAND("Pluto", 30, "Charon"), say: "neptune.pluto" },
+      check: [
+        ...SUN("Neptune", 1.06, 447),
+        YEAR("Neptune", 164.79),
+        { id: "CA-Pluto-lock", fn: "physics.plutoCharon", path: "spinD", near: 6.3872, tol: 0.0005 },
+        { id: "CA-Pluto-lock", fn: "physics.plutoCharon", path: "monthD", near: 6.3872, tol: 0.0005 },
+        ...SUN("Pluto", 0.81),
+      ],
       next: "goal",
     },
     {

@@ -356,10 +356,10 @@ Same columns as the lesson tables. The beat number says where it sits: "3a" come
 
 | Beat | Camera and time | The learner | Narration, in outline |
 |---|---|---|---|
-| 2a (U3) | *Model.* Hilltop at night, facing north. The deep-time dial turns. The pole of the sky draws its slow circle among the stars. The planets are hidden. | Turns the dial far back, then far forward. | The sky's pole moves. Polaris is nearest to it in 2102, at 0.46°. In 2796 BCE Thuban stood at 0.10°. Near the year 13,594 Vega comes as close as it ever does. This slow turn is why the tekufot slide against the stars. |
+| 2a (U3) | *Model.* Hilltop at night, facing north. The deep-time dial turns. The pole of the sky draws its slow circle among the stars. The planets are hidden. | Turns the dial far back, then far forward. | The sky's pole moves. Polaris is nearest to it in 2102, at 0.46°. In 2797 BCE Thuban stood at 0.10°. Around the year 13,600 Vega comes as close as it ever does. This slow turn is why the tekufot slide against the stars. |
 | 6 (U4) | Beat 6 as written. From U4 the learner may hold the scale ladder and make the pull-back themselves, from the hilltop to the web of galaxies and back down the Thread. | Holds to climb. | Unchanged. |
 
-**Checks:** vectors `PRE-11` (Polaris, 2102, 0.4603° from the pole), `PRE-12` (Thuban, −2796, 0.0977°), `PRE-13` (Vega's greatest declination, +84.324°, in 13,594). The tag asserted for beat 2a is Model. **Leads to:** the Journeys "Orion falls apart", "Inside the Milky Way" and "Where the galaxies hide".
+**Checks:** vectors `PRE-11` (Polaris, 2102, 0.4603° from the pole), `PRE-12` (Thuban, astronomical year −2796, that is 2797 BCE, 0.0977°), `PRE-13` (Vega's greatest declination, +84.324°, in 13,594). The tag asserted for beat 2a is Model. **Leads to:** the Journeys "Orion falls apart", "Inside the Milky Way" and "Where the galaxies hide".
 
 ### 7.4 The Sandbox
 

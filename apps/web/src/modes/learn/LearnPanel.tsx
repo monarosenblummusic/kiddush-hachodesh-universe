@@ -137,6 +137,11 @@ export function LearnPanel() {
               {text(a.reveal)}
             </p>
           )}
+          {a?.kind === "choose" && play.met && step.afterChoice && (
+            <p className="reveal" data-testid="lesson-after-choice">
+              {text(step.afterChoice.say)}
+            </p>
+          )}
           {a?.kind === "press" && (
             <div className="learn-buttons">
               <button type="button" data-testid="lesson-press" disabled={!waiting || play.met} onClick={press}>

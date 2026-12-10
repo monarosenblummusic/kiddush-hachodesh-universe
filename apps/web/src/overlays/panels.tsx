@@ -14,6 +14,7 @@ import { CHECKS, jdOfIso, moonSeenAltitude, verdictOf } from "../modes/learn/che
 import { RAMBAM_COLOURS } from "../render/layers/OverlayLayer.ts";
 import type { PANEL_OVERLAYS } from "../modes/learn/registry.ts";
 import { LESSON_PANELS } from "./lessonPanels.tsx";
+import { JOURNEY_PANELS } from "./journeyPanels.tsx";
 
 type PanelId = (typeof PANEL_OVERLAYS)[number];
 const deg1 = (x: number) => `${x.toFixed(1)}°`;
@@ -426,4 +427,5 @@ export const PANELS: Record<PanelId, () => ReactElement | null> = {
   "rambam-compare": RambamCompare,
   "light-ride": LightRide,
   ...LESSON_PANELS,
+  ...JOURNEY_PANELS,
 };

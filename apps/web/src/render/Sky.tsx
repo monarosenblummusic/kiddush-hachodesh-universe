@@ -6,7 +6,8 @@
 import { useEffect, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera, type Scene } from "three";
-import { add, dot, normalize, quatConjugate, quatRotate, scale, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
+import { add, dot, length, normalize, quatConjugate, quatRotate, scale, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
+import { beamAt } from "../modes/learn/beam.ts";
 import { BODY_TABLE, isBodyId, type BodyId } from "@khu/ephemeris";
 import { toThree } from "./toThree.ts";
 import { MAX_PASSES, alongSight, coverSpan, depthBands, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
@@ -81,12 +82,14 @@ function freeSky() {
 }
 
 const jd0 = () => world.clock.jd;
-const NO_INSTRUMENTS = { trails: [], ruler: null, cones: [] };
+const NO_INSTRUMENTS = { trails: [], ruler: null, cones: [], beam: null };
 const trailCache = new Map<string, Vec3[]>();
 
 /** The instruments to draw (ARCHITECTURE 6.3), camera-relative km. Trails are recomputed at most once an hour of clock. */
-function instrumentsAt(camera: Position, jd: number, o: Observer): { trails: Vec3[][]; ruler: [Vec3, Vec3] | null; cones: [Vec3, Vec3][] } {
-  const ins = useInstruments.getState();
+function instrumentsAt(camera: Position, jd: number, o: Observer, lessonOverlays: readonly string[] = []): { trails: Vec3[][]; ruler: [Vec3, Vec3] | null; cones: [Vec3, Vec3][]; beam: [Vec3, Vec3] | null } {
+  // In Explore, the learner's own instruments; in a lesson or Journey, only what the step shows (Phase 4b).
+  const explore = useUi.getState().mode === "explore";
+  const ins: Pick<ReturnType<typeof useInstruments.getState>, "trails" | "ruler" | "cones"> = explore ? useInstruments.getState() : { trails: [], ruler: null, cones: lessonOverlays.includes("shadow-cones") };
   const rel = (p: Position) => tree.relative(camera, p, jd, "EARTH");
   const pos = drawnPositionsAt(jd);
   const anchorId = observerAnchorId(o);
@@ -122,11 +125,21 @@ function instrumentsAt(camera: Position, jd: number, o: Observer): { trails: Vec
       cones.push(...c.umbra, ...c.penumbra);
     }
   }
-  return { trails, ruler, cones };
+  let beam: [Vec3, Vec3] | null = null;
+  if (lessonOverlays.includes("light-beam")) {
+    // Journey 1: from the Sun toward the Earth, as far as the light has got by the clock (modes/learn/beam.ts).
+    const sun = rel(pos.bodies.get("Sun")!);
+    const earth = rel(pos.bodies.get("Earth")!);
+    const toEarth = sub(earth, sun);
+    const km = beamAt(jd).km;
+    beam = [sun, add(sun, scale(normalize(toEarth), Math.min(km, length(toEarth))))];
+  }
+  return { trails, ruler, cones, beam };
 }
 
 /** The eye's state, held by the frame loop (ARCHITECTURE 6.1: world state is plain objects, not React). */
-const eye = { luminance: 0, adapting: false, limitMag: 6.5, by: { kind: "dark" } as EyeSetBy };
+/** `luminance`: what the eye adapts to; `starLuminance`: the same eye with Phase 3's sky, which sets which stars show (P4b-A4). */
+const eye = { luminance: 0, starLuminance: 0, adapting: false, limitMag: 6.5, by: { kind: "dark" } as EyeSetBy };
 /** What the HUD shows of the eye; the store changes only when something it shows changes. */
 function publishEye() {
   const e = useEye.getState();
@@ -298,16 +311,27 @@ export function Sky() {
     if (uiMode === "calculator") {
       limitMag = starLimitMag(sunAltDeg) + telescopeGain(fov);
       eye.luminance = 0;
+      eye.starLuminance = 0;
     } else {
-      const sceneNow = eyeScene({ eye: camera, jd, look, fovDeg: fov, aspect: width / height, heightPx: height, standingOn: standingOn && isBodyId(standingOn) ? standingOn : null, enuToEcliptic, stars: starField.near, eyePc: [observerPc.x, observerPc.y, observerPc.z] });
-      const target = adaptation(sceneNow, useEye.getState().shade);
-      eye.luminance = stepAdaptation(eye.luminance, target.luminance, Math.min(dt, ADAPT_MAX_DT_S));
-      eye.adapting = !settled(eye.luminance, target.luminance);
+      // U2-A22 (Phase 4b): under the scattering air the eye adapts to the computed sky in view.
+      const airByScattering = standingOnEarth && layers.ground.airShown && enuToEcliptic !== null;
+      const sceneNow = eyeScene({ eye: camera, jd, look, fovDeg: fov, aspect: width / height, heightPx: height, standingOn: standingOn && isBodyId(standingOn) ? standingOn : null, enuToEcliptic, stars: starField.near, eyePc: [observerPc.x, observerPc.y, observerPc.z], ...(airByScattering ? { air: "scattering" as const } : {}) });
+      const shade = useEye.getState().shade;
+      const target = adaptation(sceneNow, shade);
+      // Which stars show stays on SPEC-SKY's rule (P4b-A4): the same eye, with Phase 3's sky.
+      const starTarget = sceneNow.skyRule === sceneNow.skyLuminance ? target : adaptation({ ...sceneNow, skyLuminance: sceneNow.skyRule }, shade);
+      const step = Math.min(dt, ADAPT_MAX_DT_S);
+      eye.luminance = stepAdaptation(eye.luminance, target.luminance, step);
+      eye.starLuminance = stepAdaptation(eye.starLuminance, starTarget.luminance, step);
+      eye.adapting = !settled(eye.luminance, target.luminance) || !settled(eye.starLuminance, starTarget.luminance);
       eye.by = { kind: target.by.kind, ...(target.by.id ? { id: target.by.id } : {}), ...(target.by.kind === "sky" ? { day: (sceneNow.sunAltDeg ?? -90) > 0 } : {}) };
       // Rounded, so the stars are rebuilt as the eye moves but not on every tiny step.
-      limitMag = Math.round(starLimit(eye.luminance, telescopeGain(fov)) * 20) / 20;
+      limitMag = Math.round(starLimit(eye.starLuminance, telescopeGain(fov)) * 20) / 20;
     }
     eye.limitMag = limitMag;
+    // For tests (U2-A22): what the eye adapts to and what sets the stars, cd/m².
+    gl.domElement.dataset.eyeCd = eye.luminance.toPrecision(3);
+    gl.domElement.dataset.starCd = eye.starLuminance.toPrecision(3);
     // The Earth's air by scattering dims and reddens what is low in the sky (ARCHITECTURE 5.6).
     const airOn = standingOnEarth && layers.ground.airShown && enuToEcliptic !== null;
     const zen = airOn ? quatRotate(enuToEcliptic!, vec3(0, 0, 1)) : null;
@@ -355,7 +379,11 @@ export function Sky() {
       if (!h.atHome) threadShown.dir = tree.relative(camera, h.home, jd, "EARTH");
     }
     layers.overlays.updateHome(threadShown.dir ? threadLine(threadShown.dir, look, up) : null);
-    layers.overlays.updateInstruments(useUi.getState().mode === "explore" ? instrumentsAt(camera, jd, world.observer) : NO_INSTRUMENTS);
+    const lessonShows = overlaysOn as readonly string[];
+    const instrumentsOn = useUi.getState().mode === "explore" || lessonShows.includes("light-beam") || lessonShows.includes("shadow-cones");
+    layers.overlays.updateInstruments(instrumentsOn ? instrumentsAt(camera, jd, world.observer, lessonShows) : NO_INSTRUMENTS);
+    gl.domElement.dataset.beam = layers.overlays.beamShown ? "1" : "0";
+    gl.domElement.dataset.cones = layers.overlays.conesShown ? "1" : "0";
 
     // What this frame shows, so that a tap can be turned into a ray without any work per frame (ARCHITECTURE 4.9).
     const factors = { earthMoonWeight: weight, planetFactor, sunFactor: sunEnlargement(planetFactor), pixelsPerRadian, focusId: observerAnchorId(world.observer) };

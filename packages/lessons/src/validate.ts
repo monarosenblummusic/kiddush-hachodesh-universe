@@ -21,6 +21,7 @@ function keyUses(l: Lesson): { key: string; narration: boolean }[] {
   const out = [{ key: l.titleKey, narration: false }];
   for (const s of l.steps) {
     out.push({ key: s.say, narration: true });
+    if (s.afterChoice) out.push({ key: s.afterChoice.say, narration: true });
     const a = s.act;
     if (!a) continue;
     if (a.kind === "tap" || a.kind === "stop") out.push({ key: a.hint, narration: false }, { key: a.alt, narration: false });

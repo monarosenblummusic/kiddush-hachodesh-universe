@@ -110,6 +110,11 @@ select option { background: #111; }
   /* On a phone the Calculator needs the room; flying between bodies is an Explore task. */
   .mode-calculator .focus { display: none; }
   .topbar { flex-wrap: wrap; }
+  /* The tags take what room is left and stack inside it, so the units, Credits and language buttons keep their row (PHASE4-AUDIT R4). */
+  .topbar .modes { flex: 1 0 100%; }
+  .topbar .tags { flex: 1 1 0; min-inline-size: 0; justify-content: flex-end; }
+  .topbar .tag { white-space: nowrap; }
+  .topbar .units, .topbar .credits-open, .topbar .lang { flex: none; }
   /* One row that scrolls sideways, so the bar never climbs over the sky as buttons are added. */
   .focus { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .focus > * { flex: none; }
@@ -365,3 +370,9 @@ select option { background: #111; }
 .keviyot { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 0.4rem 0; }
 .keviyah { border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 4px; text-align: center; padding: 4px 0; }
 .keviyah-lit { background: #e8c66a; color: #111; border-color: #e8c66a; }
+
+/* Journey 1's stopwatch (Phase 4b). */
+.stopwatch { font-size: 1.8rem; font-variant-numeric: tabular-nums; margin: 0.2rem 0 0; }
+.beam-marks { margin: 0.3rem 0; padding-inline-start: 1.1rem; }
+.beam-passed { color: #e8c66a; }
+.ribbon-swatch { display: inline-block; inline-size: 0.9em; block-size: 0.5em; border-radius: 2px; vertical-align: middle; }
