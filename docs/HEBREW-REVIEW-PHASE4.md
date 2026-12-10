@@ -1,6 +1,6 @@
 # New Hebrew in Phase 4, for the owner's review
 
-Every new user-facing string of Phase 4 (Lessons 4–10), with its English, made from the difference between this branch and `main`. None is approved yet.
+Every new user-facing string of Phase 4 (Lessons 4–10), with its English, made from the difference between this branch and `main`. **All approved by the owner, 10 December 2026, 03:26 UTC.**
 
 **311 new strings and 0 changed** (213 in the interface and the lesson panels, 98 in the seven lessons). Terms used: עיבור, אדר שני, מולד זקן, גטר״ד, בט״ו תקפ״ט, לא אד״ו ראש, חסרה / כסדרה / שלמה, קביעות, תקופת ניסן, שוויון האביב, שאלת גשמים, ברכת החמה, כוכב הצפון, תובן, וגה. Hebrew years in the narration are written ה׳תשפ״ז and so on; in the panels as numbers (5787). Worth reading first: Lesson 7 `cycle.say` (גו״ח אדז״ט), Lesson 8 `gates.say`, Lesson 9 `fourth.say` and `gemara.say`, Lesson 10 `proof.say` and `statement.say` (also on the halachic review list).
 

@@ -1,6 +1,6 @@
 # Halachic review of Phase 4 (Lessons 4–10)
 
-For the owner's halachic reviewer. The points are STORYBOARDS section 5 (points 1 and 3–8) and section 7.6 (points 9 and 10), each with the words the app now says, in English and Hebrew. Below them: findings from the build, and every source the lessons cite, to be checked against the text. Nothing here is approved yet. The app decides nothing (Lesson 10, beat 5); every number in these lessons is computed and checked by CI (`docs/STATUS.md`, Phase 4).
+For the owner's halachic reviewer. The points are STORYBOARDS section 5 (points 1 and 3–8) and section 7.6 (points 9 and 10), each with the words the app now says, in English and Hebrew. Below them: findings from the build, and every source the lessons cite, to be checked against the text. **The owner approved this review, as written, on 10 December 2026 at 03:26 UTC.** The app decides nothing (Lesson 10, beat 5); every number in these lessons is computed and checked by CI (`docs/STATUS.md`, Phase 4).
 
 ## The points
 
