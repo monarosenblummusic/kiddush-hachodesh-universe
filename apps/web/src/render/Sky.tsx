@@ -138,7 +138,8 @@ function instrumentsAt(camera: Position, jd: number, o: Observer, lessonOverlays
 }
 
 /** The eye's state, held by the frame loop (ARCHITECTURE 6.1: world state is plain objects, not React). */
-const eye = { luminance: 0, adapting: false, limitMag: 6.5, by: { kind: "dark" } as EyeSetBy };
+/** `luminance`: what the eye adapts to; `starLuminance`: the same eye with Phase 3's sky, which sets which stars show (P4b-A4). */
+const eye = { luminance: 0, starLuminance: 0, adapting: false, limitMag: 6.5, by: { kind: "dark" } as EyeSetBy };
 /** What the HUD shows of the eye; the store changes only when something it shows changes. */
 function publishEye() {
   const e = useEye.getState();
@@ -310,16 +311,27 @@ export function Sky() {
     if (uiMode === "calculator") {
       limitMag = starLimitMag(sunAltDeg) + telescopeGain(fov);
       eye.luminance = 0;
+      eye.starLuminance = 0;
     } else {
-      const sceneNow = eyeScene({ eye: camera, jd, look, fovDeg: fov, aspect: width / height, heightPx: height, standingOn: standingOn && isBodyId(standingOn) ? standingOn : null, enuToEcliptic, stars: starField.near, eyePc: [observerPc.x, observerPc.y, observerPc.z] });
-      const target = adaptation(sceneNow, useEye.getState().shade);
-      eye.luminance = stepAdaptation(eye.luminance, target.luminance, Math.min(dt, ADAPT_MAX_DT_S));
-      eye.adapting = !settled(eye.luminance, target.luminance);
+      // U2-A22 (Phase 4b): under the scattering air the eye adapts to the computed sky in view.
+      const airByScattering = standingOnEarth && layers.ground.airShown && enuToEcliptic !== null;
+      const sceneNow = eyeScene({ eye: camera, jd, look, fovDeg: fov, aspect: width / height, heightPx: height, standingOn: standingOn && isBodyId(standingOn) ? standingOn : null, enuToEcliptic, stars: starField.near, eyePc: [observerPc.x, observerPc.y, observerPc.z], ...(airByScattering ? { air: "scattering" as const } : {}) });
+      const shade = useEye.getState().shade;
+      const target = adaptation(sceneNow, shade);
+      // Which stars show stays on SPEC-SKY's rule (P4b-A4): the same eye, with Phase 3's sky.
+      const starTarget = sceneNow.skyRule === sceneNow.skyLuminance ? target : adaptation({ ...sceneNow, skyLuminance: sceneNow.skyRule }, shade);
+      const step = Math.min(dt, ADAPT_MAX_DT_S);
+      eye.luminance = stepAdaptation(eye.luminance, target.luminance, step);
+      eye.starLuminance = stepAdaptation(eye.starLuminance, starTarget.luminance, step);
+      eye.adapting = !settled(eye.luminance, target.luminance) || !settled(eye.starLuminance, starTarget.luminance);
       eye.by = { kind: target.by.kind, ...(target.by.id ? { id: target.by.id } : {}), ...(target.by.kind === "sky" ? { day: (sceneNow.sunAltDeg ?? -90) > 0 } : {}) };
       // Rounded, so the stars are rebuilt as the eye moves but not on every tiny step.
-      limitMag = Math.round(starLimit(eye.luminance, telescopeGain(fov)) * 20) / 20;
+      limitMag = Math.round(starLimit(eye.starLuminance, telescopeGain(fov)) * 20) / 20;
     }
     eye.limitMag = limitMag;
+    // For tests (U2-A22): what the eye adapts to and what sets the stars, cd/m².
+    gl.domElement.dataset.eyeCd = eye.luminance.toPrecision(3);
+    gl.domElement.dataset.starCd = eye.starLuminance.toPrecision(3);
     // The Earth's air by scattering dims and reddens what is low in the sky (ARCHITECTURE 5.6).
     const airOn = standingOnEarth && layers.ground.airShown && enuToEcliptic !== null;
     const zen = airOn ? quatRotate(enuToEcliptic!, vec3(0, 0, 1)) : null;
