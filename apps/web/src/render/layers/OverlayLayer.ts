@@ -171,6 +171,9 @@ export class OverlayLayer {
       "galactic-equator": [],
       "galactic-centre": [],
       "eye-bubble": [],
+      // Phase 4b: drawn with the instruments (updateInstruments), from render/Sky.tsx.
+      "light-beam": [],
+      "shadow-cones": [],
     };
     for (const list of Object.values(this.items)) for (const o of list) this.scene.add(o);
   }
@@ -186,10 +189,15 @@ export class OverlayLayer {
   private readonly ruler = line(0xffffff, 2, 0.95);
   private readonly rulerEnds = points(0xffffff, 7, 2);
   private readonly cones = segments(0xff8a65, CONE_SEGMENTS, 0.55);
+  /** Journey 1's beam: from the Sun to where its light has got (Phase 4b). */
+  private readonly beam = line(0x9fe0ff, 2, 1);
+  private readonly beamHead = points(0xe6f7ff, 12, 1);
   private instrumentsAdded = false;
-  updateInstruments(i: { trails: Vec3[][]; ruler: [Vec3, Vec3] | null; cones: [Vec3, Vec3][] }): void {
+  /** Whether the beam was drawn in the last update (for the tests). */
+  beamShown = false;
+  updateInstruments(i: { trails: Vec3[][]; ruler: [Vec3, Vec3] | null; cones: [Vec3, Vec3][]; beam?: [Vec3, Vec3] | null }): void {
     if (!this.instrumentsAdded) {
-      for (const o of [...this.trailLines, this.ruler, this.rulerEnds, this.cones]) this.scene.add(o);
+      for (const o of [...this.trailLines, this.ruler, this.rulerEnds, this.cones, this.beam, this.beamHead]) this.scene.add(o);
       this.instrumentsAdded = true;
     }
     this.trailLines.forEach((l, k) => {
@@ -205,7 +213,13 @@ export class OverlayLayer {
     }
     this.cones.visible = i.cones.length > 0;
     if (this.cones.visible) write(this.cones, withinFar(i.cones.slice(0, CONE_SEGMENTS).flat()));
-    if (i.trails.length || i.ruler || i.cones.length) this.shown++;
+    this.beamShown = this.beam.visible = this.beamHead.visible = !!i.beam;
+    if (i.beam) {
+      const b = withinFar(i.beam);
+      write(this.beam, b);
+      write(this.beamHead, [b[1]!]);
+    }
+    if (i.trails.length || i.ruler || i.cones.length || i.beam) this.shown++;
   }
 
   /** `seg`: from beside the eye to home, camera-relative km (world/thread.ts `threadLine`); null hides it. */

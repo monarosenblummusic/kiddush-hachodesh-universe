@@ -370,3 +370,8 @@ select option { background: #111; }
 .keviyot { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 0.4rem 0; }
 .keviyah { border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 4px; text-align: center; padding: 4px 0; }
 .keviyah-lit { background: #e8c66a; color: #111; border-color: #e8c66a; }
+
+/* Journey 1's stopwatch (Phase 4b). */
+.stopwatch { font-size: 1.8rem; font-variant-numeric: tabular-nums; margin: 0.2rem 0 0; }
+.beam-marks { margin: 0.3rem 0; padding-inline-start: 1.1rem; }
+.beam-passed { color: #e8c66a; }

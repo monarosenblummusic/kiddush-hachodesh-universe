@@ -837,6 +837,17 @@
     "date": {
       "julian": "{{date}} (Julian calendar)",
       "bce": "{{y}} BCE"
+    },
+    "beam": {
+      "title": "The stopwatch",
+      "since": "minutes and seconds since this light left the Sun",
+      "distance": "{{km}} million km from the Sun",
+      "mark": "{{body}}'s road at {{min}} minutes",
+      "home": "The hilltop at {{min}} minutes",
+      "landed": "Landed: this light reaches the hilltop at sunset.",
+      "pace": "Pace:",
+      "real": "Real time",
+      "fast": "60 times faster"
     }
   },
   "credits": {

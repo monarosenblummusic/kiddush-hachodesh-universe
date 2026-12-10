@@ -6,7 +6,8 @@
 import { useEffect, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { PerspectiveCamera, type Scene } from "three";
-import { add, dot, normalize, quatConjugate, quatRotate, scale, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
+import { add, dot, length, normalize, quatConjugate, quatRotate, scale, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
+import { beamAt } from "../modes/learn/beam.ts";
 import { BODY_TABLE, isBodyId, type BodyId } from "@khu/ephemeris";
 import { toThree } from "./toThree.ts";
 import { MAX_PASSES, alongSight, coverSpan, depthBands, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
@@ -81,12 +82,14 @@ function freeSky() {
 }
 
 const jd0 = () => world.clock.jd;
-const NO_INSTRUMENTS = { trails: [], ruler: null, cones: [] };
+const NO_INSTRUMENTS = { trails: [], ruler: null, cones: [], beam: null };
 const trailCache = new Map<string, Vec3[]>();
 
 /** The instruments to draw (ARCHITECTURE 6.3), camera-relative km. Trails are recomputed at most once an hour of clock. */
-function instrumentsAt(camera: Position, jd: number, o: Observer): { trails: Vec3[][]; ruler: [Vec3, Vec3] | null; cones: [Vec3, Vec3][] } {
-  const ins = useInstruments.getState();
+function instrumentsAt(camera: Position, jd: number, o: Observer, lessonOverlays: readonly string[] = []): { trails: Vec3[][]; ruler: [Vec3, Vec3] | null; cones: [Vec3, Vec3][]; beam: [Vec3, Vec3] | null } {
+  // In Explore, the learner's own instruments; in a lesson or Journey, only what the step shows (Phase 4b).
+  const explore = useUi.getState().mode === "explore";
+  const ins: Pick<ReturnType<typeof useInstruments.getState>, "trails" | "ruler" | "cones"> = explore ? useInstruments.getState() : { trails: [], ruler: null, cones: lessonOverlays.includes("shadow-cones") };
   const rel = (p: Position) => tree.relative(camera, p, jd, "EARTH");
   const pos = drawnPositionsAt(jd);
   const anchorId = observerAnchorId(o);
@@ -122,7 +125,16 @@ function instrumentsAt(camera: Position, jd: number, o: Observer): { trails: Vec
       cones.push(...c.umbra, ...c.penumbra);
     }
   }
-  return { trails, ruler, cones };
+  let beam: [Vec3, Vec3] | null = null;
+  if (lessonOverlays.includes("light-beam")) {
+    // Journey 1: from the Sun toward the Earth, as far as the light has got by the clock (modes/learn/beam.ts).
+    const sun = rel(pos.bodies.get("Sun")!);
+    const earth = rel(pos.bodies.get("Earth")!);
+    const toEarth = sub(earth, sun);
+    const km = beamAt(jd).km;
+    beam = [sun, add(sun, scale(normalize(toEarth), Math.min(km, length(toEarth))))];
+  }
+  return { trails, ruler, cones, beam };
 }
 
 /** The eye's state, held by the frame loop (ARCHITECTURE 6.1: world state is plain objects, not React). */
@@ -355,7 +367,10 @@ export function Sky() {
       if (!h.atHome) threadShown.dir = tree.relative(camera, h.home, jd, "EARTH");
     }
     layers.overlays.updateHome(threadShown.dir ? threadLine(threadShown.dir, look, up) : null);
-    layers.overlays.updateInstruments(useUi.getState().mode === "explore" ? instrumentsAt(camera, jd, world.observer) : NO_INSTRUMENTS);
+    const lessonShows = overlaysOn as readonly string[];
+    const instrumentsOn = useUi.getState().mode === "explore" || lessonShows.includes("light-beam") || lessonShows.includes("shadow-cones");
+    layers.overlays.updateInstruments(instrumentsOn ? instrumentsAt(camera, jd, world.observer, lessonShows) : NO_INSTRUMENTS);
+    gl.domElement.dataset.beam = layers.overlays.beamShown ? "1" : "0";
 
     // What this frame shows, so that a tap can be turned into a ray without any work per frame (ARCHITECTURE 4.9).
     const factors = { earthMoonWeight: weight, planetFactor, sunFactor: sunEnlargement(planetFactor), pixelsPerRadian, focusId: observerAnchorId(world.observer) };
