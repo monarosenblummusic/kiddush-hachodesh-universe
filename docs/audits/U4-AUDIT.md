@@ -133,7 +133,7 @@ B1, B2 and B3 are fixed. S1 to S5 are done. Nothing new blocks.
 | lint, typecheck, build | clean |
 | unit tests | 1,861 pass in 122 files (was 1,844) |
 | guard | passes; frozen paths untouched against main |
-| e2e here, whole suite, quiet machine | 397 pass, 57 skipped, none failed, 40.6 min (the forced high-tier pictures take 24 of them) |
+| e2e here, whole suite, quiet machine | 397 pass, 57 skipped, none failed, 40.6 min (the new stripe picture test takes 24 minutes of worker time) |
 | GitHub on a49b6e5 (run 48430314214) | guard, check green; e2e green, 301 passed, 23 skipped, 25 min; e2e-pictures green, 96 passed, 34 skipped, 42 min |
 | Journey 7, all 8 beats | high and mid desktop, low desktop, low phone in Hebrew: no page error |
 | Journey 6, all 8 beats | high desktop: no page error |
