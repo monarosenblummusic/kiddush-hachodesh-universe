@@ -115,3 +115,91 @@ Pictures: `audits/u4-explore-rays-from-above.png`, `u4-explore-rays-universe-edg
 ## Re-audit
 
 Send it back when B1 to B3 are fixed. I will look at Journey 7's beats 2 and 3 on low, mid and high, the far views in Explore with default settings, the climb's frame times here, and the GitHub run on the final head. On GO and one finished green run, I merge under the owner's standing instruction.
+
+---
+
+# Re-audit of U4 at a49b6e5
+
+Fable, 10 December 2026 (UTC). PR 12, branch `claude/project-thread-m67olf`, head a49b6e5. The builder handed back d757ce9; a49b6e5 came while I was working and changes only time limits in the new picture test (see "CI" below). The app's code is the same in both.
+
+## Verdict: GO for the merge to main.
+
+B1, B2 and B3 are fixed. S1 to S5 are done. Nothing new blocks.
+
+## What I ran
+
+| Check | Result |
+|---|---|
+| lint, typecheck, build | clean |
+| unit tests | 1,861 pass in 122 files (was 1,844) |
+| guard | passes; frozen paths untouched against main |
+| e2e here, whole suite, quiet machine | 397 pass, 57 skipped, none failed, 40.6 min (the new stripe picture test takes 24 minutes of worker time) |
+| GitHub on a49b6e5 (run 48430314214) | guard, check green; e2e green, 301 passed, 23 skipped, 25 min; e2e-pictures green, 96 passed, 34 skipped, 42 min |
+| Journey 7, all 8 beats | high and mid desktop, low desktop, low phone in Hebrew: no page error |
+| Journey 6, all 8 beats | high desktop: no page error |
+| Explore | climb from the hilltop to the top and back home, Andromeda card, fly, link reopened, four far rungs, Galaxy from above in Hebrew, phone: no page error |
+
+## The blockers
+
+### B1. Frame times in the far climb: fixed
+
+The galaxies and the Milky Way are now placed by the graphics card (the eye is one uniform), the CPU's picture for picking and names is remade at most every 250 ms and 8 frames while the eye moves, the star sky every 100 ms and 4 frames, and points are sized for the canvas's own pixel ratio.
+
+Measured here on the low tier, quiet machine, the same climb as the first audit:
+
+| Part of the climb | First audit | Now, desktop | Now, phone |
+|---|---|---|---|
+| Solar System (10⁶ to 10¹⁵ m) | 17 ms | 16.7 ms | 16.7 ms |
+| Stars and the Galaxy (10¹⁵ to 10²¹ m) | 67 ms | 33.3 ms | 16.7 ms |
+| Galaxies (10²¹ to 10²⁷ m) | 83 ms | 33.3 ms | 33.3 ms |
+
+33.3 ms is the low tier's target in ARCHITECTURE 11 (30 frames a second). The test now does what R6 asked: its baseline is the Solar System part of the same climb, and the far part is held to 34.3 ms where the Solar System part meets the target, else to twice the Solar System part. In the whole suite here it reads "Solar System 16.7 ms, far up 33.4 ms, far down 33.4 ms, bound 34.3 ms" and passes.
+
+Two things to know, neither blocks:
+
+- **The margin is one frame step.** With other work on the machine the far part reads 50 ms and the test fails. It did so once here while my own probes were running beside the suite. It is right that it fails then, but it will flake on a busy machine. See R7.
+- **On GitHub the test proves "far is no slower than near", not 30 frames a second.** Its runners draw the whole climb slowly: "Solar System 149.9 ms, far up 150.1 ms, far down 166.6 ms" on the desktop, "83.3, 116.7, 150.0 ms" on the phone, so the bound there is twice the Solar System part. The absolute figure is shown only by a machine like this one. Why GitHub's Solar System part is ten times slower than here I could not find out from here. See R8.
+
+### B2. Journey 7's stripe: fixed
+
+In beats 2 and 3 the galaxies are now the subject: warm blots, sized for the screen, in a wider view (60° and 70°). On high and mid the empty stripe across the middle of beat 2 is plain at a glance, on both sides of the panel, and in beat 3 the Milky Way lies along the gap in the galaxies. On the phone the stripe sits clear of the panel with the Sun in it.
+
+The new picture test measures what the lesson says: lit galaxy pixels by galactic latitude, the frame with the galaxy file less the frame without it. GitHub's figures on d757ce9 (same app code): in the stripe 0.0 to 0.4% of sampled pixels lit, beside it 2 to 16%, on low, mid and high, desktop and phone.
+
+Pictures: `audits/u4-reaudit-journey7-beat2-high.png`, `u4-reaudit-journey7-beat3-high.png`, `u4-reaudit-journey7-beat2-phone-low.png` in the project files.
+
+One remark, not a blocker: on the low tier (10,000 galaxies) beat 2 is a thin field, and the stripe reads as "somewhat emptier", not as a clean gap. The test's bound (under a third of the density beside it) holds, but this is the weakest of the pictures. See R9.
+
+### B3. Constellation lines in the far views: fixed
+
+The figures fade between 200 and 1,000 parsecs from home and are gone beyond. Away from home no line is drawn to a star whose distance is unknown. From above the Galaxy, at the four far rungs and at the edge, with default settings (lines on), no ray is on screen; from the hilltop the figures are drawn as before. Picture: `audits/u4-reaudit-explore-from-above.png`. New unit tests and `e2e/figuresFar.spec.ts` hold it.
+
+## Should-fixes
+
+- **S1** done: in Explore the Milky Way is drawn wherever the stars are, dimmed by the eye's limit as they are (it goes out beside a bright Sun or Earth, as the stars do). The Calculator and the Phase 3 lessons are unchanged.
+- **S2** done: "Earth: the air" is listed only when the Earth is large enough to show a rim. The list at the Galaxy's centre and beyond no longer has it.
+- **S3** done: `galaxyStripe.spec.ts` is in the pictures job, low, mid and high.
+- **S4** done: "the night after the new Moon" is gone from Journey 6.
+- **S5** done: Journey 7 says "of the galaxies in the map".
+
+## U4-A9, the owner's decision
+
+Because of S1 the opening view now shows the Milky Way, so its honesty tag reads Model at any date (the weakest item wins). That changed two expect lines of `app.spec.ts` "labels data far from today as approximate". The owner chose this on two cards (9 December, 22:24 and 22:28 UTC; I read the second in the build thread). The two lines are recorded as `REPLACED_U4_OPENING` in the guard, the guard's own test pins them, and the test keeps its point by reading "Real data, approximate" for the bodies from the honesty list. No other existing test line changed in the fix pass.
+
+A consequence worth saying plainly: in Explore the tag will now say Model almost everywhere the stars show, since the Milky Way is nearly always on screen. The list under the tag still tells the items apart.
+
+## CI
+
+- d757ce9: guard, check and e2e green; **e2e-pictures failed** (run 48421667856). Three high-tier picture tests ran out of time on desktop and phone; every measurement that finished passed. GitHub draws the forced high tier in software at a frame every few seconds.
+- a49b6e5: the Journey 7 picture tests get up to 10 minutes, the three other U4 pictures run as one test each. No bound changed, and the file is new in this PR, so no existing test is loosened.
+- e2e-pictures on a49b6e5: green, 96 passed, all seven high-tier U4 pictures among them (the slowest 5.8 minutes).
+
+## New recommendations (none blocks)
+
+- **R7.** The far-climb test passes at 33.4 ms under a bound of 34.3 ms. Take the median of two climbs, or run it alone, so that a busy machine does not turn it red. Do not widen the bound.
+- **R8.** Find out why GitHub's runner draws the Solar System part of the climb at 150 ms when the ground took 16.7 ms there at the first audit and this machine draws it in 16.7 ms. One candidate to rule out: the Milky Way's points, now drawn through that part in Explore (S1).
+- **R9.** On the low tier, give Journey 7 beat 2 more to show: larger blots, or keep more of the nearby bright galaxies.
+- **R10.** The picture job now takes about 50 minutes on GitHub, most of it the forced high tier in software. If it grows further, run the high-tier pictures only on main or nightly.
+- R1 to R5 of the first audit are still open. The real-phone check on the Vercel preview before public release stands.
+
+The owner still owes the review of the 56 U4 Hebrew strings (`docs/HEBREW-REVIEW-U4.md`; three changed in this pass and are listed first). That does not block the merge.

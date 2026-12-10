@@ -7,6 +7,9 @@ import { useLesson, useUi } from "../../state/stores.ts";
 import { LESSON_LIST, choose, closeLesson, dispatch, doItForMe, findLesson, lessonText, next, press, startLesson } from "./runtime.ts";
 import { PANELS } from "../../overlays/panels.tsx";
 import { PANEL_OVERLAYS } from "./registry.ts";
+import { useHeightVar } from "../../ui/measure.ts";
+import { JOURNEY_OFFERS } from "./offers.ts";
+import { useInstruments } from "../../state/stores.ts";
 
 /** Overlays that set a molad against the real sky. */
 const MOLAD_ON_SKY: readonly string[] = ["molad-marker", "gap-chart"];
@@ -15,11 +18,13 @@ export function LearnPanel() {
   const { t } = useTranslation();
   useUi((s) => s.lang); // re-render on a language change: the lesson's own text follows it
   const play = useLesson();
+  // Its height, so a beat that hands over the scale ladder (Lesson 10) can put it below the panel.
+  const box = useHeightVar<HTMLElement>("--learn-h");
   const l = play.id ? findLesson(play.id) : undefined;
 
   if (!l) {
     return (
-      <aside className="calc learn" data-testid="learn" aria-label={t("mode.learn")}>
+      <aside ref={box} className="calc learn" data-testid="learn" aria-label={t("mode.learn")}>
         <h2>{t("learn.title")}</h2>
         {(["lesson", "journey"] as const).map((kind) => (
           <section key={kind} aria-label={kind === "journey" ? t("learn.journeys") : t("learn.title")}>
@@ -52,7 +57,7 @@ export function LearnPanel() {
   const panels = play.overlays.filter((o): o is (typeof PANEL_OVERLAYS)[number] => (PANEL_OVERLAYS as readonly string[]).includes(o));
 
   return (
-    <aside className="calc learn" data-testid="learn" aria-label={text(l.lesson.titleKey)} data-step={step.id} data-phase={play.phase}>
+    <aside ref={box} className="calc learn" data-testid="learn" aria-label={text(l.lesson.titleKey)} data-step={step.id} data-phase={play.phase}>
       <header className="learn-head">
         <h2 data-testid="lesson-title">{text(l.lesson.titleKey)}</h2>
         <p className="muted" data-testid="lesson-progress">
@@ -72,6 +77,25 @@ export function LearnPanel() {
                 {t("learn.following", { title: lessonText(following, following.lesson.titleKey) })}
               </button>
             )}
+            {(JOURNEY_OFFERS[l.lesson.id] ?? []).map((j) => {
+              const journey = findLesson(j);
+              return (
+                <button
+                  key={j}
+                  type="button"
+                  data-testid={`lesson-offer-${j}`}
+                  onClick={() => {
+                    if (journey) return startLesson(j);
+                    // "A calendar anywhere": the Earth's months and years, in Explore.
+                    closeLesson();
+                    useUi.getState().setMode("explore");
+                    useInstruments.getState().set({ calendar: "Earth" });
+                  }}
+                >
+                  {journey ? t("learn.offer", { title: lessonText(journey, journey.lesson.titleKey) }) : t("learn.offerCalendar")}
+                </button>
+              );
+            })}
             <button type="button" data-testid="lesson-list" onClick={closeLesson}>
               {t("learn.all")}
             </button>
@@ -87,7 +111,8 @@ export function LearnPanel() {
           </p>
           {step.sources && (
             <p className="src">
-              {step.sources.map((s) => t("learn.source", { work: t(`learn.work.${s.work}`), ref: s.ref })).join(" · ")}
+              {/* The reference is isolated left to right, so "2:2–4" is not reordered in Hebrew (Phase 4). */}
+              {step.sources.map((s) => t("learn.source", { work: t(`learn.work.${s.work}`), ref: `\u2066${s.ref}\u2069` })).join(" · ")}
             </p>
           )}
 

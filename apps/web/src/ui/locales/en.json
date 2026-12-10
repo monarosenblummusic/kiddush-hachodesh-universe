@@ -399,7 +399,20 @@
       "sunLap": "the Sun's place on its path round the centre of the Galaxy, in deep time: a model",
       "galaxyCatalogues": "the galaxies: directions and brightness from the 2MASS redshift survey, distances from Cosmicflows-4 and the Local Group table where measured",
       "redshiftPlaces": "where a galaxy has no measured distance, it is placed by its redshift (Hubble constant 70 km/s per megaparsec), so its place is a model",
-      "universeEdge": "the edge of the observable universe: how far light has come to us since the beginning, 46 billion light-years by the Planck satellite's measurements, so it is a model"
+      "universeEdge": "the edge of the observable universe: how far light has come to us since the beginning, 46 billion light-years by the Planck satellite's measurements, so it is a model",
+      "witnessMap": "the map and the witnesses: drawn for the story; places approximate",
+      "witnessSketches": "the witnesses' sketches: drawings, one of them wrong on purpose",
+      "beaconSites": "the beacon hills: places approximate, and their identifications are debated",
+      "messengers": "the messengers' circle: drawn for the story, not measured",
+      "orbitDiagram": "the orbit diagram: not to scale",
+      "tiltModel": "another tilt for the Earth: a model",
+      "moonOnlyCalendar": "a calendar of the Moon alone: a model",
+      "leapGame": "your own leap years: a model of the sky's mean year and month",
+      "calendarDesigner": "the calendar designer: cycles worked out from mean years and months",
+      "threeRibbons": "three calendars drawn from the mean year and month",
+      "threeSigns": "the three signs, drawn for the story",
+      "poleCircle": "the pole's circle: the precession of SPEC-SKY 7, a model",
+      "gateRemoved": "a gate taken out: a calendar that never ran, a model"
     },
     "millionMi": "{{n}} million mi",
     "speed": "Speed: {{v}} c",
@@ -439,11 +452,20 @@
     "source": "{{work}} {{ref}}",
     "work": {
       "rambam": "Rambam, Hilchot Kiddush HaChodesh",
-      "bereshit": "Bereshit (Genesis)"
+      "bereshit": "Bereshit (Genesis)",
+      "mishnahRH": "Mishnah, Rosh Hashanah",
+      "rhGemara": "Talmud Bavli, Rosh Hashanah",
+      "sukkah": "Talmud Bavli, Sukkah",
+      "sanhedrin": "Talmud Bavli, Sanhedrin",
+      "berachot": "Talmud Bavli, Berachot",
+      "taanit": "Talmud Bavli, Taanit",
+      "devarim": "Devarim (Deuteronomy)"
     },
     "moladConvention": "Calendar time is read as Jerusalem mean solar time.",
     "journeys": "Journeys",
-    "journeyNumber": "Journey {{n}}"
+    "journeyNumber": "Journey {{n}}",
+    "offer": "Journey: {{title}}",
+    "offerCalendar": "A calendar anywhere: the Earth's months and years"
   },
   "overlay": {
     "clock": {
@@ -538,6 +560,283 @@
     "lightRide": {
       "title": "Riding the light",
       "note": "At the speed of light the view would be bent and its colours shifted. That is not drawn: the planets are where they were."
+    },
+    "witness": {
+      "title": "The roads to Jerusalem",
+      "jerusalem": "Jerusalem",
+      "sea": "The Great Sea",
+      "kinneret": "Kinneret",
+      "deadSea": "Dead Sea",
+      "jordan": "Jordan",
+      "pair": "A pair of witnesses",
+      "onRoad": "On the road to Jerusalem",
+      "yaazek": "Beit Ya'azek: a meal waits"
+    },
+    "court": {
+      "title": "The court",
+      "sky": "Tonight's sky by the calculation: the Moon {{alt}} high, {{side}} of the Sun; it will be seen.",
+      "pair": "Pair {{p}}",
+      "before": "After the Sun, in the west",
+      "north": "north",
+      "south": "south",
+      "sideOf": "To the Sun's {{side}}",
+      "high": "About {{alt}} high",
+      "lean": "Bright edge down, toward the Sun",
+      "leanWrong": "Horns pointing down, toward the Sun",
+      "wide": "A thin thread of light",
+      "evening": "The evening of {{date}}",
+      "calcNo": "The calculation for that evening: not seen (first longitude {{long1}})",
+      "waiting": "Waiting to be heard",
+      "letter": {
+        "a": "A",
+        "b": "B",
+        "c": "C"
+      }
+    },
+    "mekudash": {
+      "title": "Mekudash",
+      "head": "The head of the court: \"Mekudash!\"",
+      "people": "All the people: \"Mekudash, mekudash!\""
+    },
+    "beacons": {
+      "title": "The beacons",
+      "site": {
+        "mishchah": "Har HaMishchah",
+        "sartava": "Sartava",
+        "grofina": "Grofina",
+        "chavran": "Chavran",
+        "baltin": "Beit Baltin"
+      },
+      "east": "On to the diaspora",
+      "note": "The places are approximate; where Grofina and Beit Baltin were is debated."
+    },
+    "messengers": {
+      "title": "The messengers",
+      "day": "Day {{n}} after Rosh Chodesh",
+      "reached": "Reached in time: one day of the festival",
+      "notReached": "Not reached in time: two days, out of doubt",
+      "fires": "False fires"
+    },
+    "noon": {
+      "title": "Noon in Jerusalem",
+      "alt": "Noon Sun",
+      "day": "Daylight",
+      "hours": "{{h}} hours",
+      "chart": "The noon Sun's height through a year"
+    },
+    "tekufot": {
+      "title": "The four tekufot",
+      "nisan": "Tekufat Nisan",
+      "tammuz": "Tekufat Tammuz",
+      "tishrei": "Tekufat Tishrei",
+      "tevet": "Tekufat Tevet",
+      "enters": {
+        "aries": "The Sun enters Aries",
+        "cancer": "The Sun enters Cancer",
+        "libra": "The Sun enters Libra",
+        "capricorn": "The Sun enters Capricorn"
+      }
+    },
+    "distance": {
+      "title": "The Earth's distance from the Sun, 2027",
+      "axis": "January to December; higher is nearer",
+      "nearest": "Nearest: {{date}}"
+    },
+    "tilt": {
+      "title": "Model: another tilt",
+      "winter": "Midwinter",
+      "summer": "Midsummer",
+      "noon": "Noon Sun",
+      "day": "Daylight",
+      "note": "Jerusalem's latitude; the Sun's centre, without the air."
+    },
+    "marsTilt": {
+      "title": "Two tilted worlds",
+      "earth": "Earth",
+      "mars": "Mars",
+      "note": "Tilt, and the year in Earth years."
+    },
+    "rulers": {
+      "title": "Three rulers",
+      "shmuel": "Shmuel",
+      "ada": "Rav Ada",
+      "sky": "The sky",
+      "over": "{{m}} minutes longer than the sky's",
+      "note": "The differences are drawn far larger than they are.",
+      "skySign": "365 d · 5 h · 48¾ min"
+    },
+    "tekufahSteps": {
+      "title": "The tekufot of 4930",
+      "nisan": "midnight entering Thursday",
+      "tammuz": "Thursday, 1½ hours into the day",
+      "tishrei": "Thursday, 9 hours into the day",
+      "tevet": "the eve of Friday, 4½ hours into the night",
+      "note": "Day of the week, hours and chalakim from the start of the night."
+    },
+    "twelve": {
+      "title": "Twelve new Moons",
+      "count": "{{n}} of 12",
+      "gap": "Short of a full circuit by {{d}} days"
+    },
+    "ribbon": {
+      "title": "A calendar of the Moon alone",
+      "season": {
+        "0": "Spring",
+        "1": "Summer",
+        "2": "Autumn",
+        "3": "Winter"
+      },
+      "pesach": "● 15 Nisan, one mark a year",
+      "year": "After {{n}} years: 15 Nisan in {{season}}"
+    },
+    "leapGame": {
+      "title": "Keep Pesach in spring",
+      "year": "Year {{n}} of {{of}}",
+      "added": "Months added:",
+      "plain": "Next year",
+      "leap": "Add a thirteenth month",
+      "real": "Show the calendar's way",
+      "again": "Start again",
+      "kept": "19 years, and 15 Nisan stayed in spring, with {{n}} added months.",
+      "left": "In year {{n}}, 15 Nisan left spring."
+    },
+    "jar": {
+      "title": "The jar of nineteenths",
+      "level": "Year {{year}}: the jar holds {{n}} of 19",
+      "leaps": "Years with an Adar Sheni:"
+    },
+    "tally": {
+      "title": "Nineteen years of months",
+      "sum": "{{plain}} + {{leap}} = {{n}} months"
+    },
+    "leftovers": {
+      "title": "What 19 years leave over",
+      "nothing": "nothing",
+      "hp": "{{h}} h {{p}} chalakim",
+      "sky": "about {{h}} hours"
+    },
+    "designer": {
+      "title": "Calendar designer",
+      "world": "{{world}} and {{moon}}",
+      "moonWorld": "On the Moon: its days in its year",
+      "years": "Years",
+      "months": "Months",
+      "days": "Days",
+      "error": "Error",
+      "hours": "{{h}} h",
+      "next": "The next better cycle is {{years}} years long.",
+      "earthDays": "Earth: its days in its year"
+    },
+    "signs": {
+      "title": "The court's three signs",
+      "aviv": "The grain: has the barley ripened?",
+      "fruit": "The fruit of the trees",
+      "tekufah": "The tekufah: Shmuel's tekufat Nisan falls on {{when}}, Pesach on {{pesach}}",
+      "two": "Two signs together were enough to add a month."
+    },
+    "ribbons": {
+      "title": "Pesach over a hundred years",
+      "moon": "The Moon alone",
+      "sun": "The Sun alone",
+      "hebrew": "The Hebrew calendar",
+      "spread": "From {{y0}} to {{y1}} the Hebrew calendar's Pesach falls between {{a}} and {{b}} days after the March equinox.",
+      "equinox": "equinox"
+    },
+    "machine": {
+      "title": "The Rosh Hashanah machine",
+      "year": "Year",
+      "yearIs": "Year {{y}}",
+      "molad": "Molad of Tishrei: {{day}}, {{h}} hours and {{p}} chalakim",
+      "open": "open",
+      "closed": "closes, one day on",
+      "out": "Rosh Hashanah: {{day}}, {{date}}",
+      "hint": "A Hebrew year, 2 to 9999. The year 5787 began in September 2026.",
+      "wait": "Type a whole Hebrew year from 2 to 9999 (for a short one, press Enter). Still showing {{y}}."
+    },
+    "removed": {
+      "title": "A gate taken out, 5001 to 6000",
+      "all": "With all four gates: {{n}} such years.",
+      "without": "Without {{gate}}:",
+      "adu": "Yom Kippur on Friday {{fri}} times, on Sunday {{sun}} times; Hoshana Rabbah on Shabbat {{hr}} times.",
+      "days": "{{n}} years of {{d}} days."
+    },
+    "lengths": {
+      "title": "From one Rosh Hashanah to the next",
+      "row": "{{y}}: {{from}} to {{to}}, {{n}} days, {{kind}} (Cheshvan {{ch}}, Kislev {{ki}})",
+      "all": "Every year from 1 to 6000 is {{list}} days long.",
+      "chaser": "chaser",
+      "kesidran": "kesidran",
+      "shalem": "shalem"
+    },
+    "wall": {
+      "title": "The fourteen keviyot",
+      "says": "{{y}}: {{k}}, {{n}} days, {{kind}}",
+      "key": "Each siman: the day of Rosh Hashanah, ח chaser, כ kesidran or ש shalem, and the day of Pesach (א Sunday … ז Shabbat)."
+    },
+    "wheel": {
+      "title": "The wheel of the week",
+      "years": "After {{n}} years the tekufah has moved on",
+      "days": "days.",
+      "four": "Four years: the same hour, but five days on.",
+      "home": "28 years: 35 days, five whole weeks. Home.",
+      "day": {
+        "0": "Sun",
+        "1": "Mon",
+        "2": "Tue",
+        "3": "Wed",
+        "4": "Thu",
+        "5": "Fri",
+        "6": "Shabbat"
+      }
+    },
+    "birkat": {
+      "title": "The mornings of the blessing",
+      "row": "{{y}}: {{date}}",
+      "next": "And after them, {{y}}."
+    },
+    "gap": {
+      "title": "Shmuel's tekufah and the equinox, 2037",
+      "days": "{{d}} days",
+      "equinox": "The March equinox: {{date}}",
+      "shmuel": "Shmuel's tekufat Nisan: the evening of Tuesday {{date}}, as the night of Wednesday begins",
+      "grows": "The gap grows by {{d}} days every 128 years."
+    },
+    "rain": {
+      "title": "Asking for rain outside Israel",
+      "row": "{{y}}: the evening of {{date}}"
+    },
+    "fourRulers": {
+      "title": "Four rulers",
+      "shmuel": "Shmuel",
+      "ada": "Rav Ada",
+      "civil": "The civil year",
+      "over": "{{m}} minutes too long",
+      "adaDay": "Rav Ada's year gains a day in about {{n}} years."
+    },
+    "pesach": {
+      "title": "The first day of Pesach, one dot a year",
+      "lines": "Lines: {{a}} and {{b}}.",
+      "range": "{{y0}} to {{y1}}: from {{first}} to {{last}}"
+    },
+    "pole": {
+      "title": "The pole's slow circle",
+      "thuban": "Thuban",
+      "polaris": "Polaris",
+      "vega": "Vega",
+      "key": "The dashed circle: where the sky's pole points over 26,000 years. The gold ring: the pole that year.",
+      "year": "Year",
+      "nearest": "{{star}} {{d}}° from the pole",
+      "highest": "{{star}} as high as it comes, declination {{d}}°",
+      "now": "Today the pole is near Polaris."
+    },
+    "moladDrift": {
+      "title": "The molad and the true new Moon",
+      "month": "The molad's month is {{s}} seconds longer than the sky's mean month.",
+      "row": "{{a}}–{{b}}: the true new Moon came on average {{h}} hours before the molad."
+    },
+    "date": {
+      "julian": "{{date}} (Julian calendar)",
+      "bce": "{{y}} BCE"
     }
   },
   "credits": {

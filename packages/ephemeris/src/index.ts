@@ -150,6 +150,8 @@ function nextEvent(body: A.Body, direction: 1 | -1, jd: number, site: Site): num
 
 /** The first sunset after jd, or null if the Sun does not set within two days. */
 export const sunset = (jd: number, site: Site) => nextEvent(A.Body.Sun, -1, jd, site);
+/** The first sunrise after jd, or null if the Sun does not rise within two days. */
+export const sunrise = (jd: number, site: Site) => nextEvent(A.Body.Sun, 1, jd, site);
 /** The first moonset after jd, or null if the Moon does not set within two days. */
 export const moonset = (jd: number, site: Site) => nextEvent(A.Body.Moon, -1, jd, site);
 /** The first true (astronomical) new moon after jd. */
@@ -158,6 +160,33 @@ export function nextNewMoon(jd: number): number {
   if (!r) throw new Error("no new moon found within 40 days");
   return jdOf(r);
 }
+
+/**
+ * The Sun's transit (local noon) on the civil day that begins at jd (00:00 UT), seen from a site: its moment and
+ * its geometric altitude, degrees (Phase 4, Lesson 5).
+ */
+export function sunNoon(jd: number, site: Site): { jd: number; altDeg: number } {
+  const start = jd - site.lon / 360; // local midnight, near enough to find that day's transit
+  const r = A.SearchHourAngle(A.Body.Sun, observer(site), 0, time(start));
+  return { jd: jdOf(r.time), altDeg: r.hor.altitude };
+}
+
+/** Sunrise to sunset on the civil day that begins at jd (00:00 UT), hours, with standard refraction. */
+export function dayLengthHours(jd: number, site: Site): number {
+  const noon = sunNoon(jd, site).jd;
+  const rise = A.SearchRiseSet(A.Body.Sun, observer(site), +1, time(noon - 0.5), 0.5);
+  const set = A.SearchRiseSet(A.Body.Sun, observer(site), -1, time(noon), 0.5);
+  if (!rise || !set) throw new Error("the Sun does not rise and set that day");
+  return (jdOf(set) - jdOf(rise)) * 24;
+}
+
+/** The Earth's perihelion in a Gregorian year (JD, UT). */
+export function perihelion(year: number): number {
+  let a = A.SearchPlanetApsis(A.Body.Earth, time(jdOfCivilStart(year) - 200));
+  for (let i = 0; i < 4 && (a.kind !== 0 || jdOf(a.time) < jdOfCivilStart(year)); i++) a = A.NextPlanetApsis(A.Body.Earth, a);
+  return jdOf(a.time);
+}
+const jdOfCivilStart = (year: number) => jdOf(A.MakeTime(new Date(Date.UTC(year, 0, 1))));
 
 export type Season = "march" | "june" | "september" | "december";
 /** Equinox or solstice of a Gregorian year. */

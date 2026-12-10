@@ -335,4 +335,6 @@ export function synodicPeriod(pInner: number, pOuter: number, retrograde = false
 // Convergents (vector CYC-02) are the calendar lab's, in packages/physics. SPEC-SKY 11 says sky "calls" that code;
 // ARCHITECTURE 7.5 settles it: sky does not import physics, the app passes sky's numbers to it.
 export * from "./stars.ts";
+/** The catalogue rows the U3 vectors name (sky_ref.py STARS): the lessons use them where a vector is quoted (Lesson 10). */
+export { REF_STARS, type StarRow } from "./stars.fixture.ts";
 export * from "./galaxy.ts";

@@ -334,3 +334,25 @@ describe("U4's opening-view replacements (U4-A9, owner's decision)", () => {
     expect(compareSuites([{ path, source: before }], [{ path, source: now }], []).length).toBeGreaterThan(0);
   });
 });
+
+describe("Phase 4's lesson list replacements (P4-A2, owner's decision)", () => {
+  it("are the two lines of the lesson-list test, each now in its new form, giving the owner's decision", async () => {
+    const { REPLACED_P4 } = await import("../../tools/guard-lib.js");
+    expect(REPLACED_P4.map((r) => r.file)).toEqual(["lessons.test.ts", "lessons.test.ts"]);
+    const src = readFileSync(new URL("../../apps/web/src/modes/learn/lessons.test.ts", import.meta.url), "utf8");
+    for (const r of REPLACED_P4) {
+      expect(src).toContain(r.to);
+      expect(src).not.toContain(r.from);
+      expect(r.why).toMatch(/P4-A2/);
+    }
+  });
+  it("are honoured by compareSuites, and only for their test", async () => {
+    const { REPLACED_P4 } = await import("../../tools/guard-lib.js");
+    const path = "apps/web/src/modes/learn/lessons.test.ts";
+    const now = readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+    const before = REPLACED_P4.reduce((t, r) => t.replace(r.to, r.from), now);
+    expect(compareSuites([{ path, source: before }], [{ path, source: now }], REPLACED_P4)).toEqual([]);
+    expect(compareSuites([{ path, source: before }], [{ path, source: now }], [])).toHaveLength(2);
+  });
+});
+

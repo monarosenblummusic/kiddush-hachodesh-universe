@@ -1,0 +1,14 @@
+{
+  "title": "Birkat HaChamah",
+  "fourth.say": "On the fourth day of Creation the lights were set in the sky. By the tradition the count follows, tekufat Nisan stood at the very start of that night: the evening that begins Wednesday.",
+  "wheel.say": "A wheel of the week, its pointer at tekufat Nisan. Shmuel's year is 52 weeks and 1¼ days: each year the pointer moves on 1 day and 6 hours. After four years the hour is right, the day is not. Run on to 28.",
+  "wheel.button": "Run the years on",
+  "gemara.say": "The Gemara: one who sees the Sun at its turning point says a blessing. Abaye: that is every 28 years, when tekufat Nisan falls at the start of the night of Wednesday.",
+  "mornings.say": "Three of those mornings: 8 April 1981, 8 April 2009, which was erev Pesach 5769, and 8 April 2037. The blessing is said that morning, once the Sun is up.",
+  "mornings.button": "Next blessing",
+  "gap.say": "Two marks on the Sun's year: Shmuel's tekufah and the real equinox. In 2037 the equinox is on 20 March. Shmuel's count runs about 18 days after it, and the gap grows by about a day every 128 years. The blessing follows Shmuel's count.",
+  "days.say": "A model: the calendar designer, set to count days in years. The second step is 1,461 days in 4 years: Shmuel's year. A later step is 46,751 days in 128 years: Shmuel's count with one day taken out. That is the day in 128 years.",
+  "days.button": "Next cycle",
+  "rain.say": "The same count sets the day for asking for rain outside Israel: the 60th day from tekufat Tishrei. That is the evening of 4 December, or of 5 December before a civil leap year. From 2100 it moves a day later.",
+  "slow.say": "Shmuel's year runs slow against the sky. What about the calendar itself?"
+}

@@ -1,0 +1,18 @@
+{
+  "title": "The secret of the leap year",
+  "jar.say": "A glass jar, marked in nineteenths of a month. It starts holding one nineteenth. Each year pours in seven nineteenths. When the jar is full, pour out one month: that year has an Adar Sheni.",
+  "jar.button": "Next year",
+  "cycle.say": "Play the nineteen years through, and note the full years: 3, 6, 8, 11, 14, 17 and 19, גו״ח אדז״ט. Then the jar holds one nineteenth again, exactly where it began.",
+  "cycle.button": "Play the nineteen years",
+  "tally.say": "Twelve years of twelve months, and seven years of thirteen: 144 and 91. Together, 235 months in nineteen years.",
+  "leftovers.say": "Lay 235 months against nineteen years on the three rulers. By Rav Ada's year nothing is left over. By Shmuel's, 1 hour and 485 chalakim. Against the sky, about 2 hours.",
+  "designer.say": "A model: the calendar designer. Try cycles of 2, 3, 8, 11 and 19 years, and see the error of each. Nineteen is the first that is good to a couple of hours. The next better one is 334 years long.",
+  "designer.button": "Next cycle",
+  "worlds.say": "Try another world. Mars with its moon Deimos: 3,259 months in 6 Mars years. Saturn with Titan: 673 months in one Saturn year, almost exactly. Nineteen is not a law of nature. It is the answer for this Sun and this Moon.",
+  "worlds.button": "Try another world",
+  "moonworld.say": "Now stand on the Moon and count its days. A day there lasts one of our months, and a year holds 12.3683 of them. So the Moon's own calendar has our problem, and our answer: 235 days in 19 years.",
+  "signs.say": "When the court sat, it added a month by three signs: the ripening of the grain, the fruit of the trees, and the tekufah. Look at each.",
+  "signs.button": "Next sign",
+  "ribbons.say": "Three ribbons over a hundred years: a calendar of the Moon alone, one of the Sun alone, and the Hebrew calendar. The Hebrew ribbon swings by a few weeks, and always comes back.",
+  "day.say": "We know which years have thirteen months. On which day does a year begin?"
+}

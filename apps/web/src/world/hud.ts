@@ -191,6 +191,24 @@ export const OVERLAY_TAGS: Readonly<Record<string, { tag: Tag; why: string }>> =
   "orbit-oval": { tag: "illustration", why: "orbitOval" },
   // Journey 1 beats 2 to 4 (JOURNEYS 6): at the speed of light the view would be distorted, and that is not drawn.
   "light-ride": { tag: "illustration", why: "lightRide" },
+  // Phase 4, Lesson 4: drawings for the story. The places are approximate (the beacon sites are debated).
+  "witness-map": { tag: "illustration", why: "witnessMap" },
+  court: { tag: "illustration", why: "witnessSketches" },
+  beacons: { tag: "illustration", why: "beaconSites" },
+  messengers: { tag: "illustration", why: "messengers" },
+  // Lesson 5: a diagram not to scale, and a model of another tilt (P4-A4).
+  "tekufah-orbit": { tag: "illustration", why: "orbitDiagram" },
+  "tilt-model": { tag: "model", why: "tiltModel" },
+  // Lesson 6: calendars that are not the real one.
+  "calendar-ribbon": { tag: "model", why: "moonOnlyCalendar" },
+  "leap-game": { tag: "model", why: "leapGame" },
+  "calendar-designer": { tag: "model", why: "calendarDesigner" },
+  "three-ribbons": { tag: "model", why: "threeRibbons" },
+  "three-signs": { tag: "illustration", why: "threeSigns" },
+  "day-designer": { tag: "model", why: "calendarDesigner" },
+  "pole-circle": { tag: "model", why: "poleCircle" },
+  // Lesson 8, beat 3: the calendar with a gate taken out never ran (PHASE4-AUDIT S5).
+  "gate-removed": { tag: "model", why: "gateRemoved" },
 };
 
 const pixelsPerRadianOf = (s: Shown) => s.height / 2 / Math.tan(((s.fovDeg / 2) * Math.PI) / 180);

@@ -119,3 +119,11 @@ describe("Lesson", () => {
     expect(LessonSchema.safeParse(lesson([step({ next: "goal" })])).success).toBe(false);
   });
 });
+
+describe("Phase 4: a source may be a folio of the Gemara", () => {
+  it("accepts 59b and 20a, and refuses 59c", () => {
+    expect(StepSchema.safeParse(step({ sources: [{ work: "berachot", ref: "59b" }] })).success).toBe(true);
+    expect(StepSchema.safeParse(step({ sources: [{ work: "rhGemara", ref: "20a" }] })).success).toBe(true);
+    expect(StepSchema.safeParse(step({ sources: [{ work: "berachot", ref: "59c" }] })).success).toBe(false);
+  });
+});

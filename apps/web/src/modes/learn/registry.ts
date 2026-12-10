@@ -47,8 +47,48 @@ export const PANEL_OVERLAYS = [
   "quick-rules",
   "rambam-compare",
   "light-ride",
+  // Phase 4, Lesson 4 (overlays/lessonPanels.tsx)
+  "witness-map",
+  "court",
+  "mekudash",
+  "beacons",
+  "messengers",
+  // Lesson 5
+  "noon-shadow",
+  "tekufah-orbit",
+  "sun-distance",
+  "tilt-model",
+  "tilt-compare",
+  "three-rulers",
+  "tekufah-steps",
+  // Lesson 6
+  "twelve-moons",
+  "calendar-ribbon",
+  "leap-game",
+  "leap-jar",
+  "cycle-tally",
+  "cycle-leftovers",
+  "calendar-designer",
+  "three-signs",
+  "three-ribbons",
+  "rh-machine",
+  "gate-removed",
+  "year-lengths",
+  "keviyot-wall",
+  "week-wheel",
+  "birkat-timeline",
+  "shmuel-gap",
+  "day-designer",
+  "tal-umatar",
+  // Lesson 10
+  "four-rulers",
+  "pesach-drift",
+  "pole-circle",
+  "molad-drift",
 ] as const;
-export const OVERLAY_IDS = [...SKY_OVERLAYS, ...PANEL_OVERLAYS] as const;
+/** Parts of the app a lesson may bring out (U4: Lesson 10 beat 6 lets the learner climb the scale ladder). */
+export const UI_OVERLAYS = ["scale-ladder"] as const;
+export const OVERLAY_IDS = [...SKY_OVERLAYS, ...PANEL_OVERLAYS, ...UI_OVERLAYS] as const;
 export type OverlayId = (typeof OVERLAY_IDS)[number];
 
 /** Moments a "stop the clock" act aims at. */
@@ -56,5 +96,5 @@ export const GOAL_IDS = ["sidereal-return", "new-moon", "sun-at-centre"] as cons
 export type GoalId = (typeof GOAL_IDS)[number];
 
 /** What a "press" act's button does. */
-export const ACTION_IDS = ["next-evening", "next-week", "plant-flags", "next-station", "open-calculator"] as const;
+export const ACTION_IDS = ["next-evening", "next-week", "plant-flags", "next-station", "open-calculator", "reveal", "next-noon", "next-new-moon", "birkat-morning"] as const;
 export type ActionId = (typeof ACTION_IDS)[number];

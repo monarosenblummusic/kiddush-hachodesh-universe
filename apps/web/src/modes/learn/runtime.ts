@@ -7,7 +7,8 @@ import { LESSONS, type LessonFile } from "@khu/content";
 import { JOURNEYS } from "@khu/content/journeys";
 import { INITIAL, indexOfStep, observerOf, parseLesson, play, wordCount, type Lesson, type PlayerEvent, type PlayerState, type Step } from "@khu/lessons";
 import { edayToHebrew } from "@khu/calendar";
-import { JERUSALEM, sunset } from "@khu/ephemeris";
+import { JERUSALEM, nextNewMoon, sunNoon, sunrise, sunset } from "@khu/ephemeris";
+import { jdOfIso } from "./checks.ts";
 import { edayFromJd } from "@khu/time";
 import { LESSON_IDLE, useCalculator, useLesson, useSettings, useTap, useUi } from "../../state/stores.ts";
 import { clampJd, writeClock } from "../../world/clock.ts";
@@ -241,6 +242,9 @@ function nextEvening(jd: number): number {
   return s === null ? jd + 1 : s + 20 / 1440;
 }
 
+/** STORYBOARDS Lesson 9 beat 4 (checked by calendar.birkatMorning). */
+export const BIRKAT_MORNINGS = ["1981-04-08", "2009-04-08", "2037-04-08"] as const;
+
 export const ACTIONS: Record<ActionId, () => void> = {
   "next-evening": () => applyClock({ jd: nextEvening(world.clock.jd), playing: false }),
   "next-week": () => applyClock({ jd: world.clock.jd + 29.530589 / 4, playing: false }),
@@ -250,6 +254,22 @@ export const ACTIONS: Record<ActionId, () => void> = {
     world.invalidate();
   },
   "next-station": () => {},
+  // Phase 4: the panel reads the count of presses and draws the next part (overlays/lessonPanels.tsx).
+  reveal: () => {},
+  // Lesson 5: noon in Jerusalem about a month later (30 or 31 days, so twelve presses come back to the same day).
+  // Lesson 6: the next true new Moon.
+  "next-new-moon": () => applyClock({ jd: nextNewMoon(world.clock.jd + 1), playing: false }),
+  "next-noon": () => {
+    const day = Math.floor(world.clock.jd + 0.5 + JERUSALEM.lon / 360) - 0.5;
+    const k = useLesson.getState().presses;
+    applyClock({ jd: sunNoon(day + (k % 2 === 0 ? 30 : 31), JERUSALEM).jd, playing: false });
+  },
+  /** Lesson 9: the three mornings of Birkat HaChamah (1981, 2009, 2037), a quarter of an hour after sunrise in Jerusalem. */
+  "birkat-morning": () => {
+    const k = useLesson.getState().presses;
+    const day = jdOfIso(BIRKAT_MORNINGS[(k - 1 + 3) % 3]!);
+    applyClock({ jd: (sunrise(day, JERUSALEM) ?? day + 0.15) + 15 / 1440, playing: false });
+  },
   "open-calculator": () => {
     // The Hebrew date whose evening the clock shows, in the Calculator (which locks the clock there).
     const civilJdn = Math.floor(world.clock.jd + 0.5 + JERUSALEM.lon / 360);

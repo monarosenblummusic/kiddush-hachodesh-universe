@@ -1,0 +1,16 @@
+{
+  "title": "The year of the Moon",
+  "twelve.say": "Count twelve new Moons along the Earth's path round the Sun. After twelve months the Earth is not back where it began. Twelve months are 354 days, 8 hours, 876 chalakim: almost 11 days short of the Sun's year.",
+  "twelve.button": "Next new Moon",
+  "ribbon.say": "A ribbon of the seasons, and a calendar that follows the Moon alone. Press \"Next year\" again and again. 15 Nisan slides back: from spring into winter, then into autumn.",
+  "ribbon.button": "Next year",
+  "lap.say": "Now faster. How many years until 15 Nisan is back in spring, where it began?",
+  "lap.y11": "About 11",
+  "lap.y19": "About 19",
+  "lap.y33": "About 33",
+  "lap.y100": "About 100",
+  "lap.reveal": "About 33 years: the Sun's year divided by the 11 days lost each year is 33.6. A calendar that follows the Moon alone works this way.",
+  "verse.say": "\"Guard the month of spring, and keep the Pesach.\" So, says the Rambam, a month is added to the year, so that Pesach falls in spring.",
+  "thirteenth.say": "The ribbon starts again, at Pesach 5777. Now you may add a thirteenth month before Nisan. Keep 15 Nisan in spring for 19 years, with as few added months as you can.",
+  "seven.say": "Most people find that seven added months do it. Seven times in nineteen years. Is there a rule for which years?"
+}
