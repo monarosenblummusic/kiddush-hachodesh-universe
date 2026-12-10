@@ -793,6 +793,145 @@ function ThreeRibbons() {
   );
 }
 
+/* ---------- Lesson 8 ---------- */
+
+type RhOut = { molad: string; rules: string; weekday: number; civil: string };
+const rhOf = (y: number) => CALENDAR_CHECKS_ALL("calendar.roshHashanah", y) as unknown as RhOut;
+const MACHINE_GATES = ["ZAKEN", "GATRAD", "BETUTAKPAT", "ADU"] as const;
+const GATE_YEARS = [5788, 5786, 5789, 5766];
+const YEAR_MIN = 2;
+const YEAR_MAX = 9999;
+const clampYear = (v: number) => Math.min(YEAR_MAX, Math.max(YEAR_MIN, Math.round(v)));
+
+function YearInput({ value, onChange, testId }: { value: number; onChange: (y: number) => void; testId: string }) {
+  const { t } = useTranslation();
+  return (
+    <label className="year-input">
+      {t("overlay.machine.year")}{" "}
+      <input
+        type="number"
+        min={YEAR_MIN}
+        max={YEAR_MAX}
+        value={value}
+        data-testid={testId}
+        onChange={(e) => {
+          const v = Number(e.target.value);
+          if (Number.isFinite(v) && v >= YEAR_MIN) onChange(clampYear(v));
+        }}
+      />
+    </label>
+  );
+}
+
+/** Lesson 8, beats 1, 2 and 6: the Rosh Hashanah machine (Rambam 7:1–8). The engine of packages/calendar decides. */
+function RhMachine() {
+  const { t } = useTranslation();
+  const index = useLesson((s) => s.index);
+  const presses = useLesson((s) => s.presses);
+  const [own, setOwn] = useState(5787);
+  const fixed = index === 0 ? 5787 : index === 1 ? (presses >= 1 ? GATE_YEARS[Math.min(4, presses) - 1]! : 5787) : null;
+  const year = fixed ?? own;
+  const ran = index === 0 ? presses >= 1 : true;
+  const r = rhOf(year);
+  const [w, h, p] = r.molad.split("-").map(Number) as [number, number, number];
+  const closed = new Set(r.rules.split(",").filter(Boolean));
+  return (
+    <section className="overlay" data-testid="overlay-rh-machine">
+      <h3>{t("overlay.machine.title")}</h3>
+      {fixed === null ? <YearInput value={own} onChange={setOwn} testId="rh-year" /> : <p data-testid="rh-year-shown">{t("overlay.machine.yearIs", { y: year })}</p>}
+      <p>{t("overlay.machine.molad", { day: t(`calc.weekday.${w - 1}`), h, p })}</p>
+      <ol className="gates">
+        {MACHINE_GATES.map((g) => (
+          <li key={g} data-closed={ran && closed.has(g)} className={ran && closed.has(g) ? "gate-closed" : undefined}>
+            {t(`calc.dechiyah.${g}`)}: {ran ? (closed.has(g) ? t("overlay.machine.closed") : t("overlay.machine.open")) : "…"}
+          </li>
+        ))}
+      </ol>
+      {ran && (
+        <p className="verdict verdict-VISIBLE" data-testid="rh-out">
+          {t("overlay.machine.out", { day: t(`calc.weekday.${r.weekday - 1}`), date: r.civil })}
+        </p>
+      )}
+    </section>
+  );
+}
+
+const REMOVED: ("ADU" | "GATRAD" | "BETUTAKPAT")[] = ["ADU", "GATRAD", "BETUTAKPAT"];
+type Without = { y356: number; y382: number; ykFriday: number; ykSunday: number; hoshanaShabbat: number };
+/** Lesson 8, beat 3: a gate taken out for the thousand years 5001–6000 (Rosh Hashanah 20a, Sukkah 43b). */
+function GateRemoved() {
+  const { t } = useTranslation();
+  const n = Math.min(3, useLesson((s) => (s.overlays.includes("gate-removed") ? s.presses : 0)));
+  const all = useMemo(() => {
+    const out: Record<string, Without> = {};
+    for (const g of ["NONE", ...REMOVED]) out[g] = CALENDAR_CHECKS_ALL("calendar.withoutGate", g, 5001, 6000) as unknown as Without;
+    return out;
+  }, []);
+  const line = (g: string) => {
+    const x = all[g]!;
+    if (g === "ADU") return t("overlay.removed.adu", { fri: x.ykFriday, sun: x.ykSunday, hr: x.hoshanaShabbat });
+    if (g === "GATRAD") return t("overlay.removed.days", { n: x.y356, d: 356 });
+    return t("overlay.removed.days", { n: x.y382, d: 382 });
+  };
+  return (
+    <section className="overlay" data-testid="overlay-gate-removed">
+      <h3>{t("overlay.removed.title")}</h3>
+      <p className="muted">{t("overlay.removed.all", { n: all.NONE!.y356 + all.NONE!.y382 + all.NONE!.ykFriday + all.NONE!.ykSunday + all.NONE!.hoshanaShabbat })}</p>
+      {REMOVED.slice(0, n).map((g) => (
+        <p key={g} data-testid={`removed-${g}`}>
+          <strong>{t("overlay.removed.without", { gate: t(`calc.dechiyah.${g}`) })}</strong> {line(g)}
+        </p>
+      ))}
+    </section>
+  );
+}
+
+type Shape = { length: number; leap: boolean; kind: string; cheshvan: number; kislev: number };
+const shapeOf = (y: number) => CALENDAR_CHECKS_ALL("calendar.yearShape", y) as unknown as Shape;
+/** Lesson 8, beat 4: two years side by side (Rambam 8:5–8). */
+function YearLengths() {
+  const { t } = useTranslation();
+  const lengths = String(CALENDAR_CHECKS_ALL("calendar.yearLengths", 1, 6000)).split(",").join(", ");
+  return (
+    <section className="overlay" data-testid="overlay-year-lengths">
+      <h3>{t("overlay.lengths.title")}</h3>
+      {[5787, 5788].map((y) => {
+        const s = shapeOf(y);
+        return (
+          <p key={y} className="ruler-row" data-testid="year-length">
+            {t("overlay.lengths.row", { y, from: rhOf(y).civil, to: rhOf(y + 1).civil, n: s.length, kind: t(`overlay.lengths.${s.kind}`), ch: s.cheshvan, ki: s.kislev })}
+          </p>
+        );
+      })}
+      <p className="muted">{t("overlay.lengths.all", { list: lengths })}</p>
+    </section>
+  );
+}
+
+const KEVIYOT = String(CALENDAR_CHECKS_ALL("calendar.keviyotList", 1, 6000)).split(",");
+/** Lesson 8, beat 5: the fourteen keviyot (Rambam 8:9–10; the simanim as the Tur gives them). */
+function KeviyotWall() {
+  const { t } = useTranslation();
+  const [year, setYear] = useState(5787);
+  const lit = String(CALENDAR_CHECKS_ALL("calendar.keviyah", year));
+  const s = shapeOf(year);
+  return (
+    <section className="overlay" data-testid="overlay-keviyot-wall">
+      <h3>{t("overlay.wall.title")}</h3>
+      <YearInput value={year} onChange={setYear} testId="keviyah-year" />
+      <div className="keviyot" dir="rtl">
+        {KEVIYOT.map((k) => (
+          <span key={k} data-testid="keviyah" data-lit={k === lit} className={k === lit ? "keviyah keviyah-lit" : "keviyah"}>
+            {k}
+          </span>
+        ))}
+      </div>
+      <p data-testid="keviyah-says">{t("overlay.wall.says", { y: year, k: lit, n: s.length, kind: t(`overlay.lengths.${s.kind}`) })}</p>
+      <p className="muted">{t("overlay.wall.key")}</p>
+    </section>
+  );
+}
+
 export const LESSON_PANELS = {
   "witness-map": WitnessMap,
   court: Court,
@@ -815,4 +954,8 @@ export const LESSON_PANELS = {
   "calendar-designer": CalendarDesigner,
   "three-signs": ThreeSigns,
   "three-ribbons": ThreeRibbons,
+  "rh-machine": RhMachine,
+  "gate-removed": GateRemoved,
+  "year-lengths": YearLengths,
+  "keviyot-wall": KeviyotWall,
 } as const;

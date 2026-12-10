@@ -128,6 +128,24 @@ export function withoutGate(gate: Gate | "NONE", y0: number, y1: number) {
   return { lengths, y356: lengths[356] ?? 0, y382: lengths[382] ?? 0, y352: lengths[352] ?? 0, ykFriday, ykSunday, hoshanaShabbat };
 }
 
+/* ---------- the shape of a year (8:5–10) ---------- */
+
+export type YearShape = { length: number; leap: boolean; kind: "chaser" | "kesidran" | "shalem"; cheshvan: number; kislev: number };
+/** A year's length, and how Cheshvan and Kislev fit it: chaser 29 + 29, kesidran 29 + 30, shalem 30 + 30. */
+export function yearShape(y: number): YearShape {
+  const length = yearLength(y);
+  const extra = length - (isLeap(y) ? 383 : 353);
+  const kind = (["chaser", "kesidran", "shalem"] as const)[extra]!;
+  return { length, leap: isLeap(y), kind, cheshvan: extra === 2 ? 30 : 29, kislev: extra === 0 ? 29 : 30 };
+}
+const WEEKDAY_LETTERS = "אבגדהוז";
+/** The keviyah's siman: Rosh Hashanah's weekday, ח/כ/ש for the year's shape, Pesach's weekday (Tur OC 428). */
+export function keviyah(y: number): string {
+  const rh = weekdayOf(roshHashanah(y).eday);
+  const pesach = weekdayOf(hebrewToEday(y, 1, 15));
+  return WEEKDAY_LETTERS[rh - 1]! + { chaser: "ח", kesidran: "כ", shalem: "ש" }[yearShape(y).kind] + WEEKDAY_LETTERS[pesach - 1]!;
+}
+
 /* ---------- the jar (Lesson 7) ---------- */
 
 /** Pour 7/19 of a month a year into a jar that holds `start`/19; when it holds a month, pour it out: a leap year. */
@@ -283,6 +301,14 @@ export const CALENDAR_CHECKS: Record<string, Fn> = {
     for (let y = num(y0, "y0"); y <= num(y1, "y1"); y++) s.add(`${weekdayOf(roshHashanah(y).eday)}-${yearLength(y)}`);
     return s.size;
   },
+
+  "calendar.keviyah": (y) => keviyah(num(y, "y")),
+  "calendar.keviyotList": (y0, y1) => {
+    const s = new Set<string>();
+    for (let y = num(y0, "y0"); y <= num(y1, "y1"); y++) s.add(keviyah(y));
+    return [...s].sort().join(",");
+  },
+  "calendar.yearShape": (y) => yearShape(num(y, "y")),
 
   /* ---------- Lesson 9 ---------- */
   /** Shmuel's year less 52 weeks, days-hours: "1-6". */

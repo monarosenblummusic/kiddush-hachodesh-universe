@@ -731,6 +731,35 @@
       "hebrew": "The Hebrew calendar",
       "spread": "From {{y0}} to {{y1}} the Hebrew calendar's Pesach falls between {{a}} and {{b}} days after the March equinox.",
       "equinox": "equinox"
+    },
+    "machine": {
+      "title": "The Rosh Hashanah machine",
+      "year": "Year",
+      "yearIs": "Year {{y}}",
+      "molad": "Molad of Tishrei: {{day}}, {{h}} hours and {{p}} chalakim",
+      "open": "open",
+      "closed": "closes, one day on",
+      "out": "Rosh Hashanah: {{day}}, {{date}}"
+    },
+    "removed": {
+      "title": "A gate taken out, 5001 to 6000",
+      "all": "With all four gates: {{n}} such years.",
+      "without": "Without {{gate}}:",
+      "adu": "Yom Kippur on Friday {{fri}} times, on Sunday {{sun}} times; Hoshana Rabbah on Shabbat {{hr}} times.",
+      "days": "{{n}} years of {{d}} days."
+    },
+    "lengths": {
+      "title": "From one Rosh Hashanah to the next",
+      "row": "{{y}}: {{from}} to {{to}}, {{n}} days, {{kind}} (Cheshvan {{ch}}, Kislev {{ki}})",
+      "all": "Every year from 1 to 6000 is {{list}} days long.",
+      "chaser": "chaser",
+      "kesidran": "kesidran",
+      "shalem": "shalem"
+    },
+    "wall": {
+      "title": "The fourteen keviyot",
+      "says": "{{y}}: {{k}}, {{n}} days, {{kind}}",
+      "key": "Each siman: the day of Rosh Hashanah, ח chaser, כ kesidran or ש shalem, and the day of Pesach (א Sunday … ז Shabbat)."
     }
   },
   "credits": {
