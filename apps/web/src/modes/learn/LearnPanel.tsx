@@ -87,7 +87,8 @@ export function LearnPanel() {
           </p>
           {step.sources && (
             <p className="src">
-              {step.sources.map((s) => t("learn.source", { work: t(`learn.work.${s.work}`), ref: s.ref })).join(" · ")}
+              {/* The reference is isolated left to right, so "2:2–4" is not reordered in Hebrew (Phase 4). */}
+              {step.sources.map((s) => t("learn.source", { work: t(`learn.work.${s.work}`), ref: `\u2066${s.ref}\u2069` })).join(" · ")}
             </p>
           )}
 

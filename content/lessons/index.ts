@@ -13,6 +13,10 @@ import { lesson as seeing } from "./03-seeing/lesson.ts";
 import seeingHe from "./03-seeing/he.json" with { type: "json" };
 import seeingEn from "./03-seeing/en.json" with { type: "json" };
 
+import { lesson as witnesses } from "./04-witnesses/lesson.ts";
+import witnessesHe from "./04-witnesses/he.json" with { type: "json" };
+import witnessesEn from "./04-witnesses/en.json" with { type: "json" };
+
 export type LessonFile = { lesson: LessonInput; he: Record<string, string>; en: Record<string, string> };
 
 export const LESSONS: readonly LessonFile[] = [
@@ -21,3 +25,6 @@ export const LESSONS: readonly LessonFile[] = [
   { lesson: molad, he: moladHe, en: moladEn },
   { lesson: seeing, he: seeingHe, en: seeingEn },
 ];
+
+/** Phase 4: Lessons 4–10 (STORYBOARDS 3), played after Lesson 3 (STATUS P4-A2). */
+export const LESSONS_P4: readonly LessonFile[] = [{ lesson: witnesses, he: witnessesHe, en: witnessesEn }];

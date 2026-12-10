@@ -47,6 +47,12 @@ export const PANEL_OVERLAYS = [
   "quick-rules",
   "rambam-compare",
   "light-ride",
+  // Phase 4, Lesson 4 (overlays/lessonPanels.tsx)
+  "witness-map",
+  "court",
+  "mekudash",
+  "beacons",
+  "messengers",
 ] as const;
 export const OVERLAY_IDS = [...SKY_OVERLAYS, ...PANEL_OVERLAYS] as const;
 export type OverlayId = (typeof OVERLAY_IDS)[number];
@@ -56,5 +62,5 @@ export const GOAL_IDS = ["sidereal-return", "new-moon", "sun-at-centre"] as cons
 export type GoalId = (typeof GOAL_IDS)[number];
 
 /** What a "press" act's button does. */
-export const ACTION_IDS = ["next-evening", "next-week", "plant-flags", "next-station", "open-calculator"] as const;
+export const ACTION_IDS = ["next-evening", "next-week", "plant-flags", "next-station", "open-calculator", "reveal"] as const;
 export type ActionId = (typeof ACTION_IDS)[number];

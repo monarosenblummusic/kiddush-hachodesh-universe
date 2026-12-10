@@ -13,6 +13,7 @@ import { formatAngle } from "../modes/calculator/format.ts";
 import { CHECKS, jdOfIso, moonSeenAltitude, verdictOf } from "../modes/learn/checks.ts";
 import { RAMBAM_COLOURS } from "../render/layers/OverlayLayer.ts";
 import type { PANEL_OVERLAYS } from "../modes/learn/registry.ts";
+import { LESSON_PANELS } from "./lessonPanels.tsx";
 
 type PanelId = (typeof PANEL_OVERLAYS)[number];
 const deg1 = (x: number) => `${x.toFixed(1)}°`;
@@ -424,4 +425,5 @@ export const PANELS: Record<PanelId, () => ReactElement | null> = {
   "quick-rules": QuickRules,
   "rambam-compare": RambamCompare,
   "light-ride": LightRide,
+  ...LESSON_PANELS,
 };

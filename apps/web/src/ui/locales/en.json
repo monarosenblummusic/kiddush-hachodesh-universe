@@ -399,7 +399,11 @@
       "sunLap": "the Sun's place on its path round the centre of the Galaxy, in deep time: a model",
       "galaxyCatalogues": "the galaxies: directions and brightness from the 2MASS redshift survey, distances from Cosmicflows-4 and the Local Group table where measured",
       "redshiftPlaces": "where a galaxy has no measured distance, it is placed by its redshift (Hubble constant 70 km/s per megaparsec), so its place is a model",
-      "universeEdge": "the edge of the observable universe: how far light has come to us since the beginning, 46 billion light-years by the Planck satellite's measurements, so it is a model"
+      "universeEdge": "the edge of the observable universe: how far light has come to us since the beginning, 46 billion light-years by the Planck satellite's measurements, so it is a model",
+      "witnessMap": "the map and the witnesses: drawn for the story; places approximate",
+      "witnessSketches": "the witnesses' sketches: drawings, one of them wrong on purpose",
+      "beaconSites": "the beacon hills: places approximate, and their identifications are debated",
+      "messengers": "the messengers' circle: drawn for the story, not measured"
     },
     "millionMi": "{{n}} million mi",
     "speed": "Speed: {{v}} c",
@@ -439,7 +443,14 @@
     "source": "{{work}} {{ref}}",
     "work": {
       "rambam": "Rambam, Hilchot Kiddush HaChodesh",
-      "bereshit": "Bereshit (Genesis)"
+      "bereshit": "Bereshit (Genesis)",
+      "mishnahRH": "Mishnah, Rosh Hashanah",
+      "rhGemara": "Talmud Bavli, Rosh Hashanah",
+      "sukkah": "Talmud Bavli, Sukkah",
+      "sanhedrin": "Talmud Bavli, Sanhedrin",
+      "berachot": "Talmud Bavli, Berachot",
+      "taanit": "Talmud Bavli, Taanit",
+      "devarim": "Devarim (Deuteronomy)"
     },
     "moladConvention": "Calendar time is read as Jerusalem mean solar time.",
     "journeys": "Journeys",
@@ -538,6 +549,57 @@
     "lightRide": {
       "title": "Riding the light",
       "note": "At the speed of light the view would be bent and its colours shifted. That is not drawn: the planets are where they were."
+    },
+    "witness": {
+      "title": "The roads to Jerusalem",
+      "jerusalem": "Jerusalem",
+      "sea": "The Great Sea",
+      "kinneret": "Kinneret",
+      "deadSea": "Dead Sea",
+      "jordan": "Jordan",
+      "pair": "A pair of witnesses",
+      "onRoad": "On the road to Jerusalem",
+      "yaazek": "Beit Ya'azek: a meal waits"
+    },
+    "court": {
+      "title": "The court",
+      "sky": "Tonight's sky by the calculation: the Moon {{alt}} high, {{side}} of the Sun; it will be seen.",
+      "pair": "Pair {{p}}",
+      "before": "After the Sun, in the west",
+      "north": "north",
+      "south": "south",
+      "sideOf": "To the Sun's {{side}}",
+      "high": "About {{alt}} high",
+      "lean": "Bright edge down, toward the Sun",
+      "leanWrong": "Horns pointing down, toward the Sun",
+      "wide": "A thin thread of light",
+      "evening": "The evening of {{date}}",
+      "calcNo": "The calculation for that evening: not seen (first longitude {{long1}})",
+      "waiting": "Waiting to be heard"
+    },
+    "mekudash": {
+      "title": "Mekudash",
+      "head": "The head of the court: \"Mekudash!\"",
+      "people": "All the people: \"Mekudash, mekudash!\""
+    },
+    "beacons": {
+      "title": "The beacons",
+      "site": {
+        "mishchah": "Har HaMishchah",
+        "sartava": "Sartava",
+        "grofina": "Grofina",
+        "chavran": "Chavran",
+        "baltin": "Beit Baltin"
+      },
+      "east": "On to the diaspora",
+      "note": "The places are approximate; where Grofina and Beit Baltin were is debated."
+    },
+    "messengers": {
+      "title": "The messengers",
+      "day": "Day {{n}} after Rosh Chodesh",
+      "reached": "Reached in time: one day of the festival",
+      "notReached": "Not reached in time: two days, out of doubt",
+      "fires": "False fires"
     }
   },
   "credits": {

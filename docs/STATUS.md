@@ -25,7 +25,7 @@ Each step is its tests in one commit, then its code in the next. Every number a 
 | 8 | Lesson 10 "The long view" with bridge beat 2a (P4-A1) and beat 6 on the scale ladder: four rulers, Pesach's date over 3,000 years, the molad against the true new Moon, the closing statements |
 | 9 | Each lesson's end offers its Journey (STORYBOARDS 7.5); end to end: each lesson by taps alone, both languages, phone; Hebrew listed; `docs/HALACHIC-REVIEW-PHASE4.md`; STATUS at the gate; pull request for Fable's audit |
 
-**Progress.** Step 0 done.
+**Progress.** Step 0 done. Step 1 done: `modes/learn/calendarChecks.ts` (with `sunNoon`, `dayLengthHours` and `perihelion` in `packages/ephemeris`); the sky's year is Laskar's mean tropical year (365.242188 days in 2026) and the sky's month the mean synodic month (29.530588853), both cited in the file. Pair C's evening is the one after 29 Kislev 5787 (9 December 2026): a witness comes only for the 30th night, and that evening's first longitude is 6°51′, not seen by the calculation; the storyboard's "6°" reads "7°". Step 2 done: Lesson 4, seven beats; the map, the court's sketches, the beacons and the messengers are Illustrations (`hud.why.*`); a press with action `reveal` lets a panel draw its next part; a source may name a folio of the Gemara ("59b"); a source's reference is isolated left to right so "2:2–4" keeps its order in Hebrew.
 
 Flags for the owner:
 

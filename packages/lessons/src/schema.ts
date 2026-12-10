@@ -14,8 +14,8 @@ const finite = z.number().finite();
 export const SourceRefSchema = z.object({
   /** An i18n key of the app for the work, e.g. "rambam" (Rambam, Hilchot Kiddush HaChodesh). */
   work: z.string().min(1),
-  /** Chapter and halachah, e.g. "6:3". */
-  ref: z.string().regex(/^\d+:\d+(–\d+)?$|^\d+(–\d+)?$/),
+  /** Chapter and halachah, e.g. "6:3"; or a folio of the Gemara, e.g. "59b" (Phase 4). */
+  ref: z.string().regex(/^\d+:\d+(–\d+)?$|^\d+(–\d+)?$|^\d+[ab]$/),
 });
 
 /**

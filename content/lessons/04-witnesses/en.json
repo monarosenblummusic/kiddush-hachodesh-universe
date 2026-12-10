@@ -1,0 +1,20 @@
+{
+  "title": "Beit Din and the witnesses",
+  "road.say": "Evening, after the 29th of Nisan. Pairs of witnesses watch the west from hilltops across the land. Whoever sees the new Moon sets out for Jerusalem, even on Shabbat. In the courtyard Beit Ya'azek, meals waited, so people would want to come.",
+  "road.button": "Send a pair to Jerusalem",
+  "court.say": "You are the judge. Beside you is tonight's sky, by the calculation. Hear three pairs. The court asks what the Mishnah asks: before the Sun or after it? North of it or south? How high? Which way did it lean? How wide?",
+  "court.button": "Hear the next pair",
+  "judge.say": "Pair A's Moon matches the panel. Pair B drew the horns pointing toward the Sun. Pair C came in another month, on the evening of 9 December 2026, when the Moon stood 7° from the Sun along its road. Whom does the court accept?",
+  "judge.a": "Pair A only",
+  "judge.ab": "Pairs A and B",
+  "judge.ac": "Pairs A and C",
+  "judge.abc": "All three",
+  "judge.reveal": "Pair A only. The bright edge always faces the Sun, so B's Moon cannot be. On C's evening the calculation says no one could see it. Rabban Gamliel kept pictures of the Moon's shapes on his wall, to question witnesses.",
+  "mekudash.say": "The court has heard enough. Declare it. The head of the court says \"Mekudash!\", and all the people answer \"Mekudash, mekudash!\"",
+  "mekudash.button": "Declare",
+  "beacons.say": "Now the news must travel. On the Mount of Olives a torch is waved, and the next hilltop answers: Sartava, Grofina, Chavran, Beit Baltin. Torch answered torch, until the whole diaspora looked like a field of fire.",
+  "beacons.button": "Light the first torch",
+  "riders.say": "Then the Cutheans lit false fires, and the torches were stopped. Messengers rode out instead, a little farther each day. Wherever they could not arrive before the festival, people kept two days, out of doubt.",
+  "riders.button": "Next day",
+  "counting.say": "When the court could no longer sit, the calculation the sages had always held became the calendar. If no one is there to see and to declare, how is the day of Rosh Chodesh known? By counting."
+}
