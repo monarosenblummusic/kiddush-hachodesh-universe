@@ -190,3 +190,21 @@ test("Lesson 10: Pesach drifts later over 3,000 years; the pole's circle names V
   await waiting(page);
   await expect(page.getByTestId("ladder")).toBeVisible();
 });
+
+test("STORYBOARDS 7.5: Lesson 10's end offers its three Journeys, Lesson 7's the calendar anywhere, Lesson 8's none", async ({ page }) => {
+  await page.goto("/learn/10-long-view?lang=en#pullback");
+  await waiting(page);
+  await page.getByTestId("lesson-next").click();
+  await expect(page.getByTestId("lesson-done")).toBeVisible();
+  for (const j of ["j5-orion", "j6-milky-way", "j7-galaxies-hide"]) await expect(page.getByTestId(`lesson-offer-${j}`)).toBeVisible();
+  await page.goto("/learn/08-fixed-calendar?lang=en#yours");
+  await waiting(page);
+  await page.getByTestId("lesson-next").click();
+  await expect(page.getByTestId("lesson-done")).toBeVisible();
+  await expect(page.locator("[data-testid^=lesson-offer-]")).toHaveCount(0);
+  await page.goto("/learn/07-leap-year?lang=en#day");
+  await waiting(page);
+  await page.getByTestId("lesson-next").click();
+  await page.getByTestId("lesson-offer-calendar-anywhere").click();
+  await expect(page.getByTestId("calendar")).toBeVisible();
+});
