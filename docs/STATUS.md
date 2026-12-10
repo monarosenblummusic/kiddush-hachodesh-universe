@@ -1,6 +1,65 @@
 # STATUS
 
-Last updated: 10 December 2026 (Phase 4 at the gate: Lessons 4–10 built, pull request open for Fable's audit)
+Last updated: 10 December 2026 (Phase 4b audit fixes done; back to Fable for re-audit)
+
+## Phase 4b audit and fixes
+
+Fable's audit of pull request 15 at `506fa5f` (`docs/audits/PHASE4B-AUDIT.md`, brought in from `claude/project-thread-hlgtie`): NO-GO, one blocker. Every other number held against Fable's own calculation. Under the owner's standing instruction all of it is taken:
+
+| Item | Fix | Test |
+|---|---|---|
+| B1 Lesson 10's ribbon said 8 days before to 19 after the equinox | Each month now starts on the app's own clock (`jdFromChalakim(eday · DAY)`); the old conversion started it about 9.65 hours early. 1 Nisan falls 7.40 days before to 19.86 days after: the panel says 7 and 20. The two checks and the test sentence written in this pull request had the wrong values and now have the right ones | `calendarRibbon.test.ts` (1 Nisan 5787 begins 7 April 2027 15:39 UT, as Fable found), the lesson's checks, `lessonsP4.spec.ts` |
+| S1 Journey 3's lap counter read 2.4 million days after a reload or a link | It starts from the clock itself, and a start more than ten years off is set again | `journeyExtras.spec.ts` (by a link and by a reload, without "Start again") |
+| S2 the light meter's 49.3 beside the step's 48.8 | The meter's line says "This moment's earthlight" | text in the review list |
+| S3 the stopwatch ran on after the landing | It stops at the light's 8:19 | `journeyExtras.spec.ts` |
+| S4 "Together: 100.1%" | Whole percents, "very nearly 100%" | — |
+| R3 no test looked at the ribbon | A picture test at 1.5 AU counts the months' blue and Nisan's gold; without the ribbon the same view has 0 gold pixels and 36 blue, with it 244 and 5,816 | `lessonsP4.spec.ts` |
+| R5 Hebrew terms | הגבעה and לבנה מלאה in the new panels, as the Journeys say | `docs/HEBREW-REVIEW-PHASE4B.md` |
+
+Left as remarks: **R1** the far-climb frame test still has one frame step of margin (it also failed once on GitHub here, on `a3fb489`, phone, by one frame step); it is recommended its own time box before Phase 5. **R2** PR 14 and this one conflict only in this file; whichever merges second takes `main` and settles it by hand. **R3's** moiré on the mid tier at 1.8 AU and, in Hebrew on the desktop, the lesson panel over part of the ribbon, are not changed. **R4** the eclipse beat's cones from inside the Earth's shadow are correct and say little; not changed.
+
+## Phase 4b at the gate
+
+All eight steps of the plan below are built on `claude/project-thread-i51h7f`, each with its tests. For Fable's audit; merges after GO and one finished green GitHub run on the final head.
+
+| Step | What was built | Tests |
+|---|---|---|
+| 1 | Lesson 7's third sign writes its dates for the language; Lessons 7–10 open still, on chosen views; Lesson 10 says "around the year 13,600" (STORYBOARDS: 2797 BCE); the phone's top bar keeps its buttons on one row | `lessonsP4.spec.ts` (top bar, failed before the fix) |
+| 2 | Far climb (R7): cause not found in the time box (see the note below); `starColour` remembers its colours. No bound changed | `ladderFar.spec.ts` unchanged |
+| 3 | Journey 1: the beam leaves the Sun 8.32 minutes before sunset on 4 October 2021 and is drawn from the Sun as it goes; a stopwatch panel (real time or 60 times faster) marks Mercury's and Venus's roads and lands at the hilltop at sunset | `beam.test.ts`, `journeyExtras.spec.ts` |
+| 4 | Journey 2: beat 3's two pictures (the Earth from the Moon beside the Moon from the hilltop, a day back and on, adding to a whole); beat 4's light meter (the Earth's light on the Moon against a full Moon at home); beat 7's shadow cones | `phasesAt.test.ts`, `journeyExtras.spec.ts` |
+| 5 | Journey 3: beat 5's lap counter (Io four, Europa two, Ganymede one); beat 8 goes on to Pluto once the guess is made, facing Charon, by a new optional step field `afterChoice` (P4b-A2); checks `CA-Pluto-lock` and `J3-sun-Pluto` | `schema.test.ts`, `afterChoice.test.ts`, `journeyExtras.spec.ts` |
+| 6 | U2-A22: under the scattering air the eye adapts to the computed sky in view (15 directions, cached); which stars show keeps Phase 3's sky term, so the star limit is unchanged on every tier (P4b-A4). The constants of ARCHITECTURE 5.5 hold against its scenes with the computed sky; none changed | `eyeSky.test.ts`, `eyeSky.spec.ts` (picture job) |
+| 7 | Lesson 10 beat 6: the calendar ribbon wound round the Earth's orbit, one machzor (5777–5795, 235 months), each month where the Earth was through it, Nisan gold and the added months orange, the coil widened 8% over the 19 years; a Model, with a key panel | `calendarRibbon.test.ts`, `lessonsP4.spec.ts` |
+
+**New Hebrew:** 31 new strings and 1 changed, in `docs/HEBREW-REVIEW-PHASE4B.md`, not yet approved. Still owed from Phase 4: 8 new and 2 changed strings at the end of `docs/HEBREW-REVIEW-PHASE4.md`.
+
+**Checks, 10 December 2026:** lint, typecheck, 2,227 unit tests, guard (161 test files on `main`, 168 here; no test deleted or loosened; frozen paths unchanged), end to end 469 passed and 59 skipped (46.8 minutes; `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`).
+
+## Phase 4b build plan (Journey extras, eye adaptation, leftovers)
+
+Started 10 December 2026 (~05:40 UTC) on branch `claude/project-thread-i51h7f`, restarted from `main` at `1b0a48e` (Phase 4 merged), with Fable's Phase 4 re-audit addendum merged in. Owner's decision P4-A3 (10 Dec, 03:29 UTC). Its pull request goes to Fable's audit and merges after GO and one finished green GitHub run on the final head (owner's standing instruction). Owner's standing rule from 10 Dec: all app text suits adults. A separate thread is rewording seven lines (Journeys 1 and 3, Lesson 5, the week-wheel panel, the Triton card); this branch adds strings beside them and edits none of them.
+
+| Step | What | Source |
+|---|---|---|
+| 0 | This plan; Fable's addendum merged | — |
+| 1 | Phase 4 leftovers: Lesson 7's third sign writes its dates for the language (re-audit addendum); R2 still, chosen opening views for Lessons 7–10; R3 "around the year 13,600"; R4 the phone's top bar keeps the language button on one row | PHASE4-AUDIT |
+| 2 | The far-climb frame test's margin (U4 R7, PHASE4-AUDIT R1): take the drawing cost of the far climb down; no bound changed | U4-AUDIT re-audit R7 |
+| 3 | Journey 1: a visible beam from the Sun toward the Earth whose front moves at c, a stopwatch, the clock running through beats 2–4 at the pace the learner chooses (real time or sixty times faster), marks at Mercury's and Venus's distance | JOURNEYS 6 J1, U2-AUDIT O1 |
+| 4 | Journey 2: beat 3's second picture (the Moon as the hilltop sees it, beside the Earth as the Moon sees it, changing together); beat 4's light meter (lux here against a full Moon at home); beat 7's shadow cones | JOURNEYS 6 J2, U2-AUDIT O1 |
+| 5 | Journey 3: beat 5's lap counter (Io four, Europa two, Ganymede one); beat 8 goes on to Pluto | JOURNEYS 6 J3, U2-AUDIT O1 |
+| 6 | U2-A22: the eye adapts to the computed sky; the constants of ARCHITECTURE 5.5 set again against its three scenes | U2-A22 |
+| 7 | Lesson 10 beat 6: the calendar ribbon round the Earth's orbit, if the owner chooses it (card posted 10 Dec) | PHASE4-AUDIT |
+| 8 | Full checks, new Hebrew listed in `docs/HEBREW-REVIEW-PHASE4B.md`, STATUS at the gate, pull request for Fable's audit | — |
+
+**Step 2, the far climb's frame time (time-boxed, not resolved).** Measured here, desktop, software renderer, the far part of the climb draws at 33.3 ms a frame and the Solar System part at 16.7 ms, so the test passes with one frame step of margin, as Fable found. What was ruled out: the Milky Way's particle count (10,000 instead of 30,000: no change), their sprite size (1 px: no change), the Galaxy layer's lines, the labels, and the GPU work itself (each layer's pass, timed between two `finish()` calls, takes 0.1–0.2 ms). What moves it: leaving the Galaxy layer's pass out, or hiding the canvas, gives 16.7 ms; so the cost is in getting the canvas to the screen while that pass draws, not in our drawing or our script (the script is about a quarter of the frame). Not found within the step's time box. One small saving kept: `starColour` remembers the colours it has worked out (the same numbers). The bound is unchanged; GitHub's runs pass it. Left as a remark for Fable.
+
+**Flags**
+
+- **P4b-A1: Journey 1's clock.** The beam leaves the Sun at the stated date's sunset less 499.005 seconds' light-time, so that it lands on the hilltop at sunset; beats 2–4 run the clock at the pace chosen (1 or 60 seconds a second). The planets' places stay Real data; the ride stays Illustration, as now.
+- **P4b-A2: Pluto inside Journey 3's beat 8.** The Journey tests hold Journeys to 6–9 beats (JOURNEYS 1.2 rule 5), and Journey 3 has 9. Pluto is reached inside beat 8, after its guess is answered, by a new optional step field (an observer cue applied once a choice is made). No test changes.
+- **P4b-A3: Journey 2's second picture is a panel.** A second view of the sky from the hilltop would be a second full render pass; the panel draws the Moon's phase as the hilltop sees it from the same ephemeris (Real data), with the percentages, beside the Earth seen in the sky.
+- **P4b-A4: what U2-A22 changes and what it does not.** The picture's exposure on the Earth follows the computed sky's luminance (the scattering air, where it is drawn) instead of the Phase 3 star-limit proxy. Which stars are drawn, everything the Calculator and the Rambam's verdict say, and Phase 3's lesson tests stay on SPEC-SKY's rule, unedited.
 
 ## Phase 4 audit and fixes
 

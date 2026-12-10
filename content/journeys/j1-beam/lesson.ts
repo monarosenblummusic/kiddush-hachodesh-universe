@@ -21,7 +21,17 @@ export const lesson = {
       check: [{ id: "J1-AU", fn: "sky.lightTimeSeconds", args: [1], near: 499.005, tol: 0.001 }, LT("Earth", 8.32)],
       next: "goal",
     },
-    { id: "ride", say: "ride.say", show: ["light-ride"], observer: { ctl: "orbit", focus: "Sun", distanceMeters: 2.5e10, az: 0.3, el: 0.25, durationS: 5 }, next: "tap" },
+    {
+      id: "ride",
+      say: "ride.say",
+      // The beam leaves the Sun 8.32 minutes before sunset, so that it lands on the hilltop at sunset; the clock runs
+      // through beats 2 to 4 at the pace chosen in the stopwatch (flag P4b-A1, U2-AUDIT O1).
+      time: { civil: DAY, at: "sunset", offsetMin: -8.32, rate: 1 / 86400, playing: true },
+      show: ["light-ride", "light-beam", "beam-stopwatch"],
+      // From above the Sun's road, so the beam is seen from the side as it goes (Phase 4b).
+      observer: { ctl: "orbit", focus: "Sun", distanceMeters: 3.2e11, az: 0.3, el: 1.5, durationS: 5 },
+      next: "tap",
+    },
     {
       id: "inner",
       say: "inner.say",
@@ -42,7 +52,8 @@ export const lesson = {
     },
     {
       id: "race",
-      hide: ["light-ride"],
+      hide: ["light-ride", "light-beam", "beam-stopwatch"],
+      time: { rate: 1 / 24, playing: false },
       say: "race.say",
       observer: { ctl: "orbit", focus: "Sun", distanceMeters: 7e12, az: 0.3, el: 1.3, durationS: 5 },
       act: { kind: "choose", options: [{ id: "min", label: "race.min" }, { id: "hours", label: "race.hours" }, { id: "days", label: "race.days" }], reveal: "race.reveal" },

@@ -2,7 +2,7 @@
  * What the eye sees, for adaptation (ARCHITECTURE 5.5): every body in view with its light at the eye, the sky of the
  * world stood on, and the sunlit ground. render/exposure.ts turns this into the adaptation luminance.
  */
-import { dot, length, normalize, quatRotate, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
+import { add, cross, dot, length, normalize, quatConjugate, quatRotate, scale, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
 import { BODY_TABLE, type BodyId } from "@khu/ephemeris";
 import { AU_KM, bodyMagnitude, magnitudeToLux, moonMagnitude, planetMagnitude, starRadius, sunMagnitude, type PlanetName } from "@khu/sky";
 import { PC_M } from "@khu/frames";
@@ -10,6 +10,8 @@ import { starPositionPc, type NearStar } from "../world/nearStars.ts";
 import { occultersFor, sunVisible } from "../world/shadows.ts";
 import { drawnPositionsAt, tree } from "../world/world.ts";
 import { starLimitMag } from "../world/sky.ts";
+import { SCATTERING } from "../world/scattering.ts";
+import { EYE_HEIGHT_M } from "../world/observer.ts";
 import { L_DARK, luminanceForLimit, viewSolidAngle, type EyeScene, type Source } from "./exposure.ts";
 
 const DEG = Math.PI / 180;
@@ -34,6 +36,11 @@ export type EyeView = {
   /** U3: the nearest stars, and the eye in LOCAL parsecs, so a star you stand beside sets the eye as the Sun does. */
   stars?: readonly NearStar[];
   eyePc?: [number, number, number];
+  /**
+   * Phase 4b (U2-A22, flag P4b-A4): the Earth's air is drawn by scattering, so the eye adapts to that computed sky as it
+   * fills the view. Without it (the gradient tier, and every test written before), the sky term is Phase 3's.
+   */
+  air?: "scattering";
 };
 
 const R_SUN_PC = 695_700_000 / PC_M;
@@ -63,7 +70,47 @@ function eclipseFactor(id: BodyId, dirToBody: Vec3, jd: number, bodies: ReturnTy
   return sunVisible(vec3(-dirToBody.x * R, -dirToBody.y * R, -dirToBody.z * R), o.sun, BODY_TABLE.Sun.radiusKm, o.occulters);
 }
 
-export function eyeScene(v: EyeView): EyeScene & { sunAltDeg: number | null } {
+/** The view is sampled on this grid for the computed sky (columns × rows). */
+const SKY_COLS = 5;
+const SKY_ROWS = 3;
+/** A direction below this height is read as the sky just above the horizon: the ground's light is the sky's, kept simple. */
+const LOW_SIN = Math.sin(1 * DEG);
+let skyCache: { key: string; value: number } | null = null;
+
+/**
+ * The computed sky's mean luminance (cd/m², Y) over the view: what the eye on the Earth's ground adapts to when the
+ * scattering air is drawn (ARCHITECTURE 5.5, 5.6). Directions in east-north-up axes. Cached on the rounded Sun, look and
+ * view, so a still picture costs nothing.
+ */
+export function computedSkyLuminance(lookEnu: Vec3, sunEnu: Vec3, fovDeg: number, aspect: number): number {
+  const key = [sunEnu.x, sunEnu.y, sunEnu.z].map((x) => x.toFixed(3)).join(",") + ";" + [lookEnu.x, lookEnu.y, lookEnu.z].map((x) => x.toFixed(2)).join(",") + `;${fovDeg.toFixed(0)};${aspect.toFixed(2)}`;
+  if (skyCache?.key === key) return skyCache.value;
+  const f = normalize(lookEnu);
+  const up0 = Math.abs(f.z) > 0.999 ? vec3(0, 1, 0) : vec3(0, 0, 1);
+  const right = normalize(cross(f, up0));
+  const up = cross(right, f);
+  const tv = Math.tan((fovDeg * DEG) / 2);
+  const th = tv * aspect;
+  let sum = 0;
+  for (let i = 0; i < SKY_COLS; i++)
+    for (let j = 0; j < SKY_ROWS; j++) {
+      const u = (2 * (i + 0.5)) / SKY_COLS - 1;
+      const w = (2 * (j + 0.5)) / SKY_ROWS - 1;
+      let d = normalize(add(f, add(scale(right, u * th), scale(up, w * tv))));
+      if (d.z < LOW_SIN) {
+        const hz = Math.hypot(d.x, d.y) || 1;
+        const c = Math.sqrt(1 - LOW_SIN * LOW_SIN);
+        d = vec3((d.x / hz) * c, (d.y / hz) * c, LOW_SIN);
+      }
+      const L = SCATTERING.skyLuminance(d, sunEnu, EYE_HEIGHT_M);
+      sum += 0.2126 * L[0] + 0.7152 * L[1] + 0.0722 * L[2];
+    }
+  const value = sum / (SKY_COLS * SKY_ROWS);
+  skyCache = { key, value };
+  return value;
+}
+
+export function eyeScene(v: EyeView): EyeScene & { sunAltDeg: number | null; skyRule: number } {
   const viewSr = viewSolidAngle(v.fovDeg, v.aspect);
   const vRad = v.fovDeg * DEG;
   const hRad = 2 * Math.atan(Math.tan(vRad / 2) * v.aspect);
@@ -123,7 +170,13 @@ export function eyeScene(v: EyeView): EyeScene & { sunAltDeg: number | null } {
 
   // The Earth's air (ARCHITECTURE 5.6): the twilight model's sky, which counts whole since you stand inside it. Its
   // brightness above the dark sky's, which the dark-adapted eye already counts, so the limit is Phase 3's exactly.
-  const skyLuminance = v.standingOn === "Earth" && sunAltDeg !== null ? luminanceForLimit(starLimitMag(sunAltDeg)) - L_DARK : 0;
+  const skyRule = v.standingOn === "Earth" && sunAltDeg !== null ? luminanceForLimit(starLimitMag(sunAltDeg)) - L_DARK : 0;
+  // Phase 4b (U2-A22): where the scattering air is drawn, the eye adapts to it instead. Which stars show keeps skyRule
+  // (P4b-A4): the computed sky may change how the picture looks, never what is counted as visible.
+  const skyLuminance =
+    v.air === "scattering" && v.standingOn === "Earth" && v.enuToEcliptic
+      ? computedSkyLuminance(quatRotate(quatConjugate(v.enuToEcliptic), look), quatRotate(quatConjugate(v.enuToEcliptic), toSun), v.fovDeg, v.aspect)
+      : skyRule;
   // The sunlit ground of any other world. On the Earth the sky already sets the eye whenever the ground is sunlit.
   let ground: EyeScene["ground"] = null;
   if (v.standingOn && v.standingOn !== "Earth" && zenith && sunAltDeg !== null && sunAltDeg > 0) {
@@ -132,5 +185,5 @@ export function eyeScene(v: EyeView): EyeScene & { sunAltDeg: number | null } {
     const lookAlt = Math.asin(Math.max(-1, Math.min(1, dot(look, zenith))));
     ground = { luminance: (albedo / Math.PI) * sunLux * Math.sin(sunAltDeg * DEG), share: ramp(0.5 - lookAlt / vRad) };
   }
-  return { sources, viewSr, skyLuminance, ground, sunAltDeg };
+  return { sources, viewSr, skyLuminance, ground, sunAltDeg, skyRule };
 }

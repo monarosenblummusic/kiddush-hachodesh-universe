@@ -19,6 +19,8 @@ import { toThree } from "../toThree.ts";
 import { moonStarLon } from "../../modes/learn/checks.ts";
 import type { SKY_OVERLAYS } from "../../modes/learn/registry.ts";
 import { j2000LonOf, rambamSky, type RambamMark } from "../../modes/learn/rambamSky.ts";
+import { AU_KM } from "@khu/sky";
+import { RIBBON_SAMPLES, ribbon, ribbonMonths, type RibbonMonth } from "../../world/calendarRibbon.ts";
 
 /** The Rambam's own example (SPEC-RAMBAM, vector B1): the evening that begins 2 Iyar 4938. */
 export const RAMBAM_EXAMPLE = [4938, 2, 2] as const;
@@ -142,6 +144,13 @@ export class OverlayLayer {
   private readonly sunFlag = line(0xffc94a, 2);
   private readonly sunTip = points(0xffc94a, 7);
   private readonly molad = points(0xd8dde6, 9);
+  /** Lesson 10 beat 6 (Phase 4b): the calendar ribbon round the Earth's orbit, one colour per kind of month. */
+  private readonly ribbonKinds = ["even", "odd", "added", "nisan"] as const;
+  private readonly ribbonLines = (() => {
+    const months = ribbonMonths();
+    const colour: Record<RibbonMonth["kind"], number> = { even: 0x5b8fd6, odd: 0x9cc3f5, added: 0xff8a65, nisan: 0xffd36e };
+    return Object.fromEntries(this.ribbonKinds.map((k) => [k, segments(colour[k], months.filter((m) => m.kind === k).length * RIBBON_SAMPLES, k === "nisan" || k === "added" ? 1 : 0.75)])) as Record<RibbonMonth["kind"], LineSegments>;
+  })();
   private readonly rambamMarks = (Object.keys(RAMBAM_COLOURS) as RambamMark["id"][]).map((id) => [id, points(RAMBAM_COLOURS[id], 8)] as const);
   private readonly rambamLat = line(0x7fe3ff, 2, 0.9);
   /** A beaded arc, so it shows over the ecliptic line it runs along. */
@@ -171,6 +180,10 @@ export class OverlayLayer {
       "galactic-equator": [],
       "galactic-centre": [],
       "eye-bubble": [],
+      // Phase 4b: drawn with the instruments (updateInstruments), from render/Sky.tsx.
+      "light-beam": [],
+      "shadow-cones": [],
+      "orbit-ribbon": this.ribbonKinds.map((k) => this.ribbonLines[k]),
     };
     for (const list of Object.values(this.items)) for (const o of list) this.scene.add(o);
   }
@@ -186,10 +199,17 @@ export class OverlayLayer {
   private readonly ruler = line(0xffffff, 2, 0.95);
   private readonly rulerEnds = points(0xffffff, 7, 2);
   private readonly cones = segments(0xff8a65, CONE_SEGMENTS, 0.55);
+  /** Journey 1's beam: from the Sun to where its light has got (Phase 4b). */
+  private readonly beam = line(0x9fe0ff, 2, 1);
+  private readonly beamHead = points(0xe6f7ff, 12, 1);
   private instrumentsAdded = false;
-  updateInstruments(i: { trails: Vec3[][]; ruler: [Vec3, Vec3] | null; cones: [Vec3, Vec3][] }): void {
+  /** Whether the beam was drawn in the last update (for the tests). */
+  beamShown = false;
+  /** Whether the shadow cones were drawn last frame (for tests). */
+  conesShown = false;
+  updateInstruments(i: { trails: Vec3[][]; ruler: [Vec3, Vec3] | null; cones: [Vec3, Vec3][]; beam?: [Vec3, Vec3] | null }): void {
     if (!this.instrumentsAdded) {
-      for (const o of [...this.trailLines, this.ruler, this.rulerEnds, this.cones]) this.scene.add(o);
+      for (const o of [...this.trailLines, this.ruler, this.rulerEnds, this.cones, this.beam, this.beamHead]) this.scene.add(o);
       this.instrumentsAdded = true;
     }
     this.trailLines.forEach((l, k) => {
@@ -203,9 +223,15 @@ export class OverlayLayer {
       write(this.ruler, r);
       write(this.rulerEnds, r);
     }
-    this.cones.visible = i.cones.length > 0;
+    this.conesShown = this.cones.visible = i.cones.length > 0;
     if (this.cones.visible) write(this.cones, withinFar(i.cones.slice(0, CONE_SEGMENTS).flat()));
-    if (i.trails.length || i.ruler || i.cones.length) this.shown++;
+    this.beamShown = this.beam.visible = this.beamHead.visible = !!i.beam;
+    if (i.beam) {
+      const b = withinFar(i.beam);
+      write(this.beam, b);
+      write(this.beamHead, [b[1]!]);
+    }
+    if (i.trails.length || i.ruler || i.cones.length || i.beam) this.shown++;
   }
 
   /** `seg`: from beside the eye to home, camera-relative km (world/thread.ts `threadLine`); null hides it. */
@@ -283,6 +309,20 @@ export class OverlayLayer {
       const l1 = r.arcs.find((a) => a.id === "long1");
       this.rambamLong1.visible = l1 !== undefined;
       if (l1) write(this.rambamLong1, Array.from({ length: 64 }, (_, i) => dir(l1.fromLonDeg + ((l1.toLonDeg - l1.fromLonDeg) * i) / 63, 0)));
+    }
+    if (on("orbit-ribbon")) {
+      // Round the Sun where it is now; each month's band where the Earth was through that month (world/calendarRibbon.ts).
+      const sun = rel(pos.bodies.get("Sun")!);
+      const r = ribbon();
+      for (const k of this.ribbonKinds) {
+        const pts: Vec3[] = [];
+        r.months.forEach((m, i) => {
+          if (m.kind !== k) return;
+          const band = r.bands[i]!;
+          for (let j = 0; j < RIBBON_SAMPLES; j++) pts.push(add(sun, scale(band[j]!, AU_KM)), add(sun, scale(band[j + 1]!, AU_KM)));
+        });
+        write(this.ribbonLines[k], withinFar(pts));
+      }
     }
   }
 }
