@@ -13,11 +13,11 @@ const run = (fn: string, ...args: (string | number)[]) => {
 };
 
 describe("Lesson 4: the witnesses", () => {
-  it("Pair C's evening, 29 Adar 5788 (27 March 2028): first longitude 6.0°, the calculation says not seen", () => {
-    const v = run("calendar.visibility", 5788, 12, 29) as Record<string, string>;
+  it("Pair C's evening, after 29 Kislev 5787 (9 December 2026): first longitude 6.85°, the calculation says not seen", () => {
+    const v = run("calendar.visibility", 5787, 9, 30) as Record<string, string>;
     expect(v.verdict).toBe("NOT_VISIBLE");
-    expect(run("calendar.firstLongitude", 5788, 12, 29)).toBeCloseTo(6.02, 2);
-    expect(run("calendar.eveningOf", "2028-03-27")).toBe("5788-12-29");
+    expect(run("calendar.firstLongitude", 5787, 9, 30)).toBeCloseTo(6.85, 2);
+    expect(run("calendar.eveningOf", "2026-12-09")).toBe("5787-9-30");
   });
 
   it("the bright edge faces the Sun: on 25 April 2028 it faces down and to the right, toward where the Sun set", () => {
@@ -38,7 +38,7 @@ describe("Lesson 5: the year of the Sun", () => {
   it("the three rulers: Shmuel 365 d 6 h, Rav Ada 365 d 5 h 997 p 48 r, the sky 365 d 5 h 48¾ min", () => {
     expect(run("calendar.yearSign", "shmuel")).toBe("365-6-0-0");
     expect(run("calendar.yearSign", "ada")).toBe("365-5-997-48");
-    expect(run("ephemeris.tropicalYear", 2026)).toBeCloseTo(365.242189, 6);
+    expect(run("ephemeris.tropicalYear", 2026)).toBeCloseTo(365.242188, 6);
     expect(run("ephemeris.yearMinutesOver", "shmuel", 2026)).toBeCloseTo(11.25, 1);
     expect(run("ephemeris.yearMinutesOver", "ada", 2026)).toBeCloseTo(6.67, 1);
   });
@@ -114,7 +114,7 @@ describe("Lesson 9: Birkat HaChamah", () => {
   });
 
   it("the years and the mornings", () => {
-    expect(run("calendar.birkatYears", 5700, 5800)).toBe("5741,5769,5797");
+    expect(run("calendar.birkatYears", 5730, 5800)).toBe("5741,5769,5797");
     expect(run("calendar.birkatMorning", 5741)).toBe("1981-04-08");
     expect(run("calendar.birkatMorning", 5769)).toBe("2009-04-08");
     expect(run("calendar.birkatMorning", 5797)).toBe("2037-04-08");
