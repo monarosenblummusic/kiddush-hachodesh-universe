@@ -349,3 +349,24 @@ export const REPLACED_U4_OPENING = [
     to: `await expect(page.getByTestId("honesty-list")).toContainText(/Real data, approximate: Earth,[^●]* Moon/);`,
   },
 ].map((r) => ({ ...r, file: "app.spec.ts", test: "labels data far from today as approximate", why: "U4-A9 (owner, 9 Dec 2026): the Milky Way in the opening view makes the tag Model (Fable's U4 audit S1)" }));
+
+/**
+ * P4-A2 (owner, 10 Dec 2026, on a card): Lessons 4–10 join the one lesson list, so the test that pins that list to
+ * the Prologue and Lessons 1–3 now pins it to Lessons 0–10 (its two lines: the ids and the numbers).
+ */
+export const REPLACED_P4 = [
+  {
+    from: `expect(LESSONS.map((f) => f.lesson.id)).toEqual(["00-prologue", "01-month", "02-molad", "03-seeing"]);`,
+    to: `expect(LESSONS.map((f) => f.lesson.id)).toEqual(["00-prologue", "01-month", "02-molad", "03-seeing", "04-witnesses", "05-sun-year", "06-moon-year", "07-leap-year", "08-fixed-calendar", "09-birkat-hachamah", "10-long-view"]);`,
+  },
+  {
+    from: `expect(LESSONS.map((f) => f.lesson.number)).toEqual([0, 1, 2, 3]);`,
+    to: `expect(LESSONS.map((f) => f.lesson.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);`,
+  },
+].map((r) => ({
+  ...r,
+  file: "lessons.test.ts",
+  test: "the lessons of Phase 3 › are the Prologue and Lessons 1–3, in order, with distinct ids",
+  why: "P4-A2 (owner, 10 Dec 2026): Lessons 4–10 join the one lesson list (STORYBOARDS 3); same pattern as U4-A6",
+}));
+

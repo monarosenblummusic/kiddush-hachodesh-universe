@@ -3,7 +3,7 @@
  * packages/lessons, applies each step's cues through the clock's gate and a Flight, watches the step's goal,
  * and keeps /learn/<lesson>#<step> in the address bar. The only module that writes the `lesson` store.
  */
-import { LESSONS, LESSONS_P4, type LessonFile } from "@khu/content";
+import { LESSONS, type LessonFile } from "@khu/content";
 import { JOURNEYS } from "@khu/content/journeys";
 import { INITIAL, indexOfStep, observerOf, parseLesson, play, wordCount, type Lesson, type PlayerEvent, type PlayerState, type Step } from "@khu/lessons";
 import { edayToHebrew } from "@khu/calendar";
@@ -22,7 +22,7 @@ import type { ActionId, GoalId } from "./registry.ts";
 
 export type LoadedLesson = { lesson: Lesson; file: LessonFile };
 /** The lessons, then the Journeys (JOURNEYS 1.3: a Journey is a lesson with kind "journey", same player). */
-export const LESSON_LIST: readonly LoadedLesson[] = [...LESSONS, ...LESSONS_P4, ...JOURNEYS].map((file) => ({ lesson: parseLesson(file.lesson), file }));
+export const LESSON_LIST: readonly LoadedLesson[] = [...LESSONS, ...JOURNEYS].map((file) => ({ lesson: parseLesson(file.lesson), file }));
 export const findLesson = (id: string) => LESSON_LIST.find((l) => l.lesson.id === id);
 
 /** The lesson's own text for a key, in the present language (the lesson's he.json or en.json). */

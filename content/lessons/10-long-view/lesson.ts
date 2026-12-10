@@ -78,7 +78,8 @@ export const lesson = {
     {
       id: "proof",
       say: "proof.say",
-      sources: [{ work: "rambam", ref: "17:24" }],
+      // SPEC-RAMBAM section 0: chapter 17 is cited by chapter only (PHASE3-AUDIT S7).
+      sources: [{ work: "rambam", ref: "17" }],
       hide: ["molad-drift", "molad-marker"],
       next: "tap",
     },

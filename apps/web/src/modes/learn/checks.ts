@@ -169,7 +169,7 @@ function rambamGap(y: number) {
   return { sunMean: s.mean, sunMin: s.min, sunMax: s.max, moonMax: Math.max(...moon), moonWithin1: moon.filter((x) => x < 1).length / moon.length };
 }
 
-export const CHECKS: Record<string, Fn> = {
+const BASE_CHECKS: Record<string, Fn> = {
   /* ---------- calendar (the fixed calendar and the Rambam's visibility) ---------- */
   "calendar.hour": () => HOUR,
   "calendar.month": () => MONTH,
@@ -290,7 +290,12 @@ function at(value: unknown, path: string | undefined): unknown {
 export type CheckResult = { ok: boolean; actual: unknown; message: string };
 
 /** Every check a lesson or a Journey may call: the lessons' table and the Journeys' (journeyChecks.ts). */
-const ALL_CHECKS: Record<string, Fn> = { ...CHECKS, ...JOURNEY_CHECKS, ...CALENDAR_CHECKS };
+/**
+ * Every check a lesson may use: Phase 3's, the calendar's of Phase 4 (calendarChecks.ts), and the Journeys' (a
+ * bridge beat in a lesson uses them, as Lesson 5's Mars beat does).
+ */
+export const CHECKS: Record<string, Fn> = { ...BASE_CHECKS, ...CALENDAR_CHECKS, ...JOURNEY_CHECKS };
+const ALL_CHECKS: Record<string, Fn> = CHECKS;
 
 export function runCheck(a: Assertion): CheckResult {
   const fn = ALL_CHECKS[a.fn];

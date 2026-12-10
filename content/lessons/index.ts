@@ -37,14 +37,15 @@ import longViewEn from "./10-long-view/en.json" with { type: "json" };
 
 export type LessonFile = { lesson: LessonInput; he: Record<string, string>; en: Record<string, string> };
 
-export const LESSONS: readonly LessonFile[] = [
+/** Phase 3: the Prologue and Lessons 1–3. */
+const LESSONS_P3: readonly LessonFile[] = [
   { lesson: prologue, he: prologueHe, en: prologueEn },
   { lesson: month, he: monthHe, en: monthEn },
   { lesson: molad, he: moladHe, en: moladEn },
   { lesson: seeing, he: seeingHe, en: seeingEn },
 ];
 
-/** Phase 4: Lessons 4–10 (STORYBOARDS 3), played after Lesson 3 (STATUS P4-A2). */
+/** Phase 4: Lessons 4–10 (STORYBOARDS 3). */
 export const LESSONS_P4: readonly LessonFile[] = [
   { lesson: witnesses, he: witnessesHe, en: witnessesEn },
   { lesson: sunYear, he: sunYearHe, en: sunYearEn },
@@ -54,3 +55,6 @@ export const LESSONS_P4: readonly LessonFile[] = [
   { lesson: birkat, he: birkatHe, en: birkatEn },
   { lesson: longView, he: longViewHe, en: longViewEn },
 ];
+
+/** The one lesson list, in order (P4-A2, owner, 10 Dec 2026). */
+export const LESSONS: readonly LessonFile[] = [...LESSONS_P3, ...LESSONS_P4];

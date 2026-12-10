@@ -13,8 +13,8 @@ const REGISTRY = { overlays: OVERLAY_IDS, goals: GOAL_IDS, actions: ACTION_IDS, 
 
 describe("the lessons of Phase 3", () => {
   it("are the Prologue and Lessons 1–3, in order, with distinct ids", () => {
-    expect(LESSONS.map((f) => f.lesson.id)).toEqual(["00-prologue", "01-month", "02-molad", "03-seeing"]);
-    expect(LESSONS.map((f) => f.lesson.number)).toEqual([0, 1, 2, 3]);
+    expect(LESSONS.map((f) => f.lesson.id)).toEqual(["00-prologue", "01-month", "02-molad", "03-seeing", "04-witnesses", "05-sun-year", "06-moon-year", "07-leap-year", "08-fixed-calendar", "09-birkat-hachamah", "10-long-view"]);
+    expect(LESSONS.map((f) => f.lesson.number)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   });
 
   for (const f of LESSONS) {
