@@ -9,7 +9,8 @@ import { visibility } from "@khu/calendar";
 import { JERUSALEM, bodyPosition, crescent, dayLengthHours, sunNoon, type CrescentReport } from "@khu/ephemeris";
 import { civilFromJd } from "@khu/time";
 import { useLesson, useSettings, useWorldView } from "../state/stores.ts";
-import { CALENDAR_CHECKS, tiltModel } from "../modes/learn/calendarChecks.ts";
+import { CALENDAR_CHECKS, SYNODIC_MONTH, tiltModel } from "../modes/learn/calendarChecks.ts";
+import { MOON_YEAR_SHORTFALL, REAL_LEAPS, SKY_YEAR, START_OFFSET, YEARS, leapGame, seasonOf } from "./leapGame.ts";
 import { JOURNEY_CHECKS } from "../modes/learn/journeyChecks.ts";
 
 const CALENDAR_CHECKS_ALL = (fn: string, ...args: (string | number)[]) => (CALENDAR_CHECKS[fn] ?? JOURNEY_CHECKS[fn])!(...args);
@@ -478,6 +479,122 @@ function TekufahSteps() {
   );
 }
 
+/* ================= Lesson 6: the year of the Moon ================= */
+
+/** Twelve new Moons as marks round the Earth's path, from the first; the gap left after twelve (to scale in angle). */
+function TwelveMoons() {
+  const { t } = useTranslation();
+  const n = Math.min(12, useLesson((s) => (s.overlays.includes("twelve-moons") ? s.presses : 0)));
+  const step = (360 * SYNODIC_MONTH) / SKY_YEAR;
+  const at = (deg: number, r: number) => {
+    const a = ((deg - 90) * Math.PI) / 180;
+    return { x: 100 + r * Math.cos(a), y: 100 + r * Math.sin(a) };
+  };
+  const end = at(n * step, 70);
+  return (
+    <section className="overlay" data-testid="overlay-twelve-moons">
+      <h3>{t("overlay.twelve.title")}</h3>
+      <svg viewBox="0 0 200 200" width="200" height="200" aria-hidden="true">
+        <circle cx="100" cy="100" r="70" fill="none" stroke="currentColor" strokeOpacity="0.4" />
+        <circle cx="100" cy="100" r="9" fill="#ffd060" />
+        {Array.from({ length: n + 1 }, (_, k) => {
+          const p = at(k * step, 70);
+          return <circle key={k} cx={p.x} cy={p.y} r={k === 0 ? 5 : 3} fill={k === 0 ? "#e8c66a" : "#cfd8ff"} />;
+        })}
+        <circle cx={end.x} cy={end.y} r="6" fill="#4a90d9" />
+        {n === 12 && <path d={`M${at(12 * step, 82).x},${at(12 * step, 82).y} A82,82 0 0,1 ${at(360, 82).x},${at(360, 82).y}`} fill="none" stroke="#ff9a3c" strokeWidth="3" />}
+      </svg>
+      <p data-testid="twelve-count">{t("overlay.twelve.count", { n })}</p>
+      {n === 12 && <p data-testid="twelve-gap">{t("overlay.twelve.gap", { d: (SKY_YEAR - 12 * SYNODIC_MONTH).toFixed(2) })}</p>}
+    </section>
+  );
+}
+
+const SEASON_COLOURS = ["#7fd48a", "#ffd060", "#ff9a3c", "#7fb0ff"];
+
+/** A band of the seasons (spring from the March equinox), and 15 Nisan's place on it in a year of `offset` days. */
+function SeasonBand({ marks }: { marks: { offset: number; key: number; strong?: boolean }[] }) {
+  const { t } = useTranslation();
+  const x = (offset: number) => 10 + ((((offset % SKY_YEAR) + SKY_YEAR) % SKY_YEAR) / SKY_YEAR) * 220;
+  return (
+    <svg viewBox="0 0 240 34" width="240" height="34" aria-label={t("overlay.ribbon.pesach")}>
+      {SEASON_COLOURS.map((c, i) => (
+        <g key={i}>
+          <rect x={10 + i * 55} y="14" width="55" height="14" fill={c} fillOpacity="0.5" />
+          <text x={37 + i * 55} y="10" fontSize="8" fill="currentColor" textAnchor="middle">{t(`overlay.ribbon.season.${i}`)}</text>
+        </g>
+      ))}
+      {marks.map((m) => (
+        <circle key={m.key} cx={x(m.offset)} cy="21" r={m.strong ? 5 : 2.5} fill={m.strong ? "#f2f2f2" : "#f2f2f2"} fillOpacity={m.strong ? 1 : 0.5} />
+      ))}
+    </svg>
+  );
+}
+
+/** A calendar of the Moon alone (Model): 15 Nisan 10.88 days earlier each year. Faster in the beat after. */
+function CalendarRibbon() {
+  const { t } = useTranslation();
+  const presses = useLesson((s) => (s.overlays.includes("calendar-ribbon") ? s.presses : 0));
+  const fast = useLesson((s) => s.overlays.includes("calendar-ribbon") && s.index === 2);
+  const reduce = useSettings((s) => s.reduceMotion);
+  const [auto, setAuto] = useState(0);
+  useEffect(() => {
+    if (!fast) return setAuto(0);
+    if (reduce) return setAuto(34);
+    const id = setInterval(() => setAuto((k) => (k >= 34 ? k : k + 1)), 250);
+    return () => clearInterval(id);
+  }, [fast, reduce]);
+  const years = fast ? Math.max(12, auto) : Math.min(12, presses);
+  const off = (k: number) => START_OFFSET - k * MOON_YEAR_SHORTFALL;
+  const season = seasonOf(off(years));
+  return (
+    <section className="overlay" data-testid="overlay-calendar-ribbon">
+      <h3>{t("overlay.ribbon.title")}</h3>
+      <SeasonBand marks={Array.from({ length: years + 1 }, (_, k) => ({ offset: off(k), key: k, strong: k === years }))} />
+      <p className="muted">{t("overlay.ribbon.pesach")}</p>
+      <p data-testid="ribbon-year">{t("overlay.ribbon.year", { n: years, season: t(`overlay.ribbon.season.${season}`) })}</p>
+    </section>
+  );
+}
+
+/** Lesson 6, beat 5: the learner's own leap years against the seasons (Model; leapGame.ts). */
+function LeapGame() {
+  const { t } = useTranslation();
+  const [choices, setChoices] = useState<boolean[]>([]);
+  const g = leapGame(choices);
+  const done = choices.length >= YEARS || g.leftSpringAt !== null;
+  return (
+    <section className="overlay" data-testid="overlay-leap-game">
+      <h3>{t("overlay.leapGame.title")}</h3>
+      <SeasonBand marks={g.offsets.map((o, k) => ({ offset: o, key: k, strong: k === g.offsets.length - 1 }))} />
+      <p>
+        {t("overlay.leapGame.year", { n: choices.length, of: YEARS })} · {t("overlay.leapGame.added")} <span data-testid="leap-game-count">{g.leaps}</span>
+      </p>
+      <div className="learn-buttons">
+        <button type="button" data-testid="leap-game-plain" disabled={done} onClick={() => setChoices([...choices, false])}>
+          {t("overlay.leapGame.plain")}
+        </button>
+        <button type="button" data-testid="leap-game-leap" disabled={done} onClick={() => setChoices([...choices, true])}>
+          {t("overlay.leapGame.leap")}
+        </button>
+      </div>
+      <div className="learn-buttons">
+        <button type="button" data-testid="leap-game-real" onClick={() => setChoices([...REAL_LEAPS])}>
+          {t("overlay.leapGame.real")}
+        </button>
+        <button type="button" data-testid="leap-game-again" onClick={() => setChoices([])}>
+          {t("overlay.leapGame.again")}
+        </button>
+      </div>
+      {done && (
+        <p data-testid="leap-game-result" className={g.allSpring ? "verdict verdict-VISIBLE" : "verdict verdict-NOT_VISIBLE"}>
+          {g.allSpring ? t("overlay.leapGame.kept", { n: g.leaps }) : t("overlay.leapGame.left", { n: g.leftSpringAt })}
+        </p>
+      )}
+    </section>
+  );
+}
+
 export const LESSON_PANELS = {
   "witness-map": WitnessMap,
   court: Court,
@@ -491,4 +608,7 @@ export const LESSON_PANELS = {
   "tilt-compare": TiltCompare,
   "three-rulers": ThreeRulers,
   "tekufah-steps": TekufahSteps,
+  "twelve-moons": TwelveMoons,
+  "calendar-ribbon": CalendarRibbon,
+  "leap-game": LeapGame,
 } as const;

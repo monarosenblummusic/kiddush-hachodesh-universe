@@ -19,6 +19,9 @@ import witnessesEn from "./04-witnesses/en.json" with { type: "json" };
 import { lesson as sunYear } from "./05-sun-year/lesson.ts";
 import sunYearHe from "./05-sun-year/he.json" with { type: "json" };
 import sunYearEn from "./05-sun-year/en.json" with { type: "json" };
+import { lesson as moonYear } from "./06-moon-year/lesson.ts";
+import moonYearHe from "./06-moon-year/he.json" with { type: "json" };
+import moonYearEn from "./06-moon-year/en.json" with { type: "json" };
 
 export type LessonFile = { lesson: LessonInput; he: Record<string, string>; en: Record<string, string> };
 
@@ -33,4 +36,5 @@ export const LESSONS: readonly LessonFile[] = [
 export const LESSONS_P4: readonly LessonFile[] = [
   { lesson: witnesses, he: witnessesHe, en: witnessesEn },
   { lesson: sunYear, he: sunYearHe, en: sunYearEn },
+  { lesson: moonYear, he: moonYearHe, en: moonYearEn },
 ];

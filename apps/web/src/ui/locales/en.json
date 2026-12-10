@@ -405,7 +405,9 @@
       "beaconSites": "the beacon hills: places approximate, and their identifications are debated",
       "messengers": "the messengers' circle: drawn for the story, not measured",
       "orbitDiagram": "the orbit diagram: not to scale",
-      "tiltModel": "another tilt for the Earth: a model"
+      "tiltModel": "another tilt for the Earth: a model",
+      "moonOnlyCalendar": "a calendar of the Moon alone: a model",
+      "leapGame": "your own leap years: a model of the sky's mean year and month"
     },
     "millionMi": "{{n}} million mi",
     "speed": "Speed: {{v}} c",
@@ -658,6 +660,33 @@
       "tishrei": "Thursday, 9 hours into the day",
       "tevet": "the eve of Friday, 4½ hours into the night",
       "note": "Day of the week, hours and chalakim from the start of the night."
+    },
+    "twelve": {
+      "title": "Twelve new Moons",
+      "count": "{{n}} of 12",
+      "gap": "Short of a full circuit by {{d}} days"
+    },
+    "ribbon": {
+      "title": "A calendar of the Moon alone",
+      "season": {
+        "0": "Spring",
+        "1": "Summer",
+        "2": "Autumn",
+        "3": "Winter"
+      },
+      "pesach": "● 15 Nisan, one mark a year",
+      "year": "After {{n}} years: 15 Nisan in {{season}}"
+    },
+    "leapGame": {
+      "title": "Keep Pesach in spring",
+      "year": "Year {{n}} of {{of}}",
+      "added": "Months added:",
+      "plain": "Next year",
+      "leap": "Add a thirteenth month",
+      "real": "Show the calendar's way",
+      "again": "Start again",
+      "kept": "19 years, and 15 Nisan stayed in spring, with {{n}} added months.",
+      "left": "In year {{n}}, 15 Nisan left spring."
     }
   },
   "credits": {

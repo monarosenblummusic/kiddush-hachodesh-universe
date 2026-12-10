@@ -7,7 +7,7 @@ import { LESSONS, LESSONS_P4, type LessonFile } from "@khu/content";
 import { JOURNEYS } from "@khu/content/journeys";
 import { INITIAL, indexOfStep, observerOf, parseLesson, play, wordCount, type Lesson, type PlayerEvent, type PlayerState, type Step } from "@khu/lessons";
 import { edayToHebrew } from "@khu/calendar";
-import { JERUSALEM, sunNoon, sunset } from "@khu/ephemeris";
+import { JERUSALEM, nextNewMoon, sunNoon, sunset } from "@khu/ephemeris";
 import { edayFromJd } from "@khu/time";
 import { LESSON_IDLE, useCalculator, useLesson, useSettings, useTap, useUi } from "../../state/stores.ts";
 import { clampJd, writeClock } from "../../world/clock.ts";
@@ -253,6 +253,8 @@ export const ACTIONS: Record<ActionId, () => void> = {
   // Phase 4: the panel reads the count of presses and draws the next part (overlays/lessonPanels.tsx).
   reveal: () => {},
   // Lesson 5: noon in Jerusalem about a month later (30 or 31 days, so twelve presses come back to the same day).
+  // Lesson 6: the next true new Moon.
+  "next-new-moon": () => applyClock({ jd: nextNewMoon(world.clock.jd + 1), playing: false }),
   "next-noon": () => {
     const day = Math.floor(world.clock.jd + 0.5 + JERUSALEM.lon / 360) - 0.5;
     const k = useLesson.getState().presses;
