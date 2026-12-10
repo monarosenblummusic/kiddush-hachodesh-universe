@@ -462,7 +462,9 @@
     },
     "moladConvention": "זמן הלוח נקרא כזמן שמש ממוצע של ירושלים.",
     "journeys": "מסעות",
-    "journeyNumber": "מסע {{n}}"
+    "journeyNumber": "מסע {{n}}",
+    "offer": "מסע: {{title}}",
+    "offerCalendar": "לוח בכל מקום: החודשים והשנים של כדור הארץ"
   },
   "overlay": {
     "clock": {

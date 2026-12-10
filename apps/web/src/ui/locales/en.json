@@ -462,7 +462,9 @@
     },
     "moladConvention": "Calendar time is read as Jerusalem mean solar time.",
     "journeys": "Journeys",
-    "journeyNumber": "Journey {{n}}"
+    "journeyNumber": "Journey {{n}}",
+    "offer": "Journey: {{title}}",
+    "offerCalendar": "A calendar anywhere: the Earth's months and years"
   },
   "overlay": {
     "clock": {

@@ -8,6 +8,8 @@ import { LESSON_LIST, choose, closeLesson, dispatch, doItForMe, findLesson, less
 import { PANELS } from "../../overlays/panels.tsx";
 import { PANEL_OVERLAYS } from "./registry.ts";
 import { useHeightVar } from "../../ui/measure.ts";
+import { JOURNEY_OFFERS } from "./offers.ts";
+import { useInstruments } from "../../state/stores.ts";
 
 /** Overlays that set a molad against the real sky. */
 const MOLAD_ON_SKY: readonly string[] = ["molad-marker", "gap-chart"];
@@ -75,6 +77,25 @@ export function LearnPanel() {
                 {t("learn.following", { title: lessonText(following, following.lesson.titleKey) })}
               </button>
             )}
+            {(JOURNEY_OFFERS[l.lesson.id] ?? []).map((j) => {
+              const journey = findLesson(j);
+              return (
+                <button
+                  key={j}
+                  type="button"
+                  data-testid={`lesson-offer-${j}`}
+                  onClick={() => {
+                    if (journey) return startLesson(j);
+                    // "A calendar anywhere": the Earth's months and years, in Explore.
+                    closeLesson();
+                    useUi.getState().setMode("explore");
+                    useInstruments.getState().set({ calendar: "Earth" });
+                  }}
+                >
+                  {journey ? t("learn.offer", { title: lessonText(journey, journey.lesson.titleKey) }) : t("learn.offerCalendar")}
+                </button>
+              );
+            })}
             <button type="button" data-testid="lesson-list" onClick={closeLesson}>
               {t("learn.all")}
             </button>
