@@ -1,6 +1,24 @@
 # STATUS
 
-Last updated: 10 December 2026 (Phase 4 started: Lessons 4–10. U4 is complete, merged at `b770b44` after Fable's GO)
+Last updated: 10 December 2026 (Phase 4 at the gate: Lessons 4–10 built, pull request open for Fable's audit)
+
+## Phase 4 gate (ARCHITECTURE 12.5)
+
+Phase 4 stops here for Fable's audit. Do not merge before Fable's GO and one finished green GitHub run on the final head.
+
+| Hand-over | State | Where |
+|---|---|---|
+| Lessons 4–10, each with every stated number a CI check | Done | `content/lessons/04-…10-`, `modes/learn/calendarChecks.ts`, `lessonsP4.test.ts` |
+| Bridge beats 4a (L5), 5a and 5b (L7), 5a (L9), 2a (L10, as a panel: P4-A1), 6 on the ladder (L10) | Done | the lessons; `overlays/lessonPanels.tsx` |
+| One lesson list, Prologue and Lessons 1–10 (P4-A2, owner) | Done | `content/lessons/index.ts`; guard `REPLACED_P4` |
+| Each lesson's end offers its Journey (STORYBOARDS 7.5) | Done | `modes/learn/offers.ts`, `LearnPanel.tsx` |
+| Each lesson by taps alone, desktop and phone, English; Hebrew screens looked at by hand | Done | `e2e/lessonsP4.spec.ts` |
+| New Hebrew listed | 311 strings, none approved yet | `docs/HEBREW-REVIEW-PHASE4.md` |
+| Halachic review of the lesson text | For the owner's reviewer | `docs/HALACHIC-REVIEW-PHASE4.md` |
+
+**Checks, 10 December 2026 ~03:05 UTC:** lint, typecheck, 2,185 unit tests, guard (155 test files on `main`, 159 here; no test deleted or loosened; frozen paths unchanged), end to end 429 passed and 57 skipped (41.6 minutes; `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`).
+
+**Open for the owner:** the Hebrew list; the halachic review list (STORYBOARDS points 1, 3–10, and five findings: Lesson 9's tradition of year 1 and the morning of the blessing, Lesson 7's "two signs", "2797 BCE" for STORYBOARDS' "2796 BCE", the keviyot simanim); P4-A3 (Phase 4b for U2-AUDIT O1 and U2-A22, recommended). Known gaps: Lesson 10 beat 6 does not draw "the calendar ribbon wound round the Earth's orbit"; Hebrew is not covered by an end-to-end test of its own for Lessons 4–10 (the lesson tests check both languages' strings exist and fit 45 words).
 
 ## Phase 4 build plan (Lessons 4–10)
 
