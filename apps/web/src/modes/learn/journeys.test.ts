@@ -36,7 +36,7 @@ const NOT_STATED: Record<string, string> = {
 
 describe("the Journeys of U2", () => {
   it("are Journeys 1–3, in order, each a lesson of kind journey", () => {
-    expect(JOURNEYS.map((f) => f.lesson.id)).toEqual(["j1-beam", "j2-molad-moon", "j3-grand-tour", "j4-sun-as-star", "j5-orion"]);
+    expect(JOURNEYS.map((f) => f.lesson.id)).toEqual(["j1-beam", "j2-molad-moon", "j3-grand-tour", "j4-sun-as-star", "j5-orion", "j6-milky-way", "j7-galaxies-hide"]);
     for (const f of JOURNEYS) expect(parseLesson(f.lesson).kind).toBe("journey");
   });
 

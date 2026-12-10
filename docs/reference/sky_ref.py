@@ -1580,5 +1580,152 @@ def radius_main():
     print("%d radius vectors, %d failed checks" % (len(vectors), bad))
     return 1 if bad else 0
 
+# ---------------------------------------------------------------- 17. the Galaxy (added in U4)
+# The galactic frame as the Hipparcos Catalogue gives it in the ICRS (ESA SP-1200, vol. 1,
+# section 1.5.3; the same three angles in SOFA/ERFA eraIcrs2g, which regard them as exact).
+GAL_POLE_RA_DEG = 192.85948         # right ascension of the north galactic pole
+GAL_POLE_DEC_DEG = 27.12825         # its declination
+GAL_NODE_L_DEG = 32.93192           # galactic longitude of the ascending node of the galactic equator on the ICRS equator
+# The Sun round the centre: Bland-Hawthorn & Gerhard (2016), ARA&A 54, 529, section 3.2 and 6.4.
+GAL_R0_PC = 8200.0                  # R0 = 8.2 +/- 0.1 kpc (the frame tree's SUN_GALACTOCENTRIC_PC)
+GAL_OMEGA_SUN = 30.24               # Omega_g,sun = 30.24 +/- 0.12 km/s/kpc, the Sun's angular speed (PM of Sgr A*)
+GAL_OMEGA_0 = 29.0                  # Omega_0 = Theta_0 / R0 = 29.0 +/- 1.8 km/s/kpc, a circular orbit at the Sun
+YEAR_S = JULIAN_YEAR_D * DAY_S
+KPC_KM = 1000.0 * PC_AU * AU_KM
+
+def _rot1(a): return ((1.0, 0.0, 0.0), (0.0, cos(a), sin(a)), (0.0, -sin(a), cos(a)))
+def _rot3(a): return ((cos(a), sin(a), 0.0), (-sin(a), cos(a), 0.0), (0.0, 0.0, 1.0))
+def _mat_mul(a, b): return tuple(tuple(sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)) for i in range(3))
+def _mat_t(a): return tuple(tuple(a[j][i] for j in range(3)) for i in range(3))
+
+def icrs_to_galactic_matrix():
+    """R3(-node) R1(90 - dec_pole) R3(90 + ra_pole), as eraIcrs2g states it."""
+    return _mat_mul(_rot3(-radians(GAL_NODE_L_DEG)),
+                    _mat_mul(_rot1(radians(90.0 - GAL_POLE_DEC_DEG)), _rot3(radians(90.0 + GAL_POLE_RA_DEG))))
+
+def galactic_from_radec(ra_deg, dec_deg):
+    """ICRS right ascension and declination -> galactic longitude (0..360) and latitude, degrees."""
+    return unit_to_lonlat(mat_apply(icrs_to_galactic_matrix(), radec_to_unit(ra_deg, dec_deg)))
+
+def radec_from_galactic(l_deg, b_deg):
+    return unit_to_lonlat(mat_apply(_mat_t(icrs_to_galactic_matrix()), radec_to_unit(l_deg, b_deg)))
+
+def galactic_axes_ecl():
+    """The galactic x (toward l = 0, b = 0), y (l = 90) and z (north pole) axes as J2000 ecliptic unit vectors."""
+    mt = _mat_t(icrs_to_galactic_matrix())
+    return tuple(equ_to_ecl(mat_apply(mt, e)) for e in ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)))
+
+def galactic_plane_tilt_deg():
+    """Angle between the galactic plane and the J2000 ecliptic: the angle between their poles."""
+    return degrees(angle_between(galactic_axes_ecl()[2], (0.0, 0.0, 1.0)))
+
+def galactic_crossings_ecl():
+    """Ecliptic longitudes (J2000) where the galactic equator crosses the ecliptic, ascending first."""
+    n = v_cross((0.0, 0.0, 1.0), galactic_axes_ecl()[2])
+    l1 = unit_to_lonlat(n)[0]
+    return sorted((l1, (l1 + 180.0) % 360.0))
+
+def sun_galactic_speed_km_s(r0_pc=GAL_R0_PC, omega=GAL_OMEGA_SUN):
+    return r0_pc / 1000.0 * omega
+
+def lap_years(omega_km_s_kpc):
+    """One turn round the centre at angular speed omega (km/s per kpc), in Julian years."""
+    rad_per_s = omega_km_s_kpc / KPC_KM
+    return 2.0 * pi / rad_per_s / YEAR_S
+
+def sun_path_in_years(years, r0_pc=GAL_R0_PC, omega=GAL_OMEGA_SUN):
+    """How far the Sun goes round the centre in so many years: arc in parsecs and angle in degrees."""
+    ang = omega / KPC_KM * years * YEAR_S
+    return (ang * r0_pc, degrees(ang))
+
+def build_galaxy_vectors():
+    """Vectors for section 17, written to sky-galaxy-vectors.json (sky-vectors.json keeps its 108)."""
+    out = []
+    def add(vid, what, fn, inp, expected, tol, check):
+        out.append({"id": vid, "what": what, "fn": fn, "input": inp, "expected": expected, "tolerance": tol, "check": check})
+    def pub(value, tol, source, status="verified", note=None):
+        c = {"published": value, "tolerance": tol, "source": source, "status": status}
+        if note: c["note"] = note
+        return c
+    m = icrs_to_galactic_matrix()
+    add("GAL-01", "ICRS to galactic rotation matrix, row by row", "icrs_to_galactic_matrix", {},
+        [_r(x, 12) for row in m for x in row], 1e-12,
+        pub([-0.054875560416, -0.873437090235, -0.483835015549, 0.494109427876, -0.444829629960,
+             0.746982244497, -0.867666149019, -0.198076373431, 0.455983776175], 1e-11,
+            "SOFA/ERFA eraIcrs2g (liberfa/erfa src/icrs2g.c, rev. 2023-04-16), from the Hipparcos Catalogue's three angles"))
+    l, b = galactic_from_radec(GAL_POLE_RA_DEG, GAL_POLE_DEC_DEG)
+    add("GAL-02", "the north galactic pole has latitude +90", "galactic_from_radec",
+        {"ra_deg": GAL_POLE_RA_DEG, "dec_deg": GAL_POLE_DEC_DEG}, {"b": _r(b, 6)}, 1e-6,
+        pub({"b": 90.0}, 1e-6, "definition (Hipparcos Catalogue vol. 1 section 1.5.3)"))
+    ra, dec = radec_from_galactic(0.0, 0.0)
+    add("GAL-03", "the zero of galactic longitude and latitude in the ICRS", "radec_from_galactic",
+        {"l_deg": 0.0, "b_deg": 0.0}, {"ra": _r(ra, 6), "dec": _r(dec, 6)}, 1e-6,
+        pub({"ra": 266.40499, "dec": -28.93617}, 1e-5,
+            "the frame tree's direction to the centre, packages/ephemeris (typed in U1); agrees to 1e-5 deg",
+            note="this is the zero of galactic coordinates, not Sgr A* itself (GAL-04)"))
+    sgr_ra = (17 + 45 / 60.0 + 40.0409 / 3600.0) * 15.0
+    sgr_dec = -(29 + 0 / 60.0 + 28.118 / 3600.0)
+    l, b = galactic_from_radec(sgr_ra, sgr_dec)
+    add("GAL-04", "Sgr A* in galactic coordinates", "galactic_from_radec",
+        {"ra_deg": _r(sgr_ra, 9), "dec_deg": _r(sgr_dec, 9)}, {"l": _r(l, 6), "b": _r(b, 6)}, 1e-6,
+        {"status": "computed-only", "reference": {"l": 359.944, "b": -0.046},
+         "source": "position: Reid & Brunthaler (2004), as Wikipedia 'Sagittarius A*' gives it (17h45m40.0409s, -29d00m28.118s)",
+         "note": "l and b of Reid & Brunthaler's appendix were not read; the reference is from memory. Sgr A* lies 0.07 deg from the zero of longitude"})
+    x, y, z = galactic_axes_ecl()
+    plon, plat = unit_to_lonlat(z)
+    add("GAL-05", "the north galactic pole in J2000 ecliptic longitude and latitude", "galactic_axes_ecl",
+        {}, {"lon": _r(plon, 6), "lat": _r(plat, 6)}, 1e-6, {"status": "computed-only"})
+    clon, clat = unit_to_lonlat(x)
+    add("GAL-06", "the zero of galactic longitude in J2000 ecliptic longitude and latitude", "galactic_axes_ecl",
+        {}, {"lon": _r(clon, 6), "lat": _r(clat, 6)}, 1e-6,
+        pub({"lon": 266.84, "lat": -5.54}, 0.005, "docs/reference/journeys-numbers.json J6-centre-ecl (journeys_numbers.py)",
+            status="verified"))
+    add("GAL-07", "tilt of the galactic plane to the J2000 ecliptic", "galactic_plane_tilt_deg", {},
+        _r(galactic_plane_tilt_deg(), 6), 1e-6,
+        pub(60.19, 0.005, "docs/reference/journeys-numbers.json J7-plane-tilt"))
+    c1, c2 = galactic_crossings_ecl()
+    add("GAL-08", "J2000 ecliptic longitudes where the galactic equator crosses the ecliptic", "galactic_crossings_ecl", {},
+        [_r(c1, 6), _r(c2, 6)], 1e-6, pub([90.02, 270.02], 0.005, "docs/reference/journeys-numbers.json J7-crossings"))
+    add("GAL-09", "the Sun's speed round the centre, R0 x Omega_g,sun, km/s", "sun_galactic_speed_km_s",
+        {"r0_pc": GAL_R0_PC, "omega": GAL_OMEGA_SUN}, _r(sun_galactic_speed_km_s(), 6), 1e-6,
+        pub(248.0, 3.0, "Bland-Hawthorn & Gerhard (2016) ARA&A 54:529, section 6.4.1: V_g,sun = 248 +/- 3 km/s"))
+    add("GAL-10", "the Sun's lap round the centre at its own angular speed, years", "lap_years",
+        {"omega": GAL_OMEGA_SUN}, _r(lap_years(GAL_OMEGA_SUN), 0), 1.0,
+        {"status": "computed-only", "note": "2 pi / Omega_g,sun; with the paper's +/-0.12 the lap is 202.4 to 204.0 million years"})
+    add("GAL-11", "a circular orbit's lap at the Sun's distance, years", "lap_years",
+        {"omega": GAL_OMEGA_0}, _r(lap_years(GAL_OMEGA_0), 0), 1.0,
+        {"status": "computed-only", "note": "2 pi / Omega_0 with Omega_0 = 29.0 +/- 1.8: 199.6 to 225.3 million years"})
+    arc, ang = sun_path_in_years(200000.0)
+    add("GAL-12", "how far the Sun goes round the centre in 200,000 years (the deep-time dial's reach)", "sun_path_in_years",
+        {"years": 200000.0}, {"arc_pc": _r(arc, 6), "angle_deg": _r(ang, 6)}, 1e-6, {"status": "computed-only"})
+    add("GAL-13", "the distance to the centre in light-years", "pc_to_ly", {"pc": GAL_R0_PC}, _r(GAL_R0_PC * PC_LY, 3), 1e-3,
+        pub(26700.0, 50.0, "docs/reference/journeys-numbers.json J6-centre-ly (rounded to hundreds)"))
+    return out
+
+def galaxy_main():
+    vectors = build_galaxy_vectors()
+    bad = 0
+    for v in vectors:
+        f = _within(v["expected"], v["check"])
+        if f:
+            bad += 1
+            print("CHECK FAILED", v["id"], f)
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sky-galaxy-vectors.json")
+    doc = {"meta": {"spec": "docs/SPEC-SKY.md section 17", "generator": "docs/reference/sky_ref.py --galaxy",
+                    "note": "expected = output of the reference implementation. check.published = an outside value it was compared with.",
+                    "total": len(vectors)}, "galaxy": vectors}
+    if "--write" in sys.argv:
+        with open(path, "w") as fh:
+            json.dump(doc, fh, indent=1, ensure_ascii=False)
+            fh.write("\n")
+        print("wrote", path)
+    elif os.path.exists(path):
+        same = json.load(open(path)) == json.loads(json.dumps(doc))
+        print("sky-galaxy-vectors.json matches the reference:", same)
+        if not same: bad += 1
+    for v in vectors: print(v["id"], v["expected"])
+    print("%d galaxy vectors, %d failed checks" % (len(vectors), bad))
+    return 1 if bad else 0
+
 if __name__ == "__main__":
-    sys.exit(radius_main() if "--radius" in sys.argv else main())
+    sys.exit(radius_main() if "--radius" in sys.argv else galaxy_main() if "--galaxy" in sys.argv else main())

@@ -1,0 +1,17 @@
+{
+  "title": "Inside the Milky Way",
+  "hill.say": "A dark summer night on the hilltop. The Milky Way crosses the sky. On a night like this you can see a few thousand stars. How much of the Galaxy do they reach across?",
+  "hill.across": "Across the whole Galaxy",
+  "hill.half": "Halfway to its centre",
+  "hill.little": "A small part of the way",
+  "hill.reveal": "A small part of the way. Let us rise and see how small.",
+  "bubble.say": "Of the stars the eye can see, 8,714 have a measured distance. Half of them are within 396 light-years of home. Nine in ten are within 1,069, inside the bubble drawn round home. Almost all are within 2,434.",
+  "centre.say": "Now pull back until the centre of the Galaxy is in view. It is 26,700 light-years away. The bubble reaches 4.0% of the way. Every star you have ever seen with your own eyes is in that small patch.",
+  "sun.say": "Back near home. The centre of the Galaxy is marked: in Sagittarius, 5.54° south of the Sun's road. The year is running. Stop the clock when the Sun passes the mark.",
+  "sun.hint": "Watch the Sun move along its road toward the mark below it, and stop the clock when they line up.",
+  "sun.alt": "Take me to the moment",
+  "date.say": "Once a year the Sun passes the centre of the Galaxy in our sky. In 2026 that is on 19 December at 03:15 UT, 9 Tevet 5787.",
+  "above.say": "Up out of the disc, far enough to see all of it. Home is marked, with the Sun's path round the centre. No one has seen this; no ship has left the disc. It is built from measurements made inside, so the tag says Model.",
+  "lap.say": "The Sun has a year too. Turn the deep-time dial to its end, and the Sun moves only 0.35° along its path. One lap takes about 200 million years.",
+  "home.say": "Down the Thread, home to the hilltop on the same dark night. The year is the Earth's lap round the Sun. The Sun has its own lap. The hilltop rides on both, and counts by the nearer one."
+}

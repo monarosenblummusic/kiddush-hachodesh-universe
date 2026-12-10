@@ -19,16 +19,16 @@
     },
     {
       "path": "exoplanets.json",
-      "description": "Known planets of 1175 stars in the catalogue (1713 of the archive's 6476 planets; hosts matched by Hipparcos number to HYG, 807, or by Gaia DR3 id to the Gaia tiles, 370)",
-      "bytes": 330058,
-      "sha256": "5cca0f137c2c687c5fd2e6598a1479290321a2164cc51152f6943decced490c3",
+      "description": "Known planets of 1175 stars in the catalogue (1713 of the archive's 6476 planets; hosts matched by Hipparcos number to HYG, 806, or by Gaia DR3 id to the Gaia tiles, 371); 1 moved with a star whose Gaia distance replaces Hipparcos's (R4)",
+      "bytes": 330073,
+      "sha256": "5b2e1ffee4129aa5c5a4f39ab320932ce45819634cf3beec9cfc4600c1dd7f1e",
       "report": {
         "planets": 6476,
         "hosts": 4868,
         "matchedHosts": 1175,
         "matchedPlanets": 1713,
-        "byHip": 807,
-        "byGaia": 370
+        "byHip": 806,
+        "byGaia": 371
       },
       "source": {
         "name": "NASA Exoplanet Archive, Planetary Systems Composite Parameters (pscomppars)",
@@ -61,8 +61,8 @@
     {
       "path": "stars/hyg/",
       "description": "HYG stars with a measured distance in an octree of 322 tiles (capacity 1024; format in packages/catalog/src/index.ts)",
-      "bytes": 4396608,
-      "count": 109400,
+      "bytes": 4387288,
+      "count": 109167,
       "source": {
         "name": "HYG database",
         "version": "4.1",
@@ -105,18 +105,19 @@
     },
     {
       "path": "stars/gaia/",
-      "description": "Gaia nearby stars not already in HYG, in their own octree of 1419 tiles (decision U3-A1)",
-      "bytes": 12389696,
-      "count": 307472,
+      "description": "Gaia nearby stars not already in HYG, in their own octree of 1425 tiles (decision U3-A1)",
+      "bytes": 12425560,
+      "count": 308359,
       "merge": {
         "rows": 331312,
         "noMagnitudeLeftOut": 431,
-        "mergedByHipparcos": 17453,
-        "mergedByPlace": 5956,
-        "mergedByPlaceOfThoseByBrightness": 479,
-        "mergedByPlaceOfThoseNakedEye": 20,
-        "mergedByPlaceOfThoseNearby": 740,
-        "kept": 307472,
+        "mergedByHipparcos": 17289,
+        "mergedByPlace": 5233,
+        "mergedByPlaceOfThoseByBrightness": 412,
+        "mergedByPlaceOfThoseNakedEye": 24,
+        "mergedByPlaceOfThoseNearby": 886,
+        "keptFromGaiaOverHipparcosDistance": 233,
+        "kept": 308359,
         "noColourTakenSunLike": 6574,
         "colourOutsideFitRange": 96
       },
@@ -130,6 +131,102 @@
         "nonCommercial": true
       },
       "builtBy": "data/build/catalog.ts"
+    },
+    {
+      "path": "galaxies/galaxies.bin",
+      "description": "87581 galaxies, J2000 ecliptic from the Sun in Mpc with 2MRS Ks (format in packages/catalog/src/galaxies.ts): 101 from the Local Group table, 11846 in both 2MRS and Cosmicflows-4, distances from Cosmicflows-4 where it has one, else redshift at H0 = 70",
+      "bytes": 1488889,
+      "sha256": "232135ca04e169522bf087c32e2a82490908d9fa7a27d6ae9fed17587a3d3cc3",
+      "count": 87581,
+      "report": {
+        "twoMrs": 44599,
+        "cf4": 55877,
+        "localGroup": 101,
+        "paired": 11846,
+        "replacedByLocalGroup": 69,
+        "noRedshift": 1065,
+        "notReceding": 16,
+        "galaxies": 87581,
+        "withinTenDegreesOfTheGalacticPlane": 2927
+      },
+      "source": {
+        "name": "Galaxy catalogues: 2MASS Redshift Survey, Cosmicflows-4, Local Group (McConnachie 2012)",
+        "version": "VizieR, downloaded 9 December 2026",
+        "url": "https://vizier.cfa.harvard.edu/",
+        "licence": "VizieR (CDS): free for scientific and educational use; commercial use is subject to the rules of each catalogue's origin. Cite the authors and the publisher.",
+        "credit": "Huchra, J. P. et al. 2012, \"The 2MASS Redshift Survey — Description and Data Release\", ApJS 199, 26. Tully, R. B. et al. 2023, \"Cosmicflows-4\", ApJ 944, 94. McConnachie, A. W. 2012, \"The observed properties of dwarf galaxies in and around the Local Group\", AJ 144, 4 (each row's own sources are listed in the paper). This research has made use of the VizieR catalogue access tool, CDS, Strasbourg, France (DOI 10.26093/cds/vizier)."
+      },
+      "sources": [
+        {
+          "name": "2MASS Redshift Survey (Huchra et al. 2012, ApJS 199, 26), VizieR J/ApJS/199/26/table3",
+          "version": "VizieR, downloaded 9 December 2026",
+          "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-out.max=unlimited&-oc.form=dec&-source=J/ApJS/199/26/table3&-out=ID,RAJ2000,DEJ2000,GLON,GLAT,Ktmag,cz,e_cz,type,b/a",
+          "sha256": "474aa3d18d143de86b5d98fa9243c5c108a361557ddd3dbdea7f8e59357467d8",
+          "licence": "VizieR (CDS): free for scientific and educational use; commercial use is subject to the rules of each catalogue's origin. Cite the authors and the publisher.",
+          "credit": "Huchra, J. P. et al. 2012, \"The 2MASS Redshift Survey — Description and Data Release\", ApJS 199, 26. This research has made use of the VizieR catalogue access tool, CDS, Strasbourg, France (DOI 10.26093/cds/vizier)."
+        },
+        {
+          "name": "Cosmicflows-4 (Tully et al. 2023, ApJ 944, 94), VizieR J/ApJ/944/94/table2",
+          "version": "VizieR, downloaded 9 December 2026",
+          "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-out.max=unlimited&-oc.form=dec&-source=J/ApJ/944/94/table2&-out=PGC,1PGC,Vcmb,DM,e_DM,RAJ2000,DEJ2000,GLON,GLAT",
+          "sha256": "9c811652ce401f788bf920be137d4bef96365ceade574f881db2da442727908c",
+          "licence": "VizieR (CDS): free for scientific and educational use; commercial use is subject to the rules of each catalogue's origin. Cite the authors and the publisher.",
+          "credit": "Tully, R. B. et al. 2023, \"Cosmicflows-4\", ApJ 944, 94. This research has made use of the VizieR catalogue access tool, CDS, Strasbourg, France (DOI 10.26093/cds/vizier)."
+        },
+        {
+          "name": "Nearby dwarf galaxies of the Local Group and around it (McConnachie 2012, AJ 144, 4), VizieR J/AJ/144/4/catalog",
+          "version": "VizieR, downloaded 9 December 2026",
+          "url": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-out.max=unlimited&-oc.form=dec&-source=J/AJ/144/4/catalog&-out=SubG,n_Name,Name,OName,MType,RAJ2000,DEJ2000,GLON,GLAT,D,(m-M),Vmag,R1,PA,Ell,HRV",
+          "sha256": "9b333e76c681fb1988e79f81f3c944d3f3051acf23ead2e1e08e1546057fbbe7",
+          "licence": "VizieR (CDS): free for scientific and educational use; commercial use is subject to the rules of each catalogue's origin. Cite the authors and the publisher.",
+          "credit": "McConnachie, A. W. 2012, \"The observed properties of dwarf galaxies in and around the Local Group\", AJ 144, 4 (each row's own sources are listed in the paper). This research has made use of the VizieR catalogue access tool, CDS, Strasbourg, France (DOI 10.26093/cds/vizier)."
+        }
+      ],
+      "builtBy": "data/build/galaxies.ts"
+    },
+    {
+      "path": "galaxies/ids.json",
+      "description": "Each galaxy's catalogue name, in the order of galaxies.bin",
+      "bytes": 1564892,
+      "sha256": "8a7ebfc7ce459f58deda104335b92d391ba2d902658a02b82ab9c8b32c9e844c",
+      "source": {
+        "name": "Galaxy catalogues: 2MASS Redshift Survey, Cosmicflows-4, Local Group (McConnachie 2012)",
+        "version": "VizieR, downloaded 9 December 2026",
+        "url": "https://vizier.cfa.harvard.edu/",
+        "licence": "VizieR (CDS): free for scientific and educational use; commercial use is subject to the rules of each catalogue's origin. Cite the authors and the publisher.",
+        "credit": "Huchra, J. P. et al. 2012, \"The 2MASS Redshift Survey — Description and Data Release\", ApJS 199, 26. Tully, R. B. et al. 2023, \"Cosmicflows-4\", ApJ 944, 94. McConnachie, A. W. 2012, \"The observed properties of dwarf galaxies in and around the Local Group\", AJ 144, 4 (each row's own sources are listed in the paper). This research has made use of the VizieR catalogue access tool, CDS, Strasbourg, France (DOI 10.26093/cds/vizier)."
+      },
+      "builtBy": "data/build/galaxies.ts"
+    },
+    {
+      "path": "galaxies/local-group.json",
+      "description": "The Local Group galaxies' names, types, distances and sizes (McConnachie 2012), the first rows of galaxies.bin",
+      "bytes": 11032,
+      "sha256": "1242c4832e8e9683ef4c0bc86ee41eafe5411da059ffd7fb64c786ec5c3a40c3",
+      "source": {
+        "name": "Galaxy catalogues: 2MASS Redshift Survey, Cosmicflows-4, Local Group (McConnachie 2012)",
+        "version": "VizieR, downloaded 9 December 2026",
+        "url": "https://vizier.cfa.harvard.edu/",
+        "licence": "VizieR (CDS): free for scientific and educational use; commercial use is subject to the rules of each catalogue's origin. Cite the authors and the publisher.",
+        "credit": "Huchra, J. P. et al. 2012, \"The 2MASS Redshift Survey — Description and Data Release\", ApJS 199, 26. Tully, R. B. et al. 2023, \"Cosmicflows-4\", ApJ 944, 94. McConnachie, A. W. 2012, \"The observed properties of dwarf galaxies in and around the Local Group\", AJ 144, 4 (each row's own sources are listed in the paper). This research has made use of the VizieR catalogue access tool, CDS, Strasbourg, France (DOI 10.26093/cds/vizier)."
+      },
+      "builtBy": "data/build/galaxies.ts"
+    }
+  ],
+  "models": [
+    {
+      "name": "The Milky Way: Bland-Hawthorn & Gerhard 2016",
+      "version": "ARA&A 54, 529",
+      "licence": "cited (values from the paper)",
+      "credit": "Bland-Hawthorn, J. & Gerhard, O. 2016, \"The Galaxy in Context: Structural, Kinematic, and Integrated Properties\", ARA&A 54, 529 (arXiv:1602.07702). The Sun's distance from the centre, its speed round it, and the disc, bar and arms of the drawn model (a Model, SPEC-SKY 17).",
+      "url": "https://arxiv.org/abs/1602.07702"
+    },
+    {
+      "name": "The observable universe: Planck 2018",
+      "version": "A&A 641, A6",
+      "licence": "cited (values from the paper)",
+      "credit": "Planck Collaboration, Aghanim, N. et al. 2020, \"Planck 2018 results. VI. Cosmological parameters\", A&A 641, A6 (arXiv:1807.06209). The cosmology from which the edge of the observable universe is computed (a Model).",
+      "url": "https://arxiv.org/abs/1807.06209"
     }
   ],
   "libraries": [

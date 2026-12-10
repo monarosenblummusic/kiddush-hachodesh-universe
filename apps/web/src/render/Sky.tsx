@@ -25,6 +25,11 @@ import { FINGER_PX, MOUSE_PX, shown, tapTarget } from "../world/pick.ts";
 import { attachControls } from "./controls.ts";
 import { EarthMoonLayer } from "./layers/EarthMoonLayer.ts";
 import { SolarLayer, bodyColor } from "./layers/SolarLayer.ts";
+import { SYS_RADIUS_AU } from "../world/nearStars.ts";
+import { GalaxyLayer } from "./layers/GalaxyLayer.ts";
+import { CosmicLayer } from "./layers/CosmicLayer.ts";
+import { galaxyFile, loadGalaxies, localGroupNames } from "../data/galaxies.ts";
+import { featureScale, galaxiesShown, milkyWayAllowed } from "../world/galaxySky.ts";
 import { StarsLayer } from "./layers/StarsLayer.ts";
 import { starField } from "../data/starField.ts";
 import { deepTurn, deepYears } from "../world/deepTime.ts";
@@ -49,6 +54,19 @@ import { EDGE_PX, threadDrawn, threadLine, threadMarker, threadShown } from "../
 import { TRAIL_POINTS, coneLines, trailSpanDays, rideAngles, rulerPosition, telescopeGain, trail } from "../world/instruments.ts";
 import { MAX_TRAILS } from "./layers/OverlayLayer.ts";
 import { setAim } from "./aim.ts";
+import { framed } from "../world/framing.ts";
+
+/** The band of the canvas the lesson panel leaves clear, when the panel lies across most of its width (a phone). */
+function clearBand(canvas: HTMLCanvasElement): { top: number; bottom: number } | null {
+  const panel = document.querySelector("[data-testid=learn]");
+  if (!panel) return null;
+  const c = canvas.getBoundingClientRect();
+  const p = panel.getBoundingClientRect();
+  if (p.width < 0.6 * c.width || p.bottom <= c.top + 0.2 * c.height) return null;
+  const bottomBar = document.querySelector(".bottom")?.getBoundingClientRect();
+  const bottom = bottomBar && bottomBar.top > p.bottom ? bottomBar.top : c.bottom;
+  return { top: p.bottom - c.top, bottom: bottom - c.top };
+}
 
 /** How long after an input or interface poke the view counts as moving. */
 const MOTION_MS = 150;
@@ -145,7 +163,7 @@ export function Sky() {
     return () => hdr?.dispose();
   }, [gl, hdr, setDpr]);
   const layers = useMemo(
-    () => ({ solar: new SolarLayer(), earth: new EarthMoonLayer(), stars: new StarsLayer(() => world.invalidate()), ground: new GroundLayer(), overlays: new OverlayLayer() }),
+    () => ({ solar: new SolarLayer(), earth: new EarthMoonLayer(), stars: new StarsLayer(() => world.invalidate()), galaxy: new GalaxyLayer(), cosmic: new CosmicLayer(), ground: new GroundLayer(), overlays: new OverlayLayer() }),
     [],
   );
   // The Earth's air (ARCHITECTURE 5.6): `scattering` on the mid and high tiers, from tables built once on the GPU.
@@ -180,6 +198,8 @@ export function Sky() {
       const m = threadShown.marker;
       const nearThread = m !== null && Math.hypot(m.x - x, m.y - y) <= (finger ? FINGER_PX : MOUSE_PX) + 10;
       if (nearThread && !m.inView) return tap.open({ target: { kind: "thread" }, distanceM: threadShown.distanceM, x, y });
+      // The galaxies' picture for picking is remade at most every few frames while the eye moves: make it now.
+      if (shown.current.galaxySky) shown.current = { ...shown.current, galaxySky: layers.cosmic.freshSky() ?? shown.current.galaxySky };
       const under = tapTarget(shown.current, x, y, finger ? FINGER_PX : MOUSE_PX);
       if (nearThread && under.target.kind === "point") return tap.open({ target: { kind: "thread" }, distanceM: threadShown.distanceM, x, y });
       const target = under;
@@ -229,9 +249,13 @@ export function Sky() {
     const camera: Position = pose.position;
     // Light-time (ARCHITECTURE 3.3): what is drawn is as seen from this eye, outside the Calculator (whose clock is locked).
     drawn.seenFrom = o.lightTime === "seen" && useUi.getState().mode !== "calculator" ? camera : null;
-    const look: Vec3 = pose.aim;
-    const up: Vec3 = pose.up;
-    const fov = o.fovDeg;
+    // Beside a lesson panel that lies across the view (an upright phone), the view is framed into the clear band
+    // below it (Fable's U3 re-audit, R2). A drawing decision; taps are read through the same view.
+    const clear = useUi.getState().mode === "learn" ? clearBand(gl.domElement) : null;
+    const frame = framed(pose.aim, pose.up, o.fovDeg, gl.domElement.clientHeight || 1, clear);
+    const look: Vec3 = frame.look;
+    const up: Vec3 = frame.up;
+    const fov = frame.fovDeg;
     const distanceMeters = viewDistance(o, now);
     // The world stood on, if any (U2: any world with ground or cloud tops); some things are the Earth's alone.
     const standingOn = o.controller.kind === "stand" && o.anchor.kind === "site" ? o.anchor.body : null;
@@ -305,6 +329,20 @@ export function Sky() {
     const named = (prefix: string) => (["orion", "dipper"] as const).filter((n) => overlaysOn.includes(`${prefix}-${n}` as never));
     const figures = { lines: named("figure"), ghosts: named("ghost"), marks: named("marks"), nowJd: jd };
     const allLines = (uiMode === "explore" && useSettings.getState().lines) || overlaysOn.includes("figures");
+    // U4: the Milky Way model, from where the eye is in GALAXY (ARCHITECTURE 4.3 layer 5).
+    const eyeGal = tree.toFrame(camera, "GALAXY", jd);
+    const pastSun = Math.hypot(observerPc.x, observerPc.y, observerPc.z) * (648000 / Math.PI) > SYS_RADIUS_AU;
+    const ov = (id: string) => (overlaysOn as readonly string[]).includes(id);
+    const galaxyAllowed = milkyWayAllowed({ mode: uiMode, pastSun, standing: standingOn !== null, overlays: overlaysOn as readonly string[] });
+    const marks = { equator: ov("galactic-equator"), centre: ov("galactic-centre"), bubble: ov("eye-bubble") };
+    layers.galaxy.setPixelRatio(gl.getPixelRatio());
+    layers.cosmic.setPixelRatio(gl.getPixelRatio());
+    layers.galaxy.update({ eye: [eyeGal.x, eyeGal.y, eyeGal.z], limitMag, tier: tierNow, deepYears: deep, allowed: galaxyAllowed, marks });
+    // U4: the galaxies, from where the eye is (ARCHITECTURE 4.3 layer 6), once out past the Sun's neighbourhood.
+    const fromSunPc = Math.hypot(observerPc.x, observerPc.y, observerPc.z);
+    const galaxiesOn = uiMode !== "calculator" && galaxiesShown(fromSunPc, overlaysOn as readonly string[]);
+    if (galaxiesOn) void loadGalaxies(() => world.invalidate());
+    layers.cosmic.update(galaxyFile(), [observerPc.x / 1e6, observerPc.y / 1e6, observerPc.z / 1e6], galaxiesOn, localGroupNames(), (gl.domElement.dataset.tier ?? "low") as Tier, (overlaysOn as readonly string[]).includes("galaxies") ? featureScale(width, height) : 0);
     layers.stars.update({ observerPc, limitMag, enuToEcliptic, jd: starJd, tint: airOn ? horizonTint : undefined, pxPerRad: height / 2 / Math.tan((fov * Math.PI) / 360), lines: allLines, figures, ...(turn ? { turn } : {}) });
 
     layers.overlays.update({ jd, camera, active: overlaysOn, refJd: lesson.refJd, forward: normalize(look), stage: lesson.presses, ...(lift ? { lift } : {}) });
@@ -339,6 +377,10 @@ export function Sky() {
       skyScattering: standingOnEarth && layers.ground.airShown,
       earthAir: layers.earth.shellShown,
       starsShown: layers.stars.shown > 0,
+      ...(layers.galaxy.seenCount() > 0 || layers.galaxy.homeMarked ? { milkyWay: true } : {}),
+      ...(layers.galaxy.homeMarked && deep !== 0 ? { sunLap: true } : {}),
+      ...(layers.cosmic.sky ? { galaxySky: layers.cosmic.sky, galaxies: layers.cosmic.redshiftPlaces ? "placesModel" : "real" } : {}),
+      ...(layers.cosmic.edgeShown ? { universeEdge: true } : {}),
       starDisc: layers.stars.discTag,
       ...(layers.stars.fromTiles ? { starTiles: true } : {}),
       ...(layers.stars.fromTiles && starField.sky ? { starSky: starField.sky } : {}),
@@ -396,10 +438,23 @@ export function Sky() {
       layers.ground.setView(aim.quaternion, fov, width / height);
       background(layers.ground.skyScene, layers.ground.skyCamera);
     }
+    background(layers.cosmic.scene, layers.cosmic.camera);
+    background(layers.galaxy.scene, layers.galaxy.camera);
+    // For the tests: how many of the Milky Way's particles were drawn with any light, and whether home is marked.
+    gl.domElement.dataset.galaxies = String(layers.cosmic.shown);
+    gl.domElement.dataset.universeEdge = layers.cosmic.edgeShown ? "1" : "0";
+    // For the picture tests (U4 audit B2): the Galaxy's pole in the view, to tell each pixel's galactic latitude.
+    gl.domElement.dataset.galaxyPole = layers.cosmic.stripePole().map((v) => v.toFixed(6)).join(" ");
+    gl.domElement.dataset.milkyWay = `${layers.galaxy.shown}${layers.galaxy.homeMarked ? " home" : ""}`;
+    gl.domElement.dataset.galaxyMarks = layers.galaxy.marksShown.join(" ");
     background(layers.stars.scene, layers.stars.camera);
     // For the tests (Fable's U3 audit, B2): how many of Journey 5's lines and rings are on screen.
     const fig = layers.stars.figuresOnScreen();
     gl.domElement.dataset.figures = `lines:${fig.lines} ghosts:${fig.ghosts} marks:${fig.marks} all:${fig.all}`;
+    // The same, counting only what lies clear of the lesson panel (Fable's U3 re-audit, R2).
+    const ndc = (px: number) => 1 - (2 * px) / height;
+    const figClear = layers.stars.figuresOnScreen(clear ? [ndc(clear.bottom), ndc(clear.top)] : undefined);
+    gl.domElement.dataset.figuresClear = `lines:${figClear.lines} ghosts:${figClear.ghosts} marks:${figClear.marks} all:${figClear.all}`;
     for (const [layer, items, bands] of [
       [layers.solar, solarItems, solarBands],
       [layers.earth, earthItems, earthBands],
@@ -459,7 +514,7 @@ export function Sky() {
       }
       // Out among the stars the planets' names pile on the Sun's: drawn only where they part (Fable's U3 audit, S1).
       const farOut = Math.hypot(observerPc.x, observerPc.y, observerPc.z) > CROWD_FROM_PC;
-      placeLabels([...bodies, ...compass], layers.solar.camera, width, height, farOut);
+      placeLabels([...bodies, ...compass, ...layers.cosmic.labels, ...layers.galaxy.labels], layers.solar.camera, width, height, farOut);
       threadShown.marker = threadShown.dir && shown.current ? threadMarker(shown.current, threadShown.dir, freeSky()) : null;
       placeThreadMarker(threadShown.marker);
       publishEye();

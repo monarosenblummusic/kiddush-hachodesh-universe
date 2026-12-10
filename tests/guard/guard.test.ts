@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
  * Rule 2: the calendar is frozen.
  */
 import { describe, expect, it } from "vitest";
-import { FROZEN, REPLACED, compareSuites, extractTests, frozenViolations } from "../../tools/guard-lib.js";
+import { FROZEN, REPLACED, REPLACED_U4_OPENING, compareSuites, extractTests, frozenViolations } from "../../tools/guard-lib.js";
 
 type File = { path: string; source: string };
 
@@ -202,7 +202,8 @@ test("labels", async ({ page }) => {
       `await expect(page.getByTestId("quality-tag")).toHaveText("Real data, approximate");`,
     ]);
     for (const r of REPLACED) expect(r.why).toMatch(/A9/);
-    const spec = readFileSync(new URL("../../apps/web/e2e/app.spec.ts", import.meta.url), "utf8");
+    // Read with U4-A9 undone: that later owner decision replaced these two lines again (REPLACED_U4_OPENING).
+    const spec = REPLACED_U4_OPENING.reduce((t, u) => t.replace(u.to, u.from), readFileSync(new URL("../../apps/web/e2e/app.spec.ts", import.meta.url), "utf8"));
     for (const r of REPLACED) expect(spec).toContain(r.to);
   });
 });
@@ -223,11 +224,12 @@ describe("U2's recorded replacements (owner decision U2-A9)", () => {
 
 describe("U3's recorded replacements (owner decision U3-A5)", () => {
   it("are the one Journey-list line U2 pinned on what it had not built, now in its file, giving its reason", async () => {
-    const { REPLACED_U3 } = await import("../../tools/guard-lib.js");
+    const { REPLACED_U3, REPLACED_U4_JOURNEYS } = await import("../../tools/guard-lib.js");
     expect(REPLACED_U3.map((r) => r.file)).toEqual(["journeys.test.ts"]);
     for (const r of REPLACED_U3) {
       expect(r.why).toMatch(/U3-A5/);
-      const src = readFileSync(new URL("../../apps/web/src/modes/learn/journeys.test.ts", import.meta.url), "utf8");
+      // The file as U3 left it: U4-A6 (owner) replaced the same line again, and is checked in its own describe below.
+      const src = REPLACED_U4_JOURNEYS.reduce((t, u) => t.replace(u.to, u.from), readFileSync(new URL("../../apps/web/src/modes/learn/journeys.test.ts", import.meta.url), "utf8"));
       expect(src).toContain(r.to);
       expect(src).not.toContain(r.from);
     }
@@ -241,5 +243,94 @@ describe("U3's recorded replacements (owner decision U3-A5)", () => {
     const branch = [{ path: "apps/web/src/modes/learn/journeys.test.ts", source: src(r.to) }];
     expect(compareSuites(main, branch, REPLACED_U3)).toEqual([]);
     expect(compareSuites(main, branch, [])).toHaveLength(1);
+  });
+});
+
+describe("U4's recorded replacements (U4-A1, Fable's race note)", () => {
+  it("are the Journey 5 tier test's three reads, now one polled predicate in its file, giving its reason", async () => {
+    const { REPLACED_U4 } = await import("../../tools/guard-lib.js");
+    expect(REPLACED_U4).toHaveLength(3);
+    const src = readFileSync(new URL("../../apps/web/e2e/starTiers.spec.ts", import.meta.url), "utf8");
+    for (const r of REPLACED_U4) {
+      expect(r.file).toBe("starTiers.spec.ts");
+      expect(r.why).toMatch(/U4-A1/);
+      expect(src).not.toContain(r.from);
+    }
+    expect(src).toContain("return (c.lines ?? 0) >= lines && (c.ghosts ?? 0) >= lines && c.marks === 7;");
+  });
+
+  it("are honoured by compareSuites, and only for that test", async () => {
+    const { REPLACED_U4 } = await import("../../tools/guard-lib.js");
+    const path = "apps/web/e2e/starTiers.spec.ts";
+    const now = readFileSync(new URL("../../apps/web/e2e/starTiers.spec.ts", import.meta.url), "utf8");
+    const at = now.indexOf("        // Poll lines, ghosts and rings together");
+    const stop = now.indexOf(".toBe(true);", at) + ".toBe(true);".length;
+    const before = now.slice(0, at) + REPLACED_U4.map((r) => `        ${r.from.startsWith("expect(c.") ? (r.from.includes("ghosts") ? "const c = await counts(page);\n        " : "") : ""}${r.from}`).join("\n") + now.slice(stop);
+    expect(compareSuites([{ path, source: before }], [{ path, source: now }], REPLACED_U4)).toEqual([]);
+    expect(compareSuites([{ path, source: before }], [{ path, source: now }], [])).toHaveLength(3);
+  });
+});
+
+describe("U4's ladder replacements (U4-A5, owner's decision)", () => {
+  it("are three lines, each now in its file in its new form, giving the owner's decision as the reason", async () => {
+    const { REPLACED_U4_LADDER } = await import("../../tools/guard-lib.js");
+    expect(REPLACED_U4_LADDER.map((r) => r.file)).toEqual(["ladderStars.test.ts", "ladder.test.ts", "thread.spec.ts"]);
+    const where = { "ladderStars.test.ts": "apps/web/src/world/", "ladder.test.ts": "apps/web/src/world/", "thread.spec.ts": "apps/web/e2e/" } as Record<string, string>;
+    for (const r of REPLACED_U4_LADDER) {
+      const src = readFileSync(new URL(`../../${where[r.file]}${r.file}`, import.meta.url), "utf8");
+      expect(src).toContain(r.to);
+      expect(src).not.toContain(r.from);
+      expect(r.why).toMatch(/U4-A5/);
+    }
+  });
+  it("are honoured by compareSuites, and only for their tests", async () => {
+    const { REPLACED_U4_LADDER } = await import("../../tools/guard-lib.js");
+    const path = "apps/web/src/world/ladderStars.test.ts";
+    const now = readFileSync(new URL("../../apps/web/src/world/ladderStars.test.ts", import.meta.url), "utf8");
+    const before = now.replace(`expect(BUILT).toBe("U4");`, `expect(BUILT).toBe("U3");`);
+    expect(compareSuites([{ path, source: before }], [{ path, source: now }], REPLACED_U4_LADDER)).toEqual([]);
+    expect(compareSuites([{ path, source: before }], [{ path, source: now }], [])).toHaveLength(1);
+  });
+});
+
+describe("U4's Journey list replacements (U4-A6, owner's decision)", () => {
+  it("are two lines, each now in its file in its new form, giving the owner's decision as the reason", async () => {
+    const { REPLACED_U4_JOURNEYS } = await import("../../tools/guard-lib.js");
+    expect(REPLACED_U4_JOURNEYS.map((r) => r.file)).toEqual(["journeys.test.ts", "starJourneys.test.ts"]);
+    for (const r of REPLACED_U4_JOURNEYS) {
+      const src = readFileSync(new URL(`../../apps/web/src/modes/learn/${r.file}`, import.meta.url), "utf8");
+      expect(src).toContain(r.to);
+      expect(src).not.toContain(r.from);
+      expect(r.why).toMatch(/U4-A6/);
+    }
+  });
+  it("are honoured by compareSuites, and only for their tests", async () => {
+    const { REPLACED_U4_JOURNEYS } = await import("../../tools/guard-lib.js");
+    for (const r of REPLACED_U4_JOURNEYS) {
+      const path = `apps/web/src/modes/learn/${r.file}`;
+      const now = readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+      const before = now.replace(r.to, r.from);
+      expect(compareSuites([{ path, source: before }], [{ path, source: now }], REPLACED_U4_JOURNEYS)).toEqual([]);
+      expect(compareSuites([{ path, source: before }], [{ path, source: now }], [])).toHaveLength(1);
+    }
+  });
+});
+
+describe("U4's opening-view replacements (U4-A9, owner's decision)", () => {
+  it("are the two lines of 'labels data far from today as approximate', each now in its new form, giving the decision", () => {
+    expect(REPLACED_U4_OPENING.map((r) => r.file)).toEqual(["app.spec.ts", "app.spec.ts"]);
+    const spec = readFileSync(new URL("../../apps/web/e2e/app.spec.ts", import.meta.url), "utf8");
+    for (const r of REPLACED_U4_OPENING) {
+      expect(spec).toContain(r.to);
+      expect(spec).not.toContain(r.from);
+      expect(r.why).toMatch(/U4-A9/);
+    }
+  });
+  it("are honoured by compareSuites, and only for their test", () => {
+    const path = "apps/web/e2e/app.spec.ts";
+    const now = readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+    const before = REPLACED_U4_OPENING.reduce((t, u) => t.replace(u.to, u.from), now);
+    expect(compareSuites([{ path, source: before }], [{ path, source: now }], REPLACED_U4_OPENING)).toEqual([]);
+    expect(compareSuites([{ path, source: before }], [{ path, source: now }], []).length).toBeGreaterThan(0);
   });
 });

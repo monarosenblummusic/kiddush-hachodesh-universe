@@ -21,7 +21,17 @@ export const SKY_OVERLAYS = [
   "ghost-dipper",
   "marks-orion",
   "marks-dipper",
+  // U4, Journeys 6 and 7: drawn by the Galaxy layer (render/layers/GalaxyLayer.ts GalaxyCtx.marks) and the
+  // Cosmic layer (the galaxies), from where the eye is.
+  "milky-way",
+  "milky-way-off",
+  "galaxies",
+  "galactic-equator",
+  "galactic-centre",
+  "eye-bubble",
 ] as const;
+/** The overlays above that the Galaxy and Cosmic layers draw (U4). */
+export const GALAXY_OVERLAYS = ["milky-way", "milky-way-off", "galaxies", "galactic-equator", "galactic-centre", "eye-bubble"] as const;
 /** The overlays above that the Stars layer draws (render/layers/StarsLayer.ts StarsCtx.figures and lines). */
 export const STAR_OVERLAYS = ["figures", "figure-orion", "figure-dipper", "ghost-orion", "ghost-dipper", "marks-orion", "marks-dipper"] as const;
 /** Panels beside the sky. */
@@ -42,7 +52,7 @@ export const OVERLAY_IDS = [...SKY_OVERLAYS, ...PANEL_OVERLAYS] as const;
 export type OverlayId = (typeof OVERLAY_IDS)[number];
 
 /** Moments a "stop the clock" act aims at. */
-export const GOAL_IDS = ["sidereal-return", "new-moon"] as const;
+export const GOAL_IDS = ["sidereal-return", "new-moon", "sun-at-centre"] as const;
 export type GoalId = (typeof GOAL_IDS)[number];
 
 /** What a "press" act's button does. */

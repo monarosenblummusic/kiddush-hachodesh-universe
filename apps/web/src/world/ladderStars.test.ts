@@ -15,7 +15,7 @@ const rung = (id: string) => RUNGS.find((r) => r.id === id)!;
 
 describe("the star rungs (U3)", () => {
   it("U3 lights Alpha Centauri and the naked-eye stars; the Galaxy's centre stays dark", () => {
-    expect(BUILT).toBe("U3");
+    expect(BUILT).toBe("U4");
     expect(litRungs("U3").map((r) => r.id)).toEqual(["person", "earth", "moon-orbit", "au", "neptune", "lightday", "acen", "eye"]);
   });
   it("the Alpha Centauri rung flies out to 4.09 × 10¹⁶ m about the Sun, and the bright bar reads 16.6", () => {

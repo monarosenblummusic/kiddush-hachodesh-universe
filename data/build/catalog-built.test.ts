@@ -126,6 +126,71 @@ describe("the built star catalogue", () => {
       expect(pairs.filter((p) => !(p in REAL_PAIRS))).toEqual([]);
       expect(pairs.sort()).toEqual(Object.keys(REAL_PAIRS).sort());
     });
+    // U4 (Fable's U3 re-audit, R1): the wider net. A grid of unit directions, cells of 0.001 rad (206″).
+    const near = (list: S[], lim: number) => {
+      const grid = new Map<string, S[]>();
+      const key = (s: S, dx = 0, dy = 0, dz = 0) => s.pos.map((v, i) => Math.floor(v / s.r / 1e-3) + [dx, dy, dz][i]!).join(",");
+      for (const h of list) grid.set(key(h), [...(grid.get(key(h)) ?? []), h]);
+      return (g: S, ok: (h: S) => boolean) => {
+        for (let dx = -1; dx <= 1; dx++)
+          for (let dy = -1; dy <= 1; dy++)
+            for (let dz = -1; dz <= 1; dz++) for (const h of grid.get(key(g, dx, dy, dz)) ?? []) if (angleBetween(g.pos, h.pos) <= lim && ok(h)) return true;
+        return false;
+      };
+    };
+    it("R1: no Gaia star lies within 5″ of an HYG star of the same brightness from the Sun (0.15 magnitude), whatever the distances", () => {
+      const lim = (5 * Math.PI) / 648000;
+      const has = near(hyg, lim);
+      const pairs = gaia.filter((g) => has(g, (h) => Math.abs(g.m - h.m) <= 0.15)).map((g) => `${g.r.toFixed(3)} pc, m ${g.m.toFixed(2)}`);
+      expect(pairs.filter((p) => !(p in REAL_PAIRS))).toEqual([]);
+    });
+    it("R1: inside 25 parsecs no Gaia star lies within 60″, 20% in distance and 0.3 magnitude of an HYG star", () => {
+      const lim = (60 * Math.PI) / 648000;
+      const has = near(hyg.filter((h) => h.r < 31), lim);
+      const pairs = gaia
+        .filter((g) => g.r < 25)
+        .filter((g) => has(g, (h) => Math.abs(g.r - h.r) <= 0.2 * h.r && Math.abs(g.m - h.m) <= 0.3))
+        .map((g) => `${g.r.toFixed(3)} pc, m ${g.m.toFixed(2)}`);
+      expect(pairs.filter((p) => !(p in REAL_PAIRS))).toEqual([]);
+    });
+  });
+  it("R4: HYG 82472 (HIP 82724, 3.70 pc by Hipparcos) is not in HYG's tiles; Gaia's star is there at 62.8 pc", () => {
+    const ids = new Set<number>();
+    for (const n of index.sources.hyg!.nodes) {
+      const t = decodeTile(ab(readFileSync(file(index.sources.hyg!.dir, n.key))));
+      for (let i = 0; i < t.count; i++) ids.add(Number(t.id(i)));
+    }
+    expect(ids.has(82472)).toBe(false);
+    expect(ids.has(32263)).toBe(true); // Sirius stays
+    // HYG's direction for 82472 (ra 16.908863 h, dec −62.399734°), in J2000 ecliptic axes.
+    const ra = (16.908863 * 15 * Math.PI) / 180;
+    const dec = (-62.399734 * Math.PI) / 180;
+    const eq: Vec3 = [Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec)];
+    const e = (23.4392911 * Math.PI) / 180;
+    const dir: Vec3 = [eq[0], eq[1] * Math.cos(e) + eq[2] * Math.sin(e), -eq[1] * Math.sin(e) + eq[2] * Math.cos(e)];
+    let best = Infinity;
+    let dist = 0;
+    for (const n of index.sources.gaia!.nodes) {
+      const t = decodeTile(ab(readFileSync(file(index.sources.gaia!.dir, n.key))));
+      for (let i = 0; i < t.count; i++) {
+        const p: Vec3 = [t.pos[3 * i]!, t.pos[3 * i + 1]!, t.pos[3 * i + 2]!];
+        const a = angleBetween(p, dir);
+        if (a < best) [best, dist] = [a, vNorm(p)];
+      }
+    }
+    expect((best * 648000) / Math.PI).toBeLessThan(60);
+    expect(dist).toBeCloseTo(62.8, 0);
+  });
+  it("R4: the merge report counts the stars kept from Gaia over Hipparcos's distance, and every row is accounted for", () => {
+    const m = manifest.files.find((f) => f.path === "stars/gaia/")!.merge!;
+    expect(m.keptFromGaiaOverHipparcosDistance).toBeGreaterThan(0);
+    expect(m.mergedByHipparcos! + m.mergedByPlace! + m.kept! + m.noMagnitudeLeftOut!).toBe(m.rows);
+    const h = manifest.files.find((f) => f.path === "stars/hyg/")!;
+    expect(h.count! + m.keptFromGaiaOverHipparcosDistance!).toBe(109400);
+  });
+  it("R4: a planet host that moved to Gaia's tiles took its planets with it (HD 80606)", () => {
+    const exo = JSON.parse(readFileSync(join(DATA, "exoplanets.json"), "utf8")) as { hosts: { star: string; name: string }[] };
+    expect(exo.hosts.find((h) => h.name === "HD 80606")!.star.startsWith("gaia:")).toBe(true);
   });
   it("from home a view to 6.5 fetches only Gaia's root tile (Fable's U3 audit, S2: it fetched 57)", () => {
     expect(wanted(index.sources.gaia!.nodes, [0, 0, 0], 6.5)).toEqual([""]);

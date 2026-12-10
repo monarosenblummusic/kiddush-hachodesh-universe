@@ -7,7 +7,7 @@ import { hebrewToEday } from "@khu/calendar";
 import { BODIES, isBodyId, type BodyId } from "@khu/ephemeris";
 import { jdFromDate } from "@khu/time";
 import { JD_MAX, JD_MIN } from "./world/clock.ts";
-import { MAX_DISTANCE_M, MIN_DISTANCE_M, STAR_MAX_DISTANCE_M } from "./world/camera.ts";
+import { MAX_DISTANCE_M, MIN_DISTANCE_M, POINT_MAX_DISTANCE_M, STAR_MAX_DISTANCE_M } from "./world/camera.ts";
 
 export const FOCI = BODIES;
 export type FocusId = (typeof FOCI)[number];
@@ -52,6 +52,8 @@ export type ViewV2 = {
   dy?: number;
   /** Overlay ids. */
   ov?: string[];
+  /** Orbit about a free point: metres from it (U4: a link beside a star). Not written at zero distance ("Fly here"). */
+  pd?: number;
 };
 
 /** "4938-2-2" → { y: 4938, m: 2, d: 2 }, or undefined if no such Hebrew date exists. */
@@ -121,6 +123,7 @@ const v2fields = {
   }),
   lt: z.enum(["1", "0"]).transform((x) => x === "1"),
   dy: finite,
+  pd: finite.min(0).max(POINT_MAX_DISTANCE_M),
   ov: z.string().transform((raw, ctx) => {
     const ids = raw.split(",");
     if (!ids.every((id) => /^[a-z0-9-]+$/.test(id))) return (ctx.addIssue({ code: "custom", message: "ov" }), z.NEVER);
@@ -138,7 +141,7 @@ function parsePoint(raw: string | null): ViewV2["point"] {
   return { frame, x: n[0]!, y: n[1]!, z: n[2]! };
 }
 
-const V2_KEYS = ["ctl", "az", "el", "site", "look", "fov", "pos", "q", "lt", "dy", "ov"] as const;
+const V2_KEYS = ["ctl", "az", "el", "site", "look", "fov", "pos", "q", "lt", "dy", "ov", "pd"] as const;
 
 function pick<T>(schema: z.ZodType<T>, raw: string | null, fallback: T): T {
   if (raw === null) return fallback;
@@ -191,6 +194,7 @@ function writeV2(p: URLSearchParams, v: ViewV2): void {
   if (v.lt !== undefined) p.set("lt", v.lt ? "1" : "0");
   if (v.dy !== undefined) p.set("dy", String(v.dy));
   if (v.ov) p.set("ov", v.ov.join(","));
+  if (v.pd !== undefined) p.set("pd", String(v.pd));
 }
 
 export function serializeView(v: View): string {

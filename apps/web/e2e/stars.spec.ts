@@ -77,4 +77,22 @@ test.describe("the stars of U3", () => {
     await page.getByTestId("honesty-tag").click();
     await expect(page.getByTestId("honesty-list")).toContainText("drawn at its size");
   });
+  // U3-A4 and A8 (Fable: before public release): a link made beside a star reopens beside it, not at the default view.
+  test("a link made beside Sirius reopens beside Sirius", async ({ page, browser }) => {
+    await page.goto(`/?${AT_SIRIUS}&lang=en`);
+    await page.getByTestId("honesty-tag").click();
+    await expect(page.getByTestId("honesty-list")).toContainText("HYG and Gaia", { timeout: 30_000 });
+    await page.getByTestId("honesty-tag").click();
+    const box = (await page.getByTestId("sky").boundingBox())!;
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await page.getByTestId("action-flyTo").click();
+    await expect(page.getByTestId("hud-where")).toContainText(/AU\u2069? from Sirius/u, { timeout: 20_000 });
+    await page.waitForTimeout(1500);
+    const link = new URL(page.url());
+    expect(link.searchParams.get("focus")).toMatch(/^@LOCAL:/);
+    const again = await browser.newPage();
+    await again.goto(`${link.pathname}${link.search}`);
+    await expect(again.getByTestId("hud-where")).toContainText(/AU\u2069? from Sirius/u, { timeout: 30_000 });
+    await again.close();
+  });
 });

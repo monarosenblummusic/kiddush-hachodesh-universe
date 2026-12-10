@@ -85,6 +85,18 @@ export const ObserverCueSchema = z.discriminatedUnion("ctl", [
     })
     .strict()
     .refine((c) => c.ly !== undefined || c.au !== undefined, "a place in space needs a distance"),
+  /**
+   * Journeys only (U4): a named place out in the Galaxy or beyond (apps/web world/farPlaces.ts), computed from the
+   * Galaxy's frame, the ladder's rungs and the galaxy map: an Orbit about a free point, looking back at it.
+   */
+  z
+    .object({
+      ctl: z.literal("far"),
+      place: z.enum(["bubble", "centre", "above", "outside", "wedges", "stripe"]),
+      fov: finite.min(0.5).max(90).optional(),
+      durationS: finite.min(0).optional(),
+    })
+    .strict(),
 ]);
 
 /** The version 1 camera cue: still read, and it means an Orbit cue (ARCHITECTURE 1, row 13). */
@@ -172,7 +184,8 @@ export const LessonSchema = z
   .strict()
   .refine((l) => new Set(l.steps.map((s) => s.id)).size === l.steps.length, "step ids are unique")
   .refine((l) => l.kind === "journey" || l.steps.every((s) => s.time?.deepYears === undefined), "deep time is for Journeys only")
-  .refine((l) => l.kind === "journey" || l.steps.every((s) => s.observer?.ctl !== "space"), "a place among the stars is for Journeys only");
+  .refine((l) => l.kind === "journey" || l.steps.every((s) => s.observer?.ctl !== "space"), "a place among the stars is for Journeys only")
+  .refine((l) => l.kind === "journey" || l.steps.every((s) => s.observer?.ctl !== "far"), "a place out in the Galaxy is for Journeys only");
 
 export type SourceRef = z.infer<typeof SourceRefSchema>;
 export type TimeCue = z.infer<typeof TimeCueSchema>;

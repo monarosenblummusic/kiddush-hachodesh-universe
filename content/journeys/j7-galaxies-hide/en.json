@@ -1,0 +1,15 @@
+{
+  "title": "Where the galaxies hide",
+  "hill.say": "The hilltop on a dark night. Two lines are drawn on the sky: the Sun's road, and the middle of the Milky Way. They are tilted 60.19° to each other, and cross where the Sun stands at midsummer and midwinter, at longitudes 90.02° and 270.02°.",
+  "out.say": "Out past the Galaxy, with the Milky Way switched off. Galaxies in every direction, except one stripe. Why is the stripe empty?",
+  "out.none": "There are no galaxies there",
+  "out.way": "Something is in the way",
+  "out.looked": "Nobody has looked",
+  "out.reveal": "Something is in the way. A stripe along the Milky Way's middle is 17.4% of the sky, yet only 2,927 of the galaxies in the map lie in it: 3.3% of them.",
+  "us.say": "Home again, with the Milky Way back on. It lies exactly on the stripe. Something is in the way, and it is us. Our own Galaxy hides whatever lies behind it.",
+  "wedges.say": "Fly out past the whole map and turn round. The missing part is a disc, thin at home and thicker further out. Edge-on it is two wedges with their points at home. The hole points at us: the shadow of home on our own map.",
+  "pole.say": "Home, looking straight out of the disc toward the Galaxy's pole, in Coma Berenices, where the view is clearest. In a small field round the pole the map lists 717 galaxies.",
+  "plane.say": "Now a field of the same size on the Milky Way, in Cygnus. The map lists 1. Look where the Milky Way is not, and the universe opens.",
+  "stripe.say": "The stripe, close up. Its label reads \"Not mapped here\". The app draws only the galaxies its catalogues list. It will not paint in the ones nobody has listed.",
+  "home.say": "The hilltop, at evening. The Moon's road joins the lines. The horizon makes the day. The Sun's road makes the year. The Moon's road makes the month. The Milky Way measures nothing here. It only shows where home is."
+}

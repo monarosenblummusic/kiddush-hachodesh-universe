@@ -32,6 +32,7 @@ function roundLink(l: ViewV2): ViewV2 {
     ...(l.site ? { site: { lat: r(l.site.lat, 4), lon: r(l.site.lon, 4) } } : {}),
     ...(l.look ? { look: { az: r(l.look.az, 2) % 360, alt: r(l.look.alt, 2) } } : {}),
     ...(l.fov !== undefined ? { fov: Number(l.fov.toPrecision(4)) } : {}),
+    ...(l.pd !== undefined ? { pd: Number(l.pd.toPrecision(6)) } : {}),
   };
 }
 

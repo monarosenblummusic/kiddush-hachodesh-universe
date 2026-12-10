@@ -1,9 +1,14 @@
 import { defineConfig, devices } from "@playwright/test";
+import { PICTURE_SPECS } from "./e2e/pictureSpecs.ts";
 
 const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
+// CI splits the suite in two jobs (.github/workflows/ci.yml): the mid and high tier picture tests, and the rest.
+const part = process.env.E2E_PART;
+const pictures = PICTURE_SPECS.map((f) => `**/${f}`);
 
 export default defineConfig({
   testDir: "e2e",
+  ...(part === "pictures" ? { testMatch: pictures } : part === "main" ? { testIgnore: pictures } : {}),
   // On GitHub's runners the mid and high tiers draw in software at a frame or two a second, and since U3 the high
   // tier's 120,000 stars push its picture tests past a minute there (they take 20–50 s on a desktop machine). The
   // limit is time only: no assertion changes (STATUS, U3 re-audit, CI note).

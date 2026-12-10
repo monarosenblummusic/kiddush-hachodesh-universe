@@ -53,7 +53,7 @@ test("the scale ladder: U2's rungs lit, the stars' and the Galaxy's dark; a rung
   const ladder = page.getByTestId("ladder");
   await expect(ladder).toBeVisible();
   for (const id of ["person", "earth", "moon-orbit", "au", "neptune", "lightday", "acen", "eye"]) await expect(page.getByTestId(`rung-${id}`)).toBeEnabled();
-  for (const id of ["centre"]) await expect(page.getByTestId(`rung-${id}`)).toBeDisabled();
+  for (const id of ["centre", "andromeda", "web", "universe"]) await expect(page.getByTestId(`rung-${id}`)).toBeEnabled();
   await page.getByTestId("ladder").evaluate((el) => el.classList.add("ladder-open")); // unfolded, as after a tap on a phone
   await page.getByTestId("rung-moon-orbit").click();
   await expect.poll(async () => Number(await page.getByTestId("ladder-view").getAttribute("data-power")), { timeout: 20_000 }).toBeCloseTo(8.59, 1);

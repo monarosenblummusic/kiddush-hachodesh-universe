@@ -3,7 +3,7 @@
  * U1 built Fly to (Fly here for a point), Orbit, and Look from here on the Earth. U2 item 3 adds Look from here and
  * Land here on every world with ground, and "Float at the cloud tops" on the four giants; item 6 adds the rest.
  */
-import { AU_M, length, scale, type Vec3 } from "@khu/frames";
+import { AU_M, PC_M, length, scale, type Vec3 } from "@khu/frames";
 import { cameraOffset, clampDistance } from "./camera.ts";
 import { DEFAULT_DISTANCE, minDistance } from "./bodies.ts";
 import { DEFAULT_LOOK, atHome, flyToBody, observerPose, orbitAt, orientationOf, standAt, startFlight, type Observer, type ObserverWorld, type OrbitController } from "./observer.ts";
@@ -15,6 +15,8 @@ import { hasCalendar } from "./calendarHere.ts";
 import { starRadius } from "@khu/sky";
 import type { StarRef } from "./starSky.ts";
 import { exoHostOf } from "../data/exoplanets.ts";
+import { galaxyFile } from "../data/galaxies.ts";
+import type { GalaxyFile } from "@khu/catalog";
 
 export const ACTIONS = ["flyTo", "flyHere", "orbit", "lookFrom", "floatClouds", "landHere", "takeHome", "homeTime", "rideAlong", "measure", "trail", "card", "months"] as const;
 export type ActionId = (typeof ACTIONS)[number];
@@ -25,7 +27,9 @@ export type MenuTarget =
   /** The gold Thread home (JOURNEYS 3.3): its own two actions. */
   | { kind: "thread" }
   /** U3: a star of the tiles, or the Sun seen as a star from outside its system. */
-  | { kind: "star"; ref: StarRef };
+  | { kind: "star"; ref: StarRef }
+  /** U4: a galaxy of the catalogue file, by its row. */
+  | { kind: "galaxy"; index: number };
 export type MenuItem = { id: ActionId; state: "offered"; reason?: undefined } | { id: ActionId; state: "greyed"; reason: string };
 
 /** The ordered actions for a target (JOURNEYS 2.3, 2.4, 2.7). */
@@ -34,7 +38,7 @@ export function menuFor(t: MenuTarget, mode: Mode, controller: "orbit" | "stand"
   void mode;
   if (t.kind === "thread") return [{ id: "takeHome", state: "offered" }, { id: "homeTime", state: "offered" }];
   // A star (U3): fly there, and its card (JOURNEYS "Star card").
-  if (t.kind === "star") return [{ id: "flyTo", state: "offered" }, { id: "card", state: "offered" }];
+  if (t.kind === "star" || t.kind === "galaxy") return [{ id: "flyTo", state: "offered" }, { id: "card", state: "offered" }];
   // A point: Fly here, and Measure from here (JOURNEYS 2.5; U2-A16, approved on Fable's recommendation).
   if (t.kind === "point") return [{ id: "flyHere", state: "offered" }, { id: "measure", state: "offered" }];
   const items: MenuItem[] = [
@@ -69,6 +73,7 @@ export function applyAction(a: ActionId, t: MenuTarget, current: Observer, w: Ob
   // The Thread: Take me home flies; What time is it at home? only shows (the menu draws its two lines).
   if (t.kind === "thread") return a === "takeHome" ? takeMeHome(current, w, jd, nowMs, reduceMotion) : current;
   if (t.kind === "star") return flyToStar(t.ref, current, w, jd, nowMs, reduceMotion);
+  if (t.kind === "galaxy") return flyToGalaxy(t.index, current, w, jd, nowMs, reduceMotion);
   if (t.kind === "point") {
     // Fly here: to the point, then Orbit at zero distance, looking along the tap.
     const p = w.tree.vectorToFrame(scale(t.direction, t.distanceM / kmM), "EARTH", eye.frame, jd);
@@ -147,6 +152,34 @@ export function flyToStar(s: StarRef, current: Observer, w: ObserverWorld, jd: n
   const offsetM = cameraOffset(orbit);
   const target: Observer = {
     anchor: { kind: "point", position: { frame, x: 0, y: 0, z: 0 } },
+    offsetM,
+    orientation: orientationOf(scale(offsetM, -1), { x: 0, y: 0, z: 1 }),
+    fovDeg: current.fovDeg,
+    lightTime: current.lightTime,
+    controller: { kind: "orbit", ...orbit },
+  };
+  return startFlight(current, target, w, jd, nowMs, reduceMotion);
+}
+
+/** Fly to a galaxy stops this far from it, metres (100 kpc: a large galaxy is about 30 kpc across). */
+export const GALAXY_STOP_M = 1e5 * PC_M;
+
+/**
+ * Fly to a galaxy (U4): to Orbit about its place in COSMOS, GALAXY_STOP_M out on the side you come from. The place is
+ * the catalogue's, from the Sun; a galaxy placed by its redshift is placed by a Model (its card says so).
+ */
+export function flyToGalaxy(index: number, current: Observer, w: ObserverWorld, jd: number, nowMs: number, reduceMotion: boolean, f: GalaxyFile | null = galaxyFile()): Observer {
+  if (!f) return current;
+  const mpc = [f.pos[index * 3]!, f.pos[index * 3 + 1]!, f.pos[index * 3 + 2]!];
+  const at = w.tree.toFrame({ frame: "LOCAL", x: mpc[0]! * 1e6, y: mpc[1]! * 1e6, z: mpc[2]! * 1e6 }, "COSMOS", jd);
+  const position = { frame: "COSMOS", x: at.x, y: at.y, z: at.z };
+  const eye = w.tree.toFrame(observerPose(current, w, jd, nowMs).position, "COSMOS", jd);
+  const back = { x: eye.x - at.x, y: eye.y - at.y, z: eye.z - at.z };
+  const n = length(back) || 1;
+  const orbit = { distanceMeters: GALAXY_STOP_M, azimuth: Math.atan2(back.y, back.x), elevation: Math.asin(Math.max(-1, Math.min(1, back.z / n))) };
+  const offsetM = cameraOffset(orbit);
+  const target: Observer = {
+    anchor: { kind: "point", position },
     offsetM,
     orientation: orientationOf(scale(offsetM, -1), { x: 0, y: 0, z: 1 }),
     fovDeg: current.fovDeg,

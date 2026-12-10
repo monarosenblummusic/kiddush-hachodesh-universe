@@ -7,3 +7,13 @@ import { parseConstellations } from "../apps/web/src/world/constellationLines.ts
 import { useStarCatalogue } from "../apps/web/src/world/starCatalogue.ts";
 
 useStarCatalogue(parseConstellations(JSON.parse(readFileSync(new URL("../apps/web/public/data/constellations.json", import.meta.url), "utf8"))));
+
+// U4: Journeys 6 and 7 count the naked-eye stars of the home file and the galaxies of the galaxy file.
+import { decodeHome } from "../apps/web/src/data/homeStars.ts";
+import { decodeGalaxies } from "../packages/catalog/src/index.ts";
+import { useGalaxyCheckData } from "../apps/web/src/modes/learn/galaxyChecks.ts";
+const bytes = (p: string) => {
+  const b = readFileSync(new URL(p, import.meta.url));
+  return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+};
+useGalaxyCheckData({ home: decodeHome(bytes("../apps/web/public/data/stars/home.bin")), galaxies: decodeGalaxies(bytes("../apps/web/public/data/galaxies/galaxies.bin")) });

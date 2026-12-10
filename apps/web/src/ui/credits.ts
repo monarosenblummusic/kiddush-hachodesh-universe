@@ -4,13 +4,14 @@
  * beside them. A credit line is shown in the words its licence asks for, so it is data, not translated.
  */
 export type Source = { name: string; version: string; licence: string; credit: string; url?: string };
-export type Manifest = { files: { path: string; source: Source }[]; libraries?: Source[] };
+/** `models`: published values a drawing is computed from, where no data file is shipped (U4: the Milky Way, the observable universe). */
+export type Manifest = { files: { path: string; source: Source }[]; libraries?: Source[]; models?: Source[] };
 export type Credit = Source;
 
 export function creditsFrom(m: Manifest): Credit[] {
   const out: Credit[] = [];
   const key = (c: Source) => `${c.name}@${c.version}`;
-  for (const c of [...m.files.map((f) => f.source), ...(m.libraries ?? [])]) {
+  for (const c of [...m.files.map((f) => f.source), ...(m.models ?? []), ...(m.libraries ?? [])]) {
     if (out.some((x) => key(x) === key(c))) continue;
     out.push({ name: c.name, version: c.version, licence: c.licence, credit: c.credit, url: c.url });
   }

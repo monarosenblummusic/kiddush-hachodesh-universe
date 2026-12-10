@@ -9,14 +9,18 @@ import moladMoonEn from "./j2-molad-moon/en.json" with { type: "json" };
 import { lesson as grandTour } from "./j3-grand-tour/lesson.ts";
 import grandTourHe from "./j3-grand-tour/he.json" with { type: "json" };
 import grandTourEn from "./j3-grand-tour/en.json" with { type: "json" };
-
-
 import { lesson as sunAsStar } from "./j4-sun-as-star/lesson.ts";
 import sunAsStarHe from "./j4-sun-as-star/he.json" with { type: "json" };
 import sunAsStarEn from "./j4-sun-as-star/en.json" with { type: "json" };
 import { lesson as orion } from "./j5-orion/lesson.ts";
 import orionHe from "./j5-orion/he.json" with { type: "json" };
 import orionEn from "./j5-orion/en.json" with { type: "json" };
+import { lesson as milkyWay } from "./j6-milky-way/lesson.ts";
+import milkyWayHe from "./j6-milky-way/he.json" with { type: "json" };
+import milkyWayEn from "./j6-milky-way/en.json" with { type: "json" };
+import { lesson as galaxiesHide } from "./j7-galaxies-hide/lesson.ts";
+import galaxiesHideHe from "./j7-galaxies-hide/he.json" with { type: "json" };
+import galaxiesHideEn from "./j7-galaxies-hide/en.json" with { type: "json" };
 
 /** The Journeys of U3, the stars (JOURNEYS 6, Journeys 4 and 5). */
 export const STAR_JOURNEYS: readonly LessonFile[] = [
@@ -24,10 +28,17 @@ export const STAR_JOURNEYS: readonly LessonFile[] = [
   { lesson: orion, he: orionHe, en: orionEn },
 ];
 
-/** Every Journey, in order: U2's three, then U3's (owner decision U3-A5). */
+/** The Journeys of U4, the Galaxy and beyond (JOURNEYS 6, Journeys 6 and 7). */
+export const GALAXY_JOURNEYS: readonly LessonFile[] = [
+  { lesson: milkyWay, he: milkyWayHe, en: milkyWayEn },
+  { lesson: galaxiesHide, he: galaxiesHideHe, en: galaxiesHideEn },
+];
+
+/** Every Journey, in order: U2's three, then U3's (owner decision U3-A5), then U4's (owner decision U4-A6). */
 export const JOURNEYS: readonly LessonFile[] = [
   { lesson: beam, he: beamHe, en: beamEn },
   { lesson: moladMoon, he: moladMoonHe, en: moladMoonEn },
   { lesson: grandTour, he: grandTourHe, en: grandTourEn },
   ...STAR_JOURNEYS,
+  ...GALAXY_JOURNEYS,
 ];

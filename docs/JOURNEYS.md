@@ -752,6 +752,8 @@ Note. A step of 1,000 light-years changes Orion by 41.0° `[J5-side-1000]`, hard
 
 Note on beat 6. The length of the Sun's lap round the Galaxy is not computed in this file (section 7). The beat states no number until one is sourced and checked.
 
+**As built in U4** (content/journeys/j6-milky-way). Eight beats: beat 4's date is its own beat ("date"), so the answer shows after the clock is stopped. Beat 2's sphere is drawn at the nine-in-ten radius (LAD-eye) and is not a slider. Beat 4 watches from beside the Earth, on its night side, not from the hilltop: a year run at a day a second on the hilltop flashes day and night once a second. Beat 6 now states the lap, about 200 million years `[J6-lap]`, and how far the dial's 200,000 years move the Sun, 0.35° `[J6-dial]` (SPEC-SKY 17.2, Model). The engine tags beat 5 Model, as asserted; beat 6 it tags Illustration, because stars carried 200,000 years along straight lines are an Illustration past 100,000 years (STATUS, U4-A7). The places out in the Galaxy are computed (apps/web world/farPlaces.ts), not typed.
+
 ### Journey 7 — Where the galaxies hide (היכן מסתתרות הגלקסיות)
 
 **Aha:** The map of the universe has a hole in it, and the hole has the shape of our own Galaxy. We map everything else through the gaps in home.
@@ -772,17 +774,19 @@ Note on beat 6. The length of the Sun's lap round the Galaxy is not computed in 
 
 **Checks:** the tilt of 60.19° between the plane of the Galaxy and the plane of the planets `[J7-plane-tilt]`; the crossings at ecliptic longitudes 90.02° and 270.02°, in the coordinates of the year 2000 `[J7-crossings]`; the Galaxy's north pole in Coma Berenices `[J7-pole-in]`. The galaxy counts of beats 2 and 5 are not in this file; they are computed from the catalogues when U4 builds them, and become checks then (section 7).
 
+**As built in U4** (content/journeys/j7-galaxies-hide). Eight beats: beat 5 is two, the field at the pole and the field on the plane. The counts are checks on the galaxies drawn (apps/web/public/data/galaxies): within 10° of the mid-line lie 2,927 of them, 3.3%, in 17.4% of the sky `[J7-band]`; within 5° of the Galaxy's north pole, 717 `[J7-field-pole]`; within 5° of the mid-line at galactic longitude 90°, in Cygnus `[J7-field-plane-in]`, 1 `[J7-field-plane]`. Beat 1 draws the two lines with the Milky Way and does not yet offer switches for each; beat 5 states the counts rather than asking the learner to count with the telescope.
+
 ## 7. What this file could not compute
 
 Stated plainly, so nobody mistakes a gap for a fact.
 
 | What | Why not | What happens instead |
 |---|---|---|
-| The length of the Sun's lap round the Galaxy (Journey 6, beat 6) | Needs the Sun's speed round the centre. No value was read from a source in this session. | The beat states no number. U4 sources the speed, adds it to SPEC-SKY with a vector, and then the narration may quote it. |
+| The length of the Sun's lap round the Galaxy (Journey 6, beat 6) | Needs the Sun's speed round the centre. No value was read from a source in this session. | The beat states no number. U4 sources the speed, adds it to SPEC-SKY with a vector, and then the narration may quote it. **Done in U4:** Bland-Hawthorn & Gerhard (2016), about 200 million years (SPEC-SKY 17.2, GAL-09 … 12). |
 | The far rungs of the ladder: the nearest large galaxy, the cosmic web, the observable universe | No distance for them was computed or read. | The rungs stay dark until U4 computes them from the Local Group table and the catalogues. |
 | How many galaxies lie inside and outside the Milky Way's stripe (Journey 7) | The catalogues were not downloaded in this session. | A build-time check, `catalog.countInBand`, written in U4. |
 | Which constellation "toward ⟨constellation⟩" names for any given place | It is computed live. No example value is asserted here. | A test of `whereAmI` with fixed directions. |
-| The pole of the Galaxy, right ascension 192.85948°, declination +27.12825° | Typed into the script from memory as the standard definition. It was not read from a source. | Every `J7-` number depends on it. U4 must confirm it against the published definition before Journey 7 ships. |
+| The pole of the Galaxy, right ascension 192.85948°, declination +27.12825° | Typed into the script from memory as the standard definition. It was not read from a source. | Every `J7-` number depends on it. U4 must confirm it against the published definition before Journey 7 ships. **Done in U4:** confirmed against the Hipparcos Catalogue's definition as ERFA gives it (SPEC-SKY 17.1, GAL-01 … 08); the `J7-` numbers stand. |
 | The width of the Moon's shadow on the Earth, 193 km `[J2-se-umbra-width]` | A rough figure. The script ignores how far the axis of the shadow passes from the Earth's centre. | The check's tolerance is wide. `sky.shadowAt` gives the true figure in U2, and the JSON is regenerated. |
 | Where Jezero crater is | Its coordinates were not looked up. | The site table of U2 needs a source for every named site. |
 | The size of the Earth's ring of sunset light during a lunar eclipse | It depends on the air. | Comes out of the `scattering` air, tagged Model, only in a view close to the Earth; from the Moon's distance it is under a pixel and is not seen. The eclipsed Moon's red stays decision S11's numbers. No number stated. |

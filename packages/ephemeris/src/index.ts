@@ -7,6 +7,7 @@
  * NAO Technical Note 69 itself on 8 December 2026 (STATUS.md, Phase 3).
  */
 import * as A from "astronomy-engine";
+import { baryState } from "./memo.ts";
 import {
   FrameTree,
   MPC_M,
@@ -72,7 +73,7 @@ function eqjToEcl(v: A.Vector, factor = 1): Vec3 {
 
 /** Position relative to the Solar System barycentre, SOLAR frame, astronomical units. */
 export function bodyPosition(body: Body, jd: number): Vec3 {
-  const s = A.BaryState(body as A.Body, time(jd));
+  const s = baryState(body, jd);
   return eqjToEcl(new A.Vector(s.x, s.y, s.z, s.t));
 }
 
@@ -171,7 +172,10 @@ export function equinox(year: number, which: Season): number {
 /** Distance of the Sun from the galactic centre, parsecs (model; ARCHITECTURE 9). */
 export const SUN_GALACTOCENTRIC_PC = 8200;
 
-/** Direction to the galactic centre in the J2000 ecliptic (Sgr A*: RA 266.40499°, Dec −28.93617°). */
+/**
+ * Direction to the galactic centre in the J2000 ecliptic: the zero of galactic coordinates, l = 0, b = 0
+ * (RA 266.40499°, Dec −28.93617°; SPEC-SKY 17, GAL-03). Sgr A* itself is 0.07° from it (GAL-04).
+ */
 const GALACTIC_CENTRE_DIR: Vec3 = (() => {
   const ra = 266.40499 * DEG;
   const dec = -28.93617 * DEG;
@@ -392,3 +396,24 @@ export function libration(jd: number): { lonDeg: number; latDeg: number } {
   return { lonDeg: l.elon, latDeg: l.elat };
 }
 export * from "./constellation.ts";
+
+/** The galactic centre's direction (l = 0, b = 0) in the J2000 ecliptic, as the frame tree uses it (U4, Journey 6). */
+export const galacticCentreDir = (): Vec3 => GALACTIC_CENTRE_DIR;
+
+/**
+ * The instant the Sun's apparent longitude, from the true equinox of the date, reaches the longitude of date of a
+ * J2000 direction given by right ascension and declination (degrees), searching `days` from `fromJd`. The direction is
+ * carried to the equinox of the date at `refJd` (journeys_numbers.py journey_6_7, J6-sun-at-centre). U4.
+ */
+export function sunReachesLongitudeOf(raDeg: number, decDeg: number, refJd: number, fromJd: number, days: number): { jd: number; lonDateDeg: number } {
+  const ra = raDeg * DEG;
+  const dec = decDeg * DEG;
+  const t0 = time(refJd);
+  const v = A.RotateVector(A.Rotation_EQJ_ECT(t0), new A.Vector(Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec), t0));
+  const lonDateDeg = ((((Math.atan2(v.y, v.x) / DEG) % 360) + 360) % 360);
+  const t = A.SearchSunLongitude(lonDateDeg, time(fromJd), days);
+  if (!t) throw new Error("the Sun does not reach that longitude in the search");
+  return { jd: t.ut + 2451545, lonDateDeg };
+}
+
+export { baryState } from "./memo.ts";

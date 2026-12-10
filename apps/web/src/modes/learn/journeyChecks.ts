@@ -13,6 +13,7 @@ import { NSSDC, worldCalendar } from "../../world/calendarHere.ts";
 import { pinTarget } from "../calculator/pin.ts";
 import { tree, positionsAt } from "../../world/world.ts";
 import { STAR_CHECKS } from "./starChecks.ts";
+import { GALAXY_CHECKS } from "./galaxyChecks.ts";
 
 type Scalar = number | string | boolean;
 type Fn = (...args: Scalar[]) => unknown;
@@ -188,6 +189,7 @@ export const JOURNEY_CHECKS: Record<string, Fn> = {
 
   /* ---------- Journeys 4 and 5, and J1-AlphaCen: the stars (starChecks.ts) ---------- */
   ...STAR_CHECKS,
+  ...GALAXY_CHECKS,
 };
 
 /** NASA NSSDC planetary fact sheets, read 8 December 2026 (journeys_numbers.py NSSDC): semi-major axis, million km. */

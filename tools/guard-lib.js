@@ -219,6 +219,68 @@ export const REPLACED_U3 = [
 ];
 
 /**
+ * U4's replacements (U4-A1, 9 Dec 2026: Fable's race note at the U3 GO, taken under the owner's standing
+ * instruction to follow Fable's recommendations). The Journey 5 tier test polled the lines, then read the ghosts
+ * and rings once; a landing flight can change them between the two reads. The three checks now sit in one
+ * polled predicate, with the same bounds.
+ */
+const J5_TIER_TEST = "the star Journeys on the ${tier} tier › Journey 5, ${step}: the figure is drawn, its ghost and rings too, in its own blue";
+const J5_TIER_TO =
+  "await expect .poll( async () => { const c = await counts(page); return (c.lines ?? 0) >= lines && (c.ghosts ?? 0) >= lines && c.marks === 7; }, { timeout: 90_000 }, ) .toBe(true);";
+const J5_TIER_WHY = "U4-A1 (9 Dec 2026): Fable's race note at the U3 GO; the three checks are polled together, bounds unchanged";
+export const REPLACED_U4 = [
+  "await expect.poll(async () => (await counts(page)).lines ?? 0, { timeout: 90_000 }).toBeGreaterThanOrEqual(lines);",
+  "expect(c.ghosts).toBeGreaterThanOrEqual(lines);",
+  "expect(c.marks).toBe(7);",
+].map((from) => ({ file: "starTiers.spec.ts", test: J5_TIER_TEST, from, to: J5_TIER_TO, why: J5_TIER_WHY }));
+
+/**
+ * U4-A5, owner's decision (9 Dec 2026 18:29 UTC): U4 lights the ladder's last rungs, as ARCHITECTURE 12.5 plans (the
+ * Galaxy's centre, the nearest large galaxy, the galaxy map's reach, the observable universe). Three lines pinned the
+ * phase before it: the phase the build is at, the list of rungs, and the Galaxy's rung dark in the browser. Same
+ * pattern as U2-A9 and U3-A5.
+ */
+export const REPLACED_U4_LADDER = [
+  {
+    file: "ladderStars.test.ts",
+    test: "the star rungs (U3) › U3 lights Alpha Centauri and the naked-eye stars; the Galaxy's centre stays dark",
+    from: `expect(BUILT).toBe("U3");`,
+    to: `expect(BUILT).toBe("U4");`,
+  },
+  {
+    file: "ladder.test.ts",
+    test: "the rungs (JOURNEYS 3.4) › U2 lights the near rungs and the light-day; Alpha Centauri, the naked-eye stars and the Galaxy stay dark",
+    from: `expect(RUNGS.map((r) => r.id)).toEqual(["person", "earth", "moon-orbit", "au", "neptune", "lightday", "acen", "eye", "centre"]);`,
+    to: `expect(RUNGS.map((r) => r.id)).toEqual(["person", "earth", "moon-orbit", "au", "neptune", "lightday", "acen", "eye", "centre", "andromeda", "web", "universe"]);`,
+  },
+  {
+    file: "thread.spec.ts",
+    test: "the scale ladder: U2's rungs lit, the stars' and the Galaxy's dark; a rung flies to its scale",
+    from: "await expect(page.getByTestId(`rung-${id}`)).toBeDisabled();",
+    to: "await expect(page.getByTestId(`rung-${id}`)).toBeEnabled();",
+  },
+].map((r) => ({ ...r, why: "U4-A5 (owner, 9 Dec 2026): U4 lights the ladder's last rungs (ARCHITECTURE 12.5); same pattern as U2-A9 and U3-A5" }));
+
+/**
+ * U4-A6 (owner, 9 Dec 2026): Journeys 6 and 7 join the one Journey list, so the two lines that pin that list to
+ * Journeys 1–5 now pin it to Journeys 1–7. Same pattern as U3-A5.
+ */
+export const REPLACED_U4_JOURNEYS = [
+  {
+    file: "journeys.test.ts",
+    test: "the Journeys of U2 › are Journeys 1–3, in order, each a lesson of kind journey",
+    from: `expect(JOURNEYS.map((f) => f.lesson.id)).toEqual(["j1-beam", "j2-molad-moon", "j3-grand-tour", "j4-sun-as-star", "j5-orion"]);`,
+    to: `expect(JOURNEYS.map((f) => f.lesson.id)).toEqual(["j1-beam", "j2-molad-moon", "j3-grand-tour", "j4-sun-as-star", "j5-orion", "j6-milky-way", "j7-galaxies-hide"]);`,
+  },
+  {
+    file: "starJourneys.test.ts",
+    test: "the Journeys of U3 › are Journeys 4 and 5, in order, each a lesson of kind journey, and the player lists them after Journeys 1–3",
+    from: `expect(LESSON_LIST.filter((l) => l.lesson.kind === "journey").map((l) => l.lesson.number)).toEqual([1, 2, 3, 4, 5]);`,
+    to: `expect(LESSON_LIST.filter((l) => l.lesson.kind === "journey").map((l) => l.lesson.number)).toEqual([1, 2, 3, 4, 5, 6, 7]);`,
+  },
+].map((r) => ({ ...r, why: "U4-A6 (owner, 9 Dec 2026): Journeys 6 and 7 join the one Journey list (JOURNEYS 6); same pattern as U3-A5" }));
+
+/**
  * Compare the test suite on main with the suite on the branch. Returns one message per violation.
  * @param {{ path: string, source: string }[]} mainFiles
  * @param {{ path: string, source: string }[]} branchFiles
@@ -271,3 +333,19 @@ export function compareSuites(mainFiles, branchFiles, replaced = REPLACED) {
 /** @param {string[]} changedPaths */
 export const frozenViolations = (changedPaths) =>
   changedPaths.filter((p) => FROZEN.some((f) => (f.endsWith("/") ? p.startsWith(f) : p === f))).map((p) => `frozen path changed: ${p}`);
+
+/**
+ * U4-A9 (owner, 9 Dec 2026, two cards): in Explore the Milky Way is drawn wherever the stars are (Fable's U4 audit,
+ * S1), so the opening view shows it and the honesty tag, the weakest item, says Model at any date. The test keeps its
+ * point by reading the bodies' "Real data, approximate" from the honesty list.
+ */
+export const REPLACED_U4_OPENING = [
+  {
+    from: `await expect(page.getByTestId("honesty-tag")).toHaveText(/^\\W*Real data$/);`,
+    to: `await expect(page.getByTestId("honesty-tag")).toHaveText(/^\\W*Model$/);`,
+  },
+  {
+    from: `await expect(page.getByTestId("honesty-tag")).toHaveText(/^\\W*Real data, approximate$/);`,
+    to: `await expect(page.getByTestId("honesty-list")).toContainText(/Real data, approximate: Earth,[^●]* Moon/);`,
+  },
+].map((r) => ({ ...r, file: "app.spec.ts", test: "labels data far from today as approximate", why: "U4-A9 (owner, 9 Dec 2026): the Milky Way in the opening view makes the tag Model (Fable's U4 audit S1)" }));

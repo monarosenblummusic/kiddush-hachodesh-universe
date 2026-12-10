@@ -5,7 +5,7 @@ import { held, isFlyKey } from "../world/flyInput.ts";
 
 /** Input goes to the Observer's controller (ARCHITECTURE 4.4). */
 function toObserver(input: Input): void {
-  world.observer = stepObserver(world.observer, input, observerWorld);
+  world.observer = stepObserver(world.observer, input, observerWorld, world.clock.jd);
   world.invalidate();
 }
 
