@@ -105,3 +105,28 @@ What a fix has to do: let the field hold what is being typed (empty and part-typ
 2. One finished green GitHub run on the new head, `e2e` included.
 
 S1 to S6 are each a few lines and would be best in the same pass; none of them holds the merge.
+
+---
+
+## Re-audit, 10 December 2026 (~04:40 UTC), at `28a1380`
+
+### Verdict: GO, to be merged on a finished green GitHub run on this head.
+
+One commit since the audit (`28a1380`), 14 files. Nothing frozen touched; the guard passes (155 test files on main, 161 here).
+
+| Check | Result |
+| --- | --- |
+| lint, typecheck, build | clean |
+| unit tests | 2,192 pass in 127 files |
+| `lessonsP4.spec.ts` and `learn.spec.ts` here, desktop and phone | 85 pass, 3 skipped |
+| GitHub CI on `28a1380` | `guard` and `check` green; `e2e` and `e2e-pictures` running when this was written. The merge waits for them |
+
+**B1 is fixed.** I typed into both year fields by hand again, on a Pixel 7 and on a desktop. Deleting everything now leaves the field empty, and 5750 typed after it gives 5750 (זשג, 355 days; Rosh Hashanah on Shabbat 30 September 1989). Select-all and 1990 gives the Hebrew year 1990. A short year counts on Enter; 0, letters and part-typed numbers change nothing and the panel keeps its last good year; a fifth digit is not taken. A line under the field says it is a Hebrew year and that 5787 began in September 2026, and the narration now says "a Hebrew year". Two new tests type with the keyboard after deleting, on both projects.
+
+**The should-fixes.** S1: the Moon-alone calendar is one dot a year inside its chart. S2: the rows of Lesson 10 read as sentences in both languages, and Back and Next are inside the panel. S3: the siman sits in its place in the English line. S4: dates read "4 October 2005" and "4 באוקטובר 2005"; year 2 gives "27 September 3760 BCE (Julian calendar)", which is right. S5: "A gate taken out" is tagged Model. S6: the Hebrew court says זוג א׳, ב׳, ג׳. S7: one Hebrew run-through per lesson, passing. S8: "the evening of Tuesday 7 April 2037, as the night of Wednesday begins", with its own check.
+
+**Left over, none blocking**
+
+- S4 missed one panel: Lesson 7's third sign still reads "Shmuel's tekufat Nisan falls on 2027-04-08, Pesach on 2027-04-22", in both languages. For Phase 4b.
+- R1 to R4 as before, for Phase 4b; R1 (the far-climb frame test's thin margin) first.
+- The fix pass added 8 Hebrew strings and changed 2 after the owner's approval; they are listed at the end of `docs/HEBREW-REVIEW-PHASE4.md` for the owner. As before, that does not hold the merge.
