@@ -28,7 +28,8 @@ import {
 import { JERUSALEM, dayLengthHours, equinox, perihelion, sunNoon } from "@khu/ephemeris";
 import { calendarLab } from "@khu/physics";
 import { civilFromJd, formatMoladSign, jdFromChalakim, jdFromCivil, jdnFromEday } from "@khu/time";
-import { worldCalendar, type MoonName } from "../../world/calendarHere.ts";
+import { worldCalendar } from "../../world/calendarHere.ts";
+import type { MoonName } from "@khu/sky";
 import { REF_STARS, declinationOfDateDeg, starPosition, starStateFromRow } from "@khu/sky";
 
 type Scalar = number | string | boolean;

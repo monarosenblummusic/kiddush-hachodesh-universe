@@ -5,6 +5,7 @@
  */
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { visibility } from "@khu/calendar";
 import { JERUSALEM, bodyPosition, crescent, dayLengthHours, sunNoon, type CrescentReport } from "@khu/ephemeris";
 import { civilFromJd } from "@khu/time";
@@ -657,7 +658,7 @@ function CycleTally() {
 }
 
 /** "d-h-ch-r" → "h:ch" words. */
-const leftOverText = (t: (k: string, o?: Record<string, unknown>) => string, dhpr: string) => {
+const leftOverText = (t: TFunction, dhpr: string) => {
   const [d, h, ch] = dhpr.split("-").map(Number) as [number, number, number];
   return d === 0 && h === 0 && ch === 0 ? t("overlay.leftovers.nothing") : t("overlay.leftovers.hp", { h: h + 24 * d, p: ch });
 };
