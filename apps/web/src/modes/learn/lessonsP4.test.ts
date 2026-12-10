@@ -175,3 +175,22 @@ describe("Lesson 8: the fixed calendar", () => {
     for (const p of ["rh-machine", "gate-removed", "year-lengths", "keviyot-wall"]) expect(OVERLAY_IDS).toContain(p);
   });
 });
+
+describe("Lesson 9: Birkat HaChamah", () => {
+  const l = () => LESSONS_P4.find((f) => f.lesson.id === "09-birkat-hachamah")!;
+
+  it("has the six beats of STORYBOARDS 3, bridge beat 5a (U2), and the hand-over", () => {
+    expect(l().lesson.steps.map((s) => s.id)).toEqual(["fourth", "wheel", "gemara", "mornings", "gap", "days", "rain", "slow"]);
+  });
+
+  it("checks vectors S7, S8 and T1 to T3 by their ids, and CA-Earth-days-cycles", () => {
+    const ids = new Set(l().lesson.steps.flatMap((s) => (s.check ?? []).map((c) => c.id)));
+    for (const id of ["S7", "S8", "T1", "T2", "T3", "CA-Earth-days-cycles"]) expect(ids.has(id)).toBe(true);
+  });
+
+  it("its panels are registered; days in years is a Model", () => {
+    for (const p of ["week-wheel", "birkat-timeline", "shmuel-gap", "day-designer", "tal-umatar"]) expect(OVERLAY_IDS).toContain(p);
+    expect(OVERLAY_TAGS["day-designer"]?.tag).toBe("model");
+  });
+});
+

@@ -144,6 +144,8 @@ describe("Lesson 9: Birkat HaChamah", () => {
     expect(run("calendar.talUmatar", 5787)).toBe("2026-12-04");
     expect(run("calendar.talUmatar", 5788)).toBe("2027-12-05");
     expect(run("calendar.talUmatar", 5861)).toBe("2100-12-05");
+    expect(run("calendar.talUmatar", 5864)).toBe("2103-12-06");
+    expect(run("calendar.tekufah", 1, 2)).toBe("4-0-0");
   });
 });
 

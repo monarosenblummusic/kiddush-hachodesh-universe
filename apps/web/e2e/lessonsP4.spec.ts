@@ -151,3 +151,21 @@ test("Lesson 8: the machine runs 5787, and a year of one's own lights one of fou
   await expect(page.locator("[data-testid=keviyah][data-lit=true]")).toHaveCount(1);
   await expect(page.locator("[data-testid=keviyah]")).toHaveCount(14);
 });
+
+test("Lesson 9 can be completed by taps alone", async ({ page }) => {
+  const seen = await playByTaps(page, "09-birkat-hachamah");
+  expect(seen.map((s) => s.step)).toEqual(["fourth", "wheel", "gemara", "mornings", "gap", "days", "rain", "slow"]);
+  expect(seen.find((s) => s.step === "wheel")!.panels).toContain("week-wheel");
+});
+
+test("Lesson 9: 28 years bring the tekufah home after 35 days, and the mornings are 8 April", async ({ page }) => {
+  await page.goto("/learn/09-birkat-hachamah?lang=en#wheel");
+  await waiting(page);
+  await page.getByTestId("lesson-press").click();
+  await page.getByTestId("lesson-press").click();
+  await expect(page.getByTestId("wheel-days")).toHaveText("35", { timeout: 15_000 });
+  await page.goto("/learn/09-birkat-hachamah?lang=en#mornings");
+  await waiting(page);
+  for (let i = 0; i < 3; i++) await page.getByTestId("lesson-press").click();
+  await expect(page.getByTestId("clock-date")).toContainText("2037-04-08");
+});
