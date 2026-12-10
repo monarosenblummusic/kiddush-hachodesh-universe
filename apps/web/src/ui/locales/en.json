@@ -856,7 +856,7 @@
       "moon": "The Moon, seen from the hilltop",
       "earthLit": "The Earth from the Moon: {{pct}}% lit",
       "moonLit": "The Moon from the hilltop: {{pct}}% lit",
-      "sum": "Together: {{pct}}%",
+      "sum": "Together: very nearly {{pct}}%",
       "back": "A day back",
       "on": "A day on"
     },
@@ -864,7 +864,7 @@
       "title": "Light meter",
       "lux": "{{lux}} lux",
       "home": "Under a full Moon at home: {{lux}} lux",
-      "ratio": "{{n}} times a full Moon's light"
+      "ratio": "This moment's earthlight: {{n}} times a full Moon's light"
     },
     "laps": {
       "title": "Lap counter",

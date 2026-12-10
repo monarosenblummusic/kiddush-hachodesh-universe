@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { isLeap } from "@khu/calendar";
+import { civilFromJd } from "@khu/time";
 import { RIBBON_FIRST_YEAR, RIBBON_SAMPLES, RIBBON_WIDEN, RIBBON_YEARS, daysFromEquinox, ribbon, ribbonFacts, ribbonMonths } from "./calendarRibbon.ts";
 
 // Lesson 10 beat 6 (Phase 4b): the calendar ribbon wound round the Earth's orbit.
@@ -34,12 +35,15 @@ describe("the calendar ribbon round the orbit", () => {
     }
   });
 
-  it("1 Nisan keeps near the spring equinox all cycle: from 8 days before it to 19 days after", () => {
+  it("1 Nisan keeps near the spring equinox all cycle: from 7 days before it to 20 days after (PHASE4B-AUDIT B1)", () => {
     const f = ribbonFacts();
-    expect(f.nisanEarliestDays).toBeCloseTo(-7.81, 1);
-    expect(f.nisanLatestDays).toBeCloseTo(19.46, 1);
-    // 1 Nisan 5787 begins on the evening of 7 April 2027 (Hebcal), 18 days after the equinox of 20 March.
+    expect(f.nisanEarliestDays).toBeCloseTo(-7.4, 1);
+    expect(f.nisanLatestDays).toBeCloseTo(19.86, 1);
+    // 1 Nisan 5787 begins on the evening of 7 April 2027 (Hebcal), 18 days after the equinox of 20 March, at 15:39 UT
+    // by the app's own clock (jdFromChalakim), as Fable's independent calendar has it (PHASE4B-AUDIT B1).
     const n5787 = ribbonMonths().find((m) => m.y === 5787 && m.m === 1)!;
+    const c = civilFromJd(n5787.startJd);
+    expect([c.year, c.month, c.day, c.hour, c.minute]).toEqual([2027, 4, 7, 15, 39]);
     expect(daysFromEquinox(n5787.startJd)).toBeGreaterThan(17);
     expect(daysFromEquinox(n5787.startJd)).toBeLessThan(19);
   });

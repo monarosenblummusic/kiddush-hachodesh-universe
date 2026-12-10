@@ -101,8 +101,8 @@ export const lesson = {
       check: [
         { fn: "calendar.orbitRibbon", path: "months", equals: 235 },
         { fn: "calendar.orbitRibbon", path: "leapYears", equals: 7 },
-        { fn: "calendar.orbitRibbon", path: "nisanEarliestDays", near: -7.81, tol: 0.05 },
-        { fn: "calendar.orbitRibbon", path: "nisanLatestDays", near: 19.46, tol: 0.05 },
+        { fn: "calendar.orbitRibbon", path: "nisanEarliestDays", near: -7.4, tol: 0.05 },
+        { fn: "calendar.orbitRibbon", path: "nisanLatestDays", near: 19.86, tol: 0.05 },
       ],
       time: { civil: "2027-04-21", at: "sunset", offsetMin: 90, rate: 0, playing: false },
       observer: { ctl: "stand", site: "jerusalem", look: { az: 0, alt: 30 }, fov: 80, durationS: 4 },

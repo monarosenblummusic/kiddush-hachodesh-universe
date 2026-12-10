@@ -286,7 +286,7 @@ test("Phase 4b: Lesson 10's pull-back winds the calendar ribbon round the Earth'
   const text = (id: string) => page.getByTestId(id).evaluate((el) => (el.textContent ?? "").replace(/[\u2066-\u2069]/g, ""));
   await expect(page.getByTestId("overlay-orbit-ribbon-key")).toBeVisible();
   expect(await text("overlay-orbit-ribbon-key")).toContain("19 years and 235 months");
-  expect(await text("ribbon-nisan")).toContain("between 8 days before and 19 days after the spring equinox");
+  expect(await text("ribbon-nisan")).toContain("between 7 days before and 20 days after the spring equinox");
   expect(await text("ribbon-added")).toContain("the 7 leap years");
   await page.getByTestId("honesty-tag").click();
   await expect(page.getByTestId("honesty-list")).toContainText("a calendar ribbon round the orbit");
@@ -296,4 +296,40 @@ test("Phase 4b: the ribbon's key in Hebrew", async ({ page }) => {
   await page.goto("/learn/10-long-view?lang=he#pullback");
   await waiting(page);
   await expect(page.getByTestId("overlay-orbit-ribbon-key").locator("h3")).toHaveText("הלוח סביב המסלול");
+});
+
+test("PHASE4B-AUDIT R3: from 1.5 AU up the ribbon is drawn round the orbit, Nisan's gold among it", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the same picture; desktop is enough");
+  await page.goto("/learn/10-long-view?lang=en#pullback");
+  await waiting(page);
+  await page.getByTestId("ladder").evaluate((el) => el.classList.add("ladder-open"));
+  await page.getByTestId("rung-au").click();
+  await expect.poll(async () => Number(await page.getByTestId("ladder-view").getAttribute("data-power")), { timeout: 20_000 }).toBeGreaterThan(11);
+  await page.addStyleTag({ content: ".topbar, .bottom, .labels, [data-label], .hud, .ladder, .learn { visibility: hidden !important; }" });
+  await page.waitForTimeout(1500);
+  const png = await page.locator("canvas").first().screenshot();
+  const count = (b64: string) =>
+    page.evaluate(async (b64) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = img.width;
+      c.height = img.height;
+      const g = c.getContext("2d")!;
+      g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, img.width, img.height).data;
+      let gold = 0;
+      let blue = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const [r, gr, b] = [d[i]!, d[i + 1]!, d[i + 2]!];
+        // Nisan's colour, #ffd36e, drawn over black at most at full strength.
+        if (r > 120 && gr / r > 0.62 && gr / r < 0.82 && b / r > 0.38 && b / r < 0.62) gold++;
+        if (b > 120 && b > r + 30 && gr > r) blue++;
+      }
+      return { gold, blue };
+    }, b64);
+  const shown = await count(png.toString("base64"));
+  expect(shown.gold, "Nisan's bands").toBeGreaterThan(100);
+  expect(shown.blue, "the other months").toBeGreaterThan(1000);
 });

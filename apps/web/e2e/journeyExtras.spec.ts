@@ -27,6 +27,11 @@ test("Journey 1: the beam leaves the Sun, its stopwatch runs at the pace chosen,
   await expect(page.getByTestId("beam-mark-Mercury")).toHaveAttribute("data-passed", "true", { timeout: 15_000 });
   await expect(page.getByTestId("beam-mark-Venus")).toHaveAttribute("data-passed", "true", { timeout: 15_000 });
   await expect(page.getByTestId("beam-landed")).toBeVisible({ timeout: 15_000 });
+  // PHASE4B-AUDIT S3: the stopwatch stops at the landing, at the light's 8:19 from the Sun.
+  await expect(page.getByTestId("beam-time")).toHaveText(/^8:1[89]\.\d$/);
+  const stopped = await page.getByTestId("beam-time").textContent();
+  await page.waitForTimeout(1500);
+  await expect(page.getByTestId("beam-time")).toHaveText(stopped!);
   // Landed means at sunset on the hilltop's day, 4 October 2021.
   await expect(page.getByTestId("clock-date")).toContainText("2021-10-04");
 });
@@ -104,4 +109,16 @@ test("Journey 3: after the guess at Neptune the beat goes on to Pluto, with Char
   // Still the same beat: Next goes home.
   await page.getByTestId("lesson-next").click();
   await expect(page.getByTestId("learn")).toHaveAttribute("data-step", "home", { timeout: 20_000 });
+});
+
+test("PHASE4B-AUDIT S1: Journey 3's lap counter starts at zero when the beat is opened by a link or a reload", async ({ page }) => {
+  for (const open of ["link", "reload"]) {
+    if (open === "link") await page.goto("/journey/j3-grand-tour?lang=en#jupiter");
+    else await page.reload();
+    await waiting(page);
+    await expect(page.getByTestId("overlay-lap-counter")).toBeVisible();
+    for (const id of ["Io", "Europa", "Ganymede"]) expect(Number(await page.getByTestId(`laps-${id}`).getAttribute("data-laps"))).toBeLessThan(5);
+    await expect(page.getByTestId("laps-Ganymede")).toHaveAttribute("data-laps", "1", { timeout: 30_000 });
+    expect(Number(await page.getByTestId("laps-Io").getAttribute("data-laps"))).toBe(4);
+  }
 });

@@ -1,6 +1,22 @@
 # STATUS
 
-Last updated: 10 December 2026 (Phase 4b at the gate: Journey extras, the eye on the computed sky, Lesson 10's ribbon; pull request open for Fable's audit)
+Last updated: 10 December 2026 (Phase 4b audit fixes done; back to Fable for re-audit)
+
+## Phase 4b audit and fixes
+
+Fable's audit of pull request 15 at `506fa5f` (`docs/audits/PHASE4B-AUDIT.md`, brought in from `claude/project-thread-hlgtie`): NO-GO, one blocker. Every other number held against Fable's own calculation. Under the owner's standing instruction all of it is taken:
+
+| Item | Fix | Test |
+|---|---|---|
+| B1 Lesson 10's ribbon said 8 days before to 19 after the equinox | Each month now starts on the app's own clock (`jdFromChalakim(eday · DAY)`); the old conversion started it about 9.65 hours early. 1 Nisan falls 7.40 days before to 19.86 days after: the panel says 7 and 20. The two checks and the test sentence written in this pull request had the wrong values and now have the right ones | `calendarRibbon.test.ts` (1 Nisan 5787 begins 7 April 2027 15:39 UT, as Fable found), the lesson's checks, `lessonsP4.spec.ts` |
+| S1 Journey 3's lap counter read 2.4 million days after a reload or a link | It starts from the clock itself, and a start more than ten years off is set again | `journeyExtras.spec.ts` (by a link and by a reload, without "Start again") |
+| S2 the light meter's 49.3 beside the step's 48.8 | The meter's line says "This moment's earthlight" | text in the review list |
+| S3 the stopwatch ran on after the landing | It stops at the light's 8:19 | `journeyExtras.spec.ts` |
+| S4 "Together: 100.1%" | Whole percents, "very nearly 100%" | — |
+| R3 no test looked at the ribbon | A picture test at 1.5 AU counts the months' blue and Nisan's gold; without the ribbon the same view has 0 gold pixels and 36 blue, with it 244 and 5,816 | `lessonsP4.spec.ts` |
+| R5 Hebrew terms | הגבעה and לבנה מלאה in the new panels, as the Journeys say | `docs/HEBREW-REVIEW-PHASE4B.md` |
+
+Left as remarks: **R1** the far-climb frame test still has one frame step of margin (it also failed once on GitHub here, on `a3fb489`, phone, by one frame step); it is recommended its own time box before Phase 5. **R2** PR 14 and this one conflict only in this file; whichever merges second takes `main` and settles it by hand. **R3's** moiré on the mid tier at 1.8 AU and, in Hebrew on the desktop, the lesson panel over part of the ribbon, are not changed. **R4** the eclipse beat's cones from inside the Earth's shadow are correct and say little; not changed.
 
 ## Phase 4b at the gate
 

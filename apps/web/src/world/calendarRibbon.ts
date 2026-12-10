@@ -4,9 +4,9 @@
  * placed where the Earth was on those days, the coil widening a little each year so the laps lie side by side. A
  * drawing of real dates on the real orbit; the widening is the drawing's own, so the honesty tag says Model.
  */
-import { JDN_OF_EDAY_0, hebrewToEday, monthOrder } from "@khu/calendar";
+import { DAY, hebrewToEday, monthOrder } from "@khu/calendar";
 import { bodyPosition, equinox } from "@khu/ephemeris";
-import { civilFromJd } from "@khu/time";
+import { civilFromJd, jdFromChalakim } from "@khu/time";
 import { sub, type Vec3 } from "@khu/frames";
 
 /** The machzor drawn: 5777–5795, the 304th (the first year of a cycle has (y − 1) mod 19 = 0). */
@@ -20,8 +20,8 @@ export const RIBBON_WIDEN = 0.08;
 export type RibbonMonth = { y: number; m: number; startJd: number; endJd: number; kind: "nisan" | "added" | "odd" | "even" };
 export type Ribbon = { months: RibbonMonth[]; /** Per month, RIBBON_SAMPLES + 1 points: the Earth from the Sun, AU, widened. */ bands: Vec3[][] };
 
-/** The fixed calendar's day to a Julian date at the evening the day begins (18:00 local mean time is near enough). */
-const jdOfEday = (e: number) => e + JDN_OF_EDAY_0 - 1 - 0.25;
+/** The moment a day of the fixed calendar begins, by the app's own clock (PHASE4B-AUDIT B1: the evening before). */
+const jdOfEday = (e: number) => jdFromChalakim(e * DAY);
 
 export function ribbonMonths(first = RIBBON_FIRST_YEAR, years = RIBBON_YEARS): RibbonMonth[] {
   const out: RibbonMonth[] = [];

@@ -2,7 +2,7 @@
  * Panels of Phase 4b for Journeys 1–3 (U2-AUDIT O1): Journey 1's stopwatch, Journey 2's two pictures and light meter,
  * Journey 3's lap counter. Each reads the clock and computes from the same engines as the Journey's checks.
  */
-import { useState, type ReactElement } from "react";
+import { useEffect, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { useWorldView } from "../state/stores.ts";
 import { writeClock } from "../world/clock.ts";
@@ -17,8 +17,10 @@ function BeamStopwatch(): ReactElement {
   const { t, i18n } = useTranslation();
   const jd = useWorldView((s) => s.jd);
   const b = beamAt(jd);
-  const m = Math.floor(b.minutes);
-  const s = Math.min(59.9, (b.minutes - m) * 60);
+  // The stopwatch stops when the light lands (PHASE4B-AUDIT S3): 8:19, the light's time from the Sun to the hilltop.
+  const shown = b.landed ? beamMarks()[2]!.minutes : b.minutes;
+  const m = Math.floor(shown);
+  const s = Math.min(59.9, (shown - m) * 60);
   const pace = (rate: number) => {
     if (writeClock({ rate, playing: true }, "lesson")) world.invalidate();
   };
@@ -94,7 +96,7 @@ function TwoPictures(): ReactElement {
       </svg>
       <p data-testid="two-earth">{t("overlay.twoPictures.earthLit", { pct: num(p.earthLit, 2, i18n.language) })}</p>
       <p data-testid="two-moon">{t("overlay.twoPictures.moonLit", { pct: num(p.moonLit, 2, i18n.language) })}</p>
-      <p className="muted" data-testid="two-sum">{t("overlay.twoPictures.sum", { pct: num(p.earthLit + p.moonLit, 1, i18n.language) })}</p>
+      <p className="muted" data-testid="two-sum">{t("overlay.twoPictures.sum", { pct: num(p.earthLit + p.moonLit, 0, i18n.language) })}</p>
       <div className="row">
         <button type="button" data-testid="two-back" onClick={() => day(-1)}>{t("overlay.twoPictures.back")}</button>{" "}
         <button type="button" data-testid="two-on" onClick={() => day(1)}>{t("overlay.twoPictures.on")}</button>
@@ -123,8 +125,15 @@ function LightMeter(): ReactElement {
 function LapCounter(): ReactElement {
   const { t, i18n } = useTranslation();
   const jd = useWorldView((s) => s.jd);
-  const [start, setStart] = useState(jd);
-  const laps = JOURNEY_CHECKS["sky.jupiterLaps"]!(Math.max(0, jd - start)) as unknown as Record<"io" | "europa" | "ganymede", number>;
+  // From the clock itself when the panel opens: the published moment can still be unset after a reload or a link
+  // (PHASE4B-AUDIT S1). A start more than ten years off is taken as unset and set again.
+  const [start, setStart] = useState(() => world.clock.jd);
+  const stale = !(Math.abs(jd - start) < 3653);
+  useEffect(() => {
+    if (stale) setStart(world.clock.jd);
+  }, [stale]);
+  const days = stale ? 0 : Math.max(0, jd - start);
+  const laps = JOURNEY_CHECKS["sky.jupiterLaps"]!(days) as unknown as Record<"io" | "europa" | "ganymede", number>;
   const rows = [
     ["Io", laps.io],
     ["Europa", laps.europa],
@@ -133,7 +142,7 @@ function LapCounter(): ReactElement {
   return (
     <section className="overlay" data-testid="overlay-lap-counter">
       <h3>{t("overlay.laps.title")}</h3>
-      <p className="muted">{t("overlay.laps.since", { days: num(Math.max(0, jd - start), 1, i18n.language) })}</p>
+      <p className="muted">{t("overlay.laps.since", { days: num(days, 1, i18n.language) })}</p>
       <ul className="beam-marks">
         {rows.map(([id, n]) => (
           <li key={id} data-testid={`laps-${id}`} data-laps={n}>
