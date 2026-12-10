@@ -1,6 +1,38 @@
 # STATUS
 
-Last updated: 9 December 2026 (U4 fix pass after Fable's audit: see "U4 audit and fixes"; U3 is complete, merged at f6d919b)
+Last updated: 10 December 2026 (Phase 4 started: Lessons 4–10. U4 is complete, merged at `b770b44` after Fable's GO)
+
+## Phase 4 build plan (Lessons 4–10)
+
+Started 10 December 2026 on branch `claude/project-thread-i51h7f`, from `main` at `b770b44` (U4 merged), with Fable's U4 re-audit addendum merged in (`fc45c2a`, from `be5e270`). Its pull request stands in for `phase-4`. It merges after Fable's GO and one finished green GitHub run on the final head (owner's standing instruction).
+
+What Phase 4 hands over (ARCHITECTURE 12.5): Lessons 4–10; the Journeys as their phases ship (all seven shipped in U2–U4: here each lesson's end offers its Journey, STORYBOARDS 7.5); the halachic review of the lesson text (the owner's, from `docs/HALACHIC-REVIEW-PHASE4.md`). The bridge beats of STORYBOARDS 7.3 for Lessons 5, 7, 9 and 10 are built with their lessons, since U2–U4 have shipped.
+
+**Numbers checked before planning.** Every number of STORYBOARDS 3 for Lessons 4–10 was recomputed on 10 December 2026 from the engines (`packages/calendar`, `packages/ephemeris`): all hold. Noon altitudes 34.81° and 81.66°, day lengths 10.07 h and 14.22 h, perihelion 3 January 2027; molad Tishrei 5786 Monday 18 h 187 (zaken), 5788 Friday 0 h 572 (ADU), 5789 Tuesday 9 h 368 plain (GaTRaD then ADU, Thursday), 5766 Monday 16 h 876 after a leap year (BeTUTaKPaT), next 6013; without GaTRaD 34 years of 356 days in 5001–6000, without BeTUTaKPaT 6 of 382; 14 keviyot in years 1–6000; 12 months 354 d 8 h 876 p, Shmuel's year less that 10 d 21 h 204 p; Birkat HaChamah 5741, 5769, 5797 at Wednesday 0 h; the 2037 equinox 20 March, Shmuel's tekufah 18.37 days after it, about a day in 128 years; Pesach 26 March–25 April (5761–5860), 31 March–30 April (6761–6860), 9 April–8 May (8761–8860); true new Moon minus molad −0.69 h (4938–4947) and −2.08 h (5780–5789).
+
+Each step is its tests in one commit, then its code in the next. Every number a lesson states is a `check`; every new string is in both languages and listed in `docs/HEBREW-REVIEW-PHASE4.md`.
+
+| Step | What |
+|---|---|
+| 0 | U4 re-audit addendum merged; this plan and the flags |
+| 1 | The check runner for Lessons 4–10 (`modes/learn/calendarChecks.ts`): the gates removed, the keviyot, the jar, the tekufot, Birkat HaChamah, tal u'matar, Pesach's range, the rulers; noon altitude, day length, perihelion, the equinox gap, the evening for Pair C |
+| 2 | Lesson 4 "Beit Din and the witnesses": the map and the witnesses' road, the court with three pairs (sketches from `ephemeris.crescent`), Mekudash, the beacons and the messengers (Illustration) |
+| 3 | Lesson 5 "The year of the Sun" with bridge beat 4a (Mars's tilt): the stick and its noon shadow through a year, the four tekufot on the orbit, the nearest point, the tilt Model, three rulers, the four tekufot of 4930 on the chalakim clock |
+| 4 | Lesson 6 "The year of the Moon": twelve months along the orbit, the calendar ribbon, 33 years, the verse, the thirteenth-month game |
+| 5 | Lesson 7 "The secret of the leap year" with bridge beats 5a and 5b: the jar, 235, the leftovers, the calendar designer (`physics.calendarLab`, Model), the three signs, three ribbons over 100 years |
+| 6 | Lesson 8 "The fixed calendar": the Rosh Hashanah machine, a gate removed for a thousand years, the year lengths, the fourteen keviyot, a year of the learner's choice |
+| 7 | Lesson 9 "Birkat HaChamah" with bridge beat 5a: the week wheel, 1981, 2009, 2037, Shmuel's tekufah against the equinox, tal u'matar |
+| 8 | Lesson 10 "The long view" with bridge beat 2a (P4-A1) and beat 6 on the scale ladder: four rulers, Pesach's date over 3,000 years, the molad against the true new Moon, the closing statements |
+| 9 | Each lesson's end offers its Journey (STORYBOARDS 7.5); end to end: each lesson by taps alone, both languages, phone; Hebrew listed; `docs/HALACHIC-REVIEW-PHASE4.md`; STATUS at the gate; pull request for Fable's audit |
+
+**Progress.** Step 0 done.
+
+Flags for the owner:
+
+- **P4-A1: Lesson 10's bridge beat 2a needs deep time, which a lesson may not use.** STORYBOARDS 7.3 turns the deep-time dial in Lesson 10; ARCHITECTURE 7.6 (higher) says a lesson about the calendar may not use deep time, and the schema refuses it. Recommend: the pole's slow circle drawn as a panel computed by `packages/sky`'s precession (Model), turned by the learner, with checks `PRE-11`…`PRE-13` as written; the sky behind does not move. No schema change.
+- **P4-A2: Lessons 4–10 join the one lesson list.** `lessons.test.ts` pins the list to the Prologue and Lessons 1–3, so one `expect` line changes (asked of the owner on a card, as U4-A6 was). Recorded for the guard as its own list.
+- **P4-A3: work owed to "Phase 4" from earlier phases.** U2-AUDIT O1 (Journey 1's beam, stopwatch and light meter; Journey 2's second picture and shadow cones; Journey 3's lap counter and Pluto) and U2-A22 (the eye adapting to the computed sky, with the exposure constants of ARCHITECTURE 5.5 set again). Neither is in ARCHITECTURE 12.5's Phase 4 hand-over. Recommend a short Phase 4b after this gate, its own pull request and audit, so the lessons are not held by picture work.
+- **P4-A4: the tilt slider (Lesson 5 beat 4) and the calendar designer (Lesson 7 beat 5) are panels, tagged Model.** The toy model of ARCHITECTURE 7.5 ships in Phase 6; until then these two beats compute their pictures in the panel from the same formulas (the designer from `packages/physics`'s calendar lab, which exists).
 
 ## U4 audit and fixes
 
