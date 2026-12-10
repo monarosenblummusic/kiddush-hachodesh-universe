@@ -2,6 +2,29 @@
 
 Last updated: 10 December 2026 (Phase 4 at the gate: Lessons 4–10 built, pull request open for Fable's audit)
 
+## Phase 4b build plan (Journey extras, eye adaptation, leftovers)
+
+Started 10 December 2026 (~05:40 UTC) on branch `claude/project-thread-i51h7f`, restarted from `main` at `1b0a48e` (Phase 4 merged), with Fable's Phase 4 re-audit addendum merged in. Owner's decision P4-A3 (10 Dec, 03:29 UTC). Its pull request goes to Fable's audit and merges after GO and one finished green GitHub run on the final head (owner's standing instruction). Owner's standing rule from 10 Dec: all app text suits adults. A separate thread is rewording seven lines (Journeys 1 and 3, Lesson 5, the week-wheel panel, the Triton card); this branch adds strings beside them and edits none of them.
+
+| Step | What | Source |
+|---|---|---|
+| 0 | This plan; Fable's addendum merged | — |
+| 1 | Phase 4 leftovers: Lesson 7's third sign writes its dates for the language (re-audit addendum); R2 still, chosen opening views for Lessons 7–10; R3 "around the year 13,600"; R4 the phone's top bar keeps the language button on one row | PHASE4-AUDIT |
+| 2 | The far-climb frame test's margin (U4 R7, PHASE4-AUDIT R1): take the drawing cost of the far climb down; no bound changed | U4-AUDIT re-audit R7 |
+| 3 | Journey 1: a visible beam from the Sun toward the Earth whose front moves at c, a stopwatch, the clock running through beats 2–4 at the pace the learner chooses (real time or sixty times faster), marks at Mercury's and Venus's distance | JOURNEYS 6 J1, U2-AUDIT O1 |
+| 4 | Journey 2: beat 3's second picture (the Moon as the hilltop sees it, beside the Earth as the Moon sees it, changing together); beat 4's light meter (lux here against a full Moon at home); beat 7's shadow cones | JOURNEYS 6 J2, U2-AUDIT O1 |
+| 5 | Journey 3: beat 5's lap counter (Io four, Europa two, Ganymede one); beat 8 goes on to Pluto | JOURNEYS 6 J3, U2-AUDIT O1 |
+| 6 | U2-A22: the eye adapts to the computed sky; the constants of ARCHITECTURE 5.5 set again against its three scenes | U2-A22 |
+| 7 | Lesson 10 beat 6: the calendar ribbon round the Earth's orbit, if the owner chooses it (card posted 10 Dec) | PHASE4-AUDIT |
+| 8 | Full checks, new Hebrew listed in `docs/HEBREW-REVIEW-PHASE4B.md`, STATUS at the gate, pull request for Fable's audit | — |
+
+**Flags**
+
+- **P4b-A1: Journey 1's clock.** The beam leaves the Sun at the stated date's sunset less 499.005 seconds' light-time, so that it lands on the hilltop at sunset; beats 2–4 run the clock at the pace chosen (1 or 60 seconds a second). The planets' places stay Real data; the ride stays Illustration, as now.
+- **P4b-A2: Pluto inside Journey 3's beat 8.** The Journey tests hold Journeys to 6–9 beats (JOURNEYS 1.2 rule 5), and Journey 3 has 9. Pluto is reached inside beat 8, after its guess is answered, by a new optional step field (an observer cue applied once a choice is made). No test changes.
+- **P4b-A3: Journey 2's second picture is a panel.** A second view of the sky from the hilltop would be a second full render pass; the panel draws the Moon's phase as the hilltop sees it from the same ephemeris (Real data), with the percentages, beside the Earth seen in the sky.
+- **P4b-A4: what U2-A22 changes and what it does not.** The picture's exposure on the Earth follows the computed sky's luminance (the scattering air, where it is drawn) instead of the Phase 3 star-limit proxy. Which stars are drawn, everything the Calculator and the Rambam's verdict say, and Phase 3's lesson tests stay on SPEC-SKY's rule, unedited.
+
 ## Phase 4 audit and fixes
 
 Fable's audit of pull request 13 (`docs/audits/PHASE4-AUDIT.md`, merged in from `claude/project-thread-hlgtie`): NO-GO, one blocker. Every number the lessons state held against Fable's own calendar and PyEphem. Fixed on this branch, tests with each fix:
