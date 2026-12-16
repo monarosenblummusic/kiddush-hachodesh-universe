@@ -224,8 +224,11 @@ def moon_full_model(v, mean_node, k=1.0):
         "equation": wrap180(lam - Mm),
         "latitude": TILT * math.sin(rad(lam - node)),
         "arcs": [
-            arc("moonFull.dblElong", "earth", LamA, Mm, dbl, "arcsec", "dblElong",
-                kind="calendar" if "dblElong" in v else "model"),
+            # B1 (R0 audit): the arc is the calendar's exactly when visibilityForN returns dblElong;
+            # otherwise it is drawn from the construction with no value and no field name.
+            (arc("moonFull.dblElong", "earth", LamA, Mm, v["dblElong"], "arcsec", "dblElong")
+             if "dblElong" in v else
+             arc("moonFull.dblElong", "earth", LamA, Mm, None, "arcsec", None, kind="model")),
             arc("moonFull.meanCourse", "epicycleCentre", th_ma, th_ma - am, v["meanCourse"], "arcsec", "meanCourse", clockwise=True),
             arc("moonFull.courseAdd", "epicycleCentre", th_ma, th_ma + p, None, "deg", None, signed=True, kind="model"),
             arc("moonFull.equation", "earth", Mm, Mm + wrap180(lam - Mm), None, "deg", None, signed=True, kind="model"),

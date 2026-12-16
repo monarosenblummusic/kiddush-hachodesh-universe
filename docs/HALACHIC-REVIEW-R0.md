@@ -22,7 +22,7 @@ Read from the Hebrew Wikisource text (`content/sources/rambam/`), still to be pr
 | 7 | 14:5 | 15 parts for the Sun from the start of Te'omim to the start of Aryeh | The calendar (and the other Sefaria text) has 30. A slip in the Wikisource text; the section will show the print's own word. |
 | 8 | 13:9 | The mean Sun's sign ק״ה ל״ז כ״ח | 12:2 and the other text have כ״ה |
 | 9 | 17:15 | "תשע מעלות או פחות אז אפשר שיראה" | The rule needs "cannot be seen" here (compare 17:3) |
-| 10 | 15:6, 17:5, 17:8, 15:9 | The printed values that SPEC-RAMBAM section 7 corrects | Shown as the printed word beside the corrected number |
+| 10 | 15:6, 17:5, 17:8, 15:8–9 | The printed values that SPEC-RAMBAM section 7 corrects | Shown as the printed word beside the corrected number |
 
 ## 3. Choices in the geometry (SPEC-RAMBAM-MODEL 13)
 

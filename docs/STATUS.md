@@ -22,7 +22,9 @@ The owner asked (16 December 2026) for a separate section that teaches Hilchot K
 - **R0-4.** Sizes from al-Battani and the Almagest (2;04,45; 5;15; 10;19; 49;41) are standard values not yet read in a printed source; to be recorded before R1 closes. The default Moon distance 58;36 is fitted here and says so.
 - **R0-5.** CLAUDE.md's reading list does not name SPEC-RAMBAM-MODEL; the amendment places it after SPEC-SKY in ARCHITECTURE's order of authority. CLAUDE.md is the owner's to change.
 
-**Next:** Fable's audit of the R0 pull request; the owner's review of `docs/HALACHIC-REVIEW-R0.md`; then R1, `packages/rambam-model`.
+**Fable's audit (`docs/audits/R0-AUDIT.md`): NO-GO, one blocker, six should-fixes; all taken.** B1: the double elongation's arc is the calendar's exactly when the calendar returns `dblElong` (status OK or elongation too large), otherwise a model arc with no value and no field; script, spec 1.3 and 4.3 and the vectors agree, `--check` passes. S1: the ק"פ misprint cited at 15:8. S2: recent works are builders' references only (plan 11). S3: ARCHITECTURE 9 records the Wikisource transcription under CC BY-SA. S4: 6.5 and 13 amended, version note corrected. S5: 14 item 3 reads "chosen, not yet closed". S6: three plan citations corrected (plan 11). The audit also recommends that CLAUDE.md and `tools/guard.js` protect `rambam-model-vectors.json` once R1 starts (with R0-5, the owner's call).
+
+**Next:** Fable's re-audit of the R0 pull request; the owner's review of `docs/HALACHIC-REVIEW-R0.md`; then R1, `packages/rambam-model`.
 
 ## Tone pass (owner's rule, 10 December 2026)
 

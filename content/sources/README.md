@@ -49,7 +49,7 @@ collapsed. Nothing else was changed: no spelling, punctuation or numbers.
 - The text carries the **printed** values that SPEC-RAMBAM section 7 corrects:
   15:6 gives 4°20′ at 120°, 3°48′ at 150° and 1°59′ at 170°; 17:5 gives 43′ for Cancer
   (no bracketed correction in this transcription); 17:8 gives 24′ for Aquarius. The
-  worked example 15:9 has the course as ק"פ (180) and the result 48°33′39″. The app
+  worked example has the course as ק"פ (180) at the end of 15:8 and the result 48°33′39″ in 15:9. The app
   shows the printed word and the corrected number side by side (plan 2.4).
 - 17:15 reads "תשע מעלות או פחות אז אפשר שיראה". Check this word against the scan;
   the sense of the rule requires that the Moon cannot be seen at 9° or less.

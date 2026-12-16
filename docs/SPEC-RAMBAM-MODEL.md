@@ -58,7 +58,7 @@ The package takes its inputs from these exports of `packages/calendar` (file `ra
 | `SUN_EQ`, `MOON_EQ`, `LATITUDE`, `COURSE_ADD`, `equation(table, c)` | The fit tests; the Rambam's equation for a dragged course (section 9.4) |
 | `DEG`, `MIN`, `FULL` | Unit constants |
 
-Fields of `VisibilityResult` read by this package: `N`, `status`, `meanSun`, `apogee` (thirds), `sunCourse` (thirds), `sunEq`, `trueSun`, `trueSunMin`, `meanMoon` (after the seasonal adjustment), `meanCourse`, `elong`, and, when `status` is `OK`: `dblElong`, `courseAdd` (whole degrees), `correctCourse`, `moonEq`, `trueMoon`, `trueMoonMin`, `meanNode`, `node`, `nodeMin`, `latCourse`, `lat1`, `long1`, `long2`, `lat2`, `long3`, `adj4`, `long4`, `geo`, `arc`.
+Fields of `VisibilityResult` read by this package: `N`, `status`, `meanSun`, `apogee` (thirds), `sunCourse` (thirds), `sunEq`, `trueSun`, `trueSunMin`, `meanMoon` (after the seasonal adjustment), `meanCourse`, `elong`, `dblElong` when `status` is `OK` or the elongation is too large (whenever `visibilityForN` returns it; R0 audit B1), and, when `status` is `OK`: `courseAdd` (whole degrees), `correctCourse`, `moonEq`, `trueMoon`, `trueMoonMin`, `meanNode`, `node`, `nodeMin`, `latCourse`, `lat1`, `long1`, `long2`, `lat2`, `long3`, `adj4`, `long4`, `geo`, `arc`.
 
 Note on time. The calendar's `meanMoon` is the mean Moon at the time of sighting (14:5–6); `meanSun`, `meanCourse` and the node are the values for the start of the night. The Rambam combines them as they are, and so does every arc here.
 
@@ -241,12 +241,12 @@ Arcs:
 
 | id | at | from | turn | kind | field |
 |---|---|---|---|---|---|
-| `moonFull.dblElong` | E | ΛA | counter-clockwise to Mm | calendar when status is `OK`; else model | `dblElong` |
+| `moonFull.dblElong` | E | ΛA | counter-clockwise to Mm | calendar exactly when `visibilityForN` returns `dblElong` (status `OK`, or the elongation too large); otherwise model with `value: null` and `field: null` | `dblElong` or none |
 | `moonFull.meanCourse` | K | θma | clockwise by the mean course | calendar | `meanCourse` |
 | `moonFull.courseAdd` | K | θma | by p(d), signed | model | — (shown beside the Rambam's `courseAdd`) |
 | `moonFull.equation` | E | Mm | to the construction's Moon, signed | model | — |
 
-The mean Sun's ray bisects `moonFull.dblElong`. When status is `OK` the construction also returns `minusCalendarArcsec = wrap180(longitude − deg(trueMoon)) × 3600`, the gap the app labels.
+On an evening whose elongation is too large the arc carries the calendar's own `dblElong`, and its chip reads "The Rambam's figure; he gives no rule for an evening this far from the Sun (15:2)". The mean Sun's ray bisects `moonFull.dblElong`. When status is `OK` the construction also returns `minusCalendarArcsec = wrap180(longitude − deg(trueMoon)) × 3600`, the gap the app labels.
 
 ### 4.4 The Rambam's example, 2 Iyar 4938 (N = 29)
 
@@ -603,7 +603,9 @@ Tests in R1: the vectors; the four fits against the calendar's exported tables; 
 
 ## Appendix A. Amendment to ARCHITECTURE (to be applied in R0)
 
-The owner approved decisions R1–R6 of `RAMBAM-SECTION-PLAN.md` on 16 December 2026. The text below is exact. It adds; it removes nothing.
+The owner approved decisions R1–R6 of `RAMBAM-SECTION-PLAN.md` on 16 December 2026. The text below is exact. It adds, except that section 14 item 3 is rewritten.
+
+**Applied in R0, with the R0 audit's S3–S5 (16 December 2026).** As applied, ARCHITECTURE also gains a row in section 9 (the Wikisource transcription, CC BY-SA), `rambam` in the `mode` row of 6.5, the new folders in 13, and section 14 item 3 reads "chosen, not yet closed" instead of A.6's "closed". Where this appendix and ARCHITECTURE differ, ARCHITECTURE as applied is the text.
 
 ### A.0 Version note (add under the title line, after the "Order of authority" paragraph)
 

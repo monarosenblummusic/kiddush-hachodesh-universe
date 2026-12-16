@@ -4704,9 +4704,9 @@
       "at": "earth",
       "from": 3.084722222,
       "sweep": 5.894444444,
-      "value": 21220,
+      "value": null,
       "unit": "arcsec",
-      "field": "dblElong",
+      "field": null,
       "kind": "model"
      },
      {

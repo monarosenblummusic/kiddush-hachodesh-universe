@@ -2,7 +2,7 @@
 
 16 December 2026 · Phase R0 of docs/RAMBAM-SECTION-PLAN.md (sections 2, 7, 10).
 Data in `content/sources/` (see its README). No app code, no package and no frozen
-file was touched. Nothing was committed.
+file was touched. Committed with the R0 pull request (16).
 
 ## 1. What was fetched
 
@@ -32,7 +32,7 @@ Wikisource text (16:9 "מעט עמט").
 **Readings to check against the scan** (no change was made):
 - The SPEC-RAMBAM section 7 values appear in the printed form: 15:6 has 4°20′ (120°),
   3°48′ (150°), 1°59′ (170°); 17:5 has 43′ for Cancer with no bracketed correction;
-  17:8 has 24′ for Aquarius; 15:9 has ק"פ for the course and 48°33′39″.
+  17:8 has 24′ for Aquarius; 15:8 ends with ק"פ for the course, and 15:9 has 48°33′39″ (15:9 itself reads ק"ח, rightly). The misprint SPEC-RAMBAM 7 notes in the last example of chapter 17 (10°27′ as the first longitude) is not in this transcription, which has 11°27′ at 17:22.
 - 17:15 reads "תשע מעלות או פחות אז אפשר שיראה" in both Wikisource and Torat Emet.
   The rule needs "cannot be seen" here (compare 17:3). Check the Vilna page. If the
   print reads the same way, show the printed words and the reading side by side, as

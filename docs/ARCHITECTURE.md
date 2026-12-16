@@ -4,7 +4,7 @@ Version 2.0 · 8 December 2026 · Version 1.0 was written in Phase 0 (7 December
 
 **Order of authority when documents disagree:** SPEC-RAMBAM, then SPEC-SKY (for formulas and numbers of `packages/sky`), then this file, then STORYBOARDS, then JOURNEYS, then PLAN, then UNIVERSE-PLAN. Where this file changes something in PLAN, section 1.1 says so. Where it departs from UNIVERSE-PLAN, section 1.2 says so. Where it changes its own version 1, section 1.3 says so. **Every decision of version 1 that is not in the table of section 1.3 still stands.**
 
-**Amendment of 16 December 2026 (Rambam section).** Sections 1.1 (row 2), 2, 6.4, 6.6 and 8 gain the text marked "Rambam section" below. `docs/SPEC-RAMBAM-MODEL.md` is the specification of `packages/rambam-model`; in the order of authority it stands after SPEC-SKY and before this file, for the formulas and numbers of that package only. Nothing else in this file changes.
+**Amendment of 16 December 2026 (Rambam section).** Sections 1.1 (row 2), 2, 6.4, 6.5, 6.6, 8, 9 and 13 gain the text marked "Rambam section" below, and section 14 item 3 is rewritten. `docs/SPEC-RAMBAM-MODEL.md` is the specification of `packages/rambam-model`; in the order of authority it stands after SPEC-SKY and before this file, for the formulas and numbers of that package only. Nothing else in this file changes.
 
 **What this file was checked against.** The code on `main` at `a3021a5` (Phases 1 and 2 merged), read on 8 December 2026. Where a rule below names a file or a function, that file or function exists there today.
 
@@ -561,7 +561,7 @@ A version 2 link is a version 1 link with more fields. **No version 1 field chan
 
 | Field | Values | When absent | Since |
 |---|---|---|---|
-| `mode` | `explore`, `calculator`; later `sandbox` | `explore` | v1 |
+| `mode` | `explore`, `calculator`; later `sandbox`; `rambam` (Rambam section, 16 December 2026: its own fields are specified with the mode in R2 and do not change any field above) | `explore` | v1 |
 | `jd` | Julian Date, inside the clock's range | Now | v1 |
 | `focus` | An object id (below). Version 1 knew ten. | `Earth` | v1 |
 | `dist` | Metres from the focus | The default distance of that focus (`DEFAULT_DISTANCE`) | v1 |
@@ -773,6 +773,7 @@ Rows from version 1 were checked on 7 December 2026 unless marked. Rows marked "
 | Calendar cross-check | `@hebcal/core` 6.17.1 | GPL-2.0 | **Tests only. Never in the app bundle.** |
 | Precession coefficients (new) | ERFA (`ltpecl.c`, `ltpequ.c`), copied by script into SPEC-SKY's reference | BSD-3-Clause (to confirm) | Keep the notice |
 | Rambam, Hebrew | A public-domain Hebrew edition | Public domain | Record the edition |
+| Rambam, Hebrew, as held in `content/sources/` (Rambam section, 16 December 2026) | The Hebrew Wikisource transcription, from the Sefaria export (its version field reads `CC-BY-SA`, no version given; Wikisource's current terms are CC BY-SA 4.0). The Rambam's words are public domain; the transcription is credited and shared alike | CC BY-SA | Credit Wikisource on the attribution page (manifest entry added with the mode, R2); proofread against the Warsaw–Vilna print before a passage ships |
 | Rambam, English | Written for this project | Ours | Do not copy the Touger translation: it is CC BY-NC, with commercial use needing the publisher's permission |
 | Fonts | Frank Ruhl Libre, Heebo | Open Font License | Self-host |
 
@@ -985,7 +986,7 @@ kiddush-hachodesh-universe/
     src/render/          layers, depth bands, exposure, atmosphere, materials (the only GLSL)
     src/data/            tile loader, caches
     src/overlays/        one folder per overlay id (instruments included)
-    src/modes/           explore, learn, calculator, sandbox
+    src/modes/           explore, learn, calculator, sandbox, rambam (Rambam section)
     src/ui/              panels, HUD, tap menu, controls, i18n setup
     public/data/         built catalogs, star tiles, manifest.json
   packages/time/
@@ -996,11 +997,13 @@ kiddush-hachodesh-universe/
   packages/catalog/      new, U3
   packages/physics/
   packages/lessons/
+  packages/rambam-model/ new, Rambam section (SPEC-RAMBAM-MODEL)
   content/lessons/NN-slug/     lesson.ts, he.json, en.json
   content/journeys/NN-slug/    journey.ts, he.json, en.json
+  content/sources/       the Rambam's Hebrew and the commentary passages, with edition and licence (Rambam section)
   data/build/            catalog and tile build scripts
   docs/                  PLAN, UNIVERSE-PLAN, SPEC-RAMBAM, SPEC-SKY, ARCHITECTURE, STORYBOARDS, JOURNEYS, STATUS
-  docs/reference/        rambam_ref.py, rambam-vectors.json, sky_ref.py, sky_fit_moons.py, sky-vectors.json
+  docs/reference/        rambam_ref.py, rambam-vectors.json, sky_ref.py, sky_fit_moons.py, sky-vectors.json, rambam_model_ref.py, rambam-model-vectors.json
   CLAUDE.md
 ```
 
@@ -1012,7 +1015,7 @@ From version 1:
 
 1. Confirm the Yallop polynomial and band limits against the paper (section 7.3). The best-time rule is confirmed.
 2. Confirm the two NASA image sources are public domain and record their credit lines.
-3. *Closed 16 December 2026.* The edition of record is the Warsaw–Vilna printed Mishneh Torah (decision R4 of RAMBAM-SECTION-PLAN); the details are in `docs/R0-SOURCES-REPORT.md`.
+3. *Chosen 16 December 2026, not yet closed.* The edition of record is to be the Warsaw–Vilna printed Mishneh Torah (decision R4 of RAMBAM-SECTION-PLAN). The volume and year are not yet identified and no scan has been compared; the working text is the Wikisource transcription (`docs/R0-SOURCES-REPORT.md`). Closed when the quoted passages are proofread against a named print.
 4. The molad's meridian: keep the Jerusalem mean-time convention of section 3, or follow the reviewer's ruling.
 5. Whether the public site should be closed on Shabbat and Yom Tov. This is the owner's decision, and it affects hosting.
 

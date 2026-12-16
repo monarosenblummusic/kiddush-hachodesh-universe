@@ -417,4 +417,6 @@ Phase R0 read the Rambam's text and searched for the commentaries. Details: `doc
 - **3.1.** 16:1 alone holds the inclined circle, the head and tail and their backward motion; the greatest latitude is 16:9. Sun's table 13:4; latitude table 16:11.
 - **6, Unit F.** F2 = 17:5–9; F3 = 17:10–11; F4 = 17:12 (first part); F5 = 17:12 (second part); the worked example to 11°11′ is 17:13–14; 17:22 applies the limits to it.
 - **6, Unit G.** G2 = 18:5–12; 18:13–16 (seen in the Land of Israel, and elsewhere) gets its own beat. 13:11 and 1:4 join Units D and A.
+- **2.1, 2.3, 2.4 (owner's rule of 2.0).** Wherever sections 2.1, 2.3 and 2.4 say "cite" for a work by an author of the last 100 years (the Kapach and Schwarz translations of the Moreh, Mechon Mamre's text, the Frankel and Kapach editions, Chabás and Goldstein, Cantera Burgos), read "builders' reference only": it is not named in the app. The Zacuto page states facts in the app's own words without naming these studies.
+- **3.1, 6.** Both spheres and both mean motions are in 14:1 (14:2 is the rows). C2's 91 days 7½ hours is 9:2. A1's month of 29 or 30 days is 1:3–4.
 - **10.** The Rambam's own statements of 11:13–15, 12:2, 14:1, 16:1 and 17:24 are confirmed in the transcription.
