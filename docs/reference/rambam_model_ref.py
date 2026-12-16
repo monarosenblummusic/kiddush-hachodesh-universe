@@ -25,7 +25,7 @@ OUT = os.path.join(HERE, "rambam-model-vectors.json")
 
 # ------------------------------------------------------------------ constants (SPEC 2)
 PARTS = 60.0                              # the reference radius, in parts
-E_SUN = 2 + 4 / 60 + 45 / 3600            # 2;04,45  al-Battani's eccentricity of the Sun
+E_SUN = (2 * 3600 + 4 * 60 + 54) / 3600           # 2;04,54  the Sun's eccentricity, from table 13:4 (sun_eccentricity_from_table)
 R_EPI = 5 + 15 / 60                       # 5;15     radius of the Moon's small sphere (Almagest)
 S_MOON = 10 + 19 / 60                     # 10;19    offset of the carrying circle's centre (Almagest)
 R_DEF = 49 + 41 / 60                      # 49;41    radius of the carrying circle (Almagest)
@@ -356,7 +356,19 @@ def table_add(d):
     return None
 
 
+def sun_eccentricity_from_table():
+    """Of all sizes to a second of a part from 2;00 to 2;10, the one whose worst difference from table 13:4 is least."""
+    best, best_max = None, float("inf")
+    for s in range(120 * 60, 130 * 60 + 1):  # seconds of a part
+        e = s / 3600
+        m = max(abs(sun_equation(10 * i, e) * 60 - R.SUN_EQ[i]) for i in range(19))
+        if m < best_max - 1e-12:
+            best, best_max = e, m
+    return best
+
+
 def fits():
+    assert sun_eccentricity_from_table() == E_SUN, "E_SUN must be the size that fits table 13:4 best"
     sun = [sun_equation(10 * i) * 60 - R.SUN_EQ[i] for i in range(19)]
     lat = [latitude_table_form(10 * i) * 60 - R.LAT[i] for i in range(10)]
     lat_c = [latitude_circle_form(10 * i) * 60 - R.LAT[i] for i in range(10)]

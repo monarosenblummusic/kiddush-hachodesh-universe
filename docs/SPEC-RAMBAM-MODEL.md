@@ -18,7 +18,7 @@ The TypeScript must reproduce every float in the JSON within `tolerances.vector_
 - The Rambam's statements cited here were read on 16 December 2026 in the Hebrew Wikisource text of Hilchot Kiddush HaChodesh and Yesodei HaTorah (chapter and halacha as divided there; Sefaria's two Hebrew versions have the same number of halachot in every chapter). Section 12 lists where `RAMBAM-SECTION-PLAN.md` cited a different halacha.
 - Every formula is in `rambam_model_ref.py`. The script builds the vectors, asserts each fit and each closure against its tolerance, and asserts that every calendar arc turns by exactly the calendar's figure.
 - The calendar values used here were compared with the frozen `rambam-vectors.json` for the evenings B1, B3, B4, B5, B8, B10, B12, B15 and B16. They agree.
-- The sizes in section 2.2 (al-Battani's eccentricity of the Sun; Ptolemy's three sizes for the Moon) were **written from memory and not read in an opened source in this session**. Their agreement with the Rambam's tables is measured in section 10 and does not depend on that memory: the eccentricity that fits table 13:4 best is 2;04,54, nine seconds of a part from al-Battani's. Section 13 lists what must be read in a source before R1 closes.
+- The sizes in section 2.2 (Ptolemy's three sizes for the Moon; until 16 December 2026 also al-Battani's eccentricity of the Sun, now taken from table 13:4) were **written from memory and not read in an opened source in this session**. Their agreement with the Rambam's tables is measured in section 10 and does not depend on that memory: the eccentricity that fits table 13:4 best is 2;04,54, nine seconds of a part from al-Battani's. Section 13 lists what must be read in a source before R1 closes.
 - Which passage of the Peirush, the Ralbach or Sefer HaTechunah states each mechanism was not established here. That is the work of `content/sources/` and `docs/R0-SOURCES-REPORT.md`. Section 9.3 gives the rule that keeps a chip from naming a sefer before its passage is recorded.
 
 ## 1. Conventions
@@ -84,7 +84,7 @@ Note on time. The calendar's `meanMoon` is the mean Moon at the time of sighting
 
 | Name | Value | Parts | Source | Stated by the Rambam? |
 |---|---|---|---|---|
-| `SUN_ECC` | 2;04,45 | 2.0791666… | al-Battani | No. His table 13:4 follows it (section 10.1). |
+| `SUN_ECC` | 2;04,54 | 2.0816666… | The Rambam's table 13:4: the size, to a second of a part, whose worst difference from the table is least (section 10.1; owner's decision, 16 December 2026) | No: it is taken from his table |
 | `MOON_EPI` | 5;15 | 5.25 | Almagest IV–V | No |
 | `MOON_OFFSET` | 10;19 | 10.316666… | Almagest V | No |
 | `MOON_DEFERENT` | 49;41 | 49.683333… | Almagest V (49;41 + 10;19 = 60) | No |
@@ -94,7 +94,7 @@ Note on time. The calendar's `meanMoon` is the mean Moon at the time of sighting
 | `LATITUDE_DEG` | 32° | — | 11:17 ("בכמו ל״ב מעלות") | Yes |
 | `SIGHTING_TURN` | 5° | — | A third of an hour (14:6) of a turn of 360° in 24 hours | Derived |
 
-Ptolemy (2nd century) and al-Battani (died 929) are ancient authors. Naming them on a chip is within the owner's rule that only authors older than 100 years appear in the app.
+Ptolemy (2nd century) is an ancient author. (Al-Battani, died 929, is no longer named: the Sun's size comes from the Rambam's table.) Naming them on a chip is within the owner's rule that only authors older than 100 years appear in the app.
 
 ### 2.3 The drawing rule: arcs carry the calendar's figures; bodies sit on the construction
 
@@ -130,7 +130,7 @@ A   = deg(apogee)                       // govah, from thirds
 Lm  = deg(meanSun)
 C   = SUN_ECC × u(A)                    // centre of the Sun's circle
 P   = C + 60 × u(Lm)                    // the Sun: even motion about C
-far = C + 60 × u(A)                     // the govah, 62;04,45 from the Earth
+far = C + 60 × u(A)                     // the govah, 62;04,54 from the Earth
 near= C + 60 × u(A + 180°)              // 57;55,15 from the Earth
 ```
 
@@ -143,7 +143,7 @@ closure        = wrap180(geoLongitude − deg(trueSun)) × 3600          // arcs
 missParts      = |P| × |sin(closure)|
 ```
 
-The greatest equation of the construction is `asin(SUN_ECC / 60)` = 1°59′09″. The Rambam's table has 1°59′ at 90°.
+The greatest equation of the construction is `asin(SUN_ECC / 60)` = 1°59′18″. The Rambam's table has 1°59′ at 90°.
 
 ### 3.2 Arcs
 
@@ -396,7 +396,7 @@ Rules:
 1. Any factor other than 1 makes the diagram's tag **Illustration**, with the chip "Drawn for clarity; not to scale."
 2. Angles at a circle's centre stay exact: the mean places, the govah, the courses, the added degrees, the double elongation.
 3. Angles at the Earth do not: the body moves, so the equation and the true place as drawn are larger than the Rambam's. Arcs `sun.equation`, `sun.true`, `moon.equation`, `moon.true` and `lat.lat1` are then drawn to the enlarged body and marked `toScale: false`. Their labels still show the calendar's figures.
-4. **No arc is drawn between the Sun and the Moon in an enlarged view** (no first longitude, no elongation between true places). Enlarging moves the two bodies by different amounts and can put the Moon on the wrong side of the Sun: for N = 29 the enlarged true Sun stands at 43.79° and the enlarged Moon at 43.39°.
+4. **No arc is drawn between the Sun and the Moon in an enlarged view** (no first longitude, no elongation between true places). Enlarging moves the two bodies by different amounts and can put the Moon on the wrong side of the Sun: for N = 29 the enlarged true Sun stands at 43.80° and the enlarged Moon at 43.39°.
 5. The chart and ladder of section 6 are never enlarged.
 6. Constraint on the factors: `enlarge.moon × MOON_EPI + MOON_OFFSET < MOON_DEFERENT`, `enlarge.sun × SUN_ECC < 30`, and `enlarge.tilt × TILT < 30°` (R1 audit S3).
 7. Closures and the miss in parts (section 10) are reported only at true scale. In an enlarged view, where the body is moved on purpose, they are `null`; the full construction's latitude uses the enlarged tilt (R1 audit S3).
@@ -416,7 +416,7 @@ The order is the app's (ARCHITECTURE 6.6): Real data, Real data (approximate), M
 | Item | Tag | Chip: who states it | Chip: sizes and limits |
 |---|---|---|---|
 | Any figure from `packages/calendar`; every `kind: "calendar"` arc | The Rambam's calculation | Chapter and halacha (the "States it" columns above) | — |
-| The Sun's circle, its centre off the Earth | Model | The Rambam, 11:13–15 | Offset 2;04,45 from al-Battani; it reproduces table 13:4 to within 1′ |
+| The Sun's circle, its centre off the Earth | Model | The Rambam, 11:13–15 | Offset 2;04,54, taken from the Rambam's table 13:4, which it reproduces to within 1′ |
 | The govah as a point of the circle, and its motion | Model | The Rambam, 12:2 | Its place and rate are the calendar's |
 | The Sun on its circle | Model | The Rambam, 11:13–15, 13:1–2 | Stands within 2.5′ of his true Sun |
 | The small circle on a carrying circle (table construction) | Model | The Rambam, 14:1 | Sizes 5;15 (Almagest) and 58;36 (fitted to table 15:6, to within 3′). The offset of the great sphere is in the commentaries' layer. |
@@ -451,9 +451,9 @@ All numbers in this section are produced and asserted by `rambam_model_ref.py` a
 
 | Tolerance | Measured | Where |
 |---|---|---|
-| ≤ 1′ | **0.54′** | at 20° (construction 39.46′, table 40′) |
+| ≤ 1′ | **0.50′** | at 60° (and −0.50′ at 20°) |
 
-Residuals, 0° to 180°: 0.00, 0.00, −0.54, −0.18, −0.42, +0.25, +0.38, −0.41, −0.43, +0.08, −0.02, +0.24, −0.05, +0.31, −0.35, +0.40, +0.11, +0.42, 0.00. With Ptolemy's eccentricity (2;30) the worst residual is 24′; the table is al-Battani's.
+Residuals, 0° to 180°, at 2;04,54: 0.00, +0.03, −0.50, −0.11, −0.33, +0.35, +0.50, −0.27, −0.29, +0.22, +0.12, +0.38, +0.08, +0.43, −0.25, +0.48, +0.17, +0.44, 0.00. `sunEccentricityFromTable()` (and `sun_eccentricity_from_table()` in the reference) searches every size from 2;00 to 2;10 by seconds of a part and returns the one whose worst residual is least; the reference asserts it is `E_SUN`. Until 16 December 2026 the size was al-Battani's 2;04,45 (worst residual 0.54′); the owner chose to take it from the Rambam's own table instead, so no outside author is needed for it. With Ptolemy's eccentricity (2;30) the worst residual is 24′.
 
 ### 10.2 The latitude, table 16:11 — `latitudeFit`
 
@@ -561,7 +561,7 @@ Two notes for the owner and for `STATUS.md`, with no change made:
 
 ## 13. Open points
 
-1. **Sizes not read in a source this session.** *R1 audit (16 December 2026): narrowed.* The Moon's 5;15, 10;19 and 49;41 match arXiv:1001.1432 note 8 (citing Toomer's Almagest, pp. 251 and 259: 5;10, 38;43 and 59 Earth radii, the same proportions), and Wikipedia's "Hipparchus" gives 60 : 5¼. Al-Battani's 2;04,45 was seen only in a search summary of van Dalen's entry in the Biographical Encyclopedia of Astronomers (2007). A direct reading of the Sun's value is owed before R2 closes (moved from R1 by the R1 audit). 2;04,45 (al-Battani), 5;15, 10;19 and 49;41 (Almagest) must be read in a printed source, and the source recorded, before R1 closes. The fits make a slip unlikely; they do not replace the reading.
+1. **Sizes not read in a source this session.** *R1 audit (16 December 2026): narrowed.* The Moon's 5;15, 10;19 and 49;41 match arXiv:1001.1432 note 8 (citing Toomer's Almagest, pp. 251 and 259: 5;10, 38;43 and 59 Earth radii, the same proportions), and Wikipedia's "Hipparchus" gives 60 : 5¼. *Closed for the Sun, 16 December 2026:* the owner chose to take the Sun's eccentricity from the Rambam's own table 13:4 (2;04,54, section 10.1), so al-Battani's 2;04,45 no longer needs a reading (R0-4 closed). The Moon's 5;15, 10;19 and 49;41 (Almagest) are still to be read in a printed source.
 2. **58;36 is this spec's own number.** It is a fitted distance with no source. The chip says "fitted". The owner may prefer that the default layer draw no carrying circle at all, only the small circle and its centre's direction.
 3. **Which construction is the default.** This spec makes the table construction the default and the full one the commentaries' layer, because only the first can carry the Rambam's figures. The alternative, one eccentric construction with the Moon up to half a degree from his figure, was rejected. Owner to confirm after seeing R3.
 4. **The Peirush's own construction.** If the Peirush or the Ralbach explains 15:3 or chapter 17 with a different figure from Ptolemy's, the commentaries' layer must follow the passage, and section 4.3 or 6.3 gets a new version. Not known until the passages are transcribed.

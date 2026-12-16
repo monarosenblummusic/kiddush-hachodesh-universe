@@ -180,8 +180,8 @@ describe("the enlarged view (SPEC 8)", () => {
       expect(byId.get(id)!.toScale).toBeUndefined();
       expect(byId.get(id)).toEqual([...sunModel(v).arcs, ...moonTableModel(v)!.arcs, ...inclinedModel(v)!.arcs].find((a) => a.id === id));
     }
-    // The spec's example: the enlarged true Sun at 43.79°, the enlarged Moon at 43.39° (section 8 rule 4).
-    expect(s.geoLongitude).toBeCloseTo(43.79, 2);
+    // The spec's example: the enlarged true Sun at 43.80°, the enlarged Moon at 43.39° (section 8 rule 4).
+    expect(s.geoLongitude).toBeCloseTo(43.8, 2);
     expect(mt.geoLongitude).toBeCloseTo(43.39, 2);
   });
   it("factors of 1 change nothing", () => {

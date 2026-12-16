@@ -90,8 +90,8 @@ describe("Unit D's checks (CLAUDE.md: every factual claim has a check CI runs)",
 
   it("formats a value as the beat shows it", () => {
     const d3 = UNIT_D.find((b) => b.id === "d3")!;
-    expect(showValue(d3.values.fit!)).toBe("0.54");
-    expect(showValue(d3.values.greatest!)).toBe("1°59′09″");
+    expect(showValue(d3.values.fit!)).toBe("0.50");
+    expect(showValue(d3.values.greatest!)).toBe("1°59′18″");
     expect(showValue(UNIT_D.find((b) => b.id === "d6")!.values.years!)).toBe("66");
     expect(showValue(UNIT_D.find((b) => b.id === "d4")!.values.eday!)).toBe("1,803,407");
   });
@@ -101,8 +101,10 @@ describe("Unit D's checks (CLAUDE.md: every factual claim has a check CI runs)",
     expect(en.rambam.card.equation.text).toContain("1°59′");
     expect(TOLERANCES.sunEquationFit_arcmin).toBe(1);
     expect(en.rambam.card.eccentric.sizes).toContain("within 1′");
-    expect(CONSTANTS.sunEccentricity).toBeCloseTo(2 + 4 / 60 + 45 / 3600, 12);
-    expect(en.rambam.card.eccentric.sizes).toContain("2;04,45");
+    expect(CONSTANTS.sunEccentricity).toBeCloseTo(2 + 4 / 60 + 54 / 3600, 12);
+    expect(en.rambam.card.eccentric.sizes).toContain("2;04,54");
+    // The size is the Rambam's table's, so no outside author is named for it (owner, 16 December 2026).
+    for (const loc of [en, he]) expect(JSON.stringify(loc)).not.toMatch(/Battani|בתאני/);
     expect(apogeeRow(10)).toBe(90);
     expect(en.rambam.card.govah.text).toContain("1½″ in ten days");
     expect(ENLARGE_SUN.sun).toBe(6);

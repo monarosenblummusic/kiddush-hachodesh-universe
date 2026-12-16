@@ -85,8 +85,8 @@ export const UNIT_D: Beat[] = [
     light: ["eccentric", "centre", "earth", "meanSun", "trueSun", "sunBody"],
     lines: ["meanTrue"],
     values: {
-      fit: near("model.sunEquationFit", [], 0.54, 0.005, "max", "fixed2"),
-      greatest: near("model.sunEquationFit", [], 119.15, 0.005, "greatestEquationOfConstruction", "arcminDms"),
+      fit: near("model.sunEquationFit", [], 0.5, 0.005, "max", "fixed2"),
+      greatest: near("model.sunEquationFit", [], 119.29, 0.005, "greatestEquationOfConstruction", "arcminDms"),
       table: v("calendar.sunEquation", [90], "1°59′"),
     },
     checks: [eq("model.sunEquationFit", [], true, "ok"), { fn: "model.sunEquationFit", args: [], path: "tolerance", equals: 1 }],

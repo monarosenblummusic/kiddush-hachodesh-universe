@@ -2,7 +2,7 @@
  * The cards behind every circle, point, angle and number of the Sun's diagram (plan 5.5 "Tap anything"): its
  * Hebrew name, what it is, the halacha that gives it, and its source chip (SPEC-RAMBAM-MODEL 9.2). A chip names a
  * commentary only when content/sources holds its passage (9.3); none is held yet, so the chips name the halacha
- * and, for sizes, al-Battani.
+ * and, for the Sun's sizes, his table of 13:4.
  */
 import { formatAngle } from "../calculator/format.ts";
 import { formatApogee } from "./checks.ts";

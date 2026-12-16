@@ -105,7 +105,7 @@
       },
       "d3": {
         "title": "Even motion on a circle the Earth is not at the centre of",
-        "say": "Each body moves evenly on its own sphere, but the Earth is not at that sphere's centre. Measured against the circle of the mazalot, whose centre is the Earth, the same even motion is sometimes more and sometimes less from day to day. The even motion is the mean place; the place in the mazalot is the true place. The Rambam gives no size for the offset. An offset of 2;04,45 parts of 60, al-Battani's, reproduces his table of 13:4 to within {{fit}} of a minute, and its greatest equation is {{greatest}} against his {{table}}."
+        "say": "Each body moves evenly on its own sphere, but the Earth is not at that sphere's centre. Measured against the circle of the mazalot, whose centre is the Earth, the same even motion is sometimes more and sometimes less from day to day. The even motion is the mean place; the place in the mazalot is the true place. The Rambam gives no size for the offset, but his table of 13:4 fixes it: an offset of 2;04,54 parts of 60 reproduces every entry of the table to within {{fit}} of a minute, closer than any other size, and its greatest equation is {{greatest}} against his {{table}}."
       },
       "d4": {
         "title": "The epoch and the place",
@@ -185,13 +185,13 @@
         "name": "The Sun's sphere",
         "text": "The Sun moves evenly on this circle. It surrounds the world, but the Earth is not at its centre.",
         "who": "The Rambam, 11:13–15",
-        "sizes": "Offset 2;04,45 parts of 60, from al-Battani; it reproduces the table of 13:4 to within 1′."
+        "sizes": "Offset 2;04,54 parts of 60, taken from the Rambam's table of 13:4, which it reproduces to within 1′."
       },
       "centre": {
         "name": "The centre of the Sun's sphere",
         "text": "The point about which the Sun's motion is even. The mean Sun is the direction from here. The Rambam says only that it is not the Earth.",
         "who": "That it is off the Earth: the Rambam, 11:13",
-        "sizes": "Its distance from the Earth, 2;04,45 parts of 60: al-Battani. The direction toward it is the govah's."
+        "sizes": "Its distance from the Earth, 2;04,54 parts of 60, is taken from the table of 13:4. The direction toward it is the govah's."
       },
       "govah": {
         "name": "The govah",
@@ -238,7 +238,7 @@
       "figuresEnlarged": "the Rambam's figures, from the calendar; enlarged, the equation and the true Sun are drawn to the moved Sun, so those angles are larger than his",
       "figures": "the Rambam's figures, from the calendar, and the angles drawn at exactly those figures",
       "mazalot": "the circle of the mazalot, drawn at a size of the app's choice",
-      "eccentric": "the Sun's sphere off the Earth (the Rambam, 11:13), its offset from al-Battani",
+      "eccentric": "the Sun's sphere off the Earth (the Rambam, 11:13), its offset from his table of 13:4",
       "govah": "the govah as a point of that sphere (the Rambam, 12:2)",
       "sunBody": "the Sun drawn on its circle by the construction",
       "enlarged": "the Sun's circle drawn six times off-centre: drawn for clarity, not to scale"

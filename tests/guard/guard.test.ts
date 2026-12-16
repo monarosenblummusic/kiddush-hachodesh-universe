@@ -404,3 +404,14 @@ describe("R1's recorded replacement (the Rambam section's ARROWS row, ARCHITECTU
     expect(compareSuites([{ path, source: before }], [{ path, source: now }], [])).toHaveLength(1);
   });
 });
+
+describe("R3: the Sun's eccentricity from the Rambam's table (owner, 16 December 2026)", () => {
+  it("replaces exactly seven pinned figures, each the same claim at the new size", async () => {
+    const { REPLACED_R3 } = await import("../../tools/guard-lib.js");
+    expect(REPLACED_R3).toHaveLength(7);
+    for (const r of REPLACED_R3) {
+      expect(r.why).toContain("13:4");
+      expect(r.from).not.toBe(r.to);
+    }
+  });
+});

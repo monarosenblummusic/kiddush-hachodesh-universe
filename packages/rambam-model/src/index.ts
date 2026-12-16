@@ -154,7 +154,25 @@ export type Fit = {
 /* ---------- constants (SPEC 2.2, 7.2, 8, 10) ---------- */
 
 const PARTS = 60;
-const SUN_ECC = 2 + 4 / 60 + 45 / 3600; // 2;04,45 al-Battani
+/**
+ * The Sun's eccentricity, from the Rambam's own table (owner, 16 December 2026): of all sizes to a second of a part
+ * between 2;00 and 2;10, the one whose worst difference from table 13:4 is least. It comes to 2;04,54.
+ */
+export function sunEccentricityFromTable(): number {
+  let best = 0;
+  let bestMax = Infinity;
+  for (let s = 120 * 60; s <= 130 * 60; s++) {
+    const e = s / 3600;
+    let m = 0;
+    for (let i = 0; i < SUN_EQ.length; i++) m = Math.max(m, Math.abs(sunEquation(10 * i, e) * 60 - SUN_EQ[i]!));
+    if (m < bestMax - 1e-12) {
+      bestMax = m;
+      best = e;
+    }
+  }
+  return best;
+}
+const SUN_ECC = (2 * 3600 + 4 * 60 + 54) / 3600; // 2;04,54, from table 13:4 (sunEccentricityFromTable; SPEC 2.2, 10.1)
 const MOON_EPI = 5 + 15 / 60; // 5;15 Almagest
 const MOON_OFFSET = 10 + 19 / 60; // 10;19 Almagest
 const MOON_DEFERENT = 49 + 41 / 60; // 49;41 Almagest
@@ -232,7 +250,7 @@ function checkEnlarge(k: Enlarge): void {
   for (const f of [k.sun, k.moon, k.tilt]) if (!(Number.isFinite(f) && f > 0)) throw new RangeError("enlargement factors must be positive");
   // SPEC 8 rule 6.
   if (!(k.moon * MOON_EPI + MOON_OFFSET < MOON_DEFERENT)) throw new RangeError("enlarge.moon × 5;15 + 10;19 must stay under 49;41");
-  if (!(k.sun * SUN_ECC < 30)) throw new RangeError("enlarge.sun × 2;04,45 must stay under 30");
+  if (!(k.sun * SUN_ECC < 30)) throw new RangeError("enlarge.sun × 2;04,54 must stay under 30");
   if (!(k.tilt * TILT < 30)) throw new RangeError("enlarge.tilt × 5° must stay under 30°");
 }
 
@@ -593,7 +611,7 @@ function fit(residuals: number[], step: number, tolerance: number, unit: Fit["un
 }
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
-/** Table 13:4 against the eccentric of 2;04,45, every 10°, minutes (SPEC 10.1). */
+/** Table 13:4 against the eccentric of 2;04,54, every 10°, minutes (SPEC 10.1). */
 export function sunEquationFit(): Fit {
   const r = range(SUN_EQ.length).map((i) => sunEquation(10 * i) * 60 - SUN_EQ[i]!);
   return { ...fit(r, 10, TOLERANCES.sunEquationFit_arcmin, "arcmin", "SUN_EQ"), greatestEquationOfConstruction: deg(Math.asin(SUN_ECC / PARTS)) * 60 };
