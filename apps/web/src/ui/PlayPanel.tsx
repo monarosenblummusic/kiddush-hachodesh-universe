@@ -578,8 +578,8 @@ function CycleRows() {
       {last && (
         <>
           <p data-testid="play-jar-level">
-            {last.jar >= 0
-              ? t("play.cycle.jarLevel", { n: num(last.jar, 1, lang) })
+            {last.jar > -0.05 // a jar that rounds to 0.0 is empty, not "0.0 days over" (re-audit R11)
+              ? t("play.cycle.jarLevel", { n: num(Math.max(0, last.jar), 1, lang) })
               : t("play.cycle.jarOver", { n: num(-last.jar, 1, lang) })}
           </p>
           <p data-testid="play-pesach">

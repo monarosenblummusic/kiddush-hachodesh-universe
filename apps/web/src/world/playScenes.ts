@@ -76,7 +76,7 @@ export const SCENE_TABLE: Readonly<Record<SceneId, Scene>> = {
   3: {
     id: 3,
     rate: "week",
-    // From 22° above the ecliptic, on the side of longitude 0°: the axis leans toward 270°, across the picture.
+    // From 22° above the ecliptic, on the side of longitude 0°: the north end of the axis leans toward 90°, across the picture.
     view: { focus: "Sun", distanceMeters: 4.6 * AU, az: 0, el: 0.38 },
     overlays: ["earth-axis", "season-marks"],
     kinds: ["season", "perihelion"],

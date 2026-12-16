@@ -1,0 +1,81 @@
+/**
+ * The checks of the Rambam section's Unit D (RAMBAM-SECTION-PLAN 6, phase R2): every figure a beat states, read
+ * from packages/calendar. The beats draw their numbers from the same functions (logic.ts), so a beat cannot say
+ * what a check does not hold. CI runs every check of every beat (units.test.ts).
+ */
+import { DEG, EPOCH_EDAY, FULL, apogeeThirds, daysFromEpoch, hebrewToEday, meanPositions, mod, visibilityForN } from "@khu/calendar";
+import { formatAngle, formatThirds } from "../calculator/format.ts";
+import { apogeeRow, mazalOf, sunEquationOf, sunRow, trueSunTenDays } from "./logic.ts";
+
+type Scalar = number | string | boolean;
+type Fn = (...args: Scalar[]) => unknown;
+const num = (x: Scalar, name: string): number => {
+  if (typeof x !== "number") throw new Error(`${name} must be a number`);
+  return x;
+};
+const dms = (d: Scalar, m: Scalar, s: Scalar) => num(d, "d") * DEG + num(m, "m") * 60 + num(s, "s");
+
+/** Thirds as the Rambam writes them: "86°45′23″", with the thirds only when there are any. */
+export const formatApogee = (thirds: number) => (thirds % 60 === 0 ? formatAngle(thirds / 60) : formatThirds(thirds));
+
+/** The Rambam's example of 13:9–10 for evening N, as text. */
+export function sunExample(n: number) {
+  const v = visibilityForN(n);
+  const m = mazalOf(v.trueSun);
+  return {
+    meanSun: formatAngle(v.meanSun),
+    apogee: formatApogee(v.apogee),
+    course: formatApogee(v.sunCourse),
+    courseDeg: v.sunCourseDeg,
+    equation: formatAngle(v.sunEq, { seconds: false }),
+    trueSun: formatAngle(v.trueSun),
+    sign: m.sign,
+    within: formatAngle(m.within),
+  };
+}
+
+export const RAMBAM_SECTION_CHECKS: Record<string, Fn> = {
+  /** 11:7: the circle is 360 degrees; a degree is 60 minutes of 60 seconds (the calendar's unit is the second). */
+  "calendar.circleDegrees": () => FULL / DEG,
+  "calendar.degreeSeconds": () => DEG,
+  /** 11:8–9: the mazal of a longitude (0 Taleh … 11 Dagim) and how far into it. */
+  "calendar.mazalOf": (d, m, s) => {
+    const r = mazalOf(dms(d, m, s));
+    return { sign: r.sign, within: formatAngle(r.within) };
+  },
+  /** 11:11–12: subtract one angle from another, adding 360° when needed. */
+  "calendar.subtractAngles": (d1, m1, s1, d2, m2, s2) => formatAngle(mod(dms(d1, m1, s1) - dms(d2, m2, s2), FULL)),
+  /** 11:16: the epoch is the evening that begins 3 Nisan 4938 (Nisan is month 1). */
+  "calendar.epochEday": () => EPOCH_EDAY,
+  "calendar.daysFromEpoch": (y, m, d) => daysFromEpoch(num(y, "y"), num(m, "m"), num(d, "d")),
+  /** The weekday of a Hebrew date's day: 0 Sunday … 4 Thursday … 6 Shabbat. */
+  "calendar.weekdayOf": (y, m, d) => mod(hebrewToEday(num(y, "y"), num(m, "m"), num(d, "d")), 7),
+  /**
+   * 11:16: which cycle of 19 years a year is in, and which year of it: cycle 260, year 17 for 4938. Arithmetic done
+   * here (a division by 19), not a function of packages/calendar; the name keeps the runner's namespace.
+   */
+  "calendar.cycleOf": (y) => {
+    const k = num(y, "y") - 1;
+    return { cycle: Math.floor(k / 19) + 1, year: (k % 19) + 1 };
+  },
+  /** 12:1: the mean Sun's row for 1, 10, 100, 1,000, 10,000 and 29 days. */
+  "calendar.sunRow": (days) => formatAngle(sunRow(num(days, "days"))),
+  /** 12:2: the mean Sun and the govah at the epoch. */
+  "calendar.sunEpoch": () => formatAngle(meanPositions(0).meanSun),
+  "calendar.apogeeEpoch": () => formatApogee(apogeeThirds(0)),
+  /** 12:2: the govah's row in thirds-aware text: 1″30‴ in 10 days, 15″ in 100, 2′30″ in 1,000, 25′ in 10,000. */
+  "calendar.apogeeRow": (days) => formatApogee(apogeeRow(num(days, "days"))),
+  /** 12:2: the govah's motion in one day, in thirds: 9 (the "9‴" of the govah's arithmetic line). */
+  "calendar.apogeeDailyThirds": () => apogeeRow(1),
+  /**
+   * 12:2: at the rows' rate the govah moves one degree in this many years of 365¼ days. Arithmetic done here on the
+   * calendar's row, not a function of packages/calendar.
+   */
+  "calendar.apogeeDegreeYears": () => (DEG * 60) / apogeeRow(1) / 365.25,
+  /** 13:4–8: the equation for a course in whole degrees, as the calendar reads the table: "1°46′". */
+  "calendar.sunEquation": (c) => formatAngle(sunEquationOf(num(c, "course")), { seconds: false }),
+  /** 13:9–10: the Sun's figures for evening N. */
+  "calendar.sunExample": (n) => sunExample(num(n, "N")),
+  /** The true Sun's motion over ten evenings around a course: slowest near the govah (0°), fastest opposite (180°). */
+  "calendar.trueSunTenDays": (c) => formatAngle(trueSunTenDays(num(c, "course"))),
+};

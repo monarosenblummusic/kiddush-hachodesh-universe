@@ -141,7 +141,9 @@
     "label": "Mode",
     "explore": "Explore",
     "calculator": "Calculator",
-    "learn": "Learn"
+    "learn": "Learn",
+    "rambam": "Rambam",
+    "rambamLoading": "Loading the Rambam section…"
   },
   "calc": {
     "day": "Day",
@@ -312,7 +314,8 @@
       "pinned": "The sky shows this evening, 20 minutes after sunset in Jerusalem.",
       "outOfRange": "The real sky for this evening cannot be shown: it is outside the range of real data (3000 BCE to 3000 CE). The sky behind this panel is not this evening.",
       "noSunset": "No sunset was found for this evening, so the real sky cannot be shown. The sky behind this panel is not this evening."
-    }
+    },
+    "rambamFrame": "This evening in the Rambam's own frame"
   },
   "menu": {
     "title": "What to do here",
@@ -1479,7 +1482,7 @@
           "thirty": "About 30",
           "none": "None"
         },
-        "answer": "Twelve months come to about 354 days and the solar year to about 365, so about 11 days are left over each year. In years 3, 6, 8, 11, 14, 17 and 19 of the cycle a thirteenth month is added, and the jar drops by a month's days. Nineteen of Rav Ada's years are exactly 235 months, so the jar ends the cycle within a day of empty; what remains comes from the postponements of Rosh Hashanah. Against the real solar year, 235 months run about 2 hours longer than 19 years."
+        "answer": "Twelve months come to about 354 days and the solar year to about 365, so about 11 days are left over each year. In years 3, 6, 8, 11, 14, 17 and 19 of the cycle a thirteenth month is added: that year runs about 19 days over the solar year, and the jar drops. Nineteen of Rav Ada's years are exactly 235 months, so the jar ends the cycle within about two days of empty; what remains comes from counting whole days and from the postponements of Rosh Hashanah. Against the real solar year, 235 months run about 2 hours longer than 19 years."
       },
       "5": {
         "title": "All the planets",

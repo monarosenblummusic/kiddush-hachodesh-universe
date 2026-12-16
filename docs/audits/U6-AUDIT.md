@@ -160,3 +160,85 @@ the season search lands in the twentieth century.
   molad's dot a Model through the HUD, enlarged planets an Illustration through the HUD's own rule.
 - **The Calculator's lock.** Next is refused through the clock gate; the panel and its button are not drawn there.
 - **Strings.** Every new key is in both languages. No exclamation mark, no praise, nothing given feelings.
+
+---
+
+# Re-audit at `2b8fb32`
+
+Auditor: Fable. Date: 16 December 2026, 17:00 UTC. Head: `2b8fb32` (the fix pass, `git diff e900733 2b8fb32`, 12 files).
+The re-audit changed no code, test, string or data file. Probes: `/tmp/probe6/q.test.ts` and `r.test.ts`.
+
+**What I could not do.** The other full Playwright run was still going (`/tmp/e2efull.log` had no EXIT line, at test
+393), so I ran no e2e spec and saw no screen. The two new browser tests are read, not run. The camera is measured from
+`cameraOffset` in Node, as before.
+
+## Verdict: GO on green CI, on a new head. Both blockers are fixed. Two things must be in that head.
+
+B1 and B2 are fixed and measured. The new head is needed because `2b8fb32` cannot get a GitHub run: the pull request
+conflicts with `main` (N1). The same commit should correct one new sentence that the panel's own numbers contradict (N2).
+
+## Local results at `2b8fb32`
+
+| Check | Result |
+|---|---|
+| `npx vitest run` | 150 files, 2,614 tests, all passed |
+| `pnpm typecheck` | exit 0 |
+| `pnpm lint` | exit 0 |
+| `node tools/guard.js` | 186 test files on `60a6e1a`, 194 here; none deleted or loosened; frozen paths unchanged |
+| `python3 journeys_numbers.py` | 202 numbers, identical to the JSON |
+| Playwright | not run (see above) |
+| GitHub CI on `2b8fb32` | no run exists. The only check is "Vercel Preview Comments" (success). See N1 |
+
+## The findings
+
+| Finding | Status | Measured |
+|---|---|---|
+| **B1** pole sign | **Fixed** | `earthPole(jd)` is 0.0000° from the axis Jerusalem turns about (from `observerPosition`) in 2999 BCE, 30, 1000, 2027 and 3000 CE. Scene 1 from `abovePole(ref)`: Jerusalem's line against the Sun's at noon 0.006°, against the star line after one turn 0.006°, at the next noon 0.006°, at six dates from 2999 BCE to 3000 CE (0.005° to 0.006°). Journey 9's fixed view (longitude 90°, 66.56°): 0.15° from the pole of 2027, the lines 0.15° apart at noon and at the turn; the old view gave 30.5°. Axis against the Sun in 2027: 66.56° in June, 113.44° in December, 90.00° at the March equinox |
+| **B2** years 0–99 | **Fixed** | All four seasons of every year from −3000 to 3000 (24,004 searches): none failed, all in order, all inside their proleptic Gregorian year. Outside 0–99 they agree with `A.Seasons` to 0.009 s. `jdOfCivilStart` equals `Date.UTC` exactly outside 0–99 and `setUTCFullYear` inside. Year 30: 22 March, 24 June, 25 September, 23 December (Julian dates, as the clock shows them); perihelion 2 December. "Next season" and scene 3's perihelion event against a list built one by one, 7,500 start moments in five spans (2999–2900 BCE, 0–110, 1180–1320, 1570–1600, 2900–2998): no mismatch. The Years counter keeps one offset through each span. 15 Nisan 3790 falls 14.6 days after the equinox of 30 CE. Cost 0.04 ms a search (`A.Seasons` 0.06 ms for four) |
+| **S1** pole of date | **Fixed** | Pole at longitude 117.7° in 30 CE and 160.4° in 2999 BCE, latitude 66.54° and 66.29°; June solstice 66.33° and 66.13° from the Sun (the obliquity of date) |
+| **S2** scene 3's answer | **Fixed** | "In our time … the date moves slowly over the centuries": true (about a day in 58 years). Tone in order, both languages |
+| **S3a** | **Partly: see N2** | "Nineteen of Rav Ada's years are exactly 235 months": exact, 179,876,755 chalakim each. "About 2 hours longer": 2.11 h in 2027, 1.99 to 2.14 h across the clock's range. "Within a day of empty": false in 53 of 343 cycles |
+| **S3b** "drops by a month's days" | Fixed (remark R10) | |
+| **S3c** negative jar | Fixed (remark R11) | `play.cycle.jarOver` in both languages |
+| **S3d** 15 Nisan from noon | **Fixed** | 5777: 22.06 days |
+| **S4** Stop at each event | **Fixed**, by reading | With no scene the watcher takes sunset, new Moon and the four seasons. The box is disabled when the scene has no kinds, which covers scene 4 as well as scene 5 (STATUS names scene 5 only). The Next buttons write the moment with play off, so the watcher does not interfere with them; the panel and its watcher run in Explore only, so a Journey's clock is not stopped |
+| **S5a** direction and early-year tests | **Fixed** | `playScenes.audit.test.ts`, 11 tests, pass. They would have failed at `e900733` |
+| **S5b** picture test | **Open** | None added; STATUS does not say so. Carry to the next pass |
+| **S5c** `cal-play` | Fixed, not run | `e2e/play.spec.ts:79`; the test ids exist (`Hud.tsx:144`, `CalendarPanel.tsx:128`) |
+| **S6** green run | **Open: N1** | |
+| R1–R9 | Open, as STATUS says | R4 now also applies with no scene: a jump of up to 400 days replays each sunset in one frame |
+
+**The Gregorian 1 January start.** The clock shows Julian dates before 1582; `equinox(year)` and `perihelion(year)` take
+a proleptic Gregorian year. It matters nowhere I could find. The March equinox never crosses a year's start in either
+calendar, so the Years counter and scene 4 are right. "Next season" searches the years before and after. Before about
+2600 BCE the December solstice of Gregorian year Y falls in January of Julian year Y + 1, so `seasonMarks(Y)` holds a
+solstice the clock dates to the next year; the mark's place on the orbit is the same.
+
+## New
+
+- **N1 (holds the merge). The pull request conflicts with `main`, so no CI run exists or can start on `2b8fb32`.**
+  `main` moved to `5efa791` at 16:14 UTC (PR 19, the Rambam section R2). GitHub reports PR 21 as `dirty`;
+  `git merge-tree` shows conflicts in `apps/web/src/App.tsx` and `docs/STATUS.md`. In `App.tsx` `main` wraps the
+  universe's panels in `{!rambam && …}`; `<PlayPanel />` belongs inside that block, after `<CalendarPanel />`.
+  Merge `main`, run the unit tests, guard and the Play specs on the result, and let guard, check, e2e and
+  e2e-pictures finish green on that head. The merged head is what the GO applies to.
+- **N2 (should fix, in the same commit). Scene 4's new answer says "the jar ends the cycle within a day of empty; what
+  remains comes from the postponements of Rosh Hashanah".** `ui/locales/en.json:1482`, `he.json:1482`.
+  Nineteen calendar years are 6,939, 6,940, 6,941 or 6,942 days against 6,939.69, so the jar ends at +0.69 (160 of
+  the first 343 cycles), −0.31 (130), −1.31 (51) or −2.31 (2). The cycle before this one, 5758–5776, ends at −1.31:
+  the panel prints "the years have run 1.3 days over" under a sentence saying within a day. Others near our time:
+  5511, 5663, 5910, 6005. The cause is also half wrong: +0.69 and −0.31 come from counting whole days (the molad's
+  hour); the postponements make the −1.31 and −2.31. Suggested: "so the jar ends the cycle within about two days of
+  empty; what remains comes from counting whole days and from the postponements of Rosh Hashanah." The unit test
+  already says two days (`playScenes.test.ts:111`). Changed Hebrew goes in the review list.
+- **N3 (remark; older than the fix, missed in the first audit). `perihelion(year)` drops a perihelion in 38 years
+  between 1784 and 1898.** `packages/ephemeris/src/index.ts:196-200`. In those years the Earth is nearest the Sun
+  twice in one Gregorian year (about 1 January and 30 December); the function returns the first and no call returns
+  the second (1784, 1792, 1800, 1803, 1806, … 1898). Scene 3 started in such a year passes the December perihelion
+  without the event, and the guess is answered a year late. Fix with `perihelionAfter(jd)` for the event.
+- **R10.** "The jar drops by a month's days": row to row it drops about 19 (23.5 to 3.7 in 5779), since the leap year
+  also puts its own 11 days in. "A month's days come out of the jar" would match the rows.
+- **R11.** A jar between −0.05 and 0 reads "none; the years have run 0.0 days over" (5784, year 8 of this cycle).
+- **R12.** `playScenes.ts:79`: scene 3's comment still says the axis leans toward 270°. It leans toward 90°.
+- **R13.** In scenes 4 and 5 the disabled box stays ticked. Hebrew for the owner: "השנים עברו ב־{{n}} ימים" reads
+  short; perhaps "השנים עודפות ב־{{n}} ימים".

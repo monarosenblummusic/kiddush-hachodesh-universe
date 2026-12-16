@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 16 December 2026 (U6 at the gate)
+Last updated: 16 December 2026 (U6 audit fixes, main with Rambam R2 merged in)
 
 ## U6 audit and fixes (16 December 2026)
 
@@ -18,6 +18,8 @@ Fable's audit of PR 21 at `e900733` (`docs/audits/U6-AUDIT.md`): NO-GO, two bloc
 | S6 no green run on `e900733` | The fix head goes through CI before the merge card | — |
 
 Hebrew: 2 changed and 1 new string at the end of `docs/HEBREW-REVIEW-U6.md`. Remarks R1–R9 stay open in the audit file.
+
+Fable's re-audit at `2b8fb32`: GO on green CI, on a head with `main` merged in (N1: `main` had moved to Rambam R2; conflicts in `App.tsx`, where `<PlayPanel />` now sits inside the non-Rambam block, and in this file). N2 fixed: scene 4's answer now says the jar ends the cycle within about two days of empty, from counting whole days and from the postponements, and that a leap year runs about 19 days over (R10). R11 (a jar of −0.04 read "0.0 days over") and R12 (a comment said 270°) fixed. Open: S5b (no picture test for U6), N3 (`perihelion(year)` misses the second perihelion in 38 years between 1784 and 1898, older than U6), R1–R9, R13.
 
 ## U6 at the gate (Play the calendar, Journey 9)
 
@@ -62,6 +64,52 @@ U5 merged to `main` on 16 December 2026 (PR 17, `60a6e1a`, owner's "Merge it" at
 - U6-A4: "Next molad" stops at the molad as the Rambam reckons it, in Jerusalem mean time, with the meridian note of ARCHITECTURE 3, beside the real new Moon, never merged with it.
 - U6-A5: the counters count from the moment Play is pressed (a Reset button sets them to zero); "a day" is counted at each sunset in Jerusalem, "a month" at each real new Moon, "a year" at each March equinox.
 - U6-A6: scene 4 is a panel beside the sky (the nineteen rows and the jar), not a 3D scene: the point is arithmetic, and the 3D ribbon of Lesson 10 already shows the months round the orbit.
+
+## Rambam section, phase R2 (mode `rambam`, Unit D: the Sun)
+
+Built on `claude/project-thread-umx8jk` from `main` at `e8e0086` (R0 and R1 merged). Tests in their own commit first, then the code. The first slice users see.
+
+| What | Where | Tests |
+|---|---|---|
+| Mode `rambam`: `?mode=rambam` with its own fields `ru` (unit), `rn` (day N), `rs` (beat), ARCHITECTURE 6.5 rows and rule 6. A "Rambam" top-bar entry. The code is loaded lazily (its own 239 KB JS and 6 KB CSS chunk). While open, the universe canvas is set to `frameloop="never"` and hidden, and none of the universe's panels, labels, HUD or modern data are drawn. The mode never reads or moves the app clock | `apps/web/src/modes/rambam/`, `url.ts`, `App.tsx`, `TopBar.tsx`, `main.tsx` | `url.rambam.test.ts` (new); every version 1 and version 2 url test unchanged |
+| Section home: the header line (the Rambam's astronomy, not today's) with a link to the Calculator; units A–G, only D active, the rest marked "coming"; the section's own day clock, N = whole days from 3 Nisan 4938, entered by Hebrew date, default 14 Tammuz 4938 (N = 100) | `RambamMode.tsx`, `logic.ts`, `nav.ts` | `logic.test.ts` |
+| Diagram 1, the Sun's sphere: SVG drawn from `sunModel`, labels as DOM buttons (right to left safe), true proportions / enlarged (×6, the tag turns Illustration) | `SunDiagram.tsx` | e2e |
+| Unit D, 11:1–13:11, as eight beats. Each shows the Hebrew from `content/sources` marked "not yet proofread", a fresh English rendering (English interface only; 30 halachot), the quantity on the diagram, and the arithmetic line from `packages/calendar`. Every number in the narration is computed by a `calendar.*` or `model.*` check run in CI. The worked example shows the calendar's true Sun 104°59′25″ for 14 Tammuz 4938 (mean 105°37′25″, govah 86°45′23″, course 18°52′02″ → 19°, equation −0°38′): it matches the Rambam, no stop needed | `units.ts`, `checks.ts`, `values.ts`, `locales/renderings.en.json` | `units.test.ts`, `locales.test.ts` |
+| Hands-on: play the day number (an evening, a month or a year per second) or scrub it; drag the mean Sun to choose another evening; tap any part or label for a card (Hebrew name, explanation, halacha, source chip, "Read 13:4"); layers on and off; step through beats or see all; one predict-first beat (13:1–8: where the Sun moves fastest), no praise, no score | `RambamMode.tsx`, `cards.ts` | e2e |
+| Honesty: "The Rambam's calculation" ◆ for calendar figures, beside the drawn tag (Model ▲, or Illustration ✎ when enlarged); weakest drawn item wins; tapping lists what set it. Chips name the halacha, and for the Sun's size al-Battani. No commentary is named (none transcribed, R0-3) | `logic.ts` `sunItems`/`sectionTag` | `logic.test.ts`, e2e |
+| Calculator: under the verdict, "This evening in the Rambam's own frame" opens Unit D at that evening's N. A pure addition; the Calculator's tests and its lock are untouched | `CalculatorPanel.tsx` | e2e |
+| Credits: the Wikisource Hebrew text, CC BY-SA 4.0, via the Sefaria export, in a new `texts` list of the manifest | `public/data/manifest.json`, `ui/credits.ts` | `credits.rambam.test.ts` |
+| Reviews for the owner | `docs/HEBREW-REVIEW-R2.md` (173 new Hebrew strings, 0 changed), `docs/HALACHIC-REVIEW-R2.md` (the header, the beat-to-halacha table, 6 points of reading, the 30 English renderings) | |
+
+**Checks, 16 December 2026:** lint 0, typecheck 0, 2,447 unit tests in 143 files (2,394 at R1), guard (174 test files on `main`, 180 here; no test deleted or loosened; frozen paths unchanged), build. `e2e/rambam.spec.ts`: 24 of 24 (12 tests on desktop and phone: Unit D by taps alone in both languages, 14 Tammuz's true Sun, the tag and its change when enlarged, drag, scrub, play, cards, layers, a refused date, the universe not drawn, the Calculator link both ways, opening from a link, no page error). Full e2e suite, once: 495 passed, 1 failed (51.6 min). The one failure is `ladderFar.spec.ts` "held at the top … the frames keep coming" on desktop, a frame-time test (far climb median 50 ms against a bound of 34.3 ms). It fails the same way on `main` at `e8e0086` in this container (1 of 2 runs there; 2 of 2 on this branch), so it is the machine's speed, not R2; R2 does not change the Explore view's drawing. Flagged as R2-8. Screenshots: `/mnt/project-files/rambam/sun-diagram-14-tammuz-4938-desktop-en.png`, `…-phone-he.png`.
+
+**Flags.**
+- **R2-1. Two tags.** "Weakest wins" is applied to what is drawn (Model or Illustration). The calendar's figures carry their own tag, "The Rambam's calculation", shown beside it, since the Rambam's figures are not a weaker or stronger kind of the same thing. With the circles and mazalot layers off, only the Rambam tag shows. Owner to confirm.
+- **R2-2. Default scale.** The diagram opens in true proportions (Model). The Sun's offset is then small (about 3.5% of the radius) but visible. Owner's call whether it should open enlarged.
+- **R2-3. Links.** `ru`, `rn`, `rs` are read in `mode=rambam` without `v=2` (ARCHITECTURE 6.5 rule 6, added here). Owner to confirm the amendment.
+- **R2-4. Manifest.** The credits now read a new optional `texts` list from the manifest for written sources.
+- **R2-5. 13:9.** The transcription prints 28″ for the mean Sun; 12:2 and the calendar have 25″ (as R0-2). The beat says so and uses the calendar's value. To check against the Vilna scan.
+- **R2-6. Hebrew punctuation.** The section writes ׳ and ״ (רמב״ם); some older strings use ASCII quotes. Owner to choose one style.
+- **R2-7. Bundles.** The main bundle grows by about 8.8 KB (the nav store, url fields, the Calculator link, the check runner's `calendar.*` checks). The section's own strings are in its lazy chunk, added to the same i18next instance when the mode opens.
+- **R0-4 (2;04,45), tried again, not closed.** A web search finds van Dalen's al-Battani entry in *The Biographical Encyclopedia of Astronomers* (Springer, 2007, pp. 101–103; on the McGill and St Andrews sites) giving "the Ptolemaic solar eccentricity 2;4,45 parts out of 60, which is almost exactly correct". English Wikipedia's al-Battani article cites the same entry for "his almost exactly correct value obtained for the Sun's eccentricity" but gives no number. Neither host with the entry is reachable from this session (the network allows en.wikipedia.org but not islamsci.mcgill.ca or mathshistory.st-andrews.ac.uk), so the number was seen only in a search summary, not read on the page. The section's chips and the card for the Sun's sphere name al-Battani for 2;04,45; the size is independently tied to the Rambam by the fit (his table of 13:4 reproduced within 0.54′). Owner's call: allow one of those hosts, read the entry, or accept the citation as it stands. Van Dalen is living, so the app names only al-Battani.
+- **R2-8. `ladderFar` frame-time test** is unsteady in this container: it fails on `main` too (above). Not loosened. Worth a look on CI's runner.
+- R0-3 still open (no commentary transcribed), so no chip names a commentary.
+
+**R2 audit and fixes (16 December 2026).** Fable's audit (`docs/audits/R2-AUDIT.md`): NO-GO on one blocker, GO once it is fixed and CI is green. Tests first, then the fix, for each:
+
+| Item | Fix | Test |
+|---|---|---|
+| B1: in Hebrew the mean Sun's label lay over the Sun, so the Sun could not be dragged or tapped there | Labels now stand by a corner or edge on the far side of what they name, whatever their width (`labelStyle`); the Taleh label stands on the other side of its line from the Sun; a round grip over the labels takes every press on the Sun. The centre point is drawn after the Earth, whose tap area had covered it | e2e: drag and tap in Hebrew; no label box over the Sun's centre on 61 evenings over a year, both languages, desktop and phone |
+| S1: other controls tested in English only | Hebrew runs of cards, scrub, step, see all and layers | e2e (3 new tests × 2 screens) |
+| S2: the guess beat's "fast" figure changed with the evening picked | One stretch for each, by the table of 13:4: course 355°→5° gives 9°31′23″, 175°→185° gives 10°13′23″ (the auditor's 10°12′23″ assumed 21′; the table gives 11′ + 11′). The words name the stretches | `logic.test.ts` |
+| S3: figures typed into the words with no check | "9‴" is checked against the calendar's daily row; "six or seven days", "32 degrees", "seventy years", "15 degrees less 35 seconds" and the 28″ are held against the halacha's Hebrew by each beat's `quotes`, run in `units.test.ts` (outside the check runner, so the main bundle does not carry the halachot: re-check N1). `cycleOf` and `apogeeDegreeYears` are noted as arithmetic, not calendar functions; they keep the `calendar.` prefix because the check runner's namespaces are in `packages/lessons` | `units.test.ts` |
+| S4: small things on screen | Hebrew "19°" no longer drawn "°19"; the reader's title lists runs ("11:13; 13:1–2"); the enlarged tag list says the drawn angles are larger than his; Hebrew dates carry the thousands and ׳ ״ (ד׳תתקל״ח) | `locales.test.ts`, `logic.test.ts` |
+| S5: points for the review lists | 12:2 ("30 thirds") and 11:2 corrected in English; added to `HALACHIC-REVIEW-R2.md` (5 points) and `HEBREW-REVIEW-R2.md` (4 changed strings, 2 questions: "הלוח" and the wording of 2;04,45) | |
+| S6: R0-4 | Still open; the owner's call, as above | |
+| Re-check N1: the first fix put the halachot in the main bundle (+182 kB) | Quotes moved out of the check runner; main bundle back to its R2 size | `units.test.ts` |
+| Re-check N2: the equation's label can hide the true Sun's label on some evenings | Left for R3's diagram work | |
+
+**Next:** green CI on the new head, Fable's re-check, the owner's word on R2-1 to R2-3 and R0-4, and the two review lists; then R3.
 
 ## U5 audit and fixes
 

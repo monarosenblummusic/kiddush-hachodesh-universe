@@ -1,0 +1,647 @@
+/**
+ * The Rambam section (RAMBAM-SECTION-PLAN; ARCHITECTURE 6.4 Rambam row), phase R2: the section home with its header
+ * line, the units A–G, the section's own day count, and Unit D (the Sun, chapters 11–13) on Diagram 1. Loaded on
+ * demand. No ephemeris and no modern data; the app's clock is neither read nor moved. Every figure shown as the
+ * Rambam's is from packages/calendar.
+ */
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
+import { create } from "zustand";
+import { apogeeThirds, isLeap, monthLength, monthOrder } from "@khu/calendar";
+import { formatHebrewNumber } from "@khu/time";
+import { useCalculator, useUi } from "../../state/stores.ts";
+import { RAMBAM_MAX_N } from "../../url.ts";
+import { formatAngle } from "../calculator/format.ts";
+import { ACTIVE_UNITS, RAMBAM_DEFAULT_N, useRambamNav } from "./nav.ts";
+import { addRambamStrings, formatRef, iso, readerRef } from "./i18n.ts";
+import { CARDS, cardTag, closureText, type CardId } from "./cards.ts";
+import { formatApogee } from "./checks.ts";
+import { beatValues } from "./values.ts";
+import {
+  DEFAULT_LAYERS,
+  clampN,
+  eveningOfN,
+  mazalOf,
+  meanSunSum,
+  nFromHebrew,
+  sectionTag,
+  sunItems,
+  sunView,
+  yearWindow,
+  type ItemTag,
+  type Layers,
+  type TagItem,
+} from "./logic.ts";
+import { halacha, refOf, rendering } from "./sources.ts";
+import { SunDiagram } from "./SunDiagram.tsx";
+import "./rambam.css";
+import { UNITS, unitBeats, type Beat, type LineId, type Part } from "./units.ts";
+
+addRambamStrings();
+
+const SHAPE: Record<ItemTag, string> = { rambam: "◆", model: "▲", illustration: "✎" };
+
+/** What the section has on screen, for the tags in the top bar. */
+const useSectionItems = create<{ items: TagItem[]; set: (items: TagItem[]) => void }>((set) => ({ items: [], set: (items) => set({ items }) }));
+
+/* ---------- helpers ---------- */
+
+function useDate() {
+  const { t } = useTranslation();
+  const lang = useUi((s) => s.lang);
+  // The section writes Hebrew numbers with geresh and gershayim, and a year with its thousands (R2 audit S4, R2-6).
+  const he = (n: number, thousands = false) => formatHebrewNumber(n, { thousands }).replace(/'/g, "׳").replace(/"/g, "״");
+  const num = (n: number) => (lang === "he" ? he(n) : String(n));
+  const year = (y: number) => (lang === "he" ? he(y, true) : String(y));
+  const month = (y: number, m: number) => t(m === 12 && isLeap(y) ? "calc.month.12leap" : `calc.month.${m}`);
+  return {
+    lang,
+    hebrewDate: (h: { y: number; m: number; d: number }) => (lang === "he" ? `${num(h.d)} ב${month(h.y, h.m)} ${year(h.y)}` : `${h.d} ${month(h.y, h.m)} ${h.y}`),
+    weekday: (w: number) => t(`rambam.clock.weekday.${w}`),
+    month,
+  };
+}
+
+/* ---------- the tags in the top bar ---------- */
+
+function SectionTags() {
+  const { t } = useTranslation();
+  const items = useSectionItems((s) => s.items);
+  const [open, setOpen] = useState(false);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    setSlot(document.getElementById("rambam-tags"));
+  }, []);
+  const tag = sectionTag(items);
+  if (!slot) return null;
+  return createPortal(
+    <span className="honesty">
+      {tag.rambam && (
+        <button type="button" className="tag tag-rambam" data-testid="rambam-calc-tag" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <span aria-hidden="true">{SHAPE.rambam} </span>
+          {t("rambam.tag.rambam")}
+        </button>
+      )}
+      {tag.drawn && (
+        <button type="button" className={`tag tag-${tag.drawn}`} data-testid="rambam-tag" data-tag={tag.drawn} aria-expanded={open} onClick={() => setOpen(!open)}>
+          <span aria-hidden="true">{SHAPE[tag.drawn]} </span>
+          {t(`rambam.tag.${tag.drawn}`)}
+        </button>
+      )}
+      {open && (
+        <ul className="honesty-list" data-testid="rambam-tag-list" aria-label={t("rambam.tag.list")} onClick={() => setOpen(false)}>
+          {tag.list.map((g) => (
+            <li key={`${g.tag}-${g.why}`}>
+              <span aria-hidden="true">{SHAPE[g.tag]} </span>
+              {t(`rambam.tag.${g.tag}`)}: {t(`rambam.why.${g.why}`)}
+            </li>
+          ))}
+        </ul>
+      )}
+    </span>,
+    slot,
+  );
+}
+
+/* ---------- the section ---------- */
+
+export default function RambamMode() {
+  const { t } = useTranslation();
+  const unit = useRambamNav((s) => s.unit);
+  const n = useRambamNav((s) => s.n);
+  useEffect(() => () => useSectionItems.getState().set([]), []);
+  const compare = () => {
+    const h = eveningOfN(n);
+    useCalculator.getState().setDate({ y: h.y, m: h.m, d: h.d });
+    useUi.getState().setMode("calculator");
+  };
+  return (
+    <main className="rambam" data-testid="rambam" aria-label={t("rambam.title")}>
+      <SectionTags />
+      <header className="rambam-head">
+        <h2>{t("rambam.title")}</h2>
+        <p data-testid="rambam-header">
+          {t("rambam.header")}{" "}
+          <button type="button" className="linklike" data-testid="rambam-compare" onClick={compare}>
+            {t("rambam.compare")}
+          </button>
+        </p>
+      </header>
+      {unit && ACTIVE_UNITS.includes(unit) ? <UnitPlayer /> : <Home />}
+    </main>
+  );
+}
+
+function Home() {
+  const { t } = useTranslation();
+  const set = useRambamNav((s) => s.set);
+  useEffect(() => {
+    useSectionItems.getState().set([{ tag: "rambam", why: "figures" }]);
+  }, []);
+  return (
+    <div className="rambam-home">
+      <section className="rambam-units">
+        <h3>{t("rambam.units.title")}</h3>
+        <ol>
+          {UNITS.map((u) => {
+            const active = ACTIVE_UNITS.includes(u.id);
+            return (
+              <li key={u.id}>
+                <button type="button" data-testid={`rambam-unit-${u.id}`} disabled={!active} onClick={() => set({ unit: u.id, step: 0 })}>
+                  <span className="rambam-unit-letter">{u.id.toUpperCase()}</span> {t(`rambam.units.name.${u.id}`)} ·{" "}
+                  <span className="muted">{t("rambam.units.chapters", { range: u.chapters })}</span>
+                  {active ? <span className="muted"> · {t("rambam.units.beats", { count: u.beats.length })}</span> : <span className="rambam-coming"> · {t("rambam.units.coming")}</span>}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+      <DayClock />
+    </div>
+  );
+}
+
+/** The section's own day count (plan 5.3): N from the epoch, entered by Hebrew date from 3 Nisan 4938 on. */
+function DayClock() {
+  const { t } = useTranslation();
+  const n = useRambamNav((s) => s.n);
+  const set = useRambamNav((s) => s.set);
+  const { hebrewDate, weekday, month } = useDate();
+  const h = eveningOfN(n);
+  const [y, setY] = useState(String(h.y));
+  const [m, setM] = useState(String(h.m));
+  const [d, setD] = useState(String(h.d));
+  const [error, setError] = useState<"bad" | "before" | null>(null);
+  useEffect(() => {
+    setY(String(h.y));
+    setM(String(h.m));
+    setD(String(h.d));
+  }, [h.y, h.m, h.d]);
+  const go = (e: FormEvent) => {
+    e.preventDefault();
+    const yy = Number(y);
+    const mm = Number(m);
+    const dd = Number(d);
+    const v = nFromHebrew(yy, mm, dd);
+    if (v !== null) {
+      setError(null);
+      set({ n: v });
+      return;
+    }
+    const valid = Number.isInteger(yy) && yy >= 1 && yy <= 9999 && monthOrder(yy).includes(mm as never) && Number.isInteger(dd) && dd >= 1 && dd <= monthLength(yy, mm);
+    setError(valid ? "before" : "bad");
+  };
+  const months = Number.isInteger(Number(y)) && Number(y) >= 1 && Number(y) <= 9999 ? monthOrder(Number(y)) : monthOrder(h.y);
+  return (
+    <section className="rambam-clock" data-testid="rambam-clock">
+      <h3>{t("rambam.clock.title")}</h3>
+      <p className="muted">{t("rambam.clock.explain")}</p>
+      <p>
+        <b data-testid="rambam-n">{t("rambam.clock.n", { n: iso(n) })}</b> ·{" "}
+        <span data-testid="rambam-evening">{t("rambam.clock.evening", { weekday: weekday(h.weekday), date: hebrewDate(h) })}</span>
+      </p>
+      <form className="row" onSubmit={go}>
+        <label>
+          {t("rambam.clock.day")} <input data-testid="rambam-day" inputMode="numeric" size={3} value={d} onChange={(e) => setD(e.target.value)} />
+        </label>
+        <label>
+          {t("rambam.clock.month")}{" "}
+          <select data-testid="rambam-month" value={m} onChange={(e) => setM(e.target.value)}>
+            {months.map((mo) => (
+              <option key={mo} value={mo}>
+                {month(Number(y) || h.y, mo)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          {t("rambam.clock.year")} <input data-testid="rambam-year" inputMode="numeric" size={5} value={y} onChange={(e) => setY(e.target.value)} />
+        </label>
+        <button type="submit" data-testid="rambam-go">
+          {t("rambam.clock.go")}
+        </button>
+      </form>
+      {error && (
+        <p role="alert" className="error" data-testid="rambam-date-error">
+          {t(`rambam.clock.${error}`)}
+        </p>
+      )}
+      <p className="row">
+        <button type="button" data-testid="rambam-prev" disabled={n <= 0} onClick={() => set({ n: clampN(n - 1) })}>
+          {t("rambam.clock.prev")}
+        </button>
+        <button type="button" data-testid="rambam-next" disabled={n >= RAMBAM_MAX_N} onClick={() => set({ n: clampN(n + 1) })}>
+          {t("rambam.clock.next")}
+        </button>
+        <button type="button" data-testid="rambam-example" onClick={() => set({ n: RAMBAM_DEFAULT_N })}>
+          {t("rambam.clock.example")}
+        </button>
+      </p>
+    </section>
+  );
+}
+
+/* ---------- play and scrub (plan 5.3, 5.5) ---------- */
+
+const RATES = { day: 1, month: 30, year: 365 } as const;
+type Rate = keyof typeof RATES;
+
+function PlayControls() {
+  const { t } = useTranslation();
+  const n = useRambamNav((s) => s.n);
+  const set = useRambamNav((s) => s.set);
+  const [playing, setPlaying] = useState(false);
+  const [rate, setRate] = useState<Rate>("day");
+  const w = yearWindow(n);
+  useEffect(() => {
+    if (!playing) return;
+    let last = performance.now();
+    let acc = 0;
+    let raf = 0;
+    const tick = (now: number) => {
+      acc += ((now - last) / 1000) * RATES[rate];
+      last = now;
+      if (acc >= 1) {
+        const step = Math.floor(acc);
+        acc -= step;
+        const cur = useRambamNav.getState().n;
+        const next = clampN(cur + step);
+        useRambamNav.getState().set({ n: next });
+        if (next >= RAMBAM_MAX_N) {
+          setPlaying(false);
+          return;
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, rate]);
+  return (
+    <div className="rambam-play">
+      <div className="row">
+        <button type="button" data-testid="rambam-play" aria-pressed={playing} onClick={() => setPlaying(!playing)}>
+          {t(playing ? "rambam.play.pause" : "rambam.play.play")}
+        </button>
+        <label>
+          {t("rambam.play.rate")}{" "}
+          <select data-testid="rambam-rate" value={rate} onChange={(e) => setRate(e.target.value as Rate)}>
+            {(Object.keys(RATES) as Rate[]).map((r) => (
+              <option key={r} value={r}>
+                {t(`rambam.play.rates.${r}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <label className="rambam-slider">
+        <span className="muted">{t("rambam.play.slider")}</span>
+        <input type="range" data-testid="rambam-slider" min={w.start} max={w.end} step={1} value={n} onChange={(e) => set({ n: clampN(Number(e.target.value)) })} />
+      </label>
+    </div>
+  );
+}
+
+/* ---------- Unit D ---------- */
+
+function UnitPlayer() {
+  const { t } = useTranslation();
+  const lang = useUi((s) => s.lang);
+  const { unit, n, step, set } = useRambamNav();
+  const beats = unitBeats(unit);
+  const index = Math.min(step, beats.length);
+  const done = index >= beats.length;
+  const beat = done ? null : beats[index]!;
+  const [layers, setLayers] = useState<Layers>(DEFAULT_LAYERS);
+  const [enlarged, setEnlarged] = useState(false);
+  const [seeAll, setSeeAll] = useState(false);
+  const [lit, setLit] = useState<string | null>(null);
+  const [card, setCard] = useState<CardId | null>(null);
+  const [reader, setReader] = useState<string[] | null>(null);
+  const [choice, setChoice] = useState<string | null>(null);
+  const view = useMemo(() => sunView(n, enlarged), [n, enlarged]);
+  useEffect(() => {
+    setChoice(null);
+  }, [index]);
+  useEffect(() => {
+    useSectionItems.getState().set(sunItems(layers, enlarged, true));
+  }, [layers, enlarged]);
+  // Open on the Rambam's own example unless a link or the Calculator chose an evening.
+  const shownBeat = seeAll ? beats.find((b) => b.id === lit) ?? null : beat;
+  const light = useMemo<ReadonlySet<Part> | null>(() => (shownBeat ? new Set(shownBeat.light) : null), [shownBeat]);
+  const blocked = !!beat?.predict && choice === null && !seeAll;
+  const panel = useRef<HTMLDivElement>(null);
+  // A block body: in current browsers scrollTo returns a promise, which React would take for a cleanup.
+  useEffect(() => {
+    void panel.current?.scrollTo?.({ top: 0 });
+  }, [index, seeAll]);
+
+  return (
+    <div className="rambam-unit" data-testid="rambam-unit">
+      <div className="rambam-unit-head row">
+        <button type="button" data-testid="rambam-home" onClick={() => set({ unit: null })}>
+          {t("rambam.home")}
+        </button>
+        <h3>
+          {unit?.toUpperCase()} · {t(`rambam.units.name.${unit}`)}
+        </h3>
+      </div>
+      <div className="rambam-grid">
+        <div className="rambam-left">
+          <SunDiagram view={view} layers={layers} light={light} onPick={setCard} onDragN={(v) => set({ n: v })} />
+          <p className="muted rambam-hint">{t("rambam.player.dragHint")}</p>
+          <PlayControls />
+          <DayClock />
+          <div className="row rambam-switches">
+            <button type="button" data-testid="rambam-scale-true" aria-pressed={!enlarged} onClick={() => setEnlarged(false)}>
+              {t("rambam.scale.true")}
+            </button>
+            <button type="button" data-testid="rambam-scale-enlarged" aria-pressed={enlarged} onClick={() => setEnlarged(true)}>
+              {t("rambam.scale.enlarged")}
+            </button>
+          </div>
+          {enlarged && <p className="note">{t("rambam.scale.enlargedNote")}</p>}
+          <fieldset className="rambam-layers">
+            <legend>{t("rambam.layers.title")}</legend>
+            {(Object.keys(layers) as (keyof Layers)[]).map((k) => (
+              <label key={k}>
+                <input type="checkbox" data-testid={`rambam-layer-${k}`} checked={layers[k]} onChange={(e) => setLayers({ ...layers, [k]: e.target.checked })} /> {t(`rambam.layers.${k}`)}
+              </label>
+            ))}
+          </fieldset>
+        </div>
+        <div className="rambam-panel" ref={panel} data-testid="rambam-panel">
+          <div className="row rambam-nav">
+            <button type="button" data-testid="rambam-back" disabled={index === 0 || seeAll} onClick={() => set({ step: index - 1 })}>
+              {t("rambam.player.back")}
+            </button>
+            <span className="muted" data-testid="rambam-step">
+              {done ? "" : t("rambam.player.step", { i: index + 1, n: beats.length })}
+            </span>
+            <button type="button" data-testid="rambam-next-beat" disabled={done || blocked || seeAll} onClick={() => set({ step: index + 1 })}>
+              {t("rambam.player.next")}
+            </button>
+            <button type="button" data-testid="rambam-see-all" aria-pressed={seeAll} onClick={() => setSeeAll(!seeAll)}>
+              {t(seeAll ? "rambam.player.stepByStep" : "rambam.player.seeAll")}
+            </button>
+          </div>
+          {seeAll ? (
+            <ol className="rambam-all" data-testid="rambam-all">
+              {beats.map((b) => (
+                <li key={b.id}>
+                  <button type="button" data-testid={`rambam-all-${b.id}`} aria-pressed={lit === b.id} onClick={() => setLit(lit === b.id ? null : b.id)}>
+                    {t(`rambam.d.${b.id}.title`)} <span className="muted">({formatRef(b.ref, lang)})</span>
+                  </button>
+                  {lit === b.id && <BeatBody beat={b} n={n} view={view} choice={null} onChoice={() => {}} onCard={setCard} onRead={setReader} compact />}
+                </li>
+              ))}
+            </ol>
+          ) : beat ? (
+            <BeatBody beat={beat} n={n} view={view} choice={choice} onChoice={setChoice} onCard={setCard} onRead={setReader} />
+          ) : (
+            <div data-testid="rambam-done">
+              <p>{t("rambam.player.done")}</p>
+              <p className="row">
+                <button type="button" data-testid="rambam-again" onClick={() => set({ step: 0 })}>
+                  {t("rambam.player.again")}
+                </button>
+                <button type="button" data-testid="rambam-to-home" onClick={() => set({ unit: null })}>
+                  {t("rambam.player.toHome")}
+                </button>
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+      {card && <Card id={card} view={view} onClose={() => setCard(null)} onRead={setReader} />}
+      {reader && <Reader ids={reader} onClose={() => setReader(null)} />}
+    </div>
+  );
+}
+
+function BeatBody(props: {
+  beat: Beat;
+  n: number;
+  view: ReturnType<typeof sunView>;
+  choice: string | null;
+  onChoice: (c: string) => void;
+  onCard: (c: CardId) => void;
+  onRead: (ids: string[]) => void;
+  compact?: boolean;
+}) {
+  const { beat, view, choice, onChoice, onCard, compact } = props;
+  const { t } = useTranslation();
+  const lang = useUi((s) => s.lang);
+  const values = beatValues(beat);
+  return (
+    <article className="rambam-beat" data-testid={`beat-${beat.id}`}>
+      {!compact && (
+        <h3 data-testid="beat-title">
+          {t(`rambam.d.${beat.id}.title`)} <span className="muted">({formatRef(beat.ref, lang)})</span>
+        </h3>
+      )}
+      <p className="say" data-testid="beat-say">
+        {t(`rambam.d.${beat.id}.say`, values)}
+      </p>
+      {beat.predict && !compact && (
+        <div className="rambam-predict" data-testid="rambam-predict">
+          <p>
+            <b>{t("rambam.predict.question")}</b>
+          </p>
+          {choice === null && <p className="muted">{t("rambam.predict.prompt")}</p>}
+          <div className="row">
+            {beat.predict.choices.map((c) => (
+              <button key={c} type="button" data-testid={`predict-${c}`} aria-pressed={choice === c} disabled={choice !== null} onClick={() => onChoice(c)}>
+                {t(`rambam.predict.choice.${c}`)}
+              </button>
+            ))}
+          </div>
+          {choice !== null && (
+            <p data-testid="predict-reveal">
+              {t("rambam.predict.your", { choice: t(`rambam.predict.choice.${choice}`) })} {t("rambam.predict.reveal", values)}
+            </p>
+          )}
+        </div>
+      )}
+      {beat.lines.length > 0 && (
+        <section className="rambam-lines">
+          <h4>{t("rambam.player.thisEvening")}</h4>
+          {beat.lines.map((l) => (
+            <Line key={l} id={l} view={view} onCard={onCard} />
+          ))}
+        </section>
+      )}
+      <section className="rambam-text">
+        <h4>{t("rambam.player.halacha")}</h4>
+        {beat.halachot.map((id) => {
+          const h = halacha(id);
+          const en = rendering(id);
+          return (
+            <div key={id} className="rambam-halacha" data-testid={`halacha-${id}`}>
+              <p className="rambam-ref">
+                <b>{formatRef(refOf(id), lang)}</b>
+                {!h.proofread && (
+                  <span className="rambam-unproofread" data-testid="not-proofread" title={t("rambam.player.notProofread")}>
+                    {" "}
+                    · {t("rambam.player.notProofread")}
+                  </span>
+                )}
+              </p>
+              <blockquote lang="he" dir="rtl">
+                {h.text}
+              </blockquote>
+              {lang === "en" && en && (
+                <p className="rambam-rendering" lang="en" data-testid={`rendering-${id}`}>
+                  {en}
+                </p>
+              )}
+            </div>
+          );
+        })}
+        {lang === "en" && <p className="muted rambam-small">{t("rambam.player.rendering")}</p>}
+        <p className="muted rambam-small">{t("rambam.player.attribution")}</p>
+      </section>
+    </article>
+  );
+}
+
+/** One arithmetic line for the evening on the dial, with the Rambam's figures from the calendar (plan 5.2). */
+function Line({ id, view, onCard }: { id: LineId; view: ReturnType<typeof sunView>; onCard: (c: CardId) => void }) {
+  const { t } = useTranslation();
+  const { hebrewDate, weekday } = useDate();
+  const v = view.v;
+  const f = (a: number) => iso(formatAngle(a));
+  let text: string;
+  let card: CardId = "trueSun";
+  let extra: string | null = null;
+  if (id === "mazal") {
+    const z = mazalOf(v.trueSun);
+    text = t("rambam.line.mazal", { trueSun: f(v.trueSun), sign: t(`rambam.mazal.${z.sign}`), within: f(z.within) });
+  } else if (id === "meanTrue") {
+    text = t("rambam.line.meanTrue", { mean: f(v.meanSun), true: f(v.trueSun), eq: iso(formatAngle(Math.abs(v.sunEq), { seconds: false })) });
+    card = "equation";
+  } else if (id === "dayCount") {
+    const h = eveningOfN(view.n);
+    text = t("rambam.line.dayCount", { n: iso(view.n), weekday: weekday(h.weekday), date: hebrewDate(h) });
+    card = "earth";
+  } else if (id === "rows") {
+    const s = meanSunSum(view.n);
+    const parts = [t("rambam.line.epochPart", { epoch: f(s.epoch) }), ...s.parts.map((p) => `${t("rambam.line.rowPart", { count: iso(p.count), period: iso(p.period.toLocaleString("en-US")) })} (${f(p.value)})`)];
+    text = t("rambam.line.rows", { sum: parts.join(" + "), mean: f(s.total) });
+    card = "meanSun";
+  } else if (id === "apogee") {
+    text = t("rambam.line.apogee", { epoch: iso(formatApogee(apogeeThirds(0))), n: iso(view.n), apogee: iso(formatApogee(v.apogee)) });
+    card = "govah";
+  } else {
+    text = t("rambam.line.course", {
+      mean: f(v.meanSun),
+      apogee: iso(formatApogee(v.apogee)),
+      course: iso(formatApogee(v.sunCourse)),
+      courseDeg: iso(`${v.sunCourseDeg}°`),
+      eq: iso(formatAngle(Math.abs(v.sunEq), { seconds: false })),
+    });
+    extra = t("rambam.line.true", { mean: f(v.meanSun), op: v.sunEq <= 0 ? "−" : "+", eq: iso(formatAngle(Math.abs(v.sunEq), { seconds: false })), true: f(v.trueSun) });
+    card = "course";
+  }
+  return (
+    <>
+      <button type="button" className="rambam-line" data-testid={`line-${id}`} onClick={() => onCard(card)}>
+        {text}
+      </button>
+      {extra && (
+        <button type="button" className="rambam-line" data-testid={`line-${id}-true`} onClick={() => onCard("trueSun")}>
+          {extra}
+        </button>
+      )}
+    </>
+  );
+}
+
+/** A card: the Hebrew name, what it is, the halacha, and the source chip (plan 5.5; SPEC-RAMBAM-MODEL 9.2). */
+function Card({ id, view, onClose, onRead }: { id: CardId; view: ReturnType<typeof sunView>; onClose: () => void; onRead: (ids: string[]) => void }) {
+  const { t, i18n } = useTranslation();
+  const lang = useUi((s) => s.lang);
+  const def = CARDS[id];
+  const tag = cardTag(id, view.enlarged);
+  const he = i18n.getFixedT("he")(`rambam.card.${id}.name`);
+  const closure = closureText(view);
+  const text = view.enlarged && def.enlargedText ? t(`rambam.card.${id}.textEnlarged`) : t(`rambam.card.${id}.text`, { closure: iso(closure ?? "") });
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [onClose]);
+  return (
+    <div className="rambam-card" role="dialog" aria-modal="true" aria-labelledby="rambam-card-title" data-testid="rambam-card" data-card={id}>
+      <header>
+        <h3 id="rambam-card-title">
+          <span lang="he" dir="rtl">
+            {he}
+          </span>
+          {lang !== "he" && <> · {t(`rambam.card.${id}.name`)}</>}
+        </h3>
+        <button type="button" data-testid="rambam-card-close" aria-label={t("rambam.card.close")} onClick={onClose}>
+          ×
+        </button>
+      </header>
+      <p data-testid="card-text">{text}</p>
+      {def.value && <p data-testid="card-value">{t("rambam.card.value", { value: iso(def.value(view)) })}</p>}
+      <p>
+        {t("rambam.card.halacha", { ref: formatRef(def.ref, lang) })}{" "}
+        <button type="button" className="linklike" data-testid="card-read" onClick={() => onRead(def.halachot)}>
+          {t("rambam.card.readHalacha")}
+        </button>
+      </p>
+      <div className={`rambam-chip chip-${tag}`} data-testid="source-chip">
+        <span className={`tag tag-${tag}`}>
+          <span aria-hidden="true">{SHAPE[tag]} </span>
+          {t(`rambam.tag.${tag}`)}
+        </span>
+        <p>
+          <b>{t("rambam.card.who")}:</b> {t(`rambam.card.${id}.who`)}
+        </p>
+        {def.sizes && (
+          <p>
+            <b>{t("rambam.card.sizes")}:</b> {t(`rambam.card.${id}.sizes`)}
+          </p>
+        )}
+        {tag === "illustration" && <p>{t("rambam.why.enlarged")}</p>}
+      </div>
+    </div>
+  );
+}
+
+/** The source reader: the halachot in Hebrew, with the fresh English rendering in the English interface. */
+function Reader({ ids, onClose }: { ids: string[]; onClose: () => void }) {
+  const { t } = useTranslation();
+  const lang = useUi((s) => s.lang);
+  return (
+    <div className="rambam-card rambam-reader" role="dialog" aria-modal="true" data-testid="rambam-reader">
+      <header>
+        <h3>{t("rambam.player.read", { ref: readerRef(ids, lang) })}</h3>
+        <button type="button" data-testid="rambam-reader-close" aria-label={t("rambam.card.close")} onClick={onClose}>
+          ×
+        </button>
+      </header>
+      {ids.map((id) => {
+        const h = halacha(id);
+        const en = rendering(id);
+        return (
+          <div key={id} className="rambam-halacha">
+            <p className="rambam-ref">
+              <b>{formatRef(refOf(id), lang)}</b>
+              {!h.proofread && <span className="rambam-unproofread"> · {t("rambam.player.notProofread")}</span>}
+            </p>
+            <blockquote lang="he" dir="rtl">
+              {h.text}
+            </blockquote>
+            {lang === "en" && en && <p lang="en">{en}</p>}
+          </div>
+        );
+      })}
+      <p className="muted rambam-small">{t("rambam.player.attribution")}</p>
+    </div>
+  );
+}

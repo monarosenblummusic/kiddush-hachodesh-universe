@@ -382,6 +382,12 @@ select option { background: #111; }
 .beam-passed { color: #e8c66a; }
 .ribbon-swatch { display: inline-block; inline-size: 0.9em; block-size: 0.5em; border-radius: 2px; vertical-align: middle; }
 
+/* Rambam section (phase R2): the universe is not drawn while it is open (ARCHITECTURE 6.4). */
+.mode-rambam .sky { visibility: hidden; }
+.rambam-loading { position: absolute; inset-block-start: calc(var(--topbar-h, 3rem) + 1rem); inset-inline-start: 1rem; color: var(--muted); }
+.linklike { background: none; border: none; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
+.linklike:hover { background: none; }
+
 /* U5: the planet card and the four facts at the head of the tap menu. */
 .head-facts { margin: 0.3rem 0 0; font-size: 0.8rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.15rem 0.6rem; }
 .head-facts dt { color: var(--muted); font-size: 0.72rem; }
