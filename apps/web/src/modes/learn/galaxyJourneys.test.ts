@@ -48,9 +48,9 @@ function offAxis(o: ReturnType<typeof farPlace>, q: number[]): number {
 describe("the Journeys of U4", () => {
   it("are Journeys 6 and 7, in order, each a lesson of kind journey, and the player lists them after Journeys 1–5", () => {
     expect(GALAXY_JOURNEYS.map((f) => f.lesson.id)).toEqual(["j6-milky-way", "j7-galaxies-hide"]);
-    expect(JOURNEYS.slice(-2).map((f) => f.lesson.id)).toEqual(["j6-milky-way", "j7-galaxies-hide"]);
+    expect(JOURNEYS.slice(5, 7).map((f) => f.lesson.id)).toEqual(["j6-milky-way", "j7-galaxies-hide"]);
     for (const f of GALAXY_JOURNEYS) expect(parseLesson(f.lesson).kind).toBe("journey");
-    expect(LESSON_LIST.filter((l) => l.lesson.kind === "journey").map((l) => l.lesson.number)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(LESSON_LIST.filter((l) => l.lesson.kind === "journey").map((l) => l.lesson.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     expect(learnPath("/journey/j7-galaxies-hide", "#wedges")).toEqual({ lesson: "j7-galaxies-hide", step: "wedges" });
   });
 

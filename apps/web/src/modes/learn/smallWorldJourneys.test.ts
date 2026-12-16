@@ -11,6 +11,7 @@ import { parseLesson, validateLesson, type Assertion } from "@khu/lessons";
 import { CHECKS, runCheck } from "./checks.ts";
 import { JOURNEY_CHECKS } from "./journeyChecks.ts";
 import { ACTION_IDS, GOAL_IDS, OVERLAY_IDS, SMALL_WORLD_OVERLAYS } from "./registry.ts";
+import { LESSON_LIST, learnPath } from "./runtime.ts";
 
 type Entry = { id: string; value: unknown; tolerance: number | number[] };
 const NUMBERS = (JSON.parse(readFileSync(new URL("../../../../../docs/reference/journeys-numbers.json", import.meta.url), "utf8")) as { numbers: Entry[] }).numbers;
@@ -18,10 +19,7 @@ const entry = (id: string) => NUMBERS.find((e) => e.id === id);
 const REGISTRY = { overlays: OVERLAY_IDS, goals: GOAL_IDS, actions: ACTION_IDS, checks: [...Object.keys(CHECKS), ...Object.keys(JOURNEY_CHECKS)] };
 
 /** Numbers in the words that are not measurements: `journey/step:number` → why. */
-const NOT_MEASURED: Record<string, string> = {
-  "j8-rocks-ice/hill:12": "the beat's own date, set by its time cue (12 August 2026)",
-  "j8-rocks-ice/hill:13": "the beat's own date, set by its time cue (the night of 12 to 13 August)",
-};
+const NOT_MEASURED: Record<string, string> = {};
 
 function matchesJson(c: Assertion) {
   const e = entry(c.id!);
@@ -44,9 +42,15 @@ describe("the Journey of U5", () => {
     expect(SMALL_WORLD_JOURNEYS[0]!.lesson.number).toBe(8);
   });
 
+  it("joins the one Journey list after Journey 7 (owner decision U5-A7), and the player lists it", () => {
+    expect(JOURNEYS.at(-1)!.lesson.id).toBe("j8-rocks-ice");
+    expect(LESSON_LIST.some((l) => l.lesson.id === "j8-rocks-ice")).toBe(true);
+    expect(learnPath("/journey/j8-rocks-ice", "#trojans")).toEqual({ lesson: "j8-rocks-ice", step: "trojans" });
+  });
+
   it("the small worlds' overlays are registered, and only Journey 8 uses them", () => {
     for (const id of SMALL_WORLD_OVERLAYS) expect(OVERLAY_IDS as readonly string[]).toContain(id);
-    const users = [...JOURNEYS, ...SMALL_WORLD_JOURNEYS].filter((f) => parseLesson(f.lesson).steps.some((s) => [...(s.show ?? []), ...(s.hide ?? [])].some((x) => (SMALL_WORLD_OVERLAYS as readonly string[]).includes(x))));
+    const users = JOURNEYS.filter((f) => parseLesson(f.lesson).steps.some((s) => [...(s.show ?? []), ...(s.hide ?? [])].some((x) => (SMALL_WORLD_OVERLAYS as readonly string[]).includes(x))));
     expect([...new Set(users.map((f) => f.lesson.id))]).toEqual(["j8-rocks-ice"]);
   });
 
