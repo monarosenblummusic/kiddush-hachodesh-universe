@@ -4,26 +4,30 @@
  * demand. No ephemeris and no modern data; the app's clock is neither read nor moved. Every figure shown as the
  * Rambam's is from packages/calendar.
  */
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { create } from "zustand";
-import { apogeeThirds, isLeap, monthLength, monthOrder } from "@khu/calendar";
+import { DEG, FULL, apogeeThirds, isLeap, meanPositions, mod, monthLength, monthOrder, toMinute, type VisibilityResult } from "@khu/calendar";
 import { formatHebrewNumber } from "@khu/time";
 import { useCalculator, useUi } from "../../state/stores.ts";
 import { RAMBAM_MAX_N } from "../../url.ts";
 import { formatAngle } from "../calculator/format.ts";
-import { ACTIVE_UNITS, RAMBAM_DEFAULT_N, useRambamNav } from "./nav.ts";
+import { ACTIVE_UNITS, RAMBAM_DEFAULT_N, defaultNFor, useRambamNav } from "./nav.ts";
 import { addRambamStrings, formatRef, iso, readerRef } from "./i18n.ts";
-import { CARDS, cardTag, closureText, type CardId } from "./cards.ts";
+import { CARDS, MOON_CARDS, cardTag, closureText, isMoonCard, moonCardTag, moonClosureText, type AnyCardId } from "./cards.ts";
 import { formatApogee } from "./checks.ts";
 import { beatValues } from "./values.ts";
 import {
   DEFAULT_LAYERS,
+  DEFAULT_MOON_LAYERS,
   clampN,
   eveningOfN,
   mazalOf,
   meanSunSum,
+  moonItems,
+  moonRow,
+  moonView,
   nFromHebrew,
   sectionTag,
   sunItems,
@@ -31,14 +35,21 @@ import {
   yearWindow,
   type ItemTag,
   type Layers,
+  type MoonLayers,
+  type MoonView,
   type TagItem,
 } from "./logic.ts";
 import { halacha, refOf, rendering } from "./sources.ts";
 import { SunDiagram } from "./SunDiagram.tsx";
+import { MoonDiagram } from "./MoonDiagram.tsx";
+import { InclinedDiagram } from "./InclinedDiagram.tsx";
 import "./rambam.css";
 import { UNITS, unitBeats, type Beat, type LineId, type Part } from "./units.ts";
 
 addRambamStrings();
+
+/** The rotatable 3D view of the spheres, loaded only when asked for (it stays out of the section's first load). */
+const Spheres3D = lazy(() => import("./spheres/Spheres3D.tsx"));
 
 const SHAPE: Record<ItemTag, string> = { rambam: "◆", model: "▲", illustration: "✎" };
 
@@ -136,6 +147,7 @@ export default function RambamMode() {
 function Home() {
   const { t } = useTranslation();
   const set = useRambamNav((s) => s.set);
+  const n = useRambamNav((s) => s.n);
   useEffect(() => {
     useSectionItems.getState().set([{ tag: "rambam", why: "figures" }]);
   }, []);
@@ -148,7 +160,7 @@ function Home() {
             const active = ACTIVE_UNITS.includes(u.id);
             return (
               <li key={u.id}>
-                <button type="button" data-testid={`rambam-unit-${u.id}`} disabled={!active} onClick={() => set({ unit: u.id, step: 0 })}>
+                <button type="button" data-testid={`rambam-unit-${u.id}`} disabled={!active} onClick={() => set({ unit: u.id, step: 0, ...(u.example !== undefined && n === RAMBAM_DEFAULT_N ? { n: u.example } : {}) })}>
                   <span className="rambam-unit-letter">{u.id.toUpperCase()}</span> {t(`rambam.units.name.${u.id}`)} ·{" "}
                   <span className="muted">{t("rambam.units.chapters", { range: u.chapters })}</span>
                   {active ? <span className="muted"> · {t("rambam.units.beats", { count: u.beats.length })}</span> : <span className="rambam-coming"> · {t("rambam.units.coming")}</span>}
@@ -167,6 +179,7 @@ function Home() {
 function DayClock() {
   const { t } = useTranslation();
   const n = useRambamNav((s) => s.n);
+  const unit = useRambamNav((s) => s.unit);
   const set = useRambamNav((s) => s.set);
   const { hebrewDate, weekday, month } = useDate();
   const h = eveningOfN(n);
@@ -235,8 +248,8 @@ function DayClock() {
         <button type="button" data-testid="rambam-next" disabled={n >= RAMBAM_MAX_N} onClick={() => set({ n: clampN(n + 1) })}>
           {t("rambam.clock.next")}
         </button>
-        <button type="button" data-testid="rambam-example" onClick={() => set({ n: RAMBAM_DEFAULT_N })}>
-          {t("rambam.clock.example")}
+        <button type="button" data-testid="rambam-example" onClick={() => set({ n: defaultNFor(unit) })}>
+          {t(unit === "e" ? "rambam.clock.exampleMoon" : "rambam.clock.example")}
         </button>
       </p>
     </section>
@@ -304,31 +317,38 @@ function PlayControls() {
   );
 }
 
-/* ---------- Unit D ---------- */
+/* ---------- the unit player: Unit D (the Sun) and Unit E (the Moon) ---------- */
+
+/** The figures a line or card reads: the evening's calendar result and day number. */
+type Evening = { n: number; v: VisibilityResult };
 
 function UnitPlayer() {
   const { t } = useTranslation();
   const lang = useUi((s) => s.lang);
   const { unit, n, step, set } = useRambamNav();
+  const moon = unit === "e";
   const beats = unitBeats(unit);
   const index = Math.min(step, beats.length);
   const done = index >= beats.length;
   const beat = done ? null : beats[index]!;
   const [layers, setLayers] = useState<Layers>(DEFAULT_LAYERS);
+  const [moonLayers, setMoonLayers] = useState<MoonLayers>(DEFAULT_MOON_LAYERS);
   const [enlarged, setEnlarged] = useState(false);
+  const [show3d, setShow3d] = useState(false);
   const [seeAll, setSeeAll] = useState(false);
   const [lit, setLit] = useState<string | null>(null);
-  const [card, setCard] = useState<CardId | null>(null);
+  const [card, setCard] = useState<AnyCardId | null>(null);
   const [reader, setReader] = useState<string[] | null>(null);
   const [choice, setChoice] = useState<string | null>(null);
-  const view = useMemo(() => sunView(n, enlarged), [n, enlarged]);
+  const view = useMemo(() => sunView(n, moon ? false : enlarged), [n, enlarged, moon]);
+  const mview = useMemo(() => (moon ? moonView(n, enlarged) : null), [n, enlarged, moon]);
   useEffect(() => {
     setChoice(null);
   }, [index]);
+  const ok = mview?.ok ?? true;
   useEffect(() => {
-    useSectionItems.getState().set(sunItems(layers, enlarged, true));
-  }, [layers, enlarged]);
-  // Open on the Rambam's own example unless a link or the Calculator chose an evening.
+    useSectionItems.getState().set(moon ? moonItems(moonLayers, { ok, enlarged }, true, show3d) : sunItems(layers, enlarged, true));
+  }, [moon, layers, moonLayers, enlarged, ok, show3d]);
   const shownBeat = seeAll ? beats.find((b) => b.id === lit) ?? null : beat;
   const light = useMemo<ReadonlySet<Part> | null>(() => (shownBeat ? new Set(shownBeat.light) : null), [shownBeat]);
   const blocked = !!beat?.predict && choice === null && !seeAll;
@@ -337,6 +357,9 @@ function UnitPlayer() {
   useEffect(() => {
     void panel.current?.scrollTo?.({ top: 0 });
   }, [index, seeAll]);
+  const shownLayers: Layers = moon ? moonLayers : layers;
+  const setLayer = (k: string, on: boolean) => (moon ? setMoonLayers({ ...moonLayers, [k]: on }) : setLayers({ ...layers, [k]: on }));
+  const evening: Evening = { n, v: view.v };
 
   return (
     <div className="rambam-unit" data-testid="rambam-unit">
@@ -350,8 +373,29 @@ function UnitPlayer() {
       </div>
       <div className="rambam-grid">
         <div className="rambam-left">
-          <SunDiagram view={view} layers={layers} light={light} onPick={setCard} onDragN={(v) => set({ n: v })} />
-          <p className="muted rambam-hint">{t("rambam.player.dragHint")}</p>
+          {mview ? (
+            <>
+              <MoonDiagram view={mview} layers={moonLayers} light={light} onPick={setCard} onDragN={(v) => set({ n: v })} />
+              <p className="muted rambam-hint">{t("rambam.player.dragHintMoon")}</p>
+              <h4 className="rambam-diagram-title">{t("rambam.inclined.title")}</h4>
+              <InclinedDiagram view={mview} showLabels={moonLayers.labels} light={light} onPick={setCard} />
+              <p className="row">
+                <button type="button" data-testid="rambam-3d" aria-pressed={show3d} onClick={() => setShow3d(!show3d)}>
+                  {t(show3d ? "rambam.spheres3d.close" : "rambam.spheres3d.open")}
+                </button>
+              </p>
+              {show3d && (
+                <Suspense fallback={<p className="muted">{t("rambam.spheres3d.loading")}</p>}>
+                  <Spheres3D n={n} enlarged={enlarged} />
+                </Suspense>
+              )}
+            </>
+          ) : (
+            <>
+              <SunDiagram view={view} layers={layers} light={light} onPick={setCard} onDragN={(v) => set({ n: v })} />
+              <p className="muted rambam-hint">{t("rambam.player.dragHint")}</p>
+            </>
+          )}
           <PlayControls />
           <DayClock />
           <div className="row rambam-switches">
@@ -362,12 +406,12 @@ function UnitPlayer() {
               {t("rambam.scale.enlarged")}
             </button>
           </div>
-          {enlarged && <p className="note">{t("rambam.scale.enlargedNote")}</p>}
+          {enlarged && <p className="note">{t(moon ? "rambam.scale.enlargedNoteMoon" : "rambam.scale.enlargedNote")}</p>}
           <fieldset className="rambam-layers">
             <legend>{t("rambam.layers.title")}</legend>
-            {(Object.keys(layers) as (keyof Layers)[]).map((k) => (
+            {(Object.keys(shownLayers) as (keyof MoonLayers)[]).map((k) => (
               <label key={k}>
-                <input type="checkbox" data-testid={`rambam-layer-${k}`} checked={layers[k]} onChange={(e) => setLayers({ ...layers, [k]: e.target.checked })} /> {t(`rambam.layers.${k}`)}
+                <input type="checkbox" data-testid={`rambam-layer-${k}`} checked={(shownLayers as MoonLayers)[k]} onChange={(e) => setLayer(k, e.target.checked)} /> {t(`rambam.layers.${k}`)}
               </label>
             ))}
           </fieldset>
@@ -392,14 +436,14 @@ function UnitPlayer() {
               {beats.map((b) => (
                 <li key={b.id}>
                   <button type="button" data-testid={`rambam-all-${b.id}`} aria-pressed={lit === b.id} onClick={() => setLit(lit === b.id ? null : b.id)}>
-                    {t(`rambam.d.${b.id}.title`)} <span className="muted">({formatRef(b.ref, lang)})</span>
+                    {t(beatKey(b, "title"))} <span className="muted">({formatRef(b.ref, lang)})</span>
                   </button>
-                  {lit === b.id && <BeatBody beat={b} n={n} view={view} choice={null} onChoice={() => {}} onCard={setCard} onRead={setReader} compact />}
+                  {lit === b.id && <BeatBody beat={b} evening={evening} choice={null} onChoice={() => {}} onCard={setCard} onRead={setReader} compact />}
                 </li>
               ))}
             </ol>
           ) : beat ? (
-            <BeatBody beat={beat} n={n} view={view} choice={choice} onChoice={setChoice} onCard={setCard} onRead={setReader} />
+            <BeatBody beat={beat} evening={evening} choice={choice} onChoice={setChoice} onCard={setCard} onRead={setReader} />
           ) : (
             <div data-testid="rambam-done">
               <p>{t("rambam.player.done")}</p>
@@ -415,52 +459,55 @@ function UnitPlayer() {
           )}
         </div>
       </div>
-      {card && <Card id={card} view={view} onClose={() => setCard(null)} onRead={setReader} />}
+      {card && <Card id={card} view={view} mview={mview} onClose={() => setCard(null)} onRead={setReader} />}
       {reader && <Reader ids={reader} onClose={() => setReader(null)} />}
     </div>
   );
 }
 
+/** A beat's string: rambam.d.d3.say, rambam.e.e5.title. */
+const beatKey = (b: Beat, k: string) => `rambam.${b.id[0]}.${b.id}.${k}`;
+
 function BeatBody(props: {
   beat: Beat;
-  n: number;
-  view: ReturnType<typeof sunView>;
+  evening: Evening;
   choice: string | null;
   onChoice: (c: string) => void;
-  onCard: (c: CardId) => void;
+  onCard: (c: AnyCardId) => void;
   onRead: (ids: string[]) => void;
   compact?: boolean;
 }) {
-  const { beat, view, choice, onChoice, onCard, compact } = props;
+  const { beat, evening, choice, onChoice, onCard, compact } = props;
   const { t } = useTranslation();
   const lang = useUi((s) => s.lang);
   const values = beatValues(beat);
+  const pk = `rambam.${beat.predict?.key ?? "predict"}`;
   return (
     <article className="rambam-beat" data-testid={`beat-${beat.id}`}>
       {!compact && (
         <h3 data-testid="beat-title">
-          {t(`rambam.d.${beat.id}.title`)} <span className="muted">({formatRef(beat.ref, lang)})</span>
+          {t(beatKey(beat, "title"))} <span className="muted">({formatRef(beat.ref, lang)})</span>
         </h3>
       )}
       <p className="say" data-testid="beat-say">
-        {t(`rambam.d.${beat.id}.say`, values)}
+        {t(beatKey(beat, "say"), values)}
       </p>
       {beat.predict && !compact && (
         <div className="rambam-predict" data-testid="rambam-predict">
           <p>
-            <b>{t("rambam.predict.question")}</b>
+            <b>{t(`${pk}.question`)}</b>
           </p>
           {choice === null && <p className="muted">{t("rambam.predict.prompt")}</p>}
           <div className="row">
             {beat.predict.choices.map((c) => (
               <button key={c} type="button" data-testid={`predict-${c}`} aria-pressed={choice === c} disabled={choice !== null} onClick={() => onChoice(c)}>
-                {t(`rambam.predict.choice.${c}`)}
+                {t(`${pk}.choice.${c}`)}
               </button>
             ))}
           </div>
           {choice !== null && (
             <p data-testid="predict-reveal">
-              {t("rambam.predict.your", { choice: t(`rambam.predict.choice.${choice}`) })} {t("rambam.predict.reveal", values)}
+              {t("rambam.predict.your", { choice: t(`${pk}.choice.${choice}`) })} {t(`${pk}.reveal`, values)}
             </p>
           )}
         </div>
@@ -469,7 +516,7 @@ function BeatBody(props: {
         <section className="rambam-lines">
           <h4>{t("rambam.player.thisEvening")}</h4>
           {beat.lines.map((l) => (
-            <Line key={l} id={l} view={view} onCard={onCard} />
+            <Line key={l} id={l} evening={evening} onCard={onCard} />
           ))}
         </section>
       )}
@@ -508,13 +555,16 @@ function BeatBody(props: {
 }
 
 /** One arithmetic line for the evening on the dial, with the Rambam's figures from the calendar (plan 5.2). */
-function Line({ id, view, onCard }: { id: LineId; view: ReturnType<typeof sunView>; onCard: (c: CardId) => void }) {
+function Line({ id, evening, onCard }: { id: LineId; evening: Evening; onCard: (c: AnyCardId) => void }) {
   const { t } = useTranslation();
   const { hebrewDate, weekday } = useDate();
-  const v = view.v;
+  const v = evening.v;
   const f = (a: number) => iso(formatAngle(a));
+  const fm = (a: number) => iso(formatAngle(Math.abs(a), { seconds: false }));
+  const sign = (a: number) => t(`rambam.mazal.${mazalOf(a).sign}`);
+  const within = (a: number) => fm(mazalOf(a).within);
   let text: string;
-  let card: CardId = "trueSun";
+  let card: AnyCardId = "trueSun";
   let extra: string | null = null;
   if (id === "mazal") {
     const z = mazalOf(v.trueSun);
@@ -523,18 +573,18 @@ function Line({ id, view, onCard }: { id: LineId; view: ReturnType<typeof sunVie
     text = t("rambam.line.meanTrue", { mean: f(v.meanSun), true: f(v.trueSun), eq: iso(formatAngle(Math.abs(v.sunEq), { seconds: false })) });
     card = "equation";
   } else if (id === "dayCount") {
-    const h = eveningOfN(view.n);
-    text = t("rambam.line.dayCount", { n: iso(view.n), weekday: weekday(h.weekday), date: hebrewDate(h) });
+    const h = eveningOfN(evening.n);
+    text = t("rambam.line.dayCount", { n: iso(evening.n), weekday: weekday(h.weekday), date: hebrewDate(h) });
     card = "earth";
   } else if (id === "rows") {
-    const s = meanSunSum(view.n);
+    const s = meanSunSum(evening.n);
     const parts = [t("rambam.line.epochPart", { epoch: f(s.epoch) }), ...s.parts.map((p) => `${t("rambam.line.rowPart", { count: iso(p.count), period: iso(p.period.toLocaleString("en-US")) })} (${f(p.value)})`)];
     text = t("rambam.line.rows", { sum: parts.join(" + "), mean: f(s.total) });
     card = "meanSun";
   } else if (id === "apogee") {
-    text = t("rambam.line.apogee", { epoch: iso(formatApogee(apogeeThirds(0))), n: iso(view.n), apogee: iso(formatApogee(v.apogee)) });
+    text = t("rambam.line.apogee", { epoch: iso(formatApogee(apogeeThirds(0))), n: iso(evening.n), apogee: iso(formatApogee(v.apogee)) });
     card = "govah";
-  } else {
+  } else if (id === "course") {
     text = t("rambam.line.course", {
       mean: f(v.meanSun),
       apogee: iso(formatApogee(v.apogee)),
@@ -544,6 +594,47 @@ function Line({ id, view, onCard }: { id: LineId; view: ReturnType<typeof sunVie
     });
     extra = t("rambam.line.true", { mean: f(v.meanSun), op: v.sunEq <= 0 ? "−" : "+", eq: iso(formatAngle(Math.abs(v.sunEq), { seconds: false })), true: f(v.trueSun) });
     card = "course";
+  } else if (id === "moonRows") {
+    // 14:4: the mean Moon is the epoch plus the rows for the days, as the Sun's is (12:2).
+    text = t("rambam.line.moonRows", { epoch: f(meanPositions(0).meanMoon), n: iso(evening.n), row: f(moonRow("moon", evening.n)), mean: f(v.meanMoonSunset) });
+    card = "meanMoon";
+  } else if (id === "moonMean") {
+    const m = v.seasonalAdj / 60;
+    text = t("rambam.line.moonMean", { sunset: f(v.meanMoonSunset), op: m < 0 ? "−" : "+", adj: iso(`${Math.abs(m)}′`), mean: f(v.meanMoon) });
+    card = "meanMoon";
+  } else if (id === "elong") {
+    text =
+      v.dblElong === undefined
+        ? t("rambam.line.elongBehind", { moon: f(v.meanMoon), sun: f(v.meanSun), elong: f(v.elong) })
+        : t("rambam.line.elong", { moon: f(v.meanMoon), sun: f(v.meanSun), elong: f(v.elong), dbl: f(v.dblElong), dblDeg: iso(`${v.dblElongDeg}°`) });
+    card = "dblElong";
+  } else if (id === "head") {
+    // 16:3: the head is 360° less the mean head, on every evening; his figures, from the calendar's mean head.
+    const meanNode = meanPositions(evening.n).meanNode;
+    const node = mod(FULL - meanNode, FULL);
+    const nodeMin = mod(toMinute(node), FULL);
+    text = t("rambam.line.head", { mean: f(meanNode), head: f(node), sign: sign(nodeMin), within: within(nodeMin), tailSign: sign(nodeMin + 180 * DEG), tailWithin: within(nodeMin + 180 * DEG) });
+    card = "head";
+  } else if (v.status !== "OK") {
+    // His calculation stops at the double elongation (15:2–3): he computes no true Moon for this evening.
+    text = t("rambam.line.notComputed", { line: t(`rambam.line.name.${id}`) });
+    card = id === "latitude" ? "latitude" : "moonBody";
+  } else if (id === "moonCourse") {
+    text = t("rambam.line.moonCourse", {
+      mean: f(v.meanCourse),
+      add: iso(`${v.courseAdd}°`),
+      correct: f(v.correctCourse!),
+      deg: iso(`${v.correctCourseDeg}°`),
+      eq: fm(v.moonEq!),
+    });
+    card = "correctCourse";
+  } else if (id === "moonTrue") {
+    text = t("rambam.line.moonTrue", { mean: f(v.meanMoon), op: v.moonEq! <= 0 ? "−" : "+", eq: fm(v.moonEq!), true: f(v.trueMoon!), sign: sign(v.trueMoonMin!), within: within(v.trueMoonMin!) });
+    card = "trueMoon";
+  } else {
+    const dir = v.lat1! < 0 ? "south" : v.lat1! > 0 ? "north" : "none";
+    text = t("rambam.line.latitude", { moon: fm(v.trueMoonMin!), head: fm(v.nodeMin!), course: fm(v.latCourse!), deg: iso(`${v.latCourseDeg}°`), lat: fm(v.lat1!), dir: t(`rambam.label.${dir}`) });
+    card = "latitude";
   }
   return (
     <>
@@ -560,14 +651,28 @@ function Line({ id, view, onCard }: { id: LineId; view: ReturnType<typeof sunVie
 }
 
 /** A card: the Hebrew name, what it is, the halacha, and the source chip (plan 5.5; SPEC-RAMBAM-MODEL 9.2). */
-function Card({ id, view, onClose, onRead }: { id: CardId; view: ReturnType<typeof sunView>; onClose: () => void; onRead: (ids: string[]) => void }) {
+function Card({ id, view, mview, onClose, onRead }: { id: AnyCardId; view: ReturnType<typeof sunView>; mview: MoonView | null; onClose: () => void; onRead: (ids: string[]) => void }) {
   const { t, i18n } = useTranslation();
   const lang = useUi((s) => s.lang);
-  const def = CARDS[id];
-  const tag = cardTag(id, view.enlarged);
+  const moonCard = isMoonCard(id);
+  const def = moonCard ? MOON_CARDS[id] : CARDS[id];
+  const enlarged = moonCard ? (mview?.enlarged ?? false) : view.enlarged;
+  const tag = moonCard ? moonCardTag(id, enlarged) : cardTag(id, enlarged);
   const he = i18n.getFixedT("he")(`rambam.card.${id}.name`);
-  const closure = closureText(view);
-  const text = view.enlarged && def.enlargedText ? t(`rambam.card.${id}.textEnlarged`) : t(`rambam.card.${id}.text`, { closure: iso(closure ?? "") });
+  let text: string;
+  let value: string | null = null;
+  if (moonCard) {
+    text = t(`rambam.card.${id}.text`, { closure: iso(mview ? (moonClosureText(mview) ?? "—") : "—") });
+    if (id === "moonBody" && mview && !mview.ok) text = t("rambam.card.moonBody.textOutside");
+    else if (id === "moonBody" && enlarged) text = t("rambam.card.moonBody.textEnlarged");
+    const mv = MOON_CARDS[id].value;
+    if (mv && mview) value = mv(mview) ?? t("rambam.card.notComputed");
+  } else {
+    const d = CARDS[id];
+    const closure = closureText(view);
+    text = view.enlarged && d.enlargedText ? t(`rambam.card.${id}.textEnlarged`) : t(`rambam.card.${id}.text`, { closure: iso(closure ?? "") });
+    if (d.value) value = d.value(view);
+  }
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", esc);
@@ -587,7 +692,7 @@ function Card({ id, view, onClose, onRead }: { id: CardId; view: ReturnType<type
         </button>
       </header>
       <p data-testid="card-text">{text}</p>
-      {def.value && <p data-testid="card-value">{t("rambam.card.value", { value: iso(def.value(view)) })}</p>}
+      {value !== null && <p data-testid="card-value">{t("rambam.card.value", { value: iso(value) })}</p>}
       <p>
         {t("rambam.card.halacha", { ref: formatRef(def.ref, lang) })}{" "}
         <button type="button" className="linklike" data-testid="card-read" onClick={() => onRead(def.halachot)}>
@@ -607,7 +712,7 @@ function Card({ id, view, onClose, onRead }: { id: CardId; view: ReturnType<type
             <b>{t("rambam.card.sizes")}:</b> {t(`rambam.card.${id}.sizes`)}
           </p>
         )}
-        {tag === "illustration" && <p>{t("rambam.why.enlarged")}</p>}
+        {tag === "illustration" && <p>{t(moonCard ? "rambam.why.moonEnlarged" : "rambam.why.enlarged")}</p>}
       </div>
     </div>
   );

@@ -4,9 +4,10 @@
  * commentary only when content/sources holds its passage (9.3); none is held yet, so the chips name the halacha
  * and, for the Sun's sizes, his table of 13:4.
  */
+import { FULL, mod } from "@khu/calendar";
 import { formatAngle } from "../calculator/format.ts";
 import { formatApogee } from "./checks.ts";
-import type { ItemTag, SunView } from "./logic.ts";
+import type { ItemTag, MoonView, SunView } from "./logic.ts";
 
 export const CARD_IDS = ["earth", "mazalot", "eccentric", "centre", "govah", "sunBody", "meanSun", "trueSun", "course", "equation"] as const;
 export type CardId = (typeof CARD_IDS)[number];
@@ -43,3 +44,68 @@ export const cardTag = (id: CardId, enlarged: boolean): ItemTag => (enlarged && 
 /** The construction's miss tonight, at true proportions, as "42″" (SPEC-RAMBAM-MODEL 3.1; a Model figure). */
 export const closureText = (s: SunView): string | null =>
   s.model.closureArcsec === null ? null : `${Math.round(Math.abs(s.model.closureArcsec))}″`;
+
+/* ---------- the Moon's diagrams (Unit E) ---------- */
+
+export const MOON_CARD_IDS = [
+  "meanSunDir",
+  "meanMoon",
+  "elong",
+  "dblElong",
+  "carrier",
+  "epicycle",
+  "moonBody",
+  "courseAdd",
+  "correctCourse",
+  "moonEquation",
+  "trueMoon",
+  "fullDeferent",
+  "fullFarSide",
+  "inclined",
+  "head",
+  "tail",
+  "latitude",
+] as const;
+export type MoonCardId = (typeof MOON_CARD_IDS)[number];
+/** Any card a diagram can open: the Sun's (the Earth and the mazalot are shared) or the Moon's. */
+export type AnyCardId = CardId | MoonCardId;
+
+type MoonCardDef = Omit<CardDef, "value" | "enlargedText"> & {
+  /** This evening's figure, from the calendar; null on an evening the Rambam does not compute it. */
+  value?: (m: MoonView) => string | null;
+};
+
+const ang = (a: number | undefined) => (a === undefined ? null : formatAngle(a));
+const mins = (a: number | undefined) => (a === undefined ? null : formatAngle(Math.abs(a), { seconds: false }));
+
+export const MOON_CARDS: Record<MoonCardId, MoonCardDef> = {
+  meanSunDir: { ref: "15:1", halachot: ["kh.15.1"], tag: "rambam", value: (m) => ang(m.v.meanSun) },
+  meanMoon: { ref: "14:1–6", halachot: ["kh.14.1", "kh.14.4", "kh.14.5", "kh.14.6"], tag: "rambam", value: (m) => ang(m.v.meanMoon) },
+  elong: { ref: "15:1", halachot: ["kh.15.1"], tag: "rambam", value: (m) => ang(m.v.elong) },
+  dblElong: { ref: "15:1–3", halachot: ["kh.15.1", "kh.15.2", "kh.15.3"], tag: "rambam", value: (m) => ang(m.v.dblElong) },
+  carrier: { ref: "14:1", halachot: ["kh.14.1"], tag: "model", sizes: true },
+  epicycle: { ref: "14:1", halachot: ["kh.14.1"], tag: "model", enlargedTag: "illustration", sizes: true },
+  moonBody: { ref: "14:1; 15:4", halachot: ["kh.14.1", "kh.15.4"], tag: "model", enlargedTag: "illustration" },
+  courseAdd: { ref: "15:3", halachot: ["kh.15.3"], tag: "rambam", value: (m) => (m.v.courseAdd === undefined ? null : `${m.v.courseAdd}°`) },
+  correctCourse: {
+    ref: "15:3–4",
+    halachot: ["kh.15.3", "kh.15.4"],
+    tag: "rambam",
+    value: (m) => (m.v.correctCourse === undefined ? null : `${formatAngle(m.v.correctCourse)} → ${m.v.correctCourseDeg}°`),
+  },
+  moonEquation: { ref: "15:4–7", halachot: ["kh.15.4", "kh.15.6", "kh.15.7"], tag: "rambam", value: (m) => mins(m.v.moonEq) },
+  trueMoon: { ref: "15:4", halachot: ["kh.15.4", "kh.15.9"], tag: "rambam", value: (m) => ang(m.v.trueMoon) },
+  fullDeferent: { ref: "14:1", halachot: ["kh.14.1"], tag: "model", sizes: true },
+  fullFarSide: { ref: "14:1", halachot: ["kh.14.1"], tag: "model" },
+  inclined: { ref: "16:1", halachot: ["kh.16.1", "kh.16.9"], tag: "model", enlargedTag: "illustration", sizes: true },
+  head: { ref: "16:1–5", halachot: ["kh.16.1", "kh.16.2", "kh.16.3", "kh.16.5"], tag: "rambam", value: (m) => ang(m.v.node ?? mod(FULL - m.meanNode, FULL)) },
+  tail: { ref: "16:3; 16:6", halachot: ["kh.16.3", "kh.16.6"], tag: "rambam", value: (m) => ang(mod((m.v.node ?? mod(FULL - m.meanNode, FULL)) + FULL / 2, FULL)) },
+  latitude: { ref: "16:8–19", halachot: ["kh.16.8", "kh.16.10", "kh.16.11", "kh.16.19"], tag: "rambam", value: (m) => mins(m.v.lat1) },
+};
+
+export const isMoonCard = (id: AnyCardId): id is MoonCardId => (MOON_CARD_IDS as readonly string[]).includes(id);
+export const moonCardTag = (id: MoonCardId, enlarged: boolean): ItemTag => (enlarged && MOON_CARDS[id].enlargedTag) || MOON_CARDS[id].tag;
+
+/** The table construction's miss tonight, at true proportions (SPEC-RAMBAM-MODEL 4.4; a Model figure). */
+export const moonClosureText = (m: MoonView): string | null =>
+  m.table?.closureArcsec === null || m.table?.closureArcsec === undefined ? null : `${Math.round(Math.abs(m.table.closureArcsec))}″`;

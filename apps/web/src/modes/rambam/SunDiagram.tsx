@@ -33,8 +33,8 @@ const pct = (p: readonly [number, number]) => ({ left: `${((p[0] + VIEW) / (2 * 
  * edge or corner touches `at` and the box lies on the far side. Its width does not matter, so a longer Hebrew label
  * never reaches back over what it names (R2 audit B1).
  */
-export function labelStyle(at: readonly [number, number], from?: readonly [number, number]) {
-  const base = pct(at);
+export function labelStyle(at: readonly [number, number], from?: readonly [number, number], view = VIEW) {
+  const base = { left: `${((at[0] + view) / (2 * view)) * 100}%`, top: `${((view - at[1]) / (2 * view)) * 100}%` };
   if (!from) return { ...base, transform: "translate(-50%, -50%)" };
   const dx = at[0] - from[0];
   const dy = at[1] - from[1];

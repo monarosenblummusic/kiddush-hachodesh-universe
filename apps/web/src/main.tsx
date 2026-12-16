@@ -10,7 +10,7 @@ import { writeClock } from "./world/clock.ts";
 import { writeDeepYears } from "./world/deepTime.ts";
 import { learnPath, startLesson } from "./modes/learn/runtime.ts";
 import { firstVisitLesson, markPrologueSeen, prologueSeen } from "./modes/learn/firstVisit.ts";
-import { RAMBAM_DEFAULT_N, useRambamNav } from "./modes/rambam/nav.ts";
+import { defaultNFor, useRambamNav } from "./modes/rambam/nav.ts";
 import "./styles.css";
 
 const view = parseView(window.location.search, {
@@ -23,7 +23,7 @@ const hasDist = new URLSearchParams(window.location.search).has("dist");
 world.observer = observerFromView(view, hasDist);
 useUi.setState({ mode: view.mode, lang: view.lang });
 if (view.hdate) useCalculator.setState({ hdate: view.hdate });
-if (view.mode === "rambam") useRambamNav.setState({ unit: view.ru ?? null, n: view.rn ?? RAMBAM_DEFAULT_N, step: view.rs ?? 0 });
+if (view.mode === "rambam") useRambamNav.setState({ unit: view.ru ?? null, n: view.rn ?? defaultNFor(view.ru), step: view.rs ?? 0 });
 initI18n(view.lang);
 
 // /learn and /learn/<lesson>#<step> (ARCHITECTURE 6.1): Learn mode, at that lesson and step.

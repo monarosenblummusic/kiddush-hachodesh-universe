@@ -27,6 +27,7 @@ import {
   seasonalOf,
 } from "./logic.ts";
 import { ACTIVE_UNITS, RAMBAM_DEFAULT_N, RAMBAM_MOON_N, defaultNFor } from "./nav.ts";
+import { formatRef } from "./i18n.ts";
 import { HALACHOT, halacha, rendering } from "./sources.ts";
 import { MOON_EXAMPLE_N, UNITS, UNIT_E } from "./units.ts";
 import { showValue } from "./values.ts";
@@ -277,6 +278,14 @@ describe("Unit E's cards and strings", () => {
     expect(heMap.get("rambam.card.fullDeferent.who")).toMatch(/אלמגסט/);
     expect(enMap.get("rambam.card.fullDeferent.who")).toMatch(/[Nn]ot in the Rambam's text/);
     for (const s of [...enMap.values(), ...heMap.values()]) expect(s).not.toMatch(/Battani|בתאני|Neugebauer|Touger|Kapach|Kafih|Langermann/);
+  });
+
+  it("every card's reference can be written in Hebrew letters", () => {
+    for (const id of MOON_CARD_IDS) {
+      const he = formatRef(MOON_CARDS[id].ref, "he");
+      expect(he, id).toMatch(/^[א-ת״׳"', ;–]+$/);
+    }
+    expect(formatRef("14:1; 15:4", "he")).toBe(`${formatRef("14:1", "he")}; ${formatRef("15:4", "he")}`);
   });
 
   it("the cards' tags: his figures are his, the circles a Model, the enlarged circles an Illustration", () => {

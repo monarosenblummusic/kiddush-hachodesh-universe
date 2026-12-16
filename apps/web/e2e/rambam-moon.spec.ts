@@ -125,7 +125,7 @@ test("R3: every part of the Moon's diagram opens its card, with its tag and sour
   await open("label-head", "head", "rambam");
   await open("label-tail", "tail", "rambam");
   await open("label-latitude", "latitude", "rambam");
-  await open("part-inclined", "inclined", "model");
+  await open("label-inclined", "inclined", "model");
   // A tap on the Moon without moving opens its card.
   await page.getByTestId("moon-grip").click();
   await expect(page.getByTestId("rambam-card")).toHaveAttribute("data-card", "moonBody");
