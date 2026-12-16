@@ -79,3 +79,55 @@ What a fix has to do: choose one rule and make the three places agree. The simpl
 ## To reach GO
 
 Fix B1 (script, spec 1.3 and 4.3, regenerated vectors, `--check` green). S1 to S6 are text edits and are welcome in the same pass. Then a finished green GitHub run on the new head. The owner's review of `docs/HALACHIC-REVIEW-R0.md` is separate and does not hold the GO.
+
+---
+
+## Re-audit, 16 December 2026
+
+Auditor: Claude Fable 5.2. Head `0fd65ed` (the fixes; nine files, documents and data only). This re-audit changes no other file.
+
+### Verdict: NO-GO, by one line. B1 is fixed for the arc and not for the number beside it.
+
+The arc rule is now right in the script, the spec and the vectors, and S1 to S6 are all fixed correctly. What remains is the same defect as B1, on the same evening, one level up in the same object. I should have listed it the first time and did not.
+
+### What I ran
+
+| Check | Result |
+| --- | --- |
+| `python3 -I docs/reference/rambam_model_ref.py --check` | "ok: rambam-model-vectors.json matches" |
+| The vectors against `visibilityForN` from the TypeScript, my own code | All eleven `calendar` blocks equal the calendar's result. 179 arcs, 156 of kind `calendar`: each carries the calendar's own integer under its field and turns by it to 1e-8°. All 23 arcs of kind `model` have `value: null` and `field: null` |
+| `moonFull.dblElong`, the arc, evening by evening | `calendar` with the calendar's integer on the ten evenings where `visibilityForN` returns `dblElong` (eight with status OK; E-T1 1,179,082 and E-B16 263,944, elongation too large). `model`, `value: null`, `field: null` on E-B15 (Moon behind the Sun), where the calendar returns none. As the rule says |
+| The vectors diff | Two lines, both in that one arc of E-B15. No other value moved |
+| `pnpm lint` | clean |
+| `pnpm -s guard` | 168 test files on main, 168 here; no test deleted or loosened; frozen paths unchanged |
+| Frozen files, `6bbc590..0fd65ed` | nothing under `packages/`, `apps/`, `SPEC-RAMBAM.md`, `rambam_ref.py` or `rambam-vectors.json` |
+| GitHub CI on `0fd65ed` | `guard`, `check` and Vercel green. `e2e` and `e2e-pictures` were still running when this was written, so the run is not confirmed finished |
+
+### The earlier items
+
+| Item | State |
+| --- | --- |
+| B1, the arc | Fixed. Script lines 227–231, spec 1.3 and the table of 4.3 agree with the vectors. The spec now says what the chip reads past the window (15:2) |
+| S1 | Fixed in `content/sources/README.md`, R0-SOURCES-REPORT and review point 10: ק"פ at the end of 15:8, 48°33′39″ in 15:9. The note on 17:22 (11°27′) is added |
+| S2 | Fixed. Plan section 11 reads "builders' reference only" for the recent works of 2.1, 2.3 and 2.4 |
+| S3 | Fixed. ARCHITECTURE 9 has the row for the Wikisource transcription, CC BY-SA, version not claimed |
+| S4 | Fixed. `rambam` in the `mode` row of 6.5, the new folders and files in 13, the version note lists 6.5, 9, 13 and the rewritten 14 item 3. Appendix A says ARCHITECTURE as applied is the text |
+| S5 | Fixed. 14 item 3 reads "chosen, not yet closed" |
+| S6 | Fixed. Plan section 11 gives 14:1, 9:2 and 1:3–4 |
+| Stale line in the sources report | Fixed |
+
+### Remaining
+
+**R1 (blocks). `moonFull.dblElong`, the plain field, on E-B15.** The `moonFull` object of every evening has a field named `dblElong` beside its arcs (script line 212, `"dblElong": dbl`, where `dbl = 2 × elong mod 360°`). On ten evenings it equals the calendar's integer. On E-B15 it is 21,220, and the calendar returns no `dblElong` there. Spec 14 says the package's result objects have the JSON's fields "by the same names", and promises a test "that no export of this package returns a value whose name is a field of `VisibilityResult` unless it is the calendar's own integer". A builder who matches the JSON fails that test on E-B15, and may not edit the JSON once tests exist. It is what B1 said about the arc, and the fix to the arc left it in place.
+
+What a fix has to do, either of:
+- In the script, give the construction's input its own name on every evening (for example `doubleElongation`, in degrees or arcseconds; not `dblElongDeg`, which is also a calendar field), and emit `dblElong` in `moonFull` only when `visibilityForN` returns it, or not at all, since the `calendar` block already has it. Regenerate; `--check`. This is the cleaner one.
+- Or keep the name and write `null` for it when the calendar returns none, in the script, the vectors and spec 14.
+
+Either way the vectors change on E-B15, so it has to be done before R1's tests exist.
+
+**R2 (text, with R1).** The comment in spec 4.3, "equals dblElong when status is OK", should read "whenever the calendar returns it", to match 1.3 and the table below it.
+
+**R3.** A finished green GitHub run on the head that carries R1.
+
+Unchanged from the first audit and not holding the verdict: R0-4 (sizes not yet read in a printed source), R0-5 (CLAUDE.md and `tools/guard.js` do not yet name SPEC-RAMBAM-MODEL or protect `rambam-model-vectors.json`; the owner's call), and the owner's review of `docs/HALACHIC-REVIEW-R0.md`.
