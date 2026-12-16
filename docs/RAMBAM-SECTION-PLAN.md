@@ -208,6 +208,22 @@ The section has its own clock: a whole number of days from the epoch. It does no
 - **A month.** 29 or 30 evenings in a row. The Moon laps the Sun; the small sphere turns once in a little under a month; on each evening that falls inside the Rambam's window the verdict lights. Outside it, the Moon's true place is drawn by the full classical model and tagged as such (section 3.4).
 - **Years.** The govah creeps; the head goes once round backward in about 18.6 years.
 
+### 5.5 Hands on: what the learner can do (owner's ask, 16 December 2026)
+
+The owner asked that this section be interactive, so that the Rambam can be understood by handling it, not only by reading. It need not be the full 3D universe; it must be easy to play with. Every control below changes only this section's own copy of the inputs; the numbers shown are always the calendar's, recomputed.
+
+- **Scrub the date.** A slider and a play button (one evening a second, a week, a month, a year). The circles turn, the counters run, the verdict lights and goes out as the evenings pass.
+- **Drag the bodies.** Drag the mean Sun round its circle, or the Moon round its small sphere. The course, the equation and the true place update at once. Release, and the section shows which evening that would be.
+- **Tap anything.** Every circle, point, arc and number opens a card: its Hebrew name, what it is in plain words, the halacha that gives it, and the commentary that explains it, with its source chip.
+- **Layers on and off.** The Rambam's circles; the commentaries' mechanism; the arcs of chapter 17; labels. Turning layers on one at a time is the easiest way to see what each one adds.
+- **True size or enlarged.** One switch; the tag follows (section 3.4).
+- **Step or see all.** Press Next to build one evening's calculation line by line, or see every step at once and tap any line to light its part of the diagram.
+- **Try a guess.** At chosen beats the learner predicts first (will the Moon be seen tonight? which way does the head move?), then the section shows the answer from the calculation. No praise, no score: the answer and the reason.
+- **Turn the spheres in 3D.** A simple 3D view of the same geometry (Earth, the Sun's sphere, the Moon's great and small spheres, the tilted circle) that the learner can rotate and zoom, tied to the same clock. Tagged Illustration for the shells, Model for the circles. Moved forward from R7 into R3 so it is there from the Moon chapters on. It uses its own small scene, not the universe's renderer, and stays light enough for a phone.
+- **Two evenings side by side.** Pick two dates and compare every quantity; useful for seeing why one month the crescent is seen and the next not.
+
+Each control has an end-to-end test that drives it by taps alone on desktop and phone, in both languages.
+
 ### 5.4 The fixed calendar (chapters 6–10) as its own visual
 
 No circles here: these chapters are arithmetic, and the picture is a number line and a clock.
@@ -331,11 +347,11 @@ Each phase is one branch (`r0`, `r1` …), one pull request, a Fable audit, and 
 | **R0 Sources and specification** (documents only) | The edition of record chosen and recorded (closes ARCHITECTURE 14 item 3). `content/sources/`: each quoted halacha and commentary passage as data, with edition, page and a proofreading mark. `docs/SPEC-RAMBAM-MODEL.md`: the geometry, every size with its source, the fit of each of the Rambam's tables, test vectors from a Python reference. The ARCHITECTURE amendment of section 3.4. | Texts and spec the later phases build from | Owner approves the amendment and the decisions of section 9. Section 3.1 checked word by word against the edition. Fable audits the spec's numbers. |
 | **R1 The model package** | `packages/rambam-model`: pure TypeScript, imports `calendar` only. Takes the calendar's integer results and returns the points and circles to draw. Floating point is allowed here; it is a drawing aid, and it never feeds back into a number shown as the Rambam's. Check functions `model.*` added to the check runner. | Geometry for every diagram, with no screen | Vector tests; fit tests (Sun ≤ 1′, latitude ≤ 1′, course addition ≤ 0.75°, Moon equation ≤ 3′); a test that every angle the model draws for B1 equals the calendar's figure; import lint row. |
 | **R2 The mode and the Sun** | Mode `rambam`: address parameter, top bar entry, section home with the unit list, the header line of section 1, the source reader, the source chip, the section's day clock. Diagram 1. Unit D. | The first usable slice | End to end: Unit D by taps alone in both languages; 14 Tammuz 4938 shows 104°59′25″; the tag reads "The Rambam's calculation" until the diagram is enlarged; existing suites pass unedited. |
-| **R3 The Moon** | Diagrams 2 and 3; play by days and by a month; the commentary layer; Unit E. | Chapters 14–16 | End to end on B1's values; a picture test of the diagram; outside the window the Model chip shows. |
+| **R3 The Moon** | Diagrams 2 and 3; play by days and by a month; the commentary layer; the rotatable 3D spheres view (section 5.5); Unit E. | Chapters 14–16 | End to end on B1's values; a picture test of the diagram; outside the window the Model chip shows. |
 | **R4 Visibility** | Diagram 4 and the limits chart; Unit F; links both ways with the Calculator. | Chapters 11–17 complete | The Calculator's 11°11′ test passes unedited; the section shows the same 11°11′; a link from one opens the same evening in the other. |
 | **R5 The fixed calendar and tekufot** | The molad line, the 19-year wheel, the tekufah ring; the gates panel reused; Units B and C. | Chapters 6–10 | Every I, A, M, S and R vector named in section 6 is a check. |
 | **R6 The text units and the shelf** | Units A and G (chapter 18; chapter 19 in outline); the shelf of seforim with the Zacuto page; the commentary tabs filled for Units D–F. | The whole of chapters 1–18 | Schema and language tests; the owner's halachic review of Units A and G. |
-| **R7 Optional** | A spec and vectors for chapter 19 and its beat; a 3D picture of the nested spheres of Yesodei HaTorah 3, tagged Illustration. | | Owner decides after R6. |
+| **R7 Optional** | A spec and vectors for chapter 19 and its beat; the nested shells of Yesodei HaTorah 3 (all nine spheres) added to the 3D view, tagged Illustration. | | Owner decides after R6. |
 
 R2 to R4 are the heart. If the owner wants the fixed calendar first, R5 can go before R2; it does not need R1.
 
