@@ -17,3 +17,11 @@ const bytes = (p: string) => {
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
 };
 useGalaxyCheckData({ home: decodeHome(bytes("../apps/web/public/data/stars/home.bin")), galaxies: decodeGalaxies(bytes("../apps/web/public/data/galaxies/galaxies.bin")) });
+
+// U5: Journey 8 reads the asteroid file and its summary.
+import { decodeSmallBodies } from "../packages/ephemeris/src/index.ts";
+import { useAsteroidCheckData } from "../apps/web/src/modes/learn/smallBodyChecks.ts";
+useAsteroidCheckData(
+  decodeSmallBodies(bytes("../apps/web/public/data/smallbodies/asteroids.bin")),
+  JSON.parse(readFileSync(new URL("../apps/web/public/data/smallbodies/asteroids.json", import.meta.url), "utf8")),
+);

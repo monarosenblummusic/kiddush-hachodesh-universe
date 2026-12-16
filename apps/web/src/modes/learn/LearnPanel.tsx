@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next";
 import { useLesson, useUi } from "../../state/stores.ts";
 import { LESSON_LIST, choose, closeLesson, dispatch, doItForMe, findLesson, lessonText, next, press, startLesson } from "./runtime.ts";
 import { PANELS } from "../../overlays/panels.tsx";
+import { LessonBeltPanel } from "../../ui/BeltPanel.tsx";
+import { CometPanel } from "../../ui/CometPanel.tsx";
 import { PANEL_OVERLAYS } from "./registry.ts";
 import { useHeightVar } from "../../ui/measure.ts";
 import { JOURNEY_OFFERS } from "./offers.ts";
@@ -169,6 +171,9 @@ export function LearnPanel() {
             const P = PANELS[id];
             return <P key={id} />;
           })}
+          {/* U5: the small worlds' panels, inside the lesson panel. */}
+          {play.overlays.includes("belt-panel") && <LessonBeltPanel />}
+          {play.overlays.includes("comet-panel") && <CometPanel embedded />}
           {/* ARCHITECTURE 3: wherever a molad is shown on the real sky, say how calendar time is read (PHASE3-AUDIT S6). */}
           {play.overlays.some((o) => MOLAD_ON_SKY.includes(o)) && (
             <p className="muted" data-testid="molad-convention">

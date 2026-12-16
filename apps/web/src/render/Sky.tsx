@@ -19,7 +19,7 @@ import { observerAnchorId, observerPose, rideTo, settle, viewDistance, type Obse
 import { observerFrames } from "../world/frames.ts";
 import { speedInC, stepFly } from "../world/fly.ts";
 import { flyActive, flyInputFor } from "../world/flyInput.ts";
-import { orbitSpan } from "../world/solar.ts";
+import { SMALL_BODY_FAR_AU, SMALL_BODY_NEAR_AU, orbitSpan } from "../world/solar.ts";
 import { Publisher, worldViewAt } from "../state/publisher.ts";
 import { useEye, useInstruments, useSettings, useTap, useTier, useWorldView, type EyeSetBy } from "../state/stores.ts";
 import { FINGER_PX, MOUSE_PX, shown, tapTarget } from "../world/pick.ts";
@@ -43,6 +43,8 @@ import { ADAPT_MAX_DT_S, adaptation, settled, starLimit, stepAdaptation } from "
 import { eyeScene } from "./eye.ts";
 import { Hdr, canHalfFloat } from "./hdr.ts";
 import { TIERS, chooseTier, isSoftwareRenderer, type Tier } from "./tier.ts";
+import { asteroidFile, loadAsteroids } from "../data/asteroids.ts";
+import { liveBeltPlaces } from "../world/asteroids.ts";
 import { AirLuts } from "./materials/atmosphere.ts";
 import { AIR_STEPS, earthAir } from "../world/air.ts";
 import { horizonTint } from "../world/scattering.ts";
@@ -435,6 +437,17 @@ export function Sky() {
       airTint,
       ...(airTint ? { airScale: layers.ground.displayScale } : {}),
     });
+    // U5: the asteroids, when the learner has turned them on in Explore or a step shows them (U5-A4).
+    const beltOn = (useUi.getState().mode === "explore" && useInstruments.getState().belt) || lessonShows.includes("asteroids");
+    if (beltOn && !asteroidFile()) void loadAsteroids(() => world.invalidate());
+    layers.solar.updateBelt({ jd, on: beltOn, tier: (gl.domElement.dataset.tier ?? "low") as Tier, pixelRatio: gl.getPixelRatio(), standing: standingOn !== null, onlySun: deep !== 0 });
+    // A result from the belt's worker after the clock has stopped needs a frame of its own (U5 audit S8).
+    if (beltOn && asteroidFile()) liveBeltPlaces(asteroidFile()!).onReady ??= () => world.invalidate();
+    if (layers.solar.beltShown) shown.current = { ...shown.current, asteroids: layers.solar.beltShown, tier: (gl.domElement.dataset.tier ?? "low") as Tier };
+    // U5: the comets (Explore switch, or a step's `comets`) and the Perseids' stream (a step's `meteor-stream`).
+    const cometsOn = (useUi.getState().mode === "explore" && useInstruments.getState().comets) || lessonShows.includes("comets");
+    layers.solar.updateComets({ jd, on: cometsOn, stream: lessonShows.includes("meteor-stream"), pixelRatio: gl.getPixelRatio(), standing: standingOn !== null, onlySun: deep !== 0, view: { q: aim.quaternion, fovDeg: fov, aspect: width / height } });
+    if (layers.solar.cometsShown) shown.current = { ...shown.current, comets: layers.solar.cometsShown };
     const earthItems = layers.earth.update({ jd, camera, weight: deep !== 0 ? 0 : weight, pixelsPerRadian, standingOnEarth, standingOnMoon: standingOn === "Moon", moonFactor, ...(lift ? { lift } : {}), airTint, ...(airTint ? { airScale: layers.ground.displayScale } : {}) });
 
     // Depth bands (ARCHITECTURE 4.3): each layer splits when its contents span more than 100,000 : 1.
@@ -483,6 +496,19 @@ export function Sky() {
     const ndc = (px: number) => 1 - (2 * px) / height;
     const figClear = layers.stars.figuresOnScreen(clear ? [ndc(clear.bottom), ndc(clear.top)] : undefined);
     gl.domElement.dataset.figuresClear = `lines:${figClear.lines} ghosts:${figClear.ghosts} marks:${figClear.marks} all:${figClear.all}`;
+    // U5 audit B1: the asteroids and comets, in their own pass (no depth), so no band's planes cut them.
+    if (layers.solar.smallScene.children.some((o) => o.visible)) {
+      const cam = layers.solar.camera;
+      cam.quaternion.copy(aim.quaternion);
+      cam.position.set(0, 0, 0);
+      cam.fov = fov;
+      cam.aspect = width / height;
+      cam.near = SMALL_BODY_NEAR_AU;
+      cam.far = SMALL_BODY_FAR_AU;
+      cam.updateProjectionMatrix();
+      cam.updateMatrixWorld();
+      gl.render(layers.solar.smallScene, cam);
+    }
     for (const [layer, items, bands] of [
       [layers.solar, solarItems, solarBands],
       [layers.earth, earthItems, earthBands],

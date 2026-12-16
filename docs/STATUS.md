@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 16 December 2026 (Rambam section: phase R2 at the gate)
+Last updated: 16 December 2026 (Rambam section R2 merged with U5 on main; owner's Go to merge PR 19 at 15:25 UTC)
 
 ## Rambam section, phase R2 (mode `rambam`, Unit D: the Sun)
 
@@ -47,6 +47,62 @@ Built on `claude/project-thread-umx8jk` from `main` at `e8e0086` (R0 and R1 merg
 | Re-check N2: the equation's label can hide the true Sun's label on some evenings | Left for R3's diagram work | |
 
 **Next:** green CI on the new head, Fable's re-check, the owner's word on R2-1 to R2-3 and R0-4, and the two review lists; then R3.
+
+## U5 audit and fixes
+
+Fable's audit of PR 17 at `ddb35bd`: NO-GO, three blockers (`docs/audits/U5-AUDIT.md`). All fixed on the same branch, tests first where a test could catch it.
+
+| Item | Fix | Test |
+|---|---|---|
+| B1 small bodies cut by the depth bands | Asteroids and comets draw in a pass of their own, before the bodies' bands, with no depth and planes 150 km to 100,000 AU (`SolarLayer.smallScene`, `world/solar.ts` SMALL_BODY_*). A nearer plane put every point at the edge of the depth range, where rounding clipped Pallas after Fly to. Fly to a small body stops 3 million km short (`SMALL_BODY_STOP_M`), where Eris spans about a pixel: they are points, so no nearer stop is honest | `s1.test.ts` (2 new), `e2e/smallBodyPictures.spec.ts`: a dot under every Kuiper label from 200 AU in the plane at three bearings, and Pallas's dot after Fly to |
+| B2 wrong next perihelion | From JPL Horizons' osculating Tp at each return, 1985–2076, queried 16 December (`docs/reference/comet_returns.py`, `packages/ephemeris/src/data/cometReturns.data.ts`); outside that span the card says only those returns are listed. Tagged Real data (month shown) | `comets.test.ts`: the audit's seven dates and Halley's 2061; none outside the span; the list complete |
+| B3 Trojans beat | Seen from 4.4 × 10¹² m above the Sun, Jupiter at the foot of the screen; both swarms and Jupiter clear of the lesson panel on desktop and phone | `e2e/smallWorldJourney.spec.ts`: Jupiter's, Hektor's and Patroclus's labels on screen and not under the panel; Jupiter in the honesty list |
+| S1 comb in the gap chart | SBDB queried with `full-prec=true`; the files rebuilt. Counts unchanged (870,924; Trojans 2,976 / 2,024; spacing rounds to 2,700,000 km); `journeys_numbers.py`: 195 numbers identical | existing |
+| S2 streaks not drawn | Beat 1 says they cross the sky tonight and are not drawn here | `journeyWords` |
+| S3 stream near the Earth | 15,000 grains, 12,000 of them within 2 AU of the Sun, brighter | picture checked by eye |
+| S4 tails as dots | 240 points a tail, joined by lines | `smallBodyPictures.spec.ts`: the gas tail is one joined streak |
+| S5 belt panel over the switches | The panel stops above the switch row, measured (`--instruments-h`) | `e2e/belt.spec.ts` |
+| S6 honesty | Orbit lines alone (2106) give "Comets" an Illustration item with its own reason; tails count only when on screen | unit via hud; e2e comets |
+| S7 Halley's card | A comet in the body table has no place rows on its comet card | `e2e/comets.spec.ts` |
+| S8 main-thread solutions | The frame loop's belt places come from a Web Worker (`world/beltWorker.ts`, `BeltPlacesLive`); the panel reads the same places | `asteroids.test.ts` |
+| S9 picture tests | `e2e/smallBodyPictures.spec.ts` (main job: it draws the low tier, and the pictures job takes only forced mid/high specs, as `tests/ci/pictures.test.ts` requires) | — |
+| S10 green run | To be confirmed on the final head | — |
+| R1 | "smaller than a grain of sand" and "beyond Neptune" dropped; "Each streak" now "Most streaks" | — |
+| R6 | Hildas now "קבוצת הילדה"; Halley's two spellings asked of the owner in the Hebrew list | — |
+| R8 | `CometLayer.dispose` frees its materials and leaves the scene | — |
+| R9 | The panel: Jupiter-family comets from the scattered disc, Halley-type probably from the Oort cloud | — |
+| Not done | R2 (Kuiper lopsided by survey), R3 (asteroid brightness note), R4 (Barker branch), R5 (equatorial gravity), R7 (unused strings), R11 (Tempel 1 period): noted for U6 | — |
+
+Re-audit (Fable, at `f84d308`): GO once the GitHub run is green (`docs/audits/U5-AUDIT.md`, addendum). Its N2 is fixed (Swift–Tuttle's 1992 return listed, with a test). N1, recorded here: the small-body pass is a ninth pass beside ARCHITECTURE 4.3's eight, and spans 10¹¹ : 1 against 4.3's 100,000 : 1. It draws without depth, so the depth-band rule (which exists for depth precision) does not apply to it; ARCHITECTURE 4.3 stays as written and this pass is the recorded exception. N3–N6 are remarks for U6 (a shader z = 0 for the points, a worker error handler, the card's and tap's main-thread solve, the heads item from the screen). Local results at the final head: unit 2,340 passed (139 files); typecheck, lint and guard clean (168 test files on `main`, 180 here); full e2e 517 passed, 61 skipped, none failed (46.6 min).
+
+Fly to Pallas test is desktop only: on a phone Pallas's name is thinned out at that view, so there is nothing to tap. Hebrew: 9 changed or new strings at the end of `docs/HEBREW-REVIEW-U5.md`.
+
+## U5 at the gate (small worlds and cards)
+
+Built on `claude/project-thread-q9gezk` from `main` 0a89ea4, by the plan in `docs/U5-PLAN.md` (owner: "Go as recommended", 16 December 01:23 UTC). For Fable's audit; merges after GO and one finished green GitHub run on the final head. U6 (Play the calendar, Journey 9) follows in its own pull request.
+
+| Step | What was built | Tests |
+|---|---|---|
+| 1 Planet card | Tap a planet, the Sun, the Moon or Pluto: four facts in the menu's header (diameter, mass, day, year, each against the Earth), and a card in four groups: size, motion, energy (sunlight per square metre, sunlight caught, share absorbed, heat given off against sunlight absorbed, temperature with what it means), more (orbital energy). A drawing to scale beside the Earth. Data: NSSDC fact sheets and JPL's moon counts, read 16 December (`packages/ephemeris/src/data/planetFacts.data.ts`) | `planetCard.test.ts`, `cardFormat.test.ts`, `e2e/planetCard.spec.ts` |
+| 2 Asteroids | 50,000 asteroids from the JPL Small-Body Database (main belt, Hildas, Jupiter's Trojans, Kuiper belt), each tier a prefix (5,000 / 20,000 / 50,000), one draw call with the depth test off. A switch in Explore (off by default). The belt panel: what the belt is, the key, how empty it is (median 2.7 million km between numbered neighbours), the nearest drawn asteroid, the Kirkwood gaps chart with the resonances marked. Beyond 50 years from the file's epoch the belt is an Illustration and the Trojans and Hildas are not drawn | `asteroids.test.ts`, `asteroids-built.test.ts`, `e2e/belt.spec.ts` |
+| 2b Named asteroids | 14 labelled (Pallas to Sedna); a tap opens Fly to and a card (designation, class, size, H, orbit, from you, from the Sun) | `e2e/belt.spec.ts` |
+| 3 Comets | 14 comets from JPL's elements (Halley, Encke, 67P, Hale–Bopp, NEOWISE, Tsuchinshan–ATLAS and others), two-body places that hold through e = 1; heads, a gas tail straight away from the Sun and a dust tail that bends back along the orbit, orbit lines, labels, a card (kind, nucleus, lap, closest and farthest, closest month, next return while near the epoch, from you, shower, spacecraft visits), a comet panel (what a comet is, why two tails, meteor showers, short and long periods), the Perseids' stream overlay. Halley stays in the body table; its card adds the comet facts | `comets.test.ts` (both), `e2e/comets.spec.ts` |
+| 4 Journey 8 "Rocks and ice" | Eight beats: the Perseids from the hilltop (guess), the belt and its spacing (guess), the gaps, the Trojans, Halley from 1948 to 1986, Swift–Tuttle's stream, home with Shmuel (Berachot 58b). Every number is in `journeys-numbers.json`, computed again by `journeys_numbers.py journey_8` | `smallWorldJourneys.test.ts` |
+
+Local results on the final head: unit 2,300 passed; typecheck and lint clean; guard OK (168 test files on `main`, 178 here, none loosened); full e2e 494 passed, 60 skipped, 2 failed on the phone (41.9 min): the Thread test, because the new Comets switch wrapped the switch row onto the sky where the Thread's end is (fixed: the row's gaps now let taps through; the thread, instruments, belt, comets and Journey extras specs re-run, 62 passed), and Journey 2's two pictures (96.77 against < 95, a known flake; passed on re-run).
+
+**Hebrew:** 192 new interface strings and 17 in Journey 8, none changed, in `docs/HEBREW-REVIEW-U5.md`. Journey 8's last beat quotes the Gemara's Aramaic in Hebrew; a halachic reader may want to see it.
+
+**Flags**
+
+- U5-A1 to A5: as approved (tiers 5k/20k/50k; Kuiper belt and Trojans in; "energy" read as sunlight received, heat given off and temperature, orbital energy under More; small bodies off by default; four facts in the menu header).
+- U5-A6 (for the auditor): the giant planets' heat given off against sunlight absorbed (Jupiter 1.67, Saturn 1.78, Uranus 1.06, Neptune 2.61) are from Pearl and Conrath 1991, written from memory; please check them against the paper or a review.
+- U5-A7 (owner, 16 December 03:20 UTC: "Yes, update them, listed"): Journey 8 joins the Journey list. Four pinned lines in three files changed (the card said three lines; Journey 7's test also pinned "the last two", now "places 6 and 7"), recorded as `REPLACED_U5_JOURNEYS` in `tools/guard-lib.js`; the U3 and U4 guard tests read the files with U5-A7 undone. New browser test `e2e/smallWorldJourney.spec.ts` (taps alone, the gaps, Halley's tails, the stream in Hebrew). In a lesson step the belt and comet panels now sit inside the lesson panel: on a phone the floating belt panel covered the step's Next button.
+- U5-A8: a comet's head is drawn only within 50 years of its elements' epoch (as the Trojans). Halley's elements are from 1968, so the comet layer does not draw Halley's head today; the body table's Halley dot still is, under its own older rule (Fable's design note: `bodyTag` has no epoch rule yet). Recommended: give the body table the same rule in Phase 7.
+- U5-A9: the tails and the Perseids' stream are an Illustration (direction right, length and width drawn to be seen). A comet's closest day is shown as month and year only, since the osculating time can be a day off (Halley's 1968 elements give 8 February 1986; the passage was on the 9th).
+- U5-A10: one panel at a time: with both switches on, the belt panel shows and the comet panel waits.
+- U5-A11: the plan's "stand on Ceres: how many asteroids the eye could see" was not built in U5. Recommended for U6 or Phase 7.
+- U5-A12: the radiant Journey 8 computes from the two-body orbit is RA 46°, Dec +58°; the observed Perseid radiant is about RA 48°. That lies on the Perseus–Cassiopeia border, so the Journey says "one point, low in the north-east" and does not name a constellation.
 
 ## Rambam section, phase R1 (packages/rambam-model)
 

@@ -98,7 +98,18 @@ export const PANEL_OVERLAYS = [
   "molad-drift",
 ] as const;
 /** Parts of the app a lesson may bring out (U4: Lesson 10 beat 6 lets the learner climb the scale ladder). */
-export const UI_OVERLAYS = ["scale-ladder"] as const;
+export const UI_OVERLAYS = [
+  "scale-ladder",
+  // U5, Journey 8: the small worlds, drawn by the Solar layer (render/layers/SolarLayer.ts updateBelt, updateComets),
+  // and their panels (ui/BeltPanel.tsx, ui/CometPanel.tsx).
+  "asteroids",
+  "comets",
+  "meteor-stream",
+  "belt-panel",
+  "comet-panel",
+] as const;
+/** The overlays above that U5 adds (Journey 8). */
+export const SMALL_WORLD_OVERLAYS = ["asteroids", "comets", "meteor-stream", "belt-panel", "comet-panel"] as const;
 export const OVERLAY_IDS = [...SKY_OVERLAYS, ...PANEL_OVERLAYS, ...UI_OVERLAYS] as const;
 export type OverlayId = (typeof OVERLAY_IDS)[number];
 

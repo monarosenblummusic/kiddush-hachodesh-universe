@@ -137,3 +137,17 @@ describe("the honesty tag of the new bodies (ARCHITECTURE 6.6)", () => {
     expect(items.find((i) => i.id === "Saturn")?.tag).toBe("real");
   });
 });
+
+describe("U5 audit S6a: comet orbit lines alone", () => {
+  it("with no head drawn but the orbit lines on, the comets are an Illustration with their own reason; with heads, approximate", () => {
+    const o = orbitAt("Sun", { distanceMeters: 9e11, azimuth: 0.3, elevation: 1.4 });
+    const pose = observerPose(o, W, jd, 0);
+    const base: Shown = { eye: pose.position, look: pose.aim, up: null, fovDeg: 45, width: 1280, height: 800, jd, factors: ONE, standingOnEarth: false, anchorDistanceM: 9e11 };
+    const lines = honestyItems({ ...base, comets: { heads: false, tails: false, stream: false, orbits: true } }, "real");
+    expect(lines.find((i) => i.id === "comets")).toEqual({ id: "comets", tag: "illustration", why: "staleCometOrbits" });
+    const heads = honestyItems({ ...base, comets: { heads: true, tails: false, stream: false, orbits: true } }, "real");
+    expect(heads.find((i) => i.id === "comets")).toEqual({ id: "comets", tag: "approximate", why: "twoBodyComets" });
+    expect(en.hud.why.staleCometOrbits).toContain("{{names}}");
+    expect(he.hud.why.staleCometOrbits).toContain("{{names}}");
+  });
+});
