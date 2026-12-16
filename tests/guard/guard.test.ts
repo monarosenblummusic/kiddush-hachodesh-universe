@@ -415,3 +415,17 @@ describe("R3: the Sun's eccentricity from the Rambam's table (owner, 16 December
     }
   });
 });
+
+describe("R3: Unit E, the Moon, is built", () => {
+  it("replaces exactly the two lines that held Unit E as coming, each by the next unbuilt unit", async () => {
+    const { REPLACED_R3_MOON } = await import("../../tools/guard-lib.js");
+    expect(REPLACED_R3_MOON).toHaveLength(2);
+    for (const r of REPLACED_R3_MOON) {
+      expect(r.why).toContain("Unit E");
+      expect(r.from).not.toBe(r.to);
+    }
+    expect(REPLACED_R3_MOON[0]!.to).toContain(`["d", "e"]`);
+    expect(REPLACED_R3_MOON[1]!.to).toContain("rambam-unit-f");
+    expect(REPLACED_R3_MOON[1]!.to).toContain("toBeDisabled");
+  });
+});
