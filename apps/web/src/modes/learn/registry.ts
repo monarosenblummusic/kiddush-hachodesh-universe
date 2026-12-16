@@ -34,6 +34,11 @@ export const SKY_OVERLAYS = [
   "shadow-cones",
   // Lesson 10 beat 6: the calendar ribbon round the Earth's orbit (Phase 4b).
   "orbit-ribbon",
+  // U6, Play the calendar and Journey 9 (world/playScenes.ts).
+  "jerusalem-line",
+  "sun-star-flag",
+  "earth-axis",
+  "season-marks",
 ] as const;
 /** The overlays above that the Galaxy and Cosmic layers draw (U4). */
 export const GALAXY_OVERLAYS = ["milky-way", "milky-way-off", "galaxies", "galactic-equator", "galactic-centre", "eye-bubble"] as const;

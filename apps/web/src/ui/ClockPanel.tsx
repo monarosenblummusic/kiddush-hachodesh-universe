@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { civilFromJd, formatCivilDate, jdFromDate } from "@khu/time";
 import { RATES, clampJd, setRate, writeClock } from "../world/clock.ts";
 import { world } from "../world/world.ts";
@@ -9,6 +10,8 @@ import { useSettings, useUi, useWorldView } from "../state/stores.ts";
 import { formatDateInput, parseDateInput } from "./dateInput.ts";
 import { hebrewJump } from "./hebrewJump.ts";
 import { isLeap, monthOrder } from "@khu/calendar";
+import { EVENT_KINDS, type EventKind, type PlayEvent } from "../world/playCalendar.ts";
+import { goToNext } from "../world/nextEvent.ts";
 
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
@@ -33,6 +36,8 @@ export function ClockPanel() {
   const [hMonth, setHMonth] = useState("7");
   const [hYear, setHYear] = useState("5787");
   const [hError, setHError] = useState<string | null>(null);
+  const [nextKind, setNextKind] = useState<EventKind>("sunset");
+  const [reached, setReached] = useState<PlayEvent | null>(null);
   const hYearNum = Number(hYear);
   const hMonths = monthOrder(Number.isInteger(hYearNum) && hYearNum >= 1 && hYearNum <= 9999 ? hYearNum : 5787);
   const monthName = (m: number) => t(m === 12 && isLeap(Number.isInteger(hYearNum) && hYearNum >= 1 ? hYearNum : 5787) ? "calc.month.12leap" : `calc.month.${m}`);
@@ -81,6 +86,11 @@ export function ClockPanel() {
         </span>
         {rate < 0 && <span className="backwards"> · {t("clock.backwards")}</span>}
       </div>
+      {reached && !pinned && Math.abs(reached.jd - jd) < 1e-6 && (
+        <p className="next-reached" data-testid="clock-next-reached">
+          {reachedText(reached, t)} · <span data-tag={reached.tag}>{t(reached.tag === "rambam" ? "tag.rambam" : "tag.real")}</span>
+        </p>
+      )}
       {pinned && (
         <p className="pinned" data-testid="clock-pinned">
           {t("clock.pinned")}
@@ -112,6 +122,32 @@ export function ClockPanel() {
         >
           {t("clock.now")}
         </button>
+        <span className="next-event">
+          <label>
+            <span className="sr-only">{t("clock.next")}</span>
+            <select data-testid="clock-next-kind" disabled={pinned} aria-label={t("clock.next")} value={nextKind} onChange={(e) => setNextKind(e.target.value as EventKind)}>
+              {EVENT_KINDS.map((k) => (
+                <option key={k} value={k}>
+                  {t(`event.${k}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            data-testid="clock-next"
+            disabled={pinned}
+            title={t("clock.nextHint")}
+            onClick={() => {
+              // Reads world.clock.jd, not the published jd, which lags a frame on quick presses.
+              const e = goToNext(nextKind, "panel");
+              setReached(e);
+              if (e) world.invalidate();
+            }}
+          >
+            {t("clock.nextGo")}
+          </button>
+        </span>
         <label className="speed">
           <span>{t("clock.speed")}</span>
           <select
@@ -218,6 +254,21 @@ export function ClockPanel() {
   );
 }
 
+/** What the Next button reached, in words. */
+function reachedText(e: PlayEvent, t: TFunction): string {
+  switch (e.kind) {
+    case "sunset":
+      return t("event.reachedSunset");
+    case "newMoon":
+      return t("event.reachedNewMoon");
+    case "molad":
+      return t("event.reachedMolad");
+    case "season":
+      return t(`event.${e.which ?? "march"}`);
+    case "roshHashanah":
+      return t("event.reachedRoshHashanah", { year: e.year });
+  }
+}
 
 /** Deep time (ARCHITECTURE 3.2): a second dial that moves only the stars, by up to ±200,000 years. Off in the Calculator. */
 function DeepDial({ pinned }: { pinned: boolean }) {
