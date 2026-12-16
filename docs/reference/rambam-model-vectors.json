@@ -615,7 +615,7 @@
    },
    "moonFull": {
     "epicycleRadius": 5.25,
-    "dblElong": 129372,
+    "twiceElongArcsec": 129372,
     "deferentCentre": [
      9.829704173,
      3.132176079
@@ -1068,7 +1068,7 @@
    },
    "moonFull": {
     "epicycleRadius": 5.25,
-    "dblElong": 1179082,
+    "twiceElongArcsec": 1179082,
     "deferentCentre": [
      5.445946043,
      -8.762150581
@@ -1314,7 +1314,7 @@
    },
    "moonFull": {
     "epicycleRadius": 5.25,
-    "dblElong": 174142,
+    "twiceElongArcsec": 174142,
     "deferentCentre": [
      9.859140817,
      -3.03824842
@@ -1797,7 +1797,7 @@
    },
    "moonFull": {
     "epicycleRadius": 5.25,
-    "dblElong": 143730,
+    "twiceElongArcsec": 143730,
     "deferentCentre": [
      -10.150798307,
      1.842526757
@@ -2280,7 +2280,7 @@
    },
    "moonFull": {
     "epicycleRadius": 5.25,
-    "dblElong": 7586,
+    "twiceElongArcsec": 7586,
     "deferentCentre": [
      -8.323131375,
      -6.09582605
@@ -2763,7 +2763,7 @@
    },
    "moonFull": {
     "epicycleRadius": 5.25,
-    "dblElong": 95360,
+    "twiceElongArcsec": 95360,
     "deferentCentre": [
      -9.349039314,
      -4.362232802
@@ -3246,7 +3246,7 @@
    },
    "moonFull": {
     "epicycleRadius": 5.25,
-    "dblElong": 84616,
+    "twiceElongArcsec": 84616,
     "deferentCentre": [
      8.218954721,
      -6.235574906
@@ -3729,7 +3729,7 @@
    },
    "moonFull": {
     "epicycleRadius": 5.25,
-    "dblElong": 52404,
+    "twiceElongArcsec": 52404,
     "deferentCentre": [
      7.446817409,
      -7.13992448
@@ -4212,7 +4212,7 @@
    },
    "moonFull": {
     "epicycleRadius": 5.25,
-    "dblElong": 92058,
+    "twiceElongArcsec": 92058,
     "deferentCentre": [
      10.131107766,
      1.947887716
@@ -4663,7 +4663,7 @@
    },
    "moonFull": {
     "epicycleRadius": 5.25,
-    "dblElong": 21220,
+    "twiceElongArcsec": 21220,
     "deferentCentre": [
      10.301718382,
      0.555166179
@@ -4879,7 +4879,7 @@
    },
    "moonFull": {
     "epicycleRadius": 5.25,
-    "dblElong": 263944,
+    "twiceElongArcsec": 263944,
     "deferentCentre": [
      -7.611682515,
      6.963899798

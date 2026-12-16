@@ -209,7 +209,7 @@ def moon_full_model(v, mean_node, k=1.0):
     node = ((FULL - mean_node) % FULL) / D
     out = {
         "epicycleRadius": r,
-        "dblElong": dbl,
+        "twiceElongArcsec": dbl,  # the construction's own input; not a calendar field (R0 re-audit)
         "deferentCentre": Dc,
         "deferentFarPoint": add(Dc, mul(R_DEF, u(LamA))),
         "farSidePoint": N,

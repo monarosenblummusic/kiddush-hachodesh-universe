@@ -222,7 +222,8 @@ Arcs:
 ### 4.3 The full construction (every evening)
 
 ```
-d    = deg((2 × elong) mod 360°)            // the double elongation; equals dblElong when status is OK
+d    = deg((2 × elong) mod 360°)            // the double elongation; equals dblElong whenever the calendar returns it.
+                                           // Returned as `twiceElongArcsec`, never under the name `dblElong` (R0 re-audit)
 ΛA   = Mm − d                               // direction of the carrying circle's far point
 D    = MOON_OFFSET × u(ΛA)                  // centre of the carrying circle; it goes round E
 N    = −D                                   // the far-side point
