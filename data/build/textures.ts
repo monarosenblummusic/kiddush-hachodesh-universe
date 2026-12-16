@@ -36,6 +36,8 @@ type Src = {
   tag: Tag;
   why: string;
   source: { name: string; version: string; licence: string; credit: string; url: string };
+  /** False for a map that is never drawn as a picture (the water mask): it is not an item of the honesty tag. */
+  shown?: boolean;
   /** Single channel maps (night lights, water) are written grey. */
   grey?: boolean;
   /** Longitude at the map's centre, degrees east, and whether longitude grows to the right. Checked in V1 by a feature's place. */
@@ -49,7 +51,7 @@ const SSS = (what: string) => ({
   name: "Solar System Scope textures",
   version: `read ${READ}`,
   licence: "CC BY 4.0",
-  credit: `${what}: Solar System Scope (www.solarsystemscope.com), CC BY 4.0. Resized and converted for this app.`,
+  credit: `${what}: Solar System Scope (www.solarsystemscope.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Resized, converted and, for the rings, reduced to one line for this app.`,
   url: "https://www.solarsystemscope.com/textures/",
 });
 const sssSrc = SSS("Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, and the Earth's water mask");
@@ -70,7 +72,7 @@ export const SOURCES: Src[] = [
     page: "https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/",
     sha256: "3fbc8aae3529dc1ebfcf3aa9361bd3dfc11d19950a6af6d8ed2df61bd8b0134d",
     tag: "Real data", why: "Composite of 2016 night images (Suomi NPP VIIRS)",
-    source: { name: "NASA Black Marble", version: "2016, read " + READ, licence: NASA_PD, credit: "The Earth at night: NASA Earth Observatory, Black Marble 2016 (Joshua Stevens, Miguel Román, NASA Goddard Space Flight Center).", url: "https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/" },
+    source: { name: "NASA Black Marble", version: "2016, read " + READ, licence: NASA_PD, credit: "The Earth at night: NASA Earth Observatory, Black Marble 2016 (Suomi NPP VIIRS).", url: "https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/" },
     centreLonE: 0, eastRight: true,
   },
   {
@@ -78,7 +80,7 @@ export const SOURCES: Src[] = [
     url: "https://www.solarsystemscope.com/textures/download/8k_earth_specular_map.tif",
     page: "https://www.solarsystemscope.com/textures/",
     sha256: "194e67ef7f14dd50b402a1a6f8c7ed55810e16515b95f7736091951efe8dc3fb",
-    tag: "Model", why: "A mask of where water is, for the Sun's reflection; not an image",
+    tag: "Model", why: "Where water is, used only to place the Sun's reflection; not itself drawn (VISUAL-PLAN flag V0-6)", shown: false,
     source: sssSrc, centreLonE: 0, eastRight: true,
   },
   {
@@ -95,7 +97,7 @@ export const SOURCES: Src[] = [
     url: "https://planetarymaps.usgs.gov/mosaic/Mars_Viking_ClrMosaic_global_925m.tif",
     page: "https://astrogeology.usgs.gov/search/map/mars_viking_global_color_mosaic_925m",
     sha256: "5b3c6bea36cec0ec65b9ce5927db6b1c555c5fae60a227c774f9fcaecdf5bb33",
-    tag: "Real data", why: "Viking Orbiter colour mosaic; the polar caps are those of one season",
+    tag: "Real data", why: "Viking Orbiter mosaic from red and violet filters, green synthesised from their average by USGS; the polar caps are those of one season",
     source: { name: "USGS Astrogeology, Mars Viking colour mosaic", version: "925 m per pixel, read " + READ, licence: "USGS: public domain", credit: "Mars: USGS Astrogeology Science Center, Viking Orbiter global colour mosaic (NASA/JPL/USGS).", url: "https://astrogeology.usgs.gov/search/map/mars_viking_global_color_mosaic_925m" },
     centreLonE: 0, eastRight: true,
   },
@@ -106,13 +108,14 @@ export const SOURCES: Src[] = [
     sha256: "f92ffc7a2fa0235c47ec8f1f168dd36bffeb6acc318292b237878a00a48cf7d9",
     tag: "Model", why: "Real Cassini map of December 2000; the clouds and the Great Red Spot have moved since",
     source: { name: "NASA/JPL/Space Science Institute, Cassini map of Jupiter", version: "PIA07782, read " + READ, licence: NASA_PD, credit: "Jupiter: NASA/JPL/Space Science Institute, Cassini cylindrical map of December 2000 (PIA07782).", url: "https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/" },
-    centreLonE: 0, eastRight: false, lonNote: "The source page does not state the direction of longitude or the centre; to check in V1 against the Great Red Spot",
+    centreLonE: 0, eastRight: true, lonNote: "The source's gridded figure (PIA07782_fig2) labels longitude 180…0…180 west, growing to the left, with 0° at the centre: so east is to the right. The longitude system (System III or another) is not stated; the Great Red Spot sits near 50° W on this map",
   },
   {
     map: "mercury", body: "Mercury", kind: "colour",
     url: "https://www.solarsystemscope.com/textures/download/8k_mercury.jpg",
     page: "https://www.solarsystemscope.com/textures/", sha256: "5c8bd885ae3571c6ba2cd34b3446b9c6d767e314bf0ee8c1d5c147cadd388fc3",
     tag: "Model", why: "Built on MESSENGER data, colour set by the map's author", source: sssSrc, centreLonE: 0, eastRight: true,
+    lonNote: "Solar System Scope publishes no longitude; centre and direction judged from rayed craters (V0 audit). USGS's MESSENGER colour mosaic (MD3) was not used: its page says it shows 1000, 750 and 430 nm, not what the eye would see",
   },
   {
     map: "venus-clouds", body: "Venus", kind: "colour",
@@ -162,23 +165,34 @@ async function fetchPinned(url: string, expect: string): Promise<Buffer> {
   return raw;
 }
 
+if (process.argv[1] === fileURLToPath(import.meta.url)) await build();
+
+async function build(): Promise<void> {
 mkdirSync(OUT, { recursive: true });
 const entries: (TextureEntry & { path: string; bytes: number; sha256: string; description: string; builtBy: string })[] = [];
 for (const s of SOURCES) {
   const raw = await fetchPinned(s.url, s.sha256);
   const meta = await sharp(raw, { limitInputPixels: false }).metadata();
-  for (const size of sizesFor(meta.width!)) {
-    let img = sharp(raw, { limitInputPixels: false }).toColourspace("srgb").resize(size, size / 2, { fit: "fill", kernel: "lanczos3" });
+  const sizes = sizesFor(meta.width!);
+  const built: { size: number; out: Buffer }[] = [];
+  for (const size of sizes) {
+    // Reduce in linear light (V0-AUDIT S2): gamma() decodes before the resize and encodes after, so a small map holds the same light as a large one.
+    let img = sharp(raw, { limitInputPixels: false }).pipelineColourspace("rgb16").toColourspace("srgb").gamma(2.2).resize(size, size / 2, { fit: "fill", kernel: "lanczos3" });
     if (s.grey) img = img.greyscale();
-    const out = await img.webp({ quality: s.grey ? 80 : 86, effort: 6 }).toBuffer();
+    built.push({ size, out: await img.webp({ quality: s.grey ? 80 : 86, effort: 6 }).toBuffer() });
+  }
+  // One mean per map, from its largest size (V0-AUDIT R1a).
+  const big = built[built.length - 1]!.out;
+  const px = await sharp(big).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const mean = meanLinear(px.data, px.info.width, px.info.height, px.info.channels);
+  for (const { size, out } of built) {
     const name = `${s.map}-${size / 1024}k.webp`;
     writeFileSync(join(OUT, name), out);
-    const px = await sharp(out).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     entries.push({
       path: `textures/${name}`, bytes: out.length, sha256: sha(out), builtBy: "data/build/textures.ts",
       description: `${s.body}, ${s.kind} map, ${size} × ${size / 2}, equirectangular. ${s.why}.`,
       map: s.map, body: s.body, kind: s.kind, size, tag: s.tag, why: s.why,
-      mean: meanLinear(px.data, px.info.width, px.info.height, px.info.channels),
+      mean, shown: s.shown ?? true, encoding: "sRGB",
       centreLonE: s.centreLonE, eastRight: s.eastRight, ...(s.lonNote ? { lonNote: s.lonNote } : {}), page: s.page,
       source: s.source, download: { url: s.url, sha256: s.sha256 },
     });
@@ -196,7 +210,8 @@ for (const s of SOURCES) {
     description: `Saturn's rings, one radial strip of ${RINGS.width} samples from the inner to the outer edge: colour and transparency.`,
     map: "saturn-rings", body: "Saturn", kind: "rings", size: RINGS.width, tag: "Illustration",
     why: "Transparency drawn by the map's author, not a measured profile",
-    mean: meanLinear(px.data, px.info.width, px.info.height, px.info.channels), centreLonE: 0, eastRight: true,
+    mean: meanLinear(px.data, px.info.width, px.info.height, px.info.channels), shown: true, encoding: "sRGB", centreLonE: 0, eastRight: true,
+    lonNote: "A radial strip, inner edge on the left. The source page gives no radii; V3 sets them from SATURN_RINGS and checks the Cassini Division's place. The mean ignores transparency and is not a colour",
     page: "https://www.solarsystemscope.com/textures/",
     source: sssSrc, download: { url: RINGS.url, sha256: RINGS.sha256 },
   });
@@ -209,3 +224,4 @@ writeFileSync(MANIFEST, JSON.stringify(m, null, 2) + "\n");
 const total = entries.reduce((a, e) => a + e.bytes, 0);
 console.log(`${entries.length} files, ${(total / 1e6).toFixed(1)} MB; sizes ${TEXTURE_SIZES.join(", ")}`);
 for (const e of entries) console.log(e.path, (e.bytes / 1024).toFixed(0), "KB", e.tag, e.mean.map((x) => x.toFixed(3)).join(" "));
+}

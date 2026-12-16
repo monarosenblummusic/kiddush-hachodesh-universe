@@ -64,23 +64,27 @@ The owner asked (16 December 2026) that every world look real, close up and from
 
 | What | Where | Tests |
 |---|---|---|
-| 31 maps: colour maps of the eight planets and the Moon, the Earth's night lights and water mask at 1k / 2k / 4k WebP (never enlarged past the source: Jupiter, Uranus, Neptune stop at 2k), Saturn's rings as one 4,096-sample strip. 7.1 MB in all; 1k maps 3–112 KB | `apps/web/public/data/textures/` | `data/build/textures-built.test.ts` |
+| 31 maps: colour maps of the eight planets and the Moon, the Earth's night lights and water mask at 1k / 2k / 4k WebP (never enlarged past the source: Jupiter, Uranus, Neptune stop at 2k), Saturn's rings as one 4,096-sample strip. 7.3 MB in all | `apps/web/public/data/textures/` | `data/build/textures-built.test.ts` |
 | Build script: pinned downloads (URL and SHA-256), resize with Lanczos, mean colour in linear light weighted by area, one manifest row per file with source, licence, credit, honesty class and reason | `data/build/textures.ts`, `textures-lib.ts` | `textures-lib.test.ts` |
 | Licences read at the source on 16 December 2026; ARCHITECTURE 9's two texture rows updated (Blue Marble and the Moon kit no longer "to confirm") | `docs/ARCHITECTURE.md` 9 | credits page tests, unchanged, pass |
 | `sharp` 0.34.5 as a root dev dependency, for the build script only (Apache-2.0; not in the app bundle) | `package.json` | — |
 
 Honesty class of each map (proposed 6.6 row, V-A2): Real data for the Earth (day and night), the Moon and Mars; Model for Jupiter (a real map of December 2000), Mercury (MESSENGER data, colour set by the map's author) and the Earth's water mask; Illustration for Venus's clouds, Saturn, its rings, Uranus and Neptune.
 
-**Checks, 16 December 2026:** typecheck, lint, guard (no test deleted or loosened; frozen paths unchanged), 2,519 unit tests. No end-to-end run: no app code changed and no map is loaded yet.
+**Checks, 16 December 2026:** typecheck, lint, guard (no test deleted or loosened; frozen paths unchanged), 2,521 unit tests. No end-to-end run: no app code changed and no map is loaded yet.
 
 **Flags.**
 - **V0-1.** The owner's answers on V-A2 to V-A6 (VISUAL-PLAN) are pending; the ARCHITECTURE 5.5 and 6.6 amendments are written once they are given. Neptune's map is the familiar deep blue as published; V-A5 decides whether V1 tints it.
-- **V0-2.** The direction of longitude on the Jupiter map is not stated on its page; every map's centre and direction are recorded as published and are checked in V1 against a known feature (Olympus Mons, Tycho, the Great Red Spot).
-- **V0-3.** Mars's source is 798 MB (the 925 m mosaic, the only colour global mosaic USGS serves); it is downloaded once into `data/build/.cache`.
-- **V0-4.** The manifest grows by about 30 KB; it is fetched only by the credits page.
+- **V0-2.** Map longitudes: Earth, Moon and Mars checked against known places (Fable); Jupiter's direction read from the source's own gridded figure (east to the right; the Great Red Spot near 50° W); Solar System Scope publishes none, so Mercury's is judged from rayed craters. The probes are now tests.
+- **V0-3.** Mars's source is 798 MB (the 925 m mosaic, the only colour global mosaic USGS serves); it is downloaded once into `data/build/.cache`. Its green channel is synthesised by USGS from the red and violet images; it stays Real data unless the owner says otherwise with V-A2.
+- **V0-4.** The manifest grows by about 34 KB; today only the credits page fetches it.
 - **V0-5.** The network settings now allow `www.solarsystemscope.com`, `svs.gsfc.nasa.gov`, `assets.science.nasa.gov`, `astrogeology.usgs.gov`, `planetarymaps.usgs.gov` and four more NASA and ring-data hosts (approved by the owner, 16 December 2026).
+- **V0-6.** The Earth's water mask is marked `shown: false`: it only places the Sun's reflection and is not an item of the honesty tag, so a close Earth still reads Real data. Owner to confirm with V-A2.
+- **V0-7.** Mercury uses Solar System Scope's map (Model), not USGS's MESSENGER colour mosaic: that mosaic's own page says it shows 1000, 750 and 430 nm, "not what Mercury would look like to the human eye".
 
-**Next:** Fable's audit of V0; the owner's answers on V-A2 to V-A6; V1 once U6 merges.
+**Fable's audit (`docs/audits/V0-AUDIT.md`): GO, no blocker.** Taken: S1 Jupiter's direction corrected; S2 maps now reduced in linear light (16-bit pipeline), one mean per map, every size within 1.5% of the largest (night lights within 6%); S3 the CC BY credit links the licence; S4 recorded as V0-7; S5 as V0-6; S6 Mars's reason names the synthesised green; S7 tests now check each mean against its file, the sizes against each other, and places on the Earth, Moon, Mars and Jupiter maps. Remarks taken: R2 (fields `shown`, `encoding`, notes on the ring strip), R4 (the build runs only when called), R6 (credit names not on the pinned page dropped). Left for V1: R1 (normalise by one luminance; the Earth needs a surface albedo apart from its point colour; the rings' mean is not a colour), R5 (Mercury 4k is 2.3 MB), R7 (V1 reads the manifest before a map loads).
+
+**Next:** the owner's GO on V0 and answers on V-A2 to V-A6; V1 once U6 merges.
 
 ## Rambam section, phase R1 (packages/rambam-model)
 

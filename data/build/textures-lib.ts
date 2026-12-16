@@ -45,9 +45,16 @@ export type TextureEntry = {
   /** The honesty class this map earns when it shows (ARCHITECTURE 6.6, the surface row of VISUAL-PLAN). */
   tag: "Real data" | "Model" | "Illustration";
   why: string;
-  /** Linear sRGB mean, area-weighted. */
+  /** Linear sRGB mean, area-weighted, of the map's largest size; the same for every size. */
   mean: [number, number, number];
-  /** Longitude at the centre of the map, degrees east, and its direction, as published; checked in V1. */
+  /** False for a map never drawn as a picture (the water mask: 255 is water): not an item of the honesty tag. */
+  shown: boolean;
+  /** The pixel values are sRGB-encoded (decode to linear before use). */
+  encoding: "sRGB";
+  /**
+   * Longitude at the horizontal centre of the picture, degrees east, and whether east lies to the right of the
+   * centre when the picture is viewed unmirrored with north up. Every map here is unmirrored with east to the right.
+   */
   centreLonE: number;
   eastRight: boolean;
   lonNote?: string;
