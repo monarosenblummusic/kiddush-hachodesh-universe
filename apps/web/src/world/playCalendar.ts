@@ -22,12 +22,18 @@ export type PlayEvent = { kind: EventKind; jd: number; tag: "real" | "rambam"; w
 
 const SEASONS: readonly Season[] = ["march", "june", "september", "december"];
 
+/**
+ * Two moments this close are one event: astronomy-engine finds an event to about a second, so a search started a
+ * hair after an event can return the same event again. 0.0002 d is 17 s.
+ */
+export const SAME_EVENT_DAYS = 2e-4;
+
 function nextSeason(jd: number): { jd: number; which: Season } {
   const y = civilFromJd(jd).year;
   for (const yy of [y - 1, y, y + 1])
     for (const which of SEASONS) {
       const t = equinox(yy, which);
-      if (t > jd) return { jd: t, which };
+      if (t > jd + SAME_EVENT_DAYS) return { jd: t, which };
     }
   throw new Error("no season found");
 }
@@ -51,11 +57,11 @@ export function roshHashanahEvening(y: number): number {
 export function nextEvent(kind: EventKind, jd: number): PlayEvent | null {
   switch (kind) {
     case "sunset": {
-      const t = sunset(jd + 1e-7, JERUSALEM);
+      const t = sunset(jd + SAME_EVENT_DAYS, JERUSALEM);
       return t === null ? null : { kind, jd: t, tag: "real" };
     }
     case "newMoon":
-      return { kind, jd: nextNewMoon(jd + 1e-7), tag: "real" };
+      return { kind, jd: nextNewMoon(jd + SAME_EVENT_DAYS), tag: "real" };
     case "molad": {
       const n = Math.floor((chalakimFromJd(jd) - BAHARAD) / MONTH) + 1;
       let t = jdFromChalakim(BAHARAD + MONTH * n);
@@ -69,81 +75,56 @@ export function nextEvent(kind: EventKind, jd: number): PlayEvent | null {
     case "roshHashanah": {
       let y = hebrewYearOn(Math.floor(jd + 0.5));
       let t = roshHashanahEvening(y);
-      while (t <= jd) t = roshHashanahEvening(++y);
+      while (t <= jd + SAME_EVENT_DAYS) t = roshHashanahEvening(++y);
       return { kind, jd: t, tag: "rambam", year: y };
     }
   }
 }
 
-type Counted = "days" | "months" | "years";
-/** The next counted event after jd. */
-const NEXT: Record<Counted, (jd: number) => number> = {
-  days: (jd) => nextEvent("sunset", jd)!.jd,
-  months: (jd) => nextEvent("newMoon", jd)!.jd,
-  years: (jd) => {
-    let s = nextSeason(jd);
-    while (s.which !== "march") s = nextSeason(s.jd);
-    return s.jd;
-  },
-};
-/** How far back to start looking for the event before a moment (more than one period). */
-const SPAN: Record<Counted, number> = { days: 1.2, months: 31, years: 370 };
+/** Jerusalem's longitude as a fraction of a day: local mean midnight is this much before 00:00 UT. */
+const JERUSALEM_DAY_SHIFT = JERUSALEM.lon / 360;
+/** A real new Moon (6 January 2000, 18:14 UT) and the mean synodic month, to number new Moons. */
+const NEW_MOON_0 = 2451550.26;
+const SYNODIC = 29.530588853;
 
-/** Counts the events passed between a start and the clock; each kind keeps the events it has found. */
+/**
+ * Event numbers: each rises by one at each event, so the count between two moments is a difference, found with a
+ * few ephemeris calls however far apart they are. There is one sunset in Jerusalem in each local day.
+ */
+export function sunsetNumber(jd: number): number {
+  const local = Math.floor(jd + 0.5 + JERUSALEM_DAY_SHIFT); // the local day's number
+  const s = sunset(local - 0.5 - JERUSALEM_DAY_SHIFT, JERUSALEM)!; // that day's sunset
+  return local + (jd >= s - SAME_EVENT_DAYS ? 1 : 0);
+}
+export function newMoonNumber(jd: number): number {
+  // The first new Moon after jd is the k-th after NEW_MOON_0; real new Moons stray less than 15 hours from the mean.
+  return Math.round((nextNewMoon(jd + SAME_EVENT_DAYS) - NEW_MOON_0) / SYNODIC);
+}
+export function marchEquinoxNumber(jd: number): number {
+  const y = civilFromJd(jd).year;
+  return y + (jd >= equinox(y, "march") - SAME_EVENT_DAYS ? 1 : 0);
+}
+
+/** Counts the sunsets in Jerusalem, new Moons and March equinoxes passed since a start; negative behind it (U6-A5). */
 export class PlayCounters {
   private origin: number;
-  private ahead: Record<Counted, number[]> = { days: [], months: [], years: [] };
-  private behind: Record<Counted, number[]> = { days: [], months: [], years: [] };
+  private base: { days: number; months: number; years: number };
   constructor(origin: number) {
     this.origin = origin;
+    this.base = PlayCounters.numbers(origin);
+  }
+  private static numbers(jd: number) {
+    return { days: sunsetNumber(jd), months: newMoonNumber(jd), years: marchEquinoxNumber(jd) };
   }
   get start(): number {
     return this.origin;
   }
   reset(origin: number): void {
     this.origin = origin;
-    this.ahead = { days: [], months: [], years: [] };
-    this.behind = { days: [], months: [], years: [] };
-  }
-  private count(k: Counted, jd: number): number {
-    if (jd >= this.origin) {
-      // Events in (origin, jd], found in order.
-      const a = this.ahead[k];
-      if (a.length === 0) a.push(NEXT[k](this.origin));
-      while (a[a.length - 1]! <= jd) a.push(NEXT[k](a[a.length - 1]!));
-      return lowerBoundAbove(a, jd);
-    }
-    // Events in (jd, origin], found backwards: the event before t is found from t − SPAN forward.
-    const b = this.behind[k];
-    const before = (t: number) => {
-      let e = NEXT[k](t - SPAN[k]);
-      let last = Number.NaN;
-      while (e <= t) {
-        last = e;
-        e = NEXT[k](e);
-      }
-      return last;
-    };
-    if (b.length === 0) b.push(before(this.origin));
-    while (b[b.length - 1]! > jd) b.push(before(b[b.length - 1]! - 1e-7));
-    // b is descending; count the ones above jd.
-    let n = 0;
-    while (n < b.length && b[n]! > jd) n++;
-    return -n;
+    this.base = PlayCounters.numbers(origin);
   }
   at(jd: number): { days: number; months: number; years: number } {
-    return { days: this.count("days", jd), months: this.count("months", jd), years: this.count("years", jd) };
+    const n = PlayCounters.numbers(jd);
+    return { days: n.days - this.base.days, months: n.months - this.base.months, years: n.years - this.base.years };
   }
-}
-
-/** How many of the ascending `a` are at or below x. */
-function lowerBoundAbove(a: readonly number[], x: number): number {
-  let lo = 0;
-  let hi = a.length;
-  while (lo < hi) {
-    const m = (lo + hi) >> 1;
-    if (a[m]! <= x) lo = m + 1;
-    else hi = m;
-  }
-  return lo;
 }

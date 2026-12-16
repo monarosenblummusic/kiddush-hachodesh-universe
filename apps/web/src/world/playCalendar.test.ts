@@ -81,3 +81,57 @@ describe("the counters (U6-A5)", () => {
     expect(c.at(from + 10)).toEqual({ days: 0, months: 0, years: 0 });
   });
 });
+
+describe("the counters against counting one event at a time", () => {
+  it("agree over 40 spans, forward and back, up to 80 days", () => {
+    let s = 4242;
+    const r = () => ((s = (s * 1664525 + 1013904223) >>> 0), s / 2 ** 32);
+    for (let i = 0; i < 40; i++) {
+      const from = 2440000 + r() * 40000;
+      const to = from + (r() - 0.5) * 160;
+      const c = new PlayCounters(from);
+      const [a, b] = to >= from ? [from, to] : [to, from];
+      const sign = to >= from ? 1 : -1;
+      const count = (kind: "sunset" | "newMoon") => {
+        let n = 0;
+        for (let e = nextEvent(kind, a)!.jd; e <= b; e = nextEvent(kind, e)!.jd) n++;
+        return n;
+      };
+      const got = c.at(to);
+      expect(got.days, `days from ${from} to ${to}`).toBe(sign * count("sunset") || 0);
+      expect(got.months, `months from ${from} to ${to}`).toBe(sign * count("newMoon") || 0);
+    }
+  });
+
+  it("count a century in one call: 36,524 or 36,525 sunsets, 1,236 or 1,237 new Moons, 100 March equinoxes", () => {
+    const from = jdFromCivil({ year: 1950, month: 6, day: 1 });
+    const n = new PlayCounters(from).at(jdFromCivil({ year: 2050, month: 6, day: 1 }));
+    expect(n.days).toBe(36525);
+    expect(n.months).toBeGreaterThanOrEqual(1236);
+    expect(n.months).toBeLessThanOrEqual(1237);
+    expect(n.years).toBe(100);
+  });
+});
+
+describe("from an event, the next is the one after (no event found twice)", () => {
+  it("holds for each kind, ten times running, and each counter rises by one at its own event", () => {
+    const from = jdFromCivil({ year: 2030, month: 2, day: 10 });
+    const gaps = { sunset: [0.99, 1.01], newMoon: [29.2, 29.9], molad: [29.53, 29.54], season: [88, 95], roshHashanah: [353, 386] } as const;
+    for (const kind of EVENT_KINDS) {
+      let prev = nextEvent(kind, from)!.jd;
+      for (let i = 0; i < 10; i++) {
+        const e = nextEvent(kind, prev)!.jd;
+        expect(e - prev, `${kind} #${i}`).toBeGreaterThan(gaps[kind][0]);
+        expect(e - prev, `${kind} #${i}`).toBeLessThan(gaps[kind][1]);
+        prev = e;
+      }
+    }
+    const c = new PlayCounters(from);
+    const s = nextEvent("sunset", from)!.jd;
+    expect(c.at(s - 0.001).days).toBe(0);
+    expect(c.at(s).days).toBe(1);
+    const m = nextEvent("newMoon", from)!.jd;
+    expect(c.at(m - 0.001).months).toBe(0);
+    expect(c.at(m).months).toBe(1);
+  });
+});

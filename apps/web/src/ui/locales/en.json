@@ -32,7 +32,10 @@
     "deepToday": "today",
     "deepAhead": "{{n}} years ahead",
     "deepAgo": "{{n}} years ago",
-    "deepReset": "Today's stars"
+    "deepReset": "Today's stars",
+    "next": "Next",
+    "nextGo": "Go to the next",
+    "nextHint": "Runs the clock to the next event of this kind and stops there"
   },
   "rate": {
     "realtime": "Real time",
@@ -1362,5 +1365,20 @@
     "tails": "The gas tail is pushed by the solar wind, the stream of charged particles from the Sun, and points straight away from the Sun. The dust tail is pushed more gently by sunlight itself; its grains keep some of the comet's motion, so it curves back along the comet's path. Both point away from the Sun, so a comet moving away from the Sun travels tail first.",
     "showers": "The dust a comet sheds stays spread along its orbit. When the Earth crosses such a stream, the grains burn up high in the air as meteors. The Perseids each August come from Comet Swift–Tuttle; the Orionids in October and the Eta Aquariids in May come from Halley's Comet.",
     "kinds": "Comets that return within 200 years are short-period comets. Those that return within about 20 years, the Jupiter family, mostly come from the scattered disc, a thinner spread of icy bodies just beyond the Kuiper belt; those of 20 to 200 years, like Halley's, probably from the Oort cloud. Long-period comets take thousands of years or more; they are thought to come from the Oort cloud, a far shell of icy bodies that has never been seen directly."
+  },
+  "event": {
+    "sunset": "Sunset in Jerusalem",
+    "newMoon": "New Moon",
+    "molad": "Molad",
+    "season": "Equinox or solstice",
+    "roshHashanah": "Rosh Hashanah",
+    "march": "March equinox",
+    "june": "June solstice",
+    "september": "September equinox",
+    "december": "December solstice",
+    "reachedSunset": "Sunset in Jerusalem: a new Hebrew day begins",
+    "reachedNewMoon": "New Moon: the Sun and the Moon at the same longitude",
+    "reachedMolad": "Molad by the Rambam's calculation, in Jerusalem mean time",
+    "reachedRoshHashanah": "Sunset in Jerusalem that begins 1 Tishrei {{year}}"
   }
 }
