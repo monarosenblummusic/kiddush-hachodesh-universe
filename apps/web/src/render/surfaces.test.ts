@@ -1,7 +1,7 @@
 /** V1 (docs/VISUAL-PLAN.md; ARCHITECTURE 6.6, 11): which map a body wears, and the colour that keeps its brightness. */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { COLOUR_MAP, FULL_SIZE_PX, MAP_MIN_PX, MOON_MAP_MIN_PX, NEPTUNE_MEAN, SURFACE_WHY, TIER_MAX, mapTint, meanColour, surfaceTag, wantedSize, type SurfaceIndex } from "./surfaces.ts";
+import { COLOUR_MAP, FULL_SIZE_PX, MAP_MIN_PX, MOON_MAP_MIN_PX, NEPTUNE_MEAN, SURFACE_WHY, TIER_MAX, WATER_MAX, lumaTint, lumaTinted, mapTint, meanColour, surfaceTag, wantedSize, type SurfaceIndex } from "./surfaces.ts";
 
 const index = JSON.parse(readFileSync(new URL("../../public/data/surfaces.json", import.meta.url), "utf8")) as SurfaceIndex;
 const lum = (c: readonly number[]) => 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
@@ -63,5 +63,25 @@ describe("surface reasons are written in both languages (V1)", () => {
       const why = JSON.parse(readFileSync(new URL(`${lang}.json`, dir), "utf8")).hud.why as Record<string, string>;
       for (const k of keys) expect(why[k], `${lang} ${k}`).toMatch(/\{\{names\}\}/);
     }
+  });
+});
+
+describe("V1A-AUDIT: Neptune in one hue, the water mask at 2k", () => {
+  const lum = (c: readonly number[]) => 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+  it("a dark purple band and a bright green one come out the same hue as NEPTUNE_MEAN", () => {
+    const mean = [0.04, 0.11, 0.47];
+    const tint = lumaTint(mean, NEPTUNE_MEAN, [0.1, 0.2, 0.5]);
+    for (const texel of [[0.1, 0.09, 0.18], [0.19, 0.46, 0.43], mean]) {
+      const c = lumaTinted(texel, tint);
+      expect(c[0] / c[2]).toBeCloseTo(NEPTUNE_MEAN[0] / NEPTUNE_MEAN[2], 10);
+      expect(c[1] / c[2]).toBeCloseTo(NEPTUNE_MEAN[1] / NEPTUNE_MEAN[2], 10);
+    }
+    // A texel at the map's mean luminance is drawn at the plain colour's luminance.
+    expect(lum(lumaTinted(mean, tint))).toBeCloseTo(lum([0.1, 0.2, 0.5]), 10);
+  });
+  it("the water mask never loads above 2k, whatever the tier", () => {
+    expect(WATER_MAX).toBe(2048);
+    expect(wantedSize(400, "high", [1024, 2048, 4096], 8, WATER_MAX)).toBe(2048);
+    expect(wantedSize(400, "high", [1024, 2048, 4096])).toBe(4096);
   });
 });

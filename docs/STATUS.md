@@ -173,16 +173,24 @@ V1 is built in two pull requests (VISUAL-PLAN V1). This first one puts V0's maps
 
 | What | Where | Tests |
 |---|---|---|
-| Surface maps load once a world is at least 8 px wide (the Moon 15 px, so the thin crescent tests keep their plain disc), at the largest size the tier allows (low 1k, mid 2k, high 4k) and the disc needs; a map unused for a while is dropped. The app reads a small index, `data/surfaces.json`, written by the V0 build script | `apps/web/src/render/surfaces.ts`, `data/build/textures.ts` | `surfaces.test.ts`; `textures-built.test.ts` (index agrees with the manifest) |
+| Surface maps load once a world's disc is at least 8 px in radius (the Moon 15 px, so the thin crescent tests keep their plain disc), at the largest size the tier allows (low 1k, mid 2k, high 4k; the water mask at most 2k) and the disc needs; maps above 1k unused for a while are dropped. A map counts in the tag only while drawn, which is always above ARCHITECTURE 6.6's `DISC_PX`. The app reads a small index, `data/surfaces.json`, written by the V0 build script | `apps/web/src/render/surfaces.ts`, `data/build/textures.ts` | `surfaces.test.ts`; `textures-built.test.ts` (index agrees with the manifest) |
 | Each world turned to its real axis and prime meridian (`orientation`, IAU 2015), the Moon to its libration instead of facing the Earth | `SolarLayer.ts`, `EarthMoonLayer.ts` | existing orientation tests |
 | A map's mean brightness is divided out, so each world keeps the brightness it had before V1 (V1b sets it from albedo) | `surfaces.ts` `mapTint` | `surfaces.test.ts` |
-| Neptune tinted to the pale colour of Irwin and others 2024 (V-A5) | `surfaces.ts` `NEPTUNE_MEAN` | `surfaces.test.ts` |
+| Neptune drawn by its map's brightness in the one pale colour of Irwin and others 2024 (V-A5); the credit says it was redrawn | `surfaces.ts` `NEPTUNE_MEAN`, `lumaTint` | `surfaces.test.ts` |
 | Earth: night lights on the dark side only, sunglint on water (the water mask sets the roughness), and on the low tier, where there is no scattering shell, a thin blue haze so the oceans are not black | `EarthMoonLayer.ts` `earthShader` | eclipse and tier end-to-end tests, unchanged |
 | Honesty tag: each map on screen is an item with its class (ARCHITECTURE 6.6 surface rows); the low-tier haze is an Illustration | `world/hud.ts`, `world/pick.ts`, `Sky.tsx` | `hud.test.ts` |
 | Six new lines for the tag's list, English and Hebrew | `locales/*.json` | `docs/HEBREW-REVIEW-V1.md` |
 
+**Fable's audit** (`docs/audits/V1A-AUDIT.md`): NO-GO with four small blockers, all fixed with tests. B1 the tag counted surfaces of worlds off screen or hidden by deep time (now only worlds that pass the on-screen test; the Earth layer clears its list when hidden). B2 Neptune's per-channel gain turned its bands mauve and green (now its map's brightness in one colour, `lumaTint`). B3 a small Earth was khaki (now its plain blue under 8 px). B4 a map that failed was fetched every frame (now remembered for 30 s, no new frame asked). Should-fixes S1 (Earth listed twice), S3 (smoothstep edges), S4 (flip in the texture transform, not `imageOrientation`), S5 (`data-textures` waits for the index), S6 (tests above, plus every map's longitude convention), S7 (credit says Neptune was redrawn), S8 (bitmaps closed, water mask at most 2k) done; S2 is flag V1-3. Notes N2, N3 (Earth brightness back to its old 0.075), N10 done; N4, N5, N13 are flags below; the rest stand as notes for V1b.
+
+**Checks after the fixes:** typecheck, lint, guard, 2,692 unit tests; end-to-end eclipse, crescentMid, moonNight, tiers, hud, app, lessonTiers, worlds on desktop and phone: 121 pass. The full run before the fixes: 574 pass, one fail, `ladderFar.spec.ts:40` (frame time, as on `main`).
+
 **Flags.**
 - **V1-1.** The tag's surface items are taken after the layers have drawn the frame: a map that arrives wakes one frame only, and the list from the frame before would have left the tag one step behind.
+- **V1-3 (owner).** The city lights on the night side and the Sun's glint on water are drawn by eye until V1b: the lights far brighter than real (about 10⁴ times), so that they show; the glint's roughness, 0.35, chosen to look right. Both sit under the Earth's map items (Real data). Fable suggests either an Illustration line in the tag or this flag; V1b replaces both with measured values.
+- **V1-4.** The Earth, too small for its map (under 8 px), keeps its plain blue on every tier; the map's mean colour, with no air or cloud, read as khaki from afar (V1A-AUDIT B3).
+- **V1-5.** On phones and the low tier, any close view of the Earth now reads Illustration, because of the drawn haze (V1A-AUDIT N4). Mercury's close view reads Model, as its map is (N5).
+- **V1-6.** The code is in `render/surfaces.ts` and the two layers, not the `materials/body.ts` VISUAL-PLAN named; the body shader of ARCHITECTURE 5.3 comes with V1b's light (N13).
 - **V1-2.** On the mid and high tiers the scattering shell is drawn over the Earth's map as before, and from 20,000 km it tints the whole day side blue; V1b's light changes and V2's exposure work are where that balance is set.
 
 ## Visual upgrade: the owner's answers (16 December 2026, 19:52 UTC)

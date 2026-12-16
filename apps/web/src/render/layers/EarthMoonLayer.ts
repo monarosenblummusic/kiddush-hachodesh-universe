@@ -32,11 +32,13 @@ import { eclipseState } from "../shade.ts";
 import type { LabelPoint } from "../labels.ts";
 import { setShellInside, shellMaterial, type AirLuts } from "../materials/atmosphere.ts";
 import { EARTH_SHELL_KM, RIM_MIN_PX, moonDisplay, spaceDisplayScale } from "../../world/air.ts";
-import { MAP_MIN_PX, MOON_MAP_MIN_PX, meanColour, surfaceIndex, surfaceTexture, wantedSize } from "../surfaces.ts";
+import { MAP_MIN_PX, MOON_MAP_MIN_PX, surfaceIndex, surfaceTexture, wantedSize, WATER_MAX } from "../surfaces.ts";
 import type { SurfaceCtx } from "./SolarLayer.ts";
 
-/** The Earth's surface brightness relative to its map's mean (a cloud-free surface reflects about a tenth; V1). */
-export const EARTH_SURFACE_LUM = 0.1;
+/** The Earth's surface luminance in linear light, as its plain colour had before V1 (V1A-AUDIT N3); V1b sets it from albedo. */
+export const EARTH_SURFACE_LUM = 0.075;
+/** The Earth's plain colour, as before V1, drawn while its disc is too small for its map. */
+export const EARTH_PLAIN = 0x1d4e89;
 /**
  * Where the scattering shell is not drawn (the low tier), the blue light of the air over the sunlit Earth, added to
  * the surface's reflectance: from space the oceans are dark blue, not black. A drawing decision (Illustration).
@@ -123,7 +125,7 @@ export class EarthMoonLayer {
   constructor() {
     this.earth = new Mesh(
       new SphereGeometry(BODY_RADIUS_KM.Earth, 128, 64),
-      new MeshStandardMaterial({ color: 0x1d4e89, roughness: 0.9, metalness: 0, emissive: 0x000000 }),
+      new MeshStandardMaterial({ color: EARTH_PLAIN, roughness: 0.9, metalness: 0, emissive: 0x000000 }),
     );
     this.earth.name = "Earth";
     this.moon = new Mesh(new SphereGeometry(BODY_RADIUS_KM.Moon, 96, 48), new MeshStandardMaterial({ color: 0xbdbdbd, roughness: 1, metalness: 0 }));
@@ -191,7 +193,7 @@ export class EarthMoonLayer {
           `#include <emissivemap_fragment>
   {
     float sunUp = dot(normal, normalize((viewMatrix * vec4(khuSunDirW, 0.0)).xyz));
-    totalEmissiveRadiance *= khuNight * smoothstep(0.05, -0.15, sunUp);
+    totalEmissiveRadiance *= khuNight * (1.0 - smoothstep(-0.15, 0.05, sunUp));
   }`,
         );
     };
@@ -206,7 +208,7 @@ export class EarthMoonLayer {
     const idx = s ? surfaceIndex(s.invalidate) : null;
     const get = (map: string, px: number, min = MAP_MIN_PX) => {
       const e = idx?.maps[map];
-      const size = e && s ? wantedSize(px, s.tier, e.sizes, min) : null;
+      const size = e && s ? wantedSize(px, s.tier, e.sizes, min, e.kind === "water" ? WATER_MAX : Infinity) : null;
       return e && size !== null && s ? surfaceTexture(map, size, s.frame, s.gl, s.invalidate) : null;
     };
     const set = (mat: MeshStandardMaterial, key: "map" | "emissiveMap" | "roughnessMap", tex: import("three").Texture | null) => {
@@ -233,8 +235,9 @@ export class EarthMoonLayer {
         this.surfacesShown.push({ id: "Earth", map: "earth-night" });
       } else this.earthExtra.khuNight.value = 0;
     } else {
-      if (day) em.color.copy(meanColour("earth-day", day.mean, [0, 0, 0], EARTH_SURFACE_LUM));
-      else em.color.set(0x1d4e89);
+      // Too small for its map, the Earth keeps its plain blue: the map's mean has no air or cloud in it and reads as
+      // khaki from afar (V1A-AUDIT B3; V0-AUDIT R1c).
+      em.color.set(EARTH_PLAIN);
       this.earthExtra.khuNight.value = 0;
     }
     // The haze stands in for the air only where the scattering shell is not drawn, and only on the surface's colours.
@@ -272,7 +275,12 @@ export class EarthMoonLayer {
     this.labels = [];
     const visible = weight > 0.001;
     this.scene.visible = visible;
-    if (!visible) return [];
+    if (!visible) {
+      // Nothing of the Earth or the Moon is drawn, so no surface or haze is on screen (V1A-AUDIT B1).
+      this.surfacesShown = [];
+      this.hazeShown = false;
+      return [];
+    }
     const pos = drawnPositionsAt(jd);
     this.refreshOrbit(jd);
 

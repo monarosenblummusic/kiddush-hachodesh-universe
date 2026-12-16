@@ -3,7 +3,7 @@
  * the tier and its size on screen, and the honesty item it adds (ARCHITECTURE 6.6, the surface rows). The pure rules
  * are exported for tests; the loader keeps the decoded maps, a few at full size, the rest dropped when unseen.
  */
-import { Color, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, SRGBColorSpace, Texture, type WebGLRenderer } from "three";
+import { Color, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, SRGBColorSpace, Texture, type MeshStandardMaterial, type WebGLRenderer } from "three";
 import type { BodyId } from "@khu/ephemeris";
 import type { Tier } from "./tier.ts";
 
@@ -16,6 +16,10 @@ export const COLOUR_MAP: Partial<Record<BodyId, string>> = {
   Mercury: "mercury", Venus: "venus-clouds", Earth: "earth-day", Moon: "moon", Mars: "mars", Jupiter: "jupiter", Saturn: "saturn", Uranus: "uranus", Neptune: "neptune",
 };
 
+/** The water mask only places the Sun's glint; 2k is enough for that, and spares some 64 MB on the high tier (V1A-AUDIT S8). */
+export const WATER_MAX = 2048;
+/** A map that failed to load is asked for again only after this long, ms (V1A-AUDIT B4). */
+export const RETRY_MS = 30_000;
 /** The largest map each tier loads (ARCHITECTURE 11: 1k, 2k, 4k). */
 export const TIER_MAX: Record<Tier, number> = { low: 1024, mid: 2048, high: 4096 };
 /** A map is worth loading from this disc radius, pixels; below it the body is drawn in its mean colour. */
@@ -28,11 +32,11 @@ export const FULL_SIZE_PX = 100;
 export const MAX_FULL = 6;
 
 /** The size of `sizes` to draw a body of radius `px` with on `tier`, or null to draw it in its mean colour. */
-export function wantedSize(px: number, tier: Tier, sizes: readonly number[], minPx = MAP_MIN_PX): number | null {
+export function wantedSize(px: number, tier: Tier, sizes: readonly number[], minPx = MAP_MIN_PX, maxSize = Infinity): number | null {
   if (!(px >= minPx) || sizes.length === 0) return null;
   const sorted = [...sizes].sort((a, b) => a - b);
   if (px < FULL_SIZE_PX) return sorted[0]!;
-  const fit = sorted.filter((s) => s <= TIER_MAX[tier]);
+  const fit = sorted.filter((s) => s <= Math.min(TIER_MAX[tier], maxSize));
   return fit.length ? fit[fit.length - 1]! : sorted[0]!;
 }
 
@@ -63,6 +67,42 @@ const lum = (c: readonly number[]) => 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 *
 export const NEPTUNE_MEAN: readonly [number, number, number] = [0.33, 0.58, 0.72];
 
 /**
+ * For a map drawn by its brightness alone (Neptune): the colour that multiplies each texel's luminance, so the map's
+ * light and dark bands keep one hue, `target`, and the body keeps its plain colour's luminance (V1A-AUDIT B2). A
+ * per-channel gain on the map itself would turn its latitude bands into different hues.
+ */
+export function lumaTint(mean: readonly number[], target: readonly number[], plainLinear: readonly number[]): [number, number, number] {
+  const k = lum(plainLinear) / Math.max(lum(target), 1e-6) / Math.max(lum(mean), 1e-6);
+  return [target[0]! * k, target[1]! * k, target[2]! * k];
+}
+
+/** The texel's colour after lumaTint, as the shader draws it: one hue, whatever the texel's own. */
+export const lumaTinted = (texel: readonly number[], tint: readonly number[]): [number, number, number] => {
+  const l = lum(texel);
+  return [tint[0]! * l, tint[1]! * l, tint[2]! * l];
+};
+
+/**
+ * Adds lumaTint to a material, after whatever it already does in onBeforeCompile (the eclipse chunk): with a map, the
+ * diffuse colour becomes `khuTint` times the texel's luminance. Without a map nothing changes.
+ */
+export function withLumaTint(mat: MeshStandardMaterial): { khuTint: { value: Color } } {
+  const u = { khuTint: { value: new Color(1, 1, 1) } };
+  const before = mat.onBeforeCompile.bind(mat);
+  const key = mat.customProgramCacheKey.bind(mat);
+  mat.onBeforeCompile = (shader, renderer) => {
+    before(shader, renderer);
+    Object.assign(shader.uniforms, u);
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform vec3 khuTint;")
+      .replace("#include <map_fragment>", "#include <map_fragment>\n#ifdef USE_MAP\n  diffuseColor.rgb = khuTint * dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));\n#endif");
+  };
+  mat.customProgramCacheKey = () => `${key()}-luma`;
+  mat.needsUpdate = true;
+  return u;
+}
+
+/**
  * The material colour that multiplies a map so the body keeps the brightness it had in its plain colour (until V1b
  * puts every body on the one exposure): a grey scale, the old colour's luminance over the map's mean luminance, so
  * the map's own hues show. Neptune is also turned to NEPTUNE_MEAN (a scale per channel).
@@ -86,6 +126,8 @@ export function meanColour(map: string, mean: readonly number[], plainLinear: re
 
 let index: SurfaceIndex | null = null;
 let indexAsked = false;
+let indexDone = false;
+const failed = new Map<string, number>();
 const cache = new Map<string, { tex: Texture; size: number; seen: number }>();
 const pending = new Set<string>();
 let onLoad: (() => void) | null = null;
@@ -98,15 +140,18 @@ export function surfaceIndex(invalidate?: () => void): SurfaceIndex | null {
       .then((r) => (r.ok ? (r.json() as Promise<SurfaceIndex>) : null))
       .then((j) => {
         if (j && j.format === "khu-surfaces-1") index = j;
+        indexDone = true;
         invalidate?.();
       })
-      .catch(() => undefined);
+      .catch(() => {
+        indexDone = true;
+      });
   }
   return index;
 }
 
 /** For tests: whether every map asked for so far has arrived (the canvas carries it as data-textures). */
-export const surfacesSettled = (): boolean => pending.size === 0;
+export const surfacesSettled = (): boolean => (!indexAsked || indexDone) && pending.size === 0;
 
 /**
  * The map `map` at `size`, if it has arrived; asks for it otherwise and returns the best one already held. A frame
@@ -120,15 +165,20 @@ export function surfaceTexture(map: string, size: number, frame: number, gl: Web
     have.seen = frame;
     return have.tex;
   }
-  if (!pending.has(key) && typeof createImageBitmap !== "undefined") {
+  const failedAt = failed.get(key);
+  const waiting = failedAt !== undefined && performance.now() - failedAt < RETRY_MS;
+  if (!pending.has(key) && !waiting && typeof createImageBitmap !== "undefined") {
     pending.add(key);
     const kind = index?.maps[map]?.kind ?? "colour";
     void fetch(`${import.meta.env.BASE_URL}data/textures/${key}.webp`)
       .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
-      // Decoded off the main thread, flipped as three's equirectangular maps expect.
-      .then((b) => createImageBitmap(b, { imageOrientation: "flipY", colorSpaceConversion: "none" }))
+      // Decoded off the main thread. Not flipped there: some browsers ignore imageOrientation (Safari 15-16, older
+      // Firefox; V1A-AUDIT S4), so the texture's own transform turns it as three's equirectangular maps expect.
+      .then((b) => createImageBitmap(b, { colorSpaceConversion: "none" }))
       .then((bmp) => {
         const tex = new Texture(bmp);
+        tex.repeat.set(1, -1);
+        tex.offset.set(0, 1);
         // The water mask is data (255 is water); the colour and night maps are sRGB-encoded pictures.
         tex.colorSpace = kind === "water" ? NoColorSpace : SRGBColorSpace;
         tex.flipY = false;
@@ -138,12 +188,15 @@ export function surfaceTexture(map: string, size: number, frame: number, gl: Web
         tex.anisotropy = gl ? Math.min(gl.capabilities.getMaxAnisotropy(), size >= 4096 ? 8 : size >= 2048 ? 4 : 2) : 1;
         tex.needsUpdate = true;
         cache.set(key, { tex, size, seen: frame });
-        dropUnseen();
-      })
-      .catch(() => undefined)
-      .finally(() => {
+        failed.delete(key);
+        dropUnseen(frame);
         pending.delete(key);
         onLoad?.();
+      })
+      .catch(() => {
+        // Remembered, and no new frame asked for: a missing file is not fetched again every frame (V1A-AUDIT B4).
+        pending.delete(key);
+        failed.set(key, performance.now());
       });
   }
   // Meanwhile, the largest size of this map already held.
@@ -152,11 +205,16 @@ export function surfaceTexture(map: string, size: number, frame: number, gl: Web
   return best?.tex ?? null;
 }
 
-/** Keep at most MAX_FULL maps larger than 1k; drop the least recently seen. */
-function dropUnseen(): void {
+/**
+ * Keep at most MAX_FULL maps larger than 1k; drop the least recently seen, never one seen in the latest frame (it may
+ * be on screen as the best held; V1A-AUDIT N10). The decoded picture is closed with it (S8).
+ */
+function dropUnseen(frame: number): void {
   const big = [...cache.entries()].filter(([, v]) => v.size > 1024).sort((a, b) => b[1].seen - a[1].seen);
   for (const [k, v] of big.slice(MAX_FULL)) {
+    if (v.seen >= frame - 1) continue;
     v.tex.dispose();
+    (v.tex.image as { close?: () => void } | null)?.close?.();
     cache.delete(k);
   }
 }

@@ -140,12 +140,34 @@ describe("the honesty tag (ARCHITECTURE 6.6, JOURNEYS 3.5)", () => {
   });
   it("V1: a surface map on screen is an item of its own class, and the weakest still wins", () => {
     const f = frame({});
+    const seen = [...new Set(honestyItems(f, "real").map((i) => i.id))].filter((id) => ["Sun", "Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"].includes(id) && id !== "Sun");
+    expect(seen.length).toBeGreaterThan(1);
+    const [a, b] = seen as [string, string];
     expect(honestyItems(f, "real").some((i) => i.why.startsWith("surface"))).toBe(false);
-    const withMaps = honestyItems({ ...f, surfaces: [{ id: "Moon", tag: "real", why: "surfaceMosaic" }, { id: "Neptune", tag: "illustration", why: "surfaceArtist" }] }, "real");
-    expect(withMaps).toContainEqual({ id: "Moon", tag: "real", why: "surfaceMosaic" });
-    expect(withMaps).toContainEqual({ id: "Neptune", tag: "illustration", why: "surfaceArtist" });
+    const withMaps = honestyItems({ ...f, surfaces: [{ id: a, tag: "real", why: "surfaceMosaic" }, { id: b, tag: "illustration", why: "surfaceArtist" }] }, "real");
+    expect(withMaps).toContainEqual({ id: a, tag: "real", why: "surfaceMosaic" });
+    expect(withMaps).toContainEqual({ id: b, tag: "illustration", why: "surfaceArtist" });
     expect(honestyTag(withMaps).tag).toBe("illustration");
-    expect(honestyItems({ ...f, earthHaze: true }, "real")).toContainEqual({ id: "Earth", tag: "illustration", why: "airHaze" });
+  });
+  it("V1A-AUDIT B1: a map or the haze counts only for a world on screen, and not under deep time", () => {
+    const f = frame({});
+    const onScreenIds = new Set(honestyItems(f, "real").map((i) => i.id));
+    const off = ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"].find((id) => !onScreenIds.has(id));
+    const turned = { ...f, look: { x: -f.look.x, y: -f.look.y, z: -f.look.z }, fovDeg: 1 };
+    const maps = ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"].map((id) => ({ id, tag: "illustration" as const, why: "surfaceArtist" }));
+    expect(honestyItems({ ...turned, surfaces: maps, earthHaze: true }, "real").filter((i) => i.why === "surfaceArtist" || i.why === "airHaze")).toEqual([]);
+    if (off) expect(honestyItems({ ...f, surfaces: [{ id: off, tag: "illustration", why: "surfaceArtist" }] }, "real").some((i) => i.why === "surfaceArtist")).toBe(false);
+    const deep = honestyItems({ ...f, surfaces: maps, earthHaze: true, deepYears: 1e6 }, "real");
+    expect(deep.some((i) => i.why === "surfaceArtist" || i.why === "airHaze")).toBe(false);
+    if (onScreenIds.has("Earth")) expect(honestyItems({ ...f, earthHaze: true }, "real")).toContainEqual({ id: "Earth", tag: "illustration", why: "airHaze" });
+  });
+  it("V1: close to the Earth, its map and haze are listed once each", () => {
+    const o = orbitAt("Earth", { distanceMeters: 3e7, azimuth: 0.3, elevation: 0.2 });
+    const p = observerPose(o, W, jd, 0);
+    const near = frame({ eye: p.position, look: p.aim, up: p.up, anchorDistanceM: 3e7, factors: { planetFactor: 1, sunFactor: 1, earthMoonWeight: 1 } });
+    const items = honestyItems({ ...near, surfaces: [{ id: "Earth", tag: "real", why: "surfaceComposite" }], earthHaze: true }, "real");
+    expect(items.filter((i) => i.id === "Earth" && i.why === "surfaceComposite")).toHaveLength(1);
+    expect(items).toContainEqual({ id: "Earth", tag: "illustration", why: "airHaze" });
   });
   it("only what is on screen counts: an enlarged planet behind you does not", () => {
     const f = frame({ factors: { planetFactor: 15, sunFactor: 3.75, earthMoonWeight: 0 } });

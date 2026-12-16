@@ -51,7 +51,7 @@ const SSS = (what: string) => ({
   name: "Solar System Scope textures",
   version: `read ${READ}`,
   licence: "CC BY 4.0",
-  credit: `${what}: Solar System Scope (www.solarsystemscope.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Resized, converted and, for the rings, reduced to one line for this app.`,
+  credit: `${what}: Solar System Scope (www.solarsystemscope.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Resized, converted and, for the rings, reduced to one line, and for Neptune redrawn in one pale colour (after Irwin and others 2024), for this app.`,
   url: "https://www.solarsystemscope.com/textures/",
 });
 const sssSrc = SSS("Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, and the Earth's water mask");

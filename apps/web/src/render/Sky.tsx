@@ -147,7 +147,9 @@ const surfaceFrame = { n: 0 };
 /** The surface maps on screen as honesty items (ARCHITECTURE 6.6), from the index's classes. */
 function surfaceItems(shown: readonly { id: string; map: string }[], haze: boolean): { surfaces?: { id: string; tag: "real" | "model" | "illustration"; why: string }[]; earthHaze?: boolean } {
   const idx = surfaceIndex();
-  const out = idx ? shown.flatMap((s) => (idx.maps[s.map] ? [{ id: s.id, tag: surfaceTag(idx.maps[s.map]!.tag), why: SURFACE_WHY[s.map] ?? "surfaceArtist" }] : [])) : [];
+  const all = idx ? shown.flatMap((s) => (idx.maps[s.map] ? [{ id: s.id, tag: surfaceTag(idx.maps[s.map]!.tag), why: SURFACE_WHY[s.map] ?? "surfaceArtist" }] : [])) : [];
+  // One item per world and reason: the Earth's day and night maps share both (V1A-AUDIT S1).
+  const out = all.filter((m, i) => all.findIndex((n) => n.id === m.id && n.why === m.why) === i);
   return { ...(out.length ? { surfaces: out } : {}), ...(haze ? { earthHaze: true } : {}) };
 }
 

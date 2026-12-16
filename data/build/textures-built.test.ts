@@ -139,3 +139,12 @@ describe("surface index for the app (V1)", () => {
     }
   });
 });
+
+describe("the longitude convention the app assumes (V1A-AUDIT S6)", () => {
+  it("every map is centred on longitude 0 with east to the right, as SphereGeometry's u = 0.5 at +X expects", () => {
+    for (const e of tex.filter((f) => f.kind !== "rings")) {
+      expect(e.centreLonE, e.path).toBe(0);
+      expect(e.eastRight, e.path).toBe(true);
+    }
+  });
+});

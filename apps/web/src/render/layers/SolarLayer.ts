@@ -33,7 +33,7 @@ import i18n from "i18next";
 import { drawn, drawnPositionsAt, positionsAt, tree } from "../../world/world.ts";
 import { echoText, seenFrom } from "../../world/lightTime.ts";
 import { quatToThree, toThree } from "../toThree.ts";
-import { COLOUR_MAP, MAP_MIN_PX, MOON_MAP_MIN_PX, mapTint, meanColour, surfaceIndex, surfaceTexture, wantedSize } from "../surfaces.ts";
+import { COLOUR_MAP, MAP_MIN_PX, MOON_MAP_MIN_PX, NEPTUNE_MEAN, lumaTint, mapTint, meanColour, surfaceIndex, surfaceTexture, wantedSize, withLumaTint } from "../surfaces.ts";
 import type { WebGLRenderer } from "three";
 import { CometLayer, type View } from "./comets.ts";
 import { setEclipse, withEclipse, type EclipseUniforms } from "../materials/eclipse.ts";
@@ -120,6 +120,8 @@ export class SolarLayer {
   private readonly ringWorldQ = new Quaternion();
   /** V1: the surface maps drawn this frame, by body (the honesty tag reads them). */
   surfacesShown: { id: BodyId; map: string }[] = [];
+  /** Worlds whose map is drawn by its brightness alone, in one colour (Neptune, V-A5). */
+  private readonly lumaTint = new Map<BodyId, { khuTint: { value: Color } }>();
   /** `rim` air glows (ARCHITECTURE 5.6), children of their world's mesh. */
   private readonly rims = new Map<BodyId, Mesh>();
   private readonly orbits = new Map<(typeof PLANETS)[number], Orbit>();
@@ -151,6 +153,7 @@ export class SolarLayer {
           : new MeshStandardMaterial({ color: bodyColor(b), roughness: 0.95, metalness: 0 });
       // Eclipse shadows and planetshine (ARCHITECTURE 5.7) on every lit body.
       if (mat instanceof MeshStandardMaterial) this.eclipse.set(b, withEclipse(mat));
+      if (b === "Neptune" && mat instanceof MeshStandardMaterial) this.lumaTint.set(b, withLumaTint(mat));
       const m = new Mesh(sphere, mat);
       m.name = b;
       this.meshes.set(b, m);
@@ -314,10 +317,17 @@ export class SolarLayer {
       mat.map = tex;
       mat.needsUpdate = true;
     }
-    if (tex && entry) {
+    const tint = this.lumaTint.get(b);
+    if (tex && entry && tint) {
+      // Neptune: the map's brightness, in one colour (render/surfaces.ts lumaTint; V1A-AUDIT B2).
+      mat.color.setRGB(1, 1, 1);
+      tint.khuTint.value.set(...lumaTint(entry.mean, NEPTUNE_MEAN, plainLin));
+      this.surfacesShown.push({ id: b, map: mapId! });
+    } else if (tex && entry) {
       mat.color.setRGB(...mapTint(mapId!, entry.mean, plainLin));
       this.surfacesShown.push({ id: b, map: mapId! });
-    } else if (entry) mat.color.copy(meanColour(mapId!, entry.mean, plainLin));
+    } else if (entry && b !== "Earth") mat.color.copy(meanColour(mapId!, entry.mean, plainLin));
+    // The Earth too small for its map keeps its plain blue: the map's mean has no air or cloud (V1A-AUDIT B3).
     else mat.color.copy(plain);
   }
 
