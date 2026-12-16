@@ -5,7 +5,8 @@
 import { z } from "zod";
 
 /** The engines a check may call (7.6). The table from names to functions lives in the app's check runner. */
-export const CHECK_NAMESPACES = ["calendar", "ephemeris", "sky", "physics", "time", "catalog"] as const;
+/** `model` is packages/rambam-model (Rambam section, phase R1): the fits behind its Model chips. */
+export const CHECK_NAMESPACES = ["calendar", "ephemeris", "sky", "physics", "time", "catalog", "model"] as const;
 
 const key = z.string().min(1);
 const id = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);

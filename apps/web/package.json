@@ -18,6 +18,7 @@
     "@khu/frames": "workspace:*",
     "@khu/lessons": "workspace:*",
     "@khu/physics": "workspace:*",
+    "@khu/rambam-model": "workspace:*",
     "@khu/sky": "workspace:*",
     "@khu/time": "workspace:*",
     "@react-three/fiber": "9.8.2",
