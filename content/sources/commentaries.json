@@ -1,0 +1,151 @@
+{
+  "about": "R0 catalogue of the commentaries and works planned beside the Rambam's text (RAMBAM-SECTION-PLAN 2.2, 2.3, 7). Status as found on 2026-12-16. No passage is transcribed yet: see docs/R0-SOURCES-REPORT.md for why and for what to do next. Every URL here was either fetched in R0 ('fetched') or seen only as a search-engine result ('searchResult'); the field 'evidence' says which.",
+  "checked": "2026-12-16",
+  "lookupPlaces": {
+    "about": "The halachot of the Rambam where a commentary's explanation of each model step is expected. These are Rambam references (numbering of content/sources/rambam), not page numbers. Page numbers in each scan are still to be found.",
+    "sunEccentric": ["kh.11.13", "kh.11.14", "kh.11.15"],
+    "sunApogee": ["kh.12.2"],
+    "sunEquation": ["kh.13.1", "kh.13.2", "kh.13.3", "kh.13.4"],
+    "moonEpicycle": ["kh.14.1"],
+    "seasonalAdjustment": ["kh.14.5", "kh.14.6"],
+    "doubleElongation": ["kh.15.1", "kh.15.2", "kh.15.3"],
+    "moonEquation": ["kh.15.4", "kh.15.5", "kh.15.6"],
+    "nodesAndLatitude": ["kh.16.1", "kh.16.2", "kh.16.6", "kh.16.8", "kh.16.9", "kh.16.10", "kh.16.11"],
+    "parallax": ["kh.17.5", "kh.17.6", "kh.17.7", "kh.17.8"],
+    "moonCircuit": ["kh.17.10", "kh.17.11"],
+    "fourthLongitudeAndLatitudeOfPlace": ["kh.17.12"],
+    "arcAndLimitsOfVision": ["kh.17.15", "kh.17.16", "kh.17.17", "kh.17.18", "kh.17.19", "kh.17.20", "kh.17.21"],
+    "whoseScience": ["kh.17.23", "kh.17.24"]
+  },
+  "works": [
+    {
+      "id": "peirush",
+      "he": "פירוש (המיוחס לר' עובדיה בן דוד) על הלכות קידוש החודש",
+      "en": "The Peirush on Hilchot Kiddush HaChodesh, attributed to R. Ovadiah ben David",
+      "role": "Beside the steps (Units D-F). Quote.",
+      "dates": {
+        "completed": "25 Adar 5102 (1342), per Hamichlol and Hebrew Wikipedia as given in search-engine summaries; pages not opened (hamichlol.org.il and he.wikipedia.org are not reachable from this session)",
+        "firstPrint": "Constantinople 1509 (5269), without the author's diagrams, per the same search summary of Hamichlol. Not confirmed from a bibliography or a scan.",
+        "diagramsFirstPrinted": "Venice 1574 per the plan; not confirmed in R0",
+        "attributionByEarlyWitness": "The title of Yeshuah BeYisrael (1720), as recorded by the National Library of Israel, calls it a commentary on the Rambam's Hilchot Kiddush HaChodesh 'and on the commentators on his words, ha-Rav Rabbeinu Ovadiah and ha-Rav ... Levi ben Chaviv'. So the attribution to R. Ovadiah was current by 1720."
+      },
+      "machineReadableText": {
+        "found": false,
+        "searched": [
+          "he.wikisource.org: the halacha pages list only Kessef Mishneh, Maggid Mishneh, Mishneh LaMelech and Lechem Mishneh; Wikisource's own note says that of the Rambam's commentators only the Kessef Mishneh is complete there (fetched)",
+          "sefaria.org: the related-texts API for Mishneh Torah, Sanctification of the New Month 14.1 lists only the Steinsaltz commentary; the name API has no title for it (fetched)",
+          "Sefaria export table_of_contents.json: not present (checked before R0)",
+          "github.com/Sivan22/otzaria-library: code search for 'קידוש החודש' returns about 30 commentaries on KH (Kessef Mishneh, Lechem Mishneh, Or Same'ach and others) and no Peirush (fetched via GitHub search API)"
+        ]
+      },
+      "scans": [
+        {
+          "what": "Mishneh Torah, Zemanim volume, Warsaw 1881 (catalogued at HebrewBooks as Warsaw 1881, 460 pages). Expected to carry the Peirush on chapters 11-19. Not opened.",
+          "hebrewbooksId": 14278,
+          "url": "https://hebrewbooks.org/14278",
+          "pdf": "https://download.hebrewbooks.org/downloadhandler.ashx?req=14278",
+          "evidence": "searchResult",
+          "textLayer": "unknown"
+        },
+        {
+          "what": "Wikimedia Commons holds PDFs of the Warsaw-Vilna Mishneh Torah (for example 'משנה תורה דפוס ווארשא-ווילנא כרך ראשון 2.pdf'); its description says some volumes came from HebrewBooks and the Internet Archive. The volume with Zemanim was not identified.",
+          "url": "https://commons.wikimedia.org/wiki/File:%D7%9E%D7%A9%D7%A0%D7%94_%D7%AA%D7%95%D7%A8%D7%94_%D7%93%D7%A4%D7%95%D7%A1_%D7%95%D7%95%D7%90%D7%A8%D7%A9%D7%90-%D7%95%D7%95%D7%99%D7%9C%D7%A0%D7%90_%D7%9B%D7%A8%D7%9A_%D7%A8%D7%90%D7%A9%D7%95%D7%9F_2.pdf",
+          "evidence": "searchResult",
+          "textLayer": "unknown"
+        }
+      ],
+      "pages": null,
+      "passages": []
+    },
+    {
+      "id": "ralbach",
+      "he": "פירוש הלכות קידוש החודש להר\"ר לוי בן חביב (רלב\"ח)",
+      "en": "The Ralbach's commentary on Hilchot Kiddush HaChodesh",
+      "author": "R. Levi ibn Chaviv, born Zamora c. 1480-85, died Jerusalem c. 1541-45 (Wikisource author page gives 1480-1541; Sefaria gives c. 1485-c. 1545)",
+      "role": "Beside the steps, where it differs from the Peirush. Quote.",
+      "dates": {
+        "firstPrint": "Venice 1565, in one volume with his 147 responsa and Kuntres HaSemichah (English Wikipedia, from the Jewish Encyclopedia of 1901-06). Wikisource's transcription of the responsa reproduces the title page and records its source as 'the first print, Venice, the year 5325' (1565) (fetched).",
+        "separatePrint": "Venice 1574-76 (English Wikipedia; not confirmed from a bibliography)",
+        "chaptersCovered": "Not determined in R0. The scan was not reachable."
+      },
+      "machineReadableText": {
+        "found": false,
+        "searched": [
+          "he.wikisource.org 'שו\"ת מהרלב\"ח': responsa 1-147 (147 = Kuntres HaSemichah) are there; the Kiddush HaChodesh commentary is not (fetched)",
+          "sefaria.org: an author topic 'Ralbach' (levi-ibn-habib) exists with no linked text (fetched)",
+          "otzaria-library code search: no hit"
+        ]
+      },
+      "scans": [
+        {
+          "what": "She'elot u-Teshuvot Maharalbach, Venice 1565, 651 pages; the HebrewBooks description says it contains the commentary on the Rambam's Hilchot Kiddush HaChodesh and the treatise on semichah. Not opened.",
+          "hebrewbooksId": 42573,
+          "url": "https://hebrewbooks.org/42573",
+          "pdf": "https://download.hebrewbooks.org/downloadhandler.ashx?req=42573",
+          "evidence": "searchResult",
+          "textLayer": "unknown"
+        }
+      ],
+      "pages": null,
+      "passages": []
+    },
+    {
+      "id": "sefer-hatechunah",
+      "he": "ספר התכונה לר' חיים ויטאל",
+      "en": "Sefer HaTechunah, R. Chaim Vital (1542-1620)",
+      "role": "Shelf, and beside the steps it explains (Units D-F). Quote.",
+      "dates": {
+        "firstPrint": "Jerusalem 1866 (5626), press of R. Yisrael Bak. Agreed by HebrewBooks' catalogue (two records), Encyclopaedia Judaica via encyclopedia.com, a Kedem auction description ('first edition, with astronomical illustrations') and the Wikipedia 'Jewish astrology' bibliography (OCLC 1282064644). All seen as search results; no title page opened.",
+        "note": "A 2023 edition (Machon Chachmei Yerushalayim) says that only the first part was printed before and prints three more parts from manuscript. That edition and the Ars Astronomica English translation are later works: consult only, never quote (plan 2.0, 2.5)."
+      },
+      "machineReadableText": {
+        "found": false,
+        "searched": ["he.wikisource.org full-text search: no copy (fetched)", "sefaria.org name API: no title (fetched)", "otzaria-library code search: no copy"]
+      },
+      "scans": [
+        { "what": "Sefer HaTechunah, Jerusalem 1866, 137 pages", "hebrewbooksId": 22193, "url": "https://hebrewbooks.org/22193", "pdf": "https://download.hebrewbooks.org/downloadhandler.ashx?req=22193", "evidence": "searchResult", "textLayer": "unknown" },
+        { "what": "Sefer HaTechunah, catalogued Jerusalem 1866, 108 pages (another copy or a reprint; to compare with 22193)", "hebrewbooksId": 46686, "url": "https://hebrewbooks.org/46686", "evidence": "searchResult", "textLayer": "unknown" },
+        { "what": "'HaTechunah', R. Chaim Vital, 110 pages; edition not known", "hebrewbooksId": 35912, "url": "https://hebrewbooks.org/35912", "evidence": "searchResult", "textLayer": "unknown" }
+      ],
+      "pages": null,
+      "passages": []
+    },
+    {
+      "id": "yesod-olam",
+      "he": "יסוד עולם לר' יצחק ישראלי",
+      "en": "Yesod Olam, R. Yitzchak Yisraeli of Toledo (1310)",
+      "role": "Shelf page. Quote short passages, cite by ma'amar and chapter.",
+      "dates": {
+        "firstPrint": "Berlin 1777 (5537), ed. Jacob Shklover (English Wikipedia; HebrewBooks catalogue)",
+        "fullerEdition": "Berlin 1846-48 (5606-5608), ed. B. Goldberg and L. Rosenkranz, preface by D. Cassel. HebrewBooks dates part 1 to 1848 and part 2 to 1846; English Wikipedia gives 1848."
+      },
+      "machineReadableText": {
+        "found": false,
+        "searched": ["he.wikisource.org full-text search: no copy (fetched)", "sefaria.org name API: no title (fetched)", "otzaria-library code search: no copy"]
+      },
+      "scans": [
+        { "what": "Yesod Olam, Berlin 1777, 202 pages", "hebrewbooksId": 23867, "url": "https://hebrewbooks.org/23867", "pdf": "https://download.hebrewbooks.org/downloadhandler.ashx?req=23867", "evidence": "searchResult", "textLayer": "unknown" },
+        { "what": "Yesod Olam part 1, Berlin 1848, 192 pages", "hebrewbooksId": 32673, "url": "https://hebrewbooks.org/32673", "pdf": "https://download.hebrewbooks.org/downloadhandler.ashx?req=32673", "evidence": "searchResult", "textLayer": "unknown" },
+        { "what": "Yesod Olam part 2, Berlin 1846 (catalogue date), 150 pages", "hebrewbooksId": 32674, "url": "https://hebrewbooks.org/32674", "pdf": "https://download.hebrewbooks.org/downloadhandler.ashx?req=32674", "evidence": "searchResult", "textLayer": "unknown" }
+      ],
+      "contents": "Five ma'amarim: geometry and trigonometry; the globe and the spheres; the motions of Sun and Moon; tekufot, new moons, eclipses, leap years; tables, a perpetual calendar, other nations' calendars (ma'amar 4 chapter 17) and a chronology of sages (4:18). From English Wikipedia; chapter-by-chapter list still to be made from the scan.",
+      "pages": null,
+      "passages": []
+    },
+    {
+      "id": "yeshuah-beyisrael",
+      "he": "ישועה בישראל לר' יהונתן בן יוסף מרוז'ינוי",
+      "en": "Yeshuah BeYisrael, R. Yehonatan ben Yosef of Ruzhany",
+      "role": "Cite; consider for a later phase.",
+      "dates": {
+        "firstPrint": "Frankfurt am Main 1720 (5480), printed by Johann Kellner, with astronomical diagrams (Encyclopaedia Judaica via encyclopedia.com; Genazym and Winners auction descriptions; HebrewBooks catalogue 1720). Google Books lists 1719; the title page should settle it.",
+        "subject": "Per the NLI title: a commentary on the Rambam's Hilchot Kiddush HaChodesh and on its commentators R. Ovadiah and the Ralbach."
+      },
+      "scans": [
+        { "what": "Yeshuah BeYisrael, 1720, 127 pages", "hebrewbooksId": 7490, "url": "https://hebrewbooks.org/7490", "evidence": "searchResult", "textLayer": "unknown" }
+      ],
+      "pages": null,
+      "passages": []
+    }
+  ]
+}
