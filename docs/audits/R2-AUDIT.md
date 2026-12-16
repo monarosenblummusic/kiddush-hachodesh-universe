@@ -111,3 +111,48 @@ The chips and the cards name al-Battani for 2;04,45. The number has still been s
 ## To reach merge
 
 B1 fixed, with the drag test in Hebrew. A finished green GitHub run on the new head. The owner's word on R2-1, R2-3 and S6. S1 to S5 may follow in R3's first commits; S2 and the two rendering points of S5 are the ones a reader would notice.
+
+## Addendum: re-check of the fixes
+
+Auditor: Claude Fable 5.2, 16 December 2026. Head `93b7b5e` (tests first in `484f039`, then the fixes). I read `git diff 3221f33..HEAD` (17 files) and ran everything again. This addendum changes no other file.
+
+### Verdict: GO on a green GitHub run, with N1 corrected first.
+
+B1 is fixed and S1 to S5 are done, with nothing loosened. One new thing came in with the fix for S3 and should be put right before the merge (N1): the Rambam's text is now in the main bundle.
+
+When this was written GitHub's `guard` and `check` on `93b7b5e` were in progress and `e2e` and `e2e-pictures` had not yet reported; Vercel was green.
+
+### What I ran
+
+| Check | Result |
+|---|---|
+| `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm -s guard`, `pnpm build` | exit 0 each. 2,451 tests in 143 files (2,447 before; four added, none removed). Guard: 174 test files on `main`, 180 here; no test deleted or loosened; frozen paths unchanged |
+| `e2e/rambam.spec.ts` | 32 of 32 (16 tests, desktop and phone). The English drag test asserts what it did before; its gesture moved into a helper that the Hebrew test shares |
+| The diff | Nothing under `packages/`, `docs/reference/`, the specs, `CLAUDE.md` or `.github/`. No Calculator file |
+| My own probes, by Playwright | The build of `93b7b5e` beside a build of `3221f33`, the same script on both: English and Hebrew, 1280 × 800 and Pixel 7, 61 evenings over a year (every sixth from day 100). No page error |
+
+Screenshots in `/mnt/project-files/audits/`: `r2-recheck-he-phone-day100-sun-clear.png`, `r2-recheck-he-desktop-day100.png`, `r2-recheck-he-phone-day238-true-sun-under-equation.png`.
+
+### The items
+
+| Item | Result |
+|---|---|
+| **B1** | Fixed. Pressing the Sun's centre and dragging a quarter turn ends on day 193 in all four cases (Hebrew stayed on day 100 before). A touch drag on the phone, sent as real touch events, also ends on day 193 in both languages. A tap on the Sun opens the Sun's card in all four (Hebrew opened the mean Sun's before), and a drag opens no card. Over the 61 evenings no label's box holds the Sun's centre in any case (before: 2, 24, 20 and 33 of 61), and the press there lands on the grip every time. The labels still read sensibly on the opening evening and none leaves the screen. All eight labels open their own card on day 100 in all four cases. The grip is 27 px across; it covers the govah's point only when the Sun stands on it (2 of 61), and the govah's label still opens its card |
+| **S1** | Done. Hebrew runs of the drag, the tap, a card with its chip and the reader, the scrub, a step, see all and the layers, on both screens |
+| **S2** | Done, and the builder's figure is right; mine was wrong. In `packages/calendar` the equation at a course of 175° and of 185° is 11′ each (the table's 21′ at 170° halves to 10½′ and rounds up), so a stretch from 175° to 185° gives 9°51′23″ + 22′ = 10°13′23″. My 10°12′23″ is the stretch 174° to 184°. Real evenings agree: every ten evenings whose course runs 175° → 185° in the first 3,000 days (624, 989, 1,354 …) give 10°13′23″, and every 355° → 5° (76, 441, 806 …) gives 9°31′23″. The words now name both stretches, and `logic.test.ts` pins both figures |
+| **S3** | Done. "9‴" is held to `apogeeRow(1)` in both languages. The five quoted figures are held by `calendar.halachaSays`, which looks for the Rambam's own phrase in `content/sources` (11:17 twice, 12:2, 13:10, 13:9), with a test that a phrase he does not say fails. The three checks that are not calendar functions say so in their comments. See N1 for what this cost |
+| **S4** | Done. Hebrew "19°" is drawn with the sign after the digits (measured). The reader's title lists runs ("11:13; 13:1–2"; "13:2; 13:4; 13:7"). The enlarged tag list says the drawn angles are larger than his. Hebrew dates read "י״ד בתמוז ד׳תתקל״ח", and day 2,000,000 "י״ב בטבת י׳תי״ד". Halacha references in Hebrew still use straight quotes ("י"ג, ט'–י"א"); that is R2-6 and stays with the owner |
+| **S5** | Done. 11:2 now reads "Some have worked with great care and did not reach the right method …; they dived into mighty waters and brought up a potsherd in their hand", which is what "ויש מי שדקדק הרבה ולא פגע … אלא צלל במים אדירים והעלה חרס בידו" says. 12:2 now reads "one second and half a second, the half being 30 thirds", which is "שניה אחת וחצי שניה שהיא ל' שלישיות". "כל מאורו", the note inside 13:9, "הלוח" and the wording of 2;04,45 are put to the owner in the two lists. The four changed Hebrew strings are listed |
+| **S6** | Unchanged: the owner's call |
+
+### New items
+
+**N1. The Rambam's text is now in the main bundle. Should fix before merge.** `calendar.halachaSays` lives in `modes/rambam/checks.ts` and imports `sources.ts`. The lesson check runner (`modes/learn/checks.ts`) imports that file, so all 235 halachot and the 30 English renderings moved out of the section's chunk. Measured: main bundle 2,215.87 kB at `3221f33`, 2,398.18 kB now (+182 kB; gzip 686.78 → 726.07 kB, +39 kB); the section's chunk 238.54 → 58.24 kB. Every visitor now downloads the text whether or not the section is opened. STATUS R2-7 ("the section's own strings are in its lazy chunk") is no longer true, and ARCHITECTURE 6.5 says the mode is loaded on demand. To clear it: keep the text out of what the main bundle imports (run the quoted-phrase checks from a module only the section's chunk and the tests load, or load the text on demand inside the check), and put a test or a note on the main bundle's size so this cannot come back unseen. No number or word on screen changes.
+
+**N2. The true Sun's label is now hidden under the equation's label on some evenings. Can follow in R3.** With the Sun on the far side from the govah (days 220 to 316 in the sample), the equation's label covers 53 to 85% of the true Sun's label, and its centre, on 12 of 61 evenings on desktop and 15 on the phone, both languages (`r2-recheck-he-phone-day238-true-sun-under-equation.png`). Before the fix this pair never met. The true Sun's figure is still in the arithmetic lines, and turning a layer off shows the label. Other overlaps are about as before: some pair of labels touches on 45 to 56 of 61 evenings (45 to 53 before); the centre's label lies wholly under the course's on 4 or 5.
+
+**N3. A tap on the middle of the Earth opens the centre's card. Remark.** At true scale the two points are 2 parts apart (5 px on desktop, 4 on the phone). The centre's tap area is now drawn over the Earth's, so 46% of the Earth's dot, including its middle, opens "the centre of the Sun's sphere". Before the fix the centre's label lay over both points, so this is no worse, and the Earth's label opens the Earth's card. A nearest-point rule would settle it.
+
+### To reach merge
+
+N1 corrected (or accepted in writing by the owner, with STATUS R2-7 changed to say so), and a finished green GitHub run on the head. The owner's word on R2-1, R2-3 and S6 as before. N2 and N3 can open R3.
