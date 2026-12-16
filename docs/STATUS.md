@@ -56,6 +56,34 @@ Local results on the final head: unit 2,300 passed; typecheck and lint clean; gu
 - U5-A11: the plan's "stand on Ceres: how many asteroids the eye could see" was not built in U5. Recommended for U6 or Phase 7.
 - U5-A12: the radiant Journey 8 computes from the two-body orbit is RA 46°, Dec +58°; the observed Perseid radiant is about RA 48°. That lies on the Perseus–Cassiopeia border, so the Journey says "one point, low in the north-east" and does not name a constellation.
 
+## Rambam section, phase R0 (sources, specification, amendment)
+
+The owner asked (16 December 2026) for a separate section that teaches Hilchot Kiddush HaChodesh as the Rambam presents it, apart from the modern universe, explained through Jewish seforim older than 100 years. The plan is `docs/RAMBAM-SECTION-PLAN.md`; the owner approved its six choices on 16 December 2026, 01:28 UTC, and asked that the section be hands-on (plan 5.5). R0 is documents and data only; no app code changes.
+
+| Hand-over | State | Where |
+|---|---|---|
+| The Rambam's Hebrew, KH 1–19 and Yesodei HaTorah 3, with edition, licence and sha256 | Done; not yet proofread against the Vilna scan | `content/sources/` |
+| The commentaries (Peirush, Ralbach, Sefer HaTechunah, Yesod Olam) located | Scans only, on HebrewBooks, which refuses automated access. No passage transcribed. Needed from R3 on | `docs/R0-SOURCES-REPORT.md`, `content/sources/commentaries.json` |
+| Geometry specification with a Python reference and vectors | Done. Fits: Sun table 13:4 0.54′, latitude 16:11 0.44′, course additions 15:3 0.734° (tolerance 0.75°), Moon equation 15:6 2.17′ | `docs/SPEC-RAMBAM-MODEL.md`, `docs/reference/rambam_model_ref.py` (`--check`), `docs/reference/rambam-model-vectors.json` |
+| ARCHITECTURE amendment (1.1 row 2, 2, 6.4, 6.6, 8; 14 item 3 closed) | Applied, as SPEC-RAMBAM-MODEL Appendix A gives it | `docs/ARCHITECTURE.md` |
+| Plan corrections | Section 11 of the plan | `docs/RAMBAM-SECTION-PLAN.md` |
+| Points for the owner's halachic and textual review | 13 points | `docs/HALACHIC-REVIEW-R0.md` |
+
+**Flags.**
+- **R0-1.** Frozen SPEC-RAMBAM 4.4 and `packages/calendar` comments cite the Sun's table as 13:3 and the latitude table as 16:9; the text has 13:4 and 16:11. No value is affected; nothing frozen was edited.
+- **R0-2.** The Wikisource text has slips at 14:5 (15 for 30) and 13:9 (כ״ח for כ״ה), and 17:15 reads "אפשר שיראה" where the rule needs "cannot be seen". To check against the Vilna scan.
+- **R0-3.** The commentary passages need the scans. HebrewBooks answers automated requests with a browser check. Either the owner downloads the listed volumes, or a later session reaches them another way. Until then no chip names a commentary.
+- **R0-4.** Sizes from al-Battani and the Almagest (2;04,45; 5;15; 10;19; 49;41) are standard values not yet read in a printed source; to be recorded before R1 closes. The default Moon distance 58;36 is fitted here and says so.
+- **R0-5.** CLAUDE.md's reading list does not name SPEC-RAMBAM-MODEL; the amendment places it after SPEC-SKY in ARCHITECTURE's order of authority. CLAUDE.md is the owner's to change.
+
+**Fable's audit (`docs/audits/R0-AUDIT.md`): NO-GO, one blocker, six should-fixes; all taken.** B1: the double elongation's arc is the calendar's exactly when the calendar returns `dblElong` (status OK or elongation too large), otherwise a model arc with no value and no field; script, spec 1.3 and 4.3 and the vectors agree, `--check` passes. S1: the ק"פ misprint cited at 15:8. S2: recent works are builders' references only (plan 11). S3: ARCHITECTURE 9 records the Wikisource transcription under CC BY-SA. S4: 6.5 and 13 amended, version note corrected. S5: 14 item 3 reads "chosen, not yet closed". S6: three plan citations corrected (plan 11). The audit also recommends that CLAUDE.md and `tools/guard.js` protect `rambam-model-vectors.json` once R1 starts (with R0-5, the owner's call).
+
+**Re-audit (Fable): B1 and S1–S6 fixed; one remaining line, the construction's own double elongation was still output under the calendar's field name on E-B15. Now `twiceElongArcsec`; no key named `dblElong` remains outside the calendar's own blocks.**
+
+**Second re-audit (Fable): GO**, on a finished green GitHub run on the head (`docs/audits/R0-AUDIT.md`).
+
+**Next:** the owner's GO to merge after green CI; the owner's review of `docs/HALACHIC-REVIEW-R0.md`; then R1, `packages/rambam-model`.
+
 ## Tone pass (owner's rule, 10 December 2026)
 
 The owner asked that all text in the app suit adults, not children. The rule is in CLAUDE.md ("Writing") and noted in PLAN.md beside the audience. A survey of every user-facing string, English and Hebrew, found the copy already plain; seven lines were rewritten (Journey 1 twice, Journey 3 twice, Lesson 5, the week wheel, Triton's calendar card), with JOURNEYS.md and STORYBOARDS.md to match. No fact, number, tag or test changed. Six changed Hebrew strings await the owner in `docs/HEBREW-REVIEW-TONE.md`.
