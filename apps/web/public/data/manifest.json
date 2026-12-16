@@ -240,6 +240,1000 @@
         "credit": "Orbits and magnitudes of asteroids and comets: NASA/JPL Solar System Dynamics, Small-Body Database."
       },
       "builtBy": "data/build/asteroids.ts"
+    },
+    {
+      "path": "textures/earth-day-1k.webp",
+      "bytes": 45532,
+      "sha256": "101e5343c4b4a45d9effdc4d773a6b746ec98c3276bc8678976269772a778a54",
+      "builtBy": "data/build/textures.ts",
+      "description": "Earth, colour map, 1024 × 512, equirectangular. Cloud-free composite of satellite images of July 2004, not of today.",
+      "map": "earth-day",
+      "body": "Earth",
+      "kind": "colour",
+      "size": 1024,
+      "tag": "Real data",
+      "why": "Cloud-free composite of satellite images of July 2004, not of today",
+      "mean": [
+        0.059801944873495105,
+        0.054483220783383274,
+        0.045346147902927604
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/",
+      "source": {
+        "name": "NASA Blue Marble Next Generation",
+        "version": "July 2004, read 16 December 2026",
+        "licence": "NASA image, not subject to copyright in the United States (public domain); credit requested",
+        "credit": "The Earth by day: NASA Earth Observatory, Blue Marble Next Generation (Reto Stöckli, NASA Goddard Space Flight Center).",
+        "url": "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/"
+      },
+      "download": {
+        "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/july/world.200407.3x5400x2700.jpg",
+        "sha256": "f55226d46d27e05511f2118dc6aa24f5dbf9b6b2cddc87cc6e0e7dd067c00b11"
+      }
+    },
+    {
+      "path": "textures/earth-day-2k.webp",
+      "bytes": 152526,
+      "sha256": "983a84da8c3aa522d50ff536f043de750d442f7e3c88848d86874ce8a7174bd2",
+      "builtBy": "data/build/textures.ts",
+      "description": "Earth, colour map, 2048 × 1024, equirectangular. Cloud-free composite of satellite images of July 2004, not of today.",
+      "map": "earth-day",
+      "body": "Earth",
+      "kind": "colour",
+      "size": 2048,
+      "tag": "Real data",
+      "why": "Cloud-free composite of satellite images of July 2004, not of today",
+      "mean": [
+        0.06052893550397214,
+        0.055047352988638755,
+        0.04573698375847148
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/",
+      "source": {
+        "name": "NASA Blue Marble Next Generation",
+        "version": "July 2004, read 16 December 2026",
+        "licence": "NASA image, not subject to copyright in the United States (public domain); credit requested",
+        "credit": "The Earth by day: NASA Earth Observatory, Blue Marble Next Generation (Reto Stöckli, NASA Goddard Space Flight Center).",
+        "url": "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/"
+      },
+      "download": {
+        "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/july/world.200407.3x5400x2700.jpg",
+        "sha256": "f55226d46d27e05511f2118dc6aa24f5dbf9b6b2cddc87cc6e0e7dd067c00b11"
+      }
+    },
+    {
+      "path": "textures/earth-day-4k.webp",
+      "bytes": 491064,
+      "sha256": "447c1b469f603be16ae6da5ce26017165f013169eaad716d4b14a24cd884d95d",
+      "builtBy": "data/build/textures.ts",
+      "description": "Earth, colour map, 4096 × 2048, equirectangular. Cloud-free composite of satellite images of July 2004, not of today.",
+      "map": "earth-day",
+      "body": "Earth",
+      "kind": "colour",
+      "size": 4096,
+      "tag": "Real data",
+      "why": "Cloud-free composite of satellite images of July 2004, not of today",
+      "mean": [
+        0.06092524678504351,
+        0.055431612701453054,
+        0.045963313785093614
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/",
+      "source": {
+        "name": "NASA Blue Marble Next Generation",
+        "version": "July 2004, read 16 December 2026",
+        "licence": "NASA image, not subject to copyright in the United States (public domain); credit requested",
+        "credit": "The Earth by day: NASA Earth Observatory, Blue Marble Next Generation (Reto Stöckli, NASA Goddard Space Flight Center).",
+        "url": "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/"
+      },
+      "download": {
+        "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/july/world.200407.3x5400x2700.jpg",
+        "sha256": "f55226d46d27e05511f2118dc6aa24f5dbf9b6b2cddc87cc6e0e7dd067c00b11"
+      }
+    },
+    {
+      "path": "textures/earth-night-1k.webp",
+      "bytes": 10034,
+      "sha256": "1beb274deb6bb270aa7accbe4d8d4db8d4eb375511fd520cf18ed1af18abecf4",
+      "builtBy": "data/build/textures.ts",
+      "description": "Earth, night map, 1024 × 512, equirectangular. Composite of 2016 night images (Suomi NPP VIIRS).",
+      "map": "earth-night",
+      "body": "Earth",
+      "kind": "night",
+      "size": 1024,
+      "tag": "Real data",
+      "why": "Composite of 2016 night images (Suomi NPP VIIRS)",
+      "mean": [
+        0.0009744005648445059,
+        0.0009742128874840022,
+        0.0009744005648445059
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/",
+      "source": {
+        "name": "NASA Black Marble",
+        "version": "2016, read 16 December 2026",
+        "licence": "NASA image, not subject to copyright in the United States (public domain); credit requested",
+        "credit": "The Earth at night: NASA Earth Observatory, Black Marble 2016 (Joshua Stevens, Miguel Román, NASA Goddard Space Flight Center).",
+        "url": "https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/"
+      },
+      "download": {
+        "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144897/BlackMarble_2016_3km_gray.jpg",
+        "sha256": "3fbc8aae3529dc1ebfcf3aa9361bd3dfc11d19950a6af6d8ed2df61bd8b0134d"
+      }
+    },
+    {
+      "path": "textures/earth-night-2k.webp",
+      "bytes": 37334,
+      "sha256": "6cef20d3e143ac6cefd2b9f2bbb2466c38880589d2f5c22ea6c4653e388f31f1",
+      "builtBy": "data/build/textures.ts",
+      "description": "Earth, night map, 2048 × 1024, equirectangular. Composite of 2016 night images (Suomi NPP VIIRS).",
+      "map": "earth-night",
+      "body": "Earth",
+      "kind": "night",
+      "size": 2048,
+      "tag": "Real data",
+      "why": "Composite of 2016 night images (Suomi NPP VIIRS)",
+      "mean": [
+        0.00130197922609101,
+        0.001301664420769463,
+        0.00130197922609101
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/",
+      "source": {
+        "name": "NASA Black Marble",
+        "version": "2016, read 16 December 2026",
+        "licence": "NASA image, not subject to copyright in the United States (public domain); credit requested",
+        "credit": "The Earth at night: NASA Earth Observatory, Black Marble 2016 (Joshua Stevens, Miguel Román, NASA Goddard Space Flight Center).",
+        "url": "https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/"
+      },
+      "download": {
+        "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144897/BlackMarble_2016_3km_gray.jpg",
+        "sha256": "3fbc8aae3529dc1ebfcf3aa9361bd3dfc11d19950a6af6d8ed2df61bd8b0134d"
+      }
+    },
+    {
+      "path": "textures/earth-night-4k.webp",
+      "bytes": 141102,
+      "sha256": "4590700d5bc1693327b0bc6df9c9655fd07116cfb3d69925f0f5125171eae49c",
+      "builtBy": "data/build/textures.ts",
+      "description": "Earth, night map, 4096 × 2048, equirectangular. Composite of 2016 night images (Suomi NPP VIIRS).",
+      "map": "earth-night",
+      "body": "Earth",
+      "kind": "night",
+      "size": 4096,
+      "tag": "Real data",
+      "why": "Composite of 2016 night images (Suomi NPP VIIRS)",
+      "mean": [
+        0.0016796443734583906,
+        0.0016792700438924568,
+        0.0016796443734583906
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/",
+      "source": {
+        "name": "NASA Black Marble",
+        "version": "2016, read 16 December 2026",
+        "licence": "NASA image, not subject to copyright in the United States (public domain); credit requested",
+        "credit": "The Earth at night: NASA Earth Observatory, Black Marble 2016 (Joshua Stevens, Miguel Román, NASA Goddard Space Flight Center).",
+        "url": "https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/"
+      },
+      "download": {
+        "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144897/BlackMarble_2016_3km_gray.jpg",
+        "sha256": "3fbc8aae3529dc1ebfcf3aa9361bd3dfc11d19950a6af6d8ed2df61bd8b0134d"
+      }
+    },
+    {
+      "path": "textures/earth-water-1k.webp",
+      "bytes": 34872,
+      "sha256": "4457e0c0b9cf102e5aa4111d4680ca5910793b67cbf5994cb7381ea9dfc9dc7d",
+      "builtBy": "data/build/textures.ts",
+      "description": "Earth, water map, 1024 × 512, equirectangular. A mask of where water is, for the Sun's reflection; not an image.",
+      "map": "earth-water",
+      "body": "Earth",
+      "kind": "water",
+      "size": 1024,
+      "tag": "Model",
+      "why": "A mask of where water is, for the Sun's reflection; not an image",
+      "mean": [
+        0.705540592361831,
+        0.7055027645609467,
+        0.705540592361831
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://www.solarsystemscope.com/textures/",
+      "source": {
+        "name": "Solar System Scope textures",
+        "version": "read 16 December 2026",
+        "licence": "CC BY 4.0",
+        "credit": "Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, and the Earth's water mask: Solar System Scope (www.solarsystemscope.com), CC BY 4.0. Resized and converted for this app.",
+        "url": "https://www.solarsystemscope.com/textures/"
+      },
+      "download": {
+        "url": "https://www.solarsystemscope.com/textures/download/8k_earth_specular_map.tif",
+        "sha256": "194e67ef7f14dd50b402a1a6f8c7ed55810e16515b95f7736091951efe8dc3fb"
+      }
+    },
+    {
+      "path": "textures/earth-water-2k.webp",
+      "bytes": 89316,
+      "sha256": "cd08ff6db2e8080b37f7149ab08c9b2b19e20ea1fd31b671764aac4070184031",
+      "builtBy": "data/build/textures.ts",
+      "description": "Earth, water map, 2048 × 1024, equirectangular. A mask of where water is, for the Sun's reflection; not an image.",
+      "map": "earth-water",
+      "body": "Earth",
+      "kind": "water",
+      "size": 2048,
+      "tag": "Model",
+      "why": "A mask of where water is, for the Sun's reflection; not an image",
+      "mean": [
+        0.7088102558446849,
+        0.7087883040060535,
+        0.7088102558446849
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://www.solarsystemscope.com/textures/",
+      "source": {
+        "name": "Solar System Scope textures",
+        "version": "read 16 December 2026",
+        "licence": "CC BY 4.0",
+        "credit": "Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, and the Earth's water mask: Solar System Scope (www.solarsystemscope.com), CC BY 4.0. Resized and converted for this app.",
+        "url": "https://www.solarsystemscope.com/textures/"
+      },
+      "download": {
+        "url": "https://www.solarsystemscope.com/textures/download/8k_earth_specular_map.tif",
+        "sha256": "194e67ef7f14dd50b402a1a6f8c7ed55810e16515b95f7736091951efe8dc3fb"
+      }
+    },
+    {
+      "path": "textures/earth-water-4k.webp",
+      "bytes": 229394,
+      "sha256": "2ba90b8d2b956b3185a8d2facfc78d11b3814900c1fad5699b3ee89a7f0291b8",
+      "builtBy": "data/build/textures.ts",
+      "description": "Earth, water map, 4096 × 2048, equirectangular. A mask of where water is, for the Sun's reflection; not an image.",
+      "map": "earth-water",
+      "body": "Earth",
+      "kind": "water",
+      "size": 4096,
+      "tag": "Model",
+      "why": "A mask of where water is, for the Sun's reflection; not an image",
+      "mean": [
+        0.710987177548648,
+        0.7109737811715797,
+        0.710987177548648
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://www.solarsystemscope.com/textures/",
+      "source": {
+        "name": "Solar System Scope textures",
+        "version": "read 16 December 2026",
+        "licence": "CC BY 4.0",
+        "credit": "Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, and the Earth's water mask: Solar System Scope (www.solarsystemscope.com), CC BY 4.0. Resized and converted for this app.",
+        "url": "https://www.solarsystemscope.com/textures/"
+      },
+      "download": {
+        "url": "https://www.solarsystemscope.com/textures/download/8k_earth_specular_map.tif",
+        "sha256": "194e67ef7f14dd50b402a1a6f8c7ed55810e16515b95f7736091951efe8dc3fb"
+      }
+    },
+    {
+      "path": "textures/moon-1k.webp",
+      "bytes": 75404,
+      "sha256": "f13580ae428522dd73f28fd153ac55f91bc438025998d67ac9132ae23ae87918",
+      "builtBy": "data/build/textures.ts",
+      "description": "Moon, colour map, 1024 × 512, equirectangular. LRO camera colour mosaic, normalised to one lighting (Hapke).",
+      "map": "moon",
+      "body": "Moon",
+      "kind": "colour",
+      "size": 1024,
+      "tag": "Real data",
+      "why": "LRO camera colour mosaic, normalised to one lighting (Hapke)",
+      "mean": [
+        0.49887644332201236,
+        0.4804624714952301,
+        0.46435784584575773
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://svs.gsfc.nasa.gov/4720",
+      "source": {
+        "name": "NASA SVS CGI Moon Kit",
+        "version": "ID 4720, read 16 December 2026",
+        "licence": "NASA Scientific Visualization Studio: public domain",
+        "credit": "The Moon: NASA's Scientific Visualization Studio, CGI Moon Kit (Ernie Wright, Noah Petro), from the LRO Camera (LROC WAC) colour mosaic and LOLA.",
+        "url": "https://svs.gsfc.nasa.gov/4720"
+      },
+      "download": {
+        "url": "https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_16bit_srgb_4k.tif",
+        "sha256": "9731fa8af425b6c2f88f277ecca82bf8c603f3743894f64ed7b25c5bfefa22ff"
+      }
+    },
+    {
+      "path": "textures/moon-2k.webp",
+      "bytes": 308450,
+      "sha256": "8d8f80a8642b600bdb546ab6ae39dc415c27e804b30a40fc322d3f90be5fa9e0",
+      "builtBy": "data/build/textures.ts",
+      "description": "Moon, colour map, 2048 × 1024, equirectangular. LRO camera colour mosaic, normalised to one lighting (Hapke).",
+      "map": "moon",
+      "body": "Moon",
+      "kind": "colour",
+      "size": 2048,
+      "tag": "Real data",
+      "why": "LRO camera colour mosaic, normalised to one lighting (Hapke)",
+      "mean": [
+        0.4992727138764022,
+        0.48089301838987686,
+        0.46483621052800783
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://svs.gsfc.nasa.gov/4720",
+      "source": {
+        "name": "NASA SVS CGI Moon Kit",
+        "version": "ID 4720, read 16 December 2026",
+        "licence": "NASA Scientific Visualization Studio: public domain",
+        "credit": "The Moon: NASA's Scientific Visualization Studio, CGI Moon Kit (Ernie Wright, Noah Petro), from the LRO Camera (LROC WAC) colour mosaic and LOLA.",
+        "url": "https://svs.gsfc.nasa.gov/4720"
+      },
+      "download": {
+        "url": "https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_16bit_srgb_4k.tif",
+        "sha256": "9731fa8af425b6c2f88f277ecca82bf8c603f3743894f64ed7b25c5bfefa22ff"
+      }
+    },
+    {
+      "path": "textures/moon-4k.webp",
+      "bytes": 1173496,
+      "sha256": "751a6ec87140222726a0698f0a203c484bd9adeb2f09502589757c4dd9e2111c",
+      "builtBy": "data/build/textures.ts",
+      "description": "Moon, colour map, 4096 × 2048, equirectangular. LRO camera colour mosaic, normalised to one lighting (Hapke).",
+      "map": "moon",
+      "body": "Moon",
+      "kind": "colour",
+      "size": 4096,
+      "tag": "Real data",
+      "why": "LRO camera colour mosaic, normalised to one lighting (Hapke)",
+      "mean": [
+        0.49972971665543114,
+        0.48136818119602715,
+        0.46543110126504383
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://svs.gsfc.nasa.gov/4720",
+      "source": {
+        "name": "NASA SVS CGI Moon Kit",
+        "version": "ID 4720, read 16 December 2026",
+        "licence": "NASA Scientific Visualization Studio: public domain",
+        "credit": "The Moon: NASA's Scientific Visualization Studio, CGI Moon Kit (Ernie Wright, Noah Petro), from the LRO Camera (LROC WAC) colour mosaic and LOLA.",
+        "url": "https://svs.gsfc.nasa.gov/4720"
+      },
+      "download": {
+        "url": "https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_16bit_srgb_4k.tif",
+        "sha256": "9731fa8af425b6c2f88f277ecca82bf8c603f3743894f64ed7b25c5bfefa22ff"
+      }
+    },
+    {
+      "path": "textures/mars-1k.webp",
+      "bytes": 51342,
+      "sha256": "1f51aa6ed66c42d28fb2e9123caa98acd2d7ba3fb70324beb2e658b5d3fbbd6b",
+      "builtBy": "data/build/textures.ts",
+      "description": "Mars, colour map, 1024 × 512, equirectangular. Viking Orbiter colour mosaic; the polar caps are those of one season.",
+      "map": "mars",
+      "body": "Mars",
+      "kind": "colour",
+      "size": 1024,
+      "tag": "Real data",
+      "why": "Viking Orbiter colour mosaic; the polar caps are those of one season",
+      "mean": [
+        0.19655829163912295,
+        0.07690502762197104,
+        0.06125764749110372
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://astrogeology.usgs.gov/search/map/mars_viking_global_color_mosaic_925m",
+      "source": {
+        "name": "USGS Astrogeology, Mars Viking colour mosaic",
+        "version": "925 m per pixel, read 16 December 2026",
+        "licence": "USGS: public domain",
+        "credit": "Mars: USGS Astrogeology Science Center, Viking Orbiter global colour mosaic (NASA/JPL/USGS).",
+        "url": "https://astrogeology.usgs.gov/search/map/mars_viking_global_color_mosaic_925m"
+      },
+      "download": {
+        "url": "https://planetarymaps.usgs.gov/mosaic/Mars_Viking_ClrMosaic_global_925m.tif",
+        "sha256": "5b3c6bea36cec0ec65b9ce5927db6b1c555c5fae60a227c774f9fcaecdf5bb33"
+      }
+    },
+    {
+      "path": "textures/mars-2k.webp",
+      "bytes": 163364,
+      "sha256": "91e3cd776f9860cfa93771ccd863e6825835f43750f1d04ae7d6ebe7c24b75bd",
+      "builtBy": "data/build/textures.ts",
+      "description": "Mars, colour map, 2048 × 1024, equirectangular. Viking Orbiter colour mosaic; the polar caps are those of one season.",
+      "map": "mars",
+      "body": "Mars",
+      "kind": "colour",
+      "size": 2048,
+      "tag": "Real data",
+      "why": "Viking Orbiter colour mosaic; the polar caps are those of one season",
+      "mean": [
+        0.19607849871777985,
+        0.07666050252785936,
+        0.06102976952229382
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://astrogeology.usgs.gov/search/map/mars_viking_global_color_mosaic_925m",
+      "source": {
+        "name": "USGS Astrogeology, Mars Viking colour mosaic",
+        "version": "925 m per pixel, read 16 December 2026",
+        "licence": "USGS: public domain",
+        "credit": "Mars: USGS Astrogeology Science Center, Viking Orbiter global colour mosaic (NASA/JPL/USGS).",
+        "url": "https://astrogeology.usgs.gov/search/map/mars_viking_global_color_mosaic_925m"
+      },
+      "download": {
+        "url": "https://planetarymaps.usgs.gov/mosaic/Mars_Viking_ClrMosaic_global_925m.tif",
+        "sha256": "5b3c6bea36cec0ec65b9ce5927db6b1c555c5fae60a227c774f9fcaecdf5bb33"
+      }
+    },
+    {
+      "path": "textures/mars-4k.webp",
+      "bytes": 489010,
+      "sha256": "8d6f1cb860937c72614312b4089576fb001642edd891a9651ea6a440bb192e79",
+      "builtBy": "data/build/textures.ts",
+      "description": "Mars, colour map, 4096 × 2048, equirectangular. Viking Orbiter colour mosaic; the polar caps are those of one season.",
+      "map": "mars",
+      "body": "Mars",
+      "kind": "colour",
+      "size": 4096,
+      "tag": "Real data",
+      "why": "Viking Orbiter colour mosaic; the polar caps are those of one season",
+      "mean": [
+        0.19878237068227717,
+        0.0780774816690604,
+        0.06215266112633015
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://astrogeology.usgs.gov/search/map/mars_viking_global_color_mosaic_925m",
+      "source": {
+        "name": "USGS Astrogeology, Mars Viking colour mosaic",
+        "version": "925 m per pixel, read 16 December 2026",
+        "licence": "USGS: public domain",
+        "credit": "Mars: USGS Astrogeology Science Center, Viking Orbiter global colour mosaic (NASA/JPL/USGS).",
+        "url": "https://astrogeology.usgs.gov/search/map/mars_viking_global_color_mosaic_925m"
+      },
+      "download": {
+        "url": "https://planetarymaps.usgs.gov/mosaic/Mars_Viking_ClrMosaic_global_925m.tif",
+        "sha256": "5b3c6bea36cec0ec65b9ce5927db6b1c555c5fae60a227c774f9fcaecdf5bb33"
+      }
+    },
+    {
+      "path": "textures/jupiter-1k.webp",
+      "bytes": 56942,
+      "sha256": "d08cc3309e39ef2eecb2e6c0bff0d3f7409cbf8790596185ee566d2334997cd1",
+      "builtBy": "data/build/textures.ts",
+      "description": "Jupiter, colour map, 1024 × 512, equirectangular. Real Cassini map of December 2000; the clouds and the Great Red Spot have moved since.",
+      "map": "jupiter",
+      "body": "Jupiter",
+      "kind": "colour",
+      "size": 1024,
+      "tag": "Model",
+      "why": "Real Cassini map of December 2000; the clouds and the Great Red Spot have moved since",
+      "mean": [
+        0.3816656291868942,
+        0.3627081736318545,
+        0.3324864095230354
+      ],
+      "centreLonE": 0,
+      "eastRight": false,
+      "lonNote": "The source page does not state the direction of longitude or the centre; to check in V1 against the Great Red Spot",
+      "page": "https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/",
+      "source": {
+        "name": "NASA/JPL/Space Science Institute, Cassini map of Jupiter",
+        "version": "PIA07782, read 16 December 2026",
+        "licence": "NASA image, not subject to copyright in the United States (public domain); credit requested",
+        "credit": "Jupiter: NASA/JPL/Space Science Institute, Cassini cylindrical map of December 2000 (PIA07782).",
+        "url": "https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/"
+      },
+      "download": {
+        "url": "https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia07/pia07782/PIA07782.tif",
+        "sha256": "f92ffc7a2fa0235c47ec8f1f168dd36bffeb6acc318292b237878a00a48cf7d9"
+      }
+    },
+    {
+      "path": "textures/jupiter-2k.webp",
+      "bytes": 151140,
+      "sha256": "e93020b97b45e122e50a7d67c2953a72c52861f588b6b8b17dfcbcf2b2c9f156",
+      "builtBy": "data/build/textures.ts",
+      "description": "Jupiter, colour map, 2048 × 1024, equirectangular. Real Cassini map of December 2000; the clouds and the Great Red Spot have moved since.",
+      "map": "jupiter",
+      "body": "Jupiter",
+      "kind": "colour",
+      "size": 2048,
+      "tag": "Model",
+      "why": "Real Cassini map of December 2000; the clouds and the Great Red Spot have moved since",
+      "mean": [
+        0.3824625828794964,
+        0.36358542786745074,
+        0.3333999001217982
+      ],
+      "centreLonE": 0,
+      "eastRight": false,
+      "lonNote": "The source page does not state the direction of longitude or the centre; to check in V1 against the Great Red Spot",
+      "page": "https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/",
+      "source": {
+        "name": "NASA/JPL/Space Science Institute, Cassini map of Jupiter",
+        "version": "PIA07782, read 16 December 2026",
+        "licence": "NASA image, not subject to copyright in the United States (public domain); credit requested",
+        "credit": "Jupiter: NASA/JPL/Space Science Institute, Cassini cylindrical map of December 2000 (PIA07782).",
+        "url": "https://science.nasa.gov/photojournal/cassinis-best-maps-of-jupiter-cylindrical-map/"
+      },
+      "download": {
+        "url": "https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia07/pia07782/PIA07782.tif",
+        "sha256": "f92ffc7a2fa0235c47ec8f1f168dd36bffeb6acc318292b237878a00a48cf7d9"
+      }
+    },
+    {
+      "path": "textures/mercury-1k.webp",
+      "bytes": 115010,
+      "sha256": "80b54be9be7b1d6a12b1256841a4b868b7dfabdaf06f3867d06e5f4637bbc7fd",
+      "builtBy": "data/build/textures.ts",
+      "description": "Mercury, colour map, 1024 × 512, equirectangular. Built on MESSENGER data, colour set by the map's author.",
+      "map": "mercury",
+      "body": "Mercury",
+      "kind": "colour",
+      "size": 1024,
+      "tag": "Model",
+      "why": "Built on MESSENGER data, colour set by the map's author",
+      "mean": [
+        0.23112878232782594,
+        0.22885295221029092,
+        0.2288953329200445
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://www.solarsystemscope.com/textures/",
+      "source": {
+        "name": "Solar System Scope textures",
+        "version": "read 16 December 2026",
+        "licence": "CC BY 4.0",
+        "credit": "Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, and the Earth's water mask: Solar System Scope (www.solarsystemscope.com), CC BY 4.0. Resized and converted for this app.",
+        "url": "https://www.solarsystemscope.com/textures/"
+      },
+      "download": {
+        "url": "https://www.solarsystemscope.com/textures/download/8k_mercury.jpg",
+        "sha256": "5c8bd885ae3571c6ba2cd34b3446b9c6d767e314bf0ee8c1d5c147cadd388fc3"
+      }
+    },
+    {
+      "path": "textures/mercury-2k.webp",
+      "bytes": 488586,
+      "sha256": "dd8684a006fdb296244521875ccf016a31bac8f0a35b7821544346c238baf44a",
+      "builtBy": "data/build/textures.ts",
+      "description": "Mercury, colour map, 2048 × 1024, equirectangular. Built on MESSENGER data, colour set by the map's author.",
+      "map": "mercury",
+      "body": "Mercury",
+      "kind": "colour",
+      "size": 2048,
+      "tag": "Model",
+      "why": "Built on MESSENGER data, colour set by the map's author",
+      "mean": [
+        0.23236351335440786,
+        0.229688879726611,
+        0.22980821755917183
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://www.solarsystemscope.com/textures/",
+      "source": {
+        "name": "Solar System Scope textures",
+        "version": "read 16 December 2026",
+        "licence": "CC BY 4.0",
+        "credit": "Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, and the Earth's water mask: Solar System Scope (www.solarsystemscope.com), CC BY 4.0. Resized and converted for this app.",
+        "url": "https://www.solarsystemscope.com/textures/"
+      },
+      "download": {
+        "url": "https://www.solarsystemscope.com/textures/download/8k_mercury.jpg",
+        "sha256": "5c8bd885ae3571c6ba2cd34b3446b9c6d767e314bf0ee8c1d5c147cadd388fc3"
+      }
+    },
+    {
+      "path": "textures/mercury-4k.webp",
+      "bytes": 2377002,
+      "sha256": "62e120d24271a1b9cc8f2bfa37c9d60302d4b5a78ab4c48dbcc06bdb028d594a",
+      "builtBy": "data/build/textures.ts",
+      "description": "Mercury, colour map, 4096 × 2048, equirectangular. Built on MESSENGER data, colour set by the map's author.",
+      "map": "mercury",
+      "body": "Mercury",
+      "kind": "colour",
+      "size": 4096,
+      "tag": "Model",
+      "why": "Built on MESSENGER data, colour set by the map's author",
+      "mean": [
+        0.23423753442278886,
+        0.23127439662291935,
+        0.23159229841714815
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://www.solarsystemscope.com/textures/",
+      "source": {
+        "name": "Solar System Scope textures",
+        "version": "read 16 December 2026",
+        "licence": "CC BY 4.0",
+        "credit": "Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, and the Earth's water mask: Solar System Scope (www.solarsystemscope.com), CC BY 4.0. Resized and converted for this app.",
+        "url": "https://www.solarsystemscope.com/textures/"
+      },
+      "download": {
+        "url": "https://www.solarsystemscope.com/textures/download/8k_mercury.jpg",
+        "sha256": "5c8bd885ae3571c6ba2cd34b3446b9c6d767e314bf0ee8c1d5c147cadd388fc3"
+      }
+    },
+    {
+      "path": "textures/venus-clouds-1k.webp",
+      "bytes": 15750,
+      "sha256": "8e3c19c72d53e20f34cdf30ed19a8048983d81af87a5939d2e97f50bec90903d",
+      "builtBy": "data/build/textures.ts",
+      "description": "Venus, colour map, 1024 × 512, equirectangular. Cloud tops drawn by the map's author.",
+      "map": "venus-clouds",
+      "body": "Venus",
+      "kind": "colour",
+      "size": 1024,
+      "tag": "Illustration",
+      "why": "Cloud tops drawn by the map's author",
+      "mean": [
+        0.7875640878760223,
+        0.5181766666056362,
+        0.21981067076684635
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://www.solarsystemscope.com/textures/",
+      "source": {
+        "name": "Solar System Scope textures",
+        "version": "read 16 December 2026",
+        "licence": "CC BY 4.0",
+        "credit": "Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, and the Earth's water mask: Solar System Scope (www.solarsystemscope.com), CC BY 4.0. Resized and converted for this app.",
+        "url": "https://www.solarsystemscope.com/textures/"
+      },
+      "download": {
+        "url": "https://www.solarsystemscope.com/textures/download/4k_venus_atmosphere.jpg",
+        "sha256": "a14aeba3c6ad7a56f989bb32008dec548077aeded420495b34df98f2dc14ba91"
+      }
+    },
+    {
+      "path": "textures/venus-clouds-2k.webp",
+      "bytes": 44172,
+      "sha256": "9b26db3e46c82292e85341ef5060e7c36ad7cbb1cc30861aca87ebf4a6c196c2",
+      "builtBy": "data/build/textures.ts",
+      "description": "Venus, colour map, 2048 × 1024, equirectangular. Cloud tops drawn by the map's author.",
+      "map": "venus-clouds",
+      "body": "Venus",
+      "kind": "colour",
+      "size": 2048,
+      "tag": "Illustration",
+      "why": "Cloud tops drawn by the map's author",
+      "mean": [
+        0.788041641237871,
+        0.5182404441533474,
+        0.2200722750477498
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://www.solarsystemscope.com/textures/",
+      "source": {
+        "name": "Solar System Scope textures",
+        "version": "read 16 December 2026",
+        "licence": "CC BY 4.0",
+        "credit": "Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, and the Earth's water mask: Solar System Scope (www.solarsystemscope.com), CC BY 4.0. Resized and converted for this app.",
+        "url": "https://www.solarsystemscope.com/textures/"
+      },
+      "download": {
+        "url": "https://www.solarsystemscope.com/textures/download/4k_venus_atmosphere.jpg",
+        "sha256": "a14aeba3c6ad7a56f989bb32008dec548077aeded420495b34df98f2dc14ba91"
+      }
+    },
+    {
+      "path": "textures/venus-clouds-4k.webp",
+      "bytes": 155992,
+      "sha256": "694950cfa8e49ab79420583f553a694f43b955a5dede97aec36777beed0200f2",
+      "builtBy": "data/build/textures.ts",
+      "description": "Venus, colour map, 4096 × 2048, equirectangular. Cloud tops drawn by the map's author.",
+      "map": "venus-clouds",
+      "body": "Venus",
+      "kind": "colour",
+      "size": 4096,
+      "tag": "Illustration",
+      "why": "Cloud tops drawn by the map's author",
+      "mean": [
+        0.7885600563921358,
+        0.5181375449113964,
+        0.22027689243469872
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://www.solarsystemscope.com/textures/",
+      "source": {
+        "name": "Solar System Scope textures",
+        "version": "read 16 December 2026",
+        "licence": "CC BY 4.0",
+        "credit": "Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, and the Earth's water mask: Solar System Scope (www.solarsystemscope.com), CC BY 4.0. Resized and converted for this app.",
+        "url": "https://www.solarsystemscope.com/textures/"
+      },
+      "download": {
+        "url": "https://www.solarsystemscope.com/textures/download/4k_venus_atmosphere.jpg",
+        "sha256": "a14aeba3c6ad7a56f989bb32008dec548077aeded420495b34df98f2dc14ba91"
+      }
+    },
+    {
+      "path": "textures/saturn-1k.webp",
+      "bytes": 12422,
+      "sha256": "de83f89c9b0ce9433a4acec4f769ce8b5098f74c32d06ee11a4111561072ee7e",
+      "builtBy": "data/build/textures.ts",
+      "description": "Saturn, colour map, 1024 × 512, equirectangular. Bands drawn by the map's author from Cassini images.",
+      "map": "saturn",
+      "body": "Saturn",
+      "kind": "colour",
+      "size": 1024,
+      "tag": "Illustration",
+      "why": "Bands drawn by the map's author from Cassini images",
+      "mean": [
+        0.7397053371302937,
+        0.600360476248662,
+        0.3923671195107377
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://www.solarsystemscope.com/textures/",
+      "source": {
+        "name": "Solar System Scope textures",
+        "version": "read 16 December 2026",
+        "licence": "CC BY 4.0",
+        "credit": "Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, and the Earth's water mask: Solar System Scope (www.solarsystemscope.com), CC BY 4.0. Resized and converted for this app.",
+        "url": "https://www.solarsystemscope.com/textures/"
+      },
+      "download": {
+        "url": "https://www.solarsystemscope.com/textures/download/8k_saturn.jpg",
+        "sha256": "0d39a4a490c87c3edabe00a3881a29bb3418364178c79c534fe0986e97e09853"
+      }
+    },
+    {
+      "path": "textures/saturn-2k.webp",
+      "bytes": 38328,
+      "sha256": "90912736437b8c2cfaee5f49e9d2ea0118b37d8469d50e25e14e4f3f46cfceef",
+      "builtBy": "data/build/textures.ts",
+      "description": "Saturn, colour map, 2048 × 1024, equirectangular. Bands drawn by the map's author from Cassini images.",
+      "map": "saturn",
+      "body": "Saturn",
+      "kind": "colour",
+      "size": 2048,
+      "tag": "Illustration",
+      "why": "Bands drawn by the map's author from Cassini images",
+      "mean": [
+        0.7390221797455017,
+        0.6012762335930127,
+        0.3913641403341061
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://www.solarsystemscope.com/textures/",
+      "source": {
+        "name": "Solar System Scope textures",
+        "version": "read 16 December 2026",
+        "licence": "CC BY 4.0",
+        "credit": "Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, and the Earth's water mask: Solar System Scope (www.solarsystemscope.com), CC BY 4.0. Resized and converted for this app.",
+        "url": "https://www.solarsystemscope.com/textures/"
+      },
+      "download": {
+        "url": "https://www.solarsystemscope.com/textures/download/8k_saturn.jpg",
+        "sha256": "0d39a4a490c87c3edabe00a3881a29bb3418364178c79c534fe0986e97e09853"
+      }
+    },
+    {
+      "path": "textures/saturn-4k.webp",
+      "bytes": 119180,
+      "sha256": "392ba782c076a4903125d9a4ffd5de8b35e847ff7378f1365fc765e1f4ff59ae",
+      "builtBy": "data/build/textures.ts",
+      "description": "Saturn, colour map, 4096 × 2048, equirectangular. Bands drawn by the map's author from Cassini images.",
+      "map": "saturn",
+      "body": "Saturn",
+      "kind": "colour",
+      "size": 4096,
+      "tag": "Illustration",
+      "why": "Bands drawn by the map's author from Cassini images",
+      "mean": [
+        0.7392594361093207,
+        0.6010107941336819,
+        0.3915052206606342
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://www.solarsystemscope.com/textures/",
+      "source": {
+        "name": "Solar System Scope textures",
+        "version": "read 16 December 2026",
+        "licence": "CC BY 4.0",
+        "credit": "Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, and the Earth's water mask: Solar System Scope (www.solarsystemscope.com), CC BY 4.0. Resized and converted for this app.",
+        "url": "https://www.solarsystemscope.com/textures/"
+      },
+      "download": {
+        "url": "https://www.solarsystemscope.com/textures/download/8k_saturn.jpg",
+        "sha256": "0d39a4a490c87c3edabe00a3881a29bb3418364178c79c534fe0986e97e09853"
+      }
+    },
+    {
+      "path": "textures/uranus-1k.webp",
+      "bytes": 3008,
+      "sha256": "98c35977654d98483cd711d2f4d1495229ed28e15293dc5ce6ac4d815f0858d9",
+      "builtBy": "data/build/textures.ts",
+      "description": "Uranus, colour map, 1024 × 512, equirectangular. Drawn by the map's author; Voyager 2 saw one hemisphere in one season.",
+      "map": "uranus",
+      "body": "Uranus",
+      "kind": "colour",
+      "size": 1024,
+      "tag": "Illustration",
+      "why": "Drawn by the map's author; Voyager 2 saw one hemisphere in one season",
+      "mean": [
+        0.3437844048894296,
+        0.6210467673528727,
+        0.6638908533638245
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://www.solarsystemscope.com/textures/",
+      "source": {
+        "name": "Solar System Scope textures",
+        "version": "read 16 December 2026",
+        "licence": "CC BY 4.0",
+        "credit": "Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, and the Earth's water mask: Solar System Scope (www.solarsystemscope.com), CC BY 4.0. Resized and converted for this app.",
+        "url": "https://www.solarsystemscope.com/textures/"
+      },
+      "download": {
+        "url": "https://www.solarsystemscope.com/textures/download/2k_uranus.jpg",
+        "sha256": "d15239d46f82d3ea13d2b260b5b29b2a382f42f2916dae0694d0387b1204a09d"
+      }
+    },
+    {
+      "path": "textures/uranus-2k.webp",
+      "bytes": 9450,
+      "sha256": "d481097cb8bdc53dad702769619b437685a353080b9b8f113bed145f0cb4baf6",
+      "builtBy": "data/build/textures.ts",
+      "description": "Uranus, colour map, 2048 × 1024, equirectangular. Drawn by the map's author; Voyager 2 saw one hemisphere in one season.",
+      "map": "uranus",
+      "body": "Uranus",
+      "kind": "colour",
+      "size": 2048,
+      "tag": "Illustration",
+      "why": "Drawn by the map's author; Voyager 2 saw one hemisphere in one season",
+      "mean": [
+        0.34350422737626074,
+        0.6202121609391797,
+        0.6637595962753337
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://www.solarsystemscope.com/textures/",
+      "source": {
+        "name": "Solar System Scope textures",
+        "version": "read 16 December 2026",
+        "licence": "CC BY 4.0",
+        "credit": "Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, and the Earth's water mask: Solar System Scope (www.solarsystemscope.com), CC BY 4.0. Resized and converted for this app.",
+        "url": "https://www.solarsystemscope.com/textures/"
+      },
+      "download": {
+        "url": "https://www.solarsystemscope.com/textures/download/2k_uranus.jpg",
+        "sha256": "d15239d46f82d3ea13d2b260b5b29b2a382f42f2916dae0694d0387b1204a09d"
+      }
+    },
+    {
+      "path": "textures/neptune-1k.webp",
+      "bytes": 6434,
+      "sha256": "3f4816361197529e530c6124f07bb5e461fa3ef8f50bcab8afb40c03156b1e6e",
+      "builtBy": "data/build/textures.ts",
+      "description": "Neptune, colour map, 1024 × 512, equirectangular. Drawn by the map's author.",
+      "map": "neptune",
+      "body": "Neptune",
+      "kind": "colour",
+      "size": 1024,
+      "tag": "Illustration",
+      "why": "Drawn by the map's author",
+      "mean": [
+        0.04113092716177253,
+        0.11235382391886971,
+        0.4715726025930705
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://www.solarsystemscope.com/textures/",
+      "source": {
+        "name": "Solar System Scope textures",
+        "version": "read 16 December 2026",
+        "licence": "CC BY 4.0",
+        "credit": "Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, and the Earth's water mask: Solar System Scope (www.solarsystemscope.com), CC BY 4.0. Resized and converted for this app.",
+        "url": "https://www.solarsystemscope.com/textures/"
+      },
+      "download": {
+        "url": "https://www.solarsystemscope.com/textures/download/2k_neptune.jpg",
+        "sha256": "cb42ea82709741d28b0af44d8b283cbc6dbd0c521a7f0e1e1e010ade00977df6"
+      }
+    },
+    {
+      "path": "textures/neptune-2k.webp",
+      "bytes": 19118,
+      "sha256": "15957e39dc727ee7c0a393e7c40a764da816bb8ec83dbbbe1a0d4b06cb95002a",
+      "builtBy": "data/build/textures.ts",
+      "description": "Neptune, colour map, 2048 × 1024, equirectangular. Drawn by the map's author.",
+      "map": "neptune",
+      "body": "Neptune",
+      "kind": "colour",
+      "size": 2048,
+      "tag": "Illustration",
+      "why": "Drawn by the map's author",
+      "mean": [
+        0.04115141965992455,
+        0.11233587974306757,
+        0.47183384392638505
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://www.solarsystemscope.com/textures/",
+      "source": {
+        "name": "Solar System Scope textures",
+        "version": "read 16 December 2026",
+        "licence": "CC BY 4.0",
+        "credit": "Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, and the Earth's water mask: Solar System Scope (www.solarsystemscope.com), CC BY 4.0. Resized and converted for this app.",
+        "url": "https://www.solarsystemscope.com/textures/"
+      },
+      "download": {
+        "url": "https://www.solarsystemscope.com/textures/download/2k_neptune.jpg",
+        "sha256": "cb42ea82709741d28b0af44d8b283cbc6dbd0c521a7f0e1e1e010ade00977df6"
+      }
+    },
+    {
+      "path": "textures/saturn-rings.png",
+      "bytes": 9662,
+      "sha256": "d7a780aab218f84eac08d7c06bf207c5cb26031ba536baf6d62153af4dd32062",
+      "builtBy": "data/build/textures.ts",
+      "description": "Saturn's rings, one radial strip of 4096 samples from the inner to the outer edge: colour and transparency.",
+      "map": "saturn-rings",
+      "body": "Saturn",
+      "kind": "rings",
+      "size": 4096,
+      "tag": "Illustration",
+      "why": "Transparency drawn by the map's author, not a measured profile",
+      "mean": [
+        0.09832000639134547,
+        0.0853810872483416,
+        0.08514027068528941
+      ],
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://www.solarsystemscope.com/textures/",
+      "source": {
+        "name": "Solar System Scope textures",
+        "version": "read 16 December 2026",
+        "licence": "CC BY 4.0",
+        "credit": "Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, and the Earth's water mask: Solar System Scope (www.solarsystemscope.com), CC BY 4.0. Resized and converted for this app.",
+        "url": "https://www.solarsystemscope.com/textures/"
+      },
+      "download": {
+        "url": "https://www.solarsystemscope.com/textures/download/8k_saturn_ring_alpha.png",
+        "sha256": "f1f826933c9ff87d64ecf0518d6256b8ed990b003722794f67e96e3d2b876ae4"
+      }
     }
   ],
   "models": [
