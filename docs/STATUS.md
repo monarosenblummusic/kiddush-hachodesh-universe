@@ -1,6 +1,30 @@
 # STATUS
 
-Last updated: 16 December 2026 (U5 merged; U6 build plan)
+Last updated: 16 December 2026 (U6 at the gate)
+
+## U6 at the gate (Play the calendar, Journey 9)
+
+Built on `claude/project-thread-q9gezk` from `main` 60a6e1a by the plan below. For Fable's audit; merges after GO and one finished green GitHub run on the final head.
+
+| Step | What was built | Tests |
+|---|---|---|
+| 1 Events and counters | `world/playCalendar.ts`: the next sunset in Jerusalem, new Moon, molad (BaHaRaD plus whole months, Jerusalem mean time), equinox or solstice, and Rosh Hashanah (the sunset in Jerusalem that begins 1 Tishrei). The counters are event numbers (sunsets, new Moons, March equinoxes up to a moment), so a count over any span takes a few ephemeris calls. astronomy-engine finds an event to about a second, so each search starts 17 s after the last event (`SAME_EVENT_DAYS`) | `playCalendar.test.ts`: each kind, the counters over 2027 (365 sunsets, 13 new Moons, 1 March equinox), against counting one by one over 40 spans, a century in one call, no event found twice |
+| 2 Next event | A "Next" choice and button in the clock's first row; a press runs the clock there and stops; the line under the clock names the event and its tag. Through the clock gate, so refused under the Calculator's lock | `nextEvent.test.ts` (1,000 refused presses leave the pinned jd bit-identical), `e2e/nextEvent.spec.ts` |
+| 3 The Play panel, scenes 1–3 | "Play the calendar" in the switches row of Explore and at the foot of the Earth's "Months and years here"; Play/Pause, five speeds, "Stop at each event", the three counters, five scenes, the line saying what just happened, and each scene's guess, answered when its event comes. Scene 1: above the Earth's north pole from a noon in Jerusalem; Jerusalem's line (green), the Sun's, and the star line (white). Scene 2: above the Earth and the Moon from a new Moon; the star line, the Sun's line, the molad's dot, and twelve real months beside the molad's month. Scene 3: above the inner planets, the Earth's axis drawn long, this year's tekufot and perihelion on the orbit. On a phone the panel opens small (controls, counters, the line) | `playScenes.test.ts`, `e2e/play.spec.ts` |
+| 4 Scenes 4 and 5 | Scene 4: the nineteen years of the cycle that holds the clock's Hebrew year, a row each (months, days, shortfall against Rav Ada's year), the jar, and 15 Nisan against the March equinox with and without the added months; all from `packages/calendar`, tagged "The Rambam's calculation". Scene 5: the whole Solar System, each planet's laps counted from real places | `playScenes.test.ts`, `e2e/play.spec.ts` |
+| 5 Journey 9 "Day, month, year" | Eight beats: the hilltop at sunset (guess), the day, the month, the molad, the year, the cycle, the planets, home. Every number in `journeys-numbers.json`, computed again by `journeys_numbers.py journey_9` (new `--only` switch merges one Journey's numbers) | `playJourney.test.ts`, `e2e/playJourney.spec.ts` |
+| 6 Gate | `docs/HEBREW-REVIEW-U6.md`: 112 new strings (99 interface, 13 Journey 9), none changed | — |
+
+**Owner's decision.** U6-A7 (16 December, "Yes, update them, listed"): Journey 9 joins the Journey list. Four pinned lines change (journeys, starJourneys, galaxyJourneys, smallWorldJourneys tests), recorded as `REPLACED_U6_JOURNEYS` in `tools/guard-lib.js`; the U3, U4 and U5 guard tests undo U6's lines first.
+
+**Flags for the auditor and the owner**
+
+- U6-A8: the plan put the Play button in the top bar and in the Earth's tap menu. It sits in the switches row (the top bar already wraps to three rows on a phone) and at the foot of the Earth's "Months and years here" panel (a new tap-menu item would change pinned menu lines in `menu.test.ts`). Recommend keeping this.
+- U6-A9: scene 5 has no stops (a stop at each season halted the clock before Mercury's first lap). Its laps are the events.
+- U6-A10: the month in Journey 9 beat 3 (from the new Moon of 7 January 2027) is 29.8 days, not 29.5; the beat says 29.8 and gives the mean, 29.53. 2027 has 13 new Moons.
+- U6-A11: the counters count real events only; the molad and Rosh Hashanah are named on the line, tagged "The Rambam's calculation", never counted.
+- Fixed on the way: `journeys_numbers.py` journey_9 first compared astronomy-engine's apsis kind to 0, which never matches in Python, and looped; the full script now runs in about a minute and gives 202 numbers, identical to the JSON.
+- Not done from U5's audits: N3–N6 and R2, R3, R4, R5, R7, R11 remain open for a later pass.
 
 ## U6 build plan (Play the calendar, Journey 9)
 
