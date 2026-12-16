@@ -317,6 +317,9 @@ select option { background: #111; }
   font-size: 0.82rem; text-shadow: 0 0 3px #000, 0 0 6px #000;
 }
 .instruments label { color: var(--muted); }
+/* U5: with the comets switch the row can wrap on a phone; the gaps between switches let taps through to the sky. */
+.instruments { pointer-events: none; }
+.instruments > * { pointer-events: auto; }
 .ruler-reading { margin: 0; padding: 0.2rem 0.5rem; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
 .ruler-reading button { min-block-size: 0; padding: 0 0.4rem; }
 .card { margin: 0.5rem 0 0; font-size: 0.85rem; }
