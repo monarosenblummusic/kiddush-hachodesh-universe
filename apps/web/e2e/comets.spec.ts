@@ -72,7 +72,8 @@ test("Halley's card in 1986 names the month it was closest and the spacecraft; i
   await expect(page.getByTestId("comet-card-lastPerihelion")).toContainText("February 1986");
   await expect(page.getByTestId("comet-card-visited")).toContainText("Giotto (ESA), 1986");
   await expect(page.getByTestId("comet-card-shower")).toContainText("the Orionids");
-  await expect(page.getByTestId("comet-card-nextPerihelion")).toContainText("July 2061");
+  // On 9 February 1986 at 0h it is hours before Horizons' perihelion time, so the next is still this one.
+  await expect(page.getByTestId("comet-card-nextPerihelion")).toContainText("February 1986");
   // U5 audit S7: the body's own card has its place; the comet card does not repeat it or contradict it.
   await expect(page.getByTestId("comet-card-fromSun")).toHaveCount(0);
   await expect(page.getByTestId("comet-card-fromYou")).toHaveCount(0);

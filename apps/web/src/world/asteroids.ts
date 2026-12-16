@@ -52,8 +52,62 @@ export class BeltPlaces {
   }
 }
 
+/**
+ * The places the frame loop and the belt panel draw from (U5 audit S8): worked out in a Web Worker, so the main
+ * thread only reads the newest result. While the clock runs the picture may be a frame or two behind the clock;
+ * once it stops, the next result is for the clock's date and `onReady` asks for a new frame. Without a Worker
+ * (tests), worked out at once.
+ */
+export class BeltPlacesLive {
+  private latest: { jd: number; n: number; helio: Float64Array } | null = null;
+  private spare: Float64Array | null = null;
+  private asked: { jd: number; n: number } | null = null;
+  private readonly worker: Worker | null;
+  onReady: (() => void) | null = null;
+  constructor(readonly file: SmallBodyFile) {
+    this.worker = typeof Worker === "undefined" ? null : new Worker(new URL("./beltWorker.ts", import.meta.url), { type: "module" });
+    if (!this.worker) return;
+    this.worker.postMessage({ kind: "file", file });
+    this.worker.onmessage = (e: MessageEvent<{ jd: number; n: number; buf: Float64Array }>) => {
+      const { jd, n, buf } = e.data;
+      if (this.latest) this.spare = this.latest.helio;
+      this.latest = { jd, n, helio: buf };
+      this.asked = null;
+      this.onReady?.();
+    };
+  }
+  /** The newest places, without asking for more (the belt panel reads what the picture was drawn from). */
+  peek(): { jd: number; n: number; helio: Float64Array } | null {
+    return this.latest;
+  }
+  /** The newest places of at least `n` rows (heliocentric AU), and the date they are for. */
+  at(jd: number, n: number): { jd: number; helio: Float64Array } {
+    if (!this.worker || !this.latest || this.latest.n < n) {
+      // The first time, or more rows than before: at once, so something is drawn.
+      const helio = this.latest && this.latest.helio.length >= this.file.count * 3 ? this.latest.helio : new Float64Array(this.file.count * 3);
+      smallBodyPlaces(this.file, jd, n, helio);
+      this.latest = { jd, n, helio };
+      return this.latest;
+    }
+    if (this.latest.jd !== jd && !this.asked) {
+      this.asked = { jd, n };
+      const buf = this.spare ?? new Float64Array(this.file.count * 3);
+      this.spare = null;
+      this.worker.postMessage({ kind: "at", jd, n, buf }, [buf.buffer]);
+    }
+    return this.latest;
+  }
+}
+
+let live: BeltPlacesLive | null = null;
+/** The one live set of places for the frame loop and the panel. */
+export function liveBeltPlaces(f: SmallBodyFile): BeltPlacesLive {
+  if (!live || live.file !== f) live = new BeltPlacesLive(f);
+  return live;
+}
+
 let shared: BeltPlaces | null = null;
-/** One cache of places for the frame loop, the tap and the panel. */
+/** One cache of places worked out at once, for a tap and Fly to (rare; the frame loop uses liveBeltPlaces). */
 export function sharedBeltPlaces(f: SmallBodyFile): BeltPlaces {
   if (!shared || shared.file !== f) shared = new BeltPlaces(f);
   return shared;

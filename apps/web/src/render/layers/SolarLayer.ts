@@ -43,7 +43,7 @@ import { RIM_SCALE, rimMaterial } from "../materials/rim.ts";
 import { RIM_MIN_PX, RIM_WORLDS, rimFade, sunDisplay } from "../../world/air.ts";
 import type { LabelPoint } from "../labels.ts";
 import { BeltPoints } from "./belt.ts";
-import { ASTEROIDS_PER_TIER, LABELLED_ASTEROIDS, beltState, sharedBeltPlaces, type BeltPlaces, type BeltTag } from "../../world/asteroids.ts";
+import { ASTEROIDS_PER_TIER, LABELLED_ASTEROIDS, beltState, liveBeltPlaces, type BeltPlacesLive, type BeltTag } from "../../world/asteroids.ts";
 import { asteroidFile, asteroidInfo } from "../../data/asteroids.ts";
 import type { Tier } from "../tier.ts";
 
@@ -124,7 +124,7 @@ export class SolarLayer {
   labels: LabelPoint[] = [];
   /** U5: the asteroids, once their file has loaded; what they were last drawn as, for the honesty tag. */
   private belt: BeltPoints | null = null;
-  private beltPlaces: BeltPlaces | null = null;
+  private beltPlaces: BeltPlacesLive | null = null;
   private readonly sunRel = new Vector3();
   beltShown: BeltTag | null = null;
   private comets: CometLayer | null = null;
@@ -235,7 +235,7 @@ export class SolarLayer {
     const show = o.on && !o.standing && !o.onlySun && f !== null;
     if (show && !this.belt) {
       this.belt = new BeltPoints(f);
-      this.beltPlaces = sharedBeltPlaces(f);
+      this.beltPlaces = liveBeltPlaces(f);
       this.smallScene.add(this.belt.points);
     }
     if (!this.belt || !this.beltPlaces || !f) return void (this.beltShown = null);
@@ -246,8 +246,9 @@ export class SolarLayer {
     }
     const n = Math.min(f.count, ASTEROIDS_PER_TIER[o.tier]);
     const st = beltState(f, o.jd);
-    const helio = this.beltPlaces.at(o.jd, n);
-    this.belt.update({ jd: o.jd, n, classes: st.classes, helio, sunRel: this.sunRel, pixelRatio: o.pixelRatio, alpha: 1 });
+    // From the worker (U5 audit S8): the newest places, for the date they were worked out at.
+    const { jd: placesJd, helio } = this.beltPlaces.at(o.jd, n);
+    this.belt.update({ jd: placesJd, n, classes: st.classes, helio, sunRel: this.sunRel, pixelRatio: o.pixelRatio, alpha: 1 });
     this.beltShown = st.tag;
     // Well-known asteroids by name (their names are i18n: asteroid.<name>).
     const info = asteroidInfo();
@@ -277,7 +278,7 @@ export class SolarLayer {
 
   /** The asteroids' heliocentric places last drawn, AU (for picking and the nearest-body reading). */
   beltPlacesAt(jd: number, n: number): Float64Array | null {
-    return this.beltPlaces ? this.beltPlaces.at(jd, n) : null;
+    return this.beltPlaces ? this.beltPlaces.at(jd, n).helio : null;
   }
 
   update(ctx: SolarCtx): LayerItem[] {

@@ -6,7 +6,7 @@
 import { useTranslation } from "react-i18next";
 import { PLANET_FACTS, SMALL_CLASSES, resonanceAu } from "@khu/ephemeris";
 import { asteroidFile, asteroidInfo, loadAsteroids } from "../data/asteroids.ts";
-import { ASTEROIDS_PER_TIER, CLASS_COLOUR, GAPS, beltState, nearestTo, sharedBeltPlaces } from "../world/asteroids.ts";
+import { ASTEROIDS_PER_TIER, CLASS_COLOUR, GAPS, beltState, liveBeltPlaces, nearestTo } from "../world/asteroids.ts";
 import { shown } from "../world/pick.ts";
 import { drawnPositionsAt, tree, world } from "../world/world.ts";
 import { useInstruments, useLesson, useSettings, useTier, useUi, useWorldView } from "../state/stores.ts";
@@ -71,10 +71,12 @@ export function BeltPanel({ onClose, embedded }: { onClose?: () => void; embedde
   const st = beltState(f, jd);
   let nearest: string | null = null;
   if (shown.current) {
-    const places = sharedBeltPlaces(f);
+    // The places the picture was drawn from (U5 audit S8): no second solution at the panel's own date.
+    const places = liveBeltPlaces(f);
     const sun = drawnPositionsAt(jd).bodies.get("Sun")!;
     const sunEye = tree.relative(shown.current.eye, sun, jd, "SOLAR");
-    const near = nearestTo(places.at(jd, n), f, n, st.classes, sunEye);
+    const drawn = places.peek();
+    const near = nearestTo(drawn && drawn.n >= n ? drawn.helio : places.at(jd, n).helio, f, n, st.classes, sunEye);
     if (near) nearest = formatDistance(near.distanceAu * tree.get("SOLAR").unitMeters, lang, (x) => t("menu.au", { n: x }), { units, million: (x) => t("hud.millionKm", { n: x }) });
   }
   const loc = lang === "he" ? "he-IL" : "en-GB";

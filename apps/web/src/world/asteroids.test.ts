@@ -37,3 +37,16 @@ describe("the asteroids as drawn (U5)", () => {
     expect(CERES_MASS_KG / BELT_MASS_KG).toBeCloseTo(0.39, 2);
   });
 });
+
+describe("U5 audit S8: the live places", () => {
+  it("without a Worker, gives the places at once, for the date asked, the same as worked out directly", async () => {
+    const { BeltPlacesLive } = await import("./asteroids.ts");
+    const live = new BeltPlacesLive(F);
+    const direct = new BeltPlaces(F).at(EPOCH + 100, 5000);
+    const got = live.at(EPOCH + 100, 5000);
+    expect(got.jd).toBe(EPOCH + 100);
+    for (let k = 0; k < 15000; k += 997) expect(got.helio[k]).toBe(direct[k]);
+    expect(live.peek()!.n).toBe(5000);
+    expect(live.at(EPOCH + 200, 5000).jd).toBe(EPOCH + 200);
+  });
+});

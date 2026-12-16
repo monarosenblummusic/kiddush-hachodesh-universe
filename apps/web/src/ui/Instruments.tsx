@@ -8,6 +8,7 @@ import { world } from "../world/world.ts";
 import { shown } from "../world/pick.ts";
 import { measure, rulerPosition } from "../world/instruments.ts";
 import { formatDistance } from "./format.ts";
+import { useHeightVar } from "./measure.ts";
 import { loadAsteroids } from "../data/asteroids.ts";
 
 export function Instruments() {
@@ -16,6 +17,8 @@ export function Instruments() {
   const ins = useInstruments();
   const units = useSettings((s) => s.units);
   const jd = useWorldView((s) => s.jd); // read again as the clock moves
+  // Its height, so the belt and comet panels stop above it however many rows it wraps to (U5 audit S5).
+  const row = useHeightVar<HTMLElement>("--instruments-h", mode === "explore");
   if (mode !== "explore") return null;
   const lang = i18n.language;
   let reading: string | null = null;
@@ -34,7 +37,7 @@ export function Instruments() {
     }
   }
   return (
-    <section className="instruments" aria-label={t("ruler.title")} data-testid="instruments">
+    <section ref={row} className="instruments" aria-label={t("ruler.title")} data-testid="instruments">
       <label>
         <input
           type="checkbox"

@@ -53,3 +53,15 @@ test("Pallas is labelled; a tap on it opens its menu and its card", async ({ pag
   await expect(page.getByTestId("asteroid-card-period")).toContainText("4.6");
   await expect(page.getByTestId("asteroid-card-fromSun")).toContainText("(Real data, approximate)");
 });
+
+// U5 audit S5: the open panel stops above the row of switches that opens it, so both stay usable.
+test("the open belt panel leaves the switches clear", async ({ page }) => {
+  await page.goto(ABOVE);
+  await page.getByTestId("belt-toggle").check();
+  await expect(page.getByTestId("belt-panel")).toBeVisible();
+  const panel = (await page.getByTestId("belt-panel").boundingBox())!;
+  const row = (await page.getByTestId("instruments").boundingBox())!;
+  expect(panel.y + panel.height).toBeLessThanOrEqual(row.y);
+  await page.getByTestId("comets-toggle").check();
+  await expect(page.getByTestId("comets-toggle")).toBeChecked();
+});

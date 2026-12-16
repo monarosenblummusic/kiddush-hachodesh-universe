@@ -1,10 +1,10 @@
 {
   "title": "Rocks and ice",
-  "hill.say": "The hilltop at midnight, in mid-August. This is the night of the Perseids: streaks of light cross the sky, and all of them seem to start from one point, low in the north-east. What is a shooting star?",
+  "hill.say": "The hilltop at midnight, in mid-August, the night of the Perseids. Away from city lights, streaks of light cross the sky tonight, all seeming to start from one point low in the north-east. They are not drawn here. What is a shooting star?",
   "hill.star": "A star that falls",
   "hill.rock": "A rock from space",
   "hill.dust": "A grain of dust",
-  "hill.reveal": "A grain of dust, most of them smaller than a grain of sand, burning up high in the air. Stars do not fall. Where tonight's dust comes from is the end of this Journey.",
+  "hill.reveal": "A grain of dust burning up high in the air. Stars do not fall. Where tonight's dust comes from is the end of this Journey.",
   "belt.say": "Up above the Solar System, with the asteroids drawn. Between Mars and Jupiter, a ring of rocky bodies, each on its own orbit round the Sun. It looks crowded. How far apart are neighbours, typically?",
   "belt.km": "A few kilometres",
   "belt.thousands": "A few thousand kilometres",
@@ -12,8 +12,8 @@
   "belt.reveal": "A few million. Among the 870,924 numbered asteroids of the main belt, the median distance to the nearest neighbour is 2,700,000 km, about seven times the Moon's distance. All of them together weigh about 3% of the Moon.",
   "gaps.say": "The chart counts asteroids by orbit size. It has gaps. An orbit of three laps to Jupiter's one meets Jupiter's pull at the same place every time, and is cleared out. At 2.50 AU the count drops to 2% of its neighbours.",
   "trojans.say": "Two swarms share Jupiter's orbit: the Trojans. They gather where the Sun, Jupiter and the swarm make a triangle with equal sides, 60° ahead of Jupiter and behind it. In the file, 2,976 are ahead and 2,024 behind, a median 62° from Jupiter.",
-  "far.say": "Halley's Comet in February 1948, at the far end of its orbit: 35.3 AU from the Sun, beyond Neptune, frozen and dark. The clock now runs a year each second. Watch it fall toward the Sun.",
+  "far.say": "Halley's Comet in February 1948, at the far end of its orbit: 35.3 AU from the Sun, frozen and dark. The clock now runs a year each second. Watch it fall toward the Sun.",
   "near.say": "Near the Sun, the clock at a day each second. Its ices turn to gas and carry dust out: two tails grow, both pointing away from the Sun. It is closest in February 1986, 0.57 AU from the Sun. One lap takes about 76 years.",
   "stream.say": "August 2026, above the Earth. Comet Swift–Tuttle was last closest to the Sun in December 1992; one lap takes about 133 years. Its dust lies along its orbit. On 12 August the Earth runs through it, and the grains meet the air at 59 km/s.",
-  "home.say": "The hilltop again. Each streak tonight is a grain of Comet Swift–Tuttle. The Talmud tells of Shmuel, who said he knew the paths of the sky as well as the streets of Nehardea, except the comet: what it is, he did not know."
+  "home.say": "The hilltop again. Most streaks tonight are grains of Comet Swift–Tuttle. The Talmud tells of Shmuel, who said he knew the paths of the sky as well as the streets of Nehardea, except the comet: what it is, he did not know."
 }

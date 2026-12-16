@@ -107,7 +107,7 @@ describe("U5 audit B1: the small bodies' own pass and Fly to", () => {
     expect(far).toBeGreaterThan(90);
     // From an eye at the far edge of anything drawn, the far side of the farthest orbit is still inside.
     expect(SMALL_BODY_FAR_AU).toBeGreaterThan(2 * Math.max(far, COMET_REACH) + 1e4);
-    expect(SMALL_BODY_NEAR_AU * AU_M).toBeLessThan(SMALL_BODY_STOP_M / 1e6);
+    expect(SMALL_BODY_NEAR_AU * AU_M).toBeLessThan(SMALL_BODY_STOP_M / 1e4);
     expect(SMALL_BODY_FAR_AU / ORBIT_REACH_AU).toBeGreaterThan(100);
   });
 

@@ -331,7 +331,7 @@ select option { background: #111; }
 /* "Months and years here" (JOURNEYS 5.2): a panel at the start edge, under the HUD, above the bottom bar. */
 .calendar-panel {
   position: absolute; inset-inline-start: 0.9rem; inset-block-start: calc(var(--topbar-h, 3rem) + 3.6rem); z-index: 5;
-  inline-size: min(26rem, calc(100% - 4.5rem)); max-block-size: calc(100% - var(--topbar-h, 3rem) - var(--bottom-h, 9rem) - 4.4rem);
+  inline-size: min(26rem, calc(100% - 4.5rem)); max-block-size: calc(100% - var(--topbar-h, 3rem) - var(--bottom-h, 9rem) - var(--instruments-h, 2.5rem) - 4.8rem);
   overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.8rem;
   backdrop-filter: blur(6px); font-size: 0.88rem;
 }
@@ -406,7 +406,7 @@ select option { background: #111; }
 /* U5: the belt panel, in the calendar panel's place. */
 .belt-panel {
   position: absolute; inset-inline-start: 0.9rem; inset-block-start: calc(var(--topbar-h, 3rem) + 3.6rem); z-index: 5;
-  inline-size: min(24rem, calc(100% - 4.5rem)); max-block-size: calc(100% - var(--topbar-h, 3rem) - var(--bottom-h, 9rem) - 4.4rem);
+  inline-size: min(24rem, calc(100% - 4.5rem)); max-block-size: calc(100% - var(--topbar-h, 3rem) - var(--bottom-h, 9rem) - var(--instruments-h, 2.5rem) - 4.8rem);
   overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.8rem;
   backdrop-filter: blur(6px); font-size: 0.85rem;
 }

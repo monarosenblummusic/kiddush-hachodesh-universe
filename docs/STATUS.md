@@ -1,6 +1,33 @@
 # STATUS
 
-Last updated: 16 December 2026 (U5 at the gate: small worlds and cards)
+Last updated: 16 December 2026 (U5 audit and fixes)
+
+## U5 audit and fixes
+
+Fable's audit of PR 17 at `ddb35bd`: NO-GO, three blockers (`docs/audits/U5-AUDIT.md`). All fixed on the same branch, tests first where a test could catch it.
+
+| Item | Fix | Test |
+|---|---|---|
+| B1 small bodies cut by the depth bands | Asteroids and comets draw in a pass of their own, before the bodies' bands, with no depth and planes 150 km to 100,000 AU (`SolarLayer.smallScene`, `world/solar.ts` SMALL_BODY_*). A nearer plane put every point at the edge of the depth range, where rounding clipped Pallas after Fly to. Fly to a small body stops 3 million km short (`SMALL_BODY_STOP_M`), where Eris spans about a pixel: they are points, so no nearer stop is honest | `s1.test.ts` (2 new), `e2e/smallBodyPictures.spec.ts`: a dot under every Kuiper label from 200 AU in the plane at three bearings, and Pallas's dot after Fly to |
+| B2 wrong next perihelion | From JPL Horizons' osculating Tp at each return, 1985–2076, queried 16 December (`docs/reference/comet_returns.py`, `packages/ephemeris/src/data/cometReturns.data.ts`); outside that span the card says only those returns are listed. Tagged Real data (month shown) | `comets.test.ts`: the audit's seven dates and Halley's 2061; none outside the span; the list complete |
+| B3 Trojans beat | Seen from 4.4 × 10¹² m above the Sun, Jupiter at the foot of the screen; both swarms and Jupiter clear of the lesson panel on desktop and phone | `e2e/smallWorldJourney.spec.ts`: Jupiter's, Hektor's and Patroclus's labels on screen and not under the panel; Jupiter in the honesty list |
+| S1 comb in the gap chart | SBDB queried with `full-prec=true`; the files rebuilt. Counts unchanged (870,924; Trojans 2,976 / 2,024; spacing rounds to 2,700,000 km); `journeys_numbers.py`: 195 numbers identical | existing |
+| S2 streaks not drawn | Beat 1 says they cross the sky tonight and are not drawn here | `journeyWords` |
+| S3 stream near the Earth | 15,000 grains, 12,000 of them within 2 AU of the Sun, brighter | picture checked by eye |
+| S4 tails as dots | 240 points a tail, joined by lines | `smallBodyPictures.spec.ts`: the gas tail is one joined streak |
+| S5 belt panel over the switches | The panel stops above the switch row, measured (`--instruments-h`) | `e2e/belt.spec.ts` |
+| S6 honesty | Orbit lines alone (2106) give "Comets" an Illustration item with its own reason; tails count only when on screen | unit via hud; e2e comets |
+| S7 Halley's card | A comet in the body table has no place rows on its comet card | `e2e/comets.spec.ts` |
+| S8 main-thread solutions | The frame loop's belt places come from a Web Worker (`world/beltWorker.ts`, `BeltPlacesLive`); the panel reads the same places | `asteroids.test.ts` |
+| S9 picture tests | `e2e/smallBodyPictures.spec.ts` (main job: it draws the low tier, and the pictures job takes only forced mid/high specs, as `tests/ci/pictures.test.ts` requires) | — |
+| S10 green run | To be confirmed on the final head | — |
+| R1 | "smaller than a grain of sand" and "beyond Neptune" dropped; "Each streak" now "Most streaks" | — |
+| R6 | Hildas now "קבוצת הילדה"; Halley's two spellings asked of the owner in the Hebrew list | — |
+| R8 | `CometLayer.dispose` frees its materials and leaves the scene | — |
+| R9 | The panel: Jupiter-family comets from the scattered disc, Halley-type probably from the Oort cloud | — |
+| Not done | R2 (Kuiper lopsided by survey), R3 (asteroid brightness note), R4 (Barker branch), R5 (equatorial gravity), R7 (unused strings), R11 (Tempel 1 period): noted for U6 | — |
+
+Fly to Pallas test is desktop only: on a phone Pallas's name is thinned out at that view, so there is nothing to tap. Hebrew: 9 changed or new strings at the end of `docs/HEBREW-REVIEW-U5.md`.
 
 ## U5 at the gate (small worlds and cards)
 

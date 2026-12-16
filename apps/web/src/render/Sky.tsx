@@ -44,6 +44,7 @@ import { eyeScene } from "./eye.ts";
 import { Hdr, canHalfFloat } from "./hdr.ts";
 import { TIERS, chooseTier, isSoftwareRenderer, type Tier } from "./tier.ts";
 import { asteroidFile, loadAsteroids } from "../data/asteroids.ts";
+import { liveBeltPlaces } from "../world/asteroids.ts";
 import { AirLuts } from "./materials/atmosphere.ts";
 import { AIR_STEPS, earthAir } from "../world/air.ts";
 import { horizonTint } from "../world/scattering.ts";
@@ -440,6 +441,8 @@ export function Sky() {
     const beltOn = (useUi.getState().mode === "explore" && useInstruments.getState().belt) || lessonShows.includes("asteroids");
     if (beltOn && !asteroidFile()) void loadAsteroids(() => world.invalidate());
     layers.solar.updateBelt({ jd, on: beltOn, tier: (gl.domElement.dataset.tier ?? "low") as Tier, pixelRatio: gl.getPixelRatio(), standing: standingOn !== null, onlySun: deep !== 0 });
+    // A result from the belt's worker after the clock has stopped needs a frame of its own (U5 audit S8).
+    if (beltOn && asteroidFile()) liveBeltPlaces(asteroidFile()!).onReady ??= () => world.invalidate();
     if (layers.solar.beltShown) shown.current = { ...shown.current, asteroids: layers.solar.beltShown, tier: (gl.domElement.dataset.tier ?? "low") as Tier };
     // U5: the comets (Explore switch, or a step's `comets`) and the Perseids' stream (a step's `meteor-stream`).
     const cometsOn = (useUi.getState().mode === "explore" && useInstruments.getState().comets) || lessonShows.includes("comets");

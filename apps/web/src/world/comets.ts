@@ -22,8 +22,8 @@ export const COMETS_IN_BODY_TABLE: readonly CometId[] = ["Halley"];
 /** Is the comet's head drawn at `jd` (its place is known well enough from its elements)? */
 export const headShown = (r: CometRow, jd: number): boolean => cometTag(r, jd) === "real-approx";
 
-/** Tail points per tail. */
-export const TAIL_POINTS = 48;
+/** Tail points per tail: enough that a tail reads as one streak at the Journey's distance (U5 audit S4). */
+export const TAIL_POINTS = 240;
 /** The drawn gas tail's length, AU, per unit of activity, and the most it is drawn. */
 export const ION_AU_PER_ACTIVITY = 0.25;
 export const ION_MAX_AU = 0.8;

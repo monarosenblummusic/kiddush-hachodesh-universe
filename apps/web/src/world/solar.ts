@@ -101,10 +101,11 @@ export const ORBIT_REACH_AU = 30.4;
 
 /**
  * U5 audit B1: the near and far planes of the small bodies' own pass, in AU. They draw without depth, so the
- * planes only clip: near is 150 m (a Fly to stops far beyond it), far is past the Oort cloud's inner edge and
+ * planes only clip: near is 150 km (a Fly to stops 20,000 times farther; a nearer plane put every point at the
+ * very edge of the depth range, where rounding clipped them), far is past the Oort cloud's inner edge and
  * every asteroid and comet in the files.
  */
-export const SMALL_BODY_NEAR_AU = 1e-9;
+export const SMALL_BODY_NEAR_AU = 1e-6;
 export const SMALL_BODY_FAR_AU = 1e5;
 
 /**
