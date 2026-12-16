@@ -693,6 +693,156 @@ def features():
         "5 log10(N), ARCHITECTURE 5.5", 0)
 
 
+# ---------------------------------------------------------------------------------------
+# Journey 8  Rocks and ice (U5): the asteroid file and the comet table the app draws
+# ---------------------------------------------------------------------------------------
+SMALL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "apps", "web", "public", "data", "smallbodies")
+COMETS_TS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "packages", "ephemeris", "src", "data", "comets.data.ts")
+# Pitjeva and Pitjev 2018 (Astronomy Letters 44, 554): the main belt's mass, kg. NSSDC Moon sheet: mass, kg; distance
+# (mean of perigee 363,300 km and apogee 405,500 km), km.
+BELT_MASS_KG = 2.39e21
+MOON_MASS_KG = 0.07346e24
+MOON_DIST_KM = (363300.0 + 405500.0) / 2
+GAUSS_K = 0.01720209895
+J8_AUG = 2461265.375      # 2026-08-12 21:00 UT, midnight in Jerusalem (Journey 8 beats 1 to 4, 7)
+
+
+def comet_rows():
+    import re
+    rows = {}
+    for line in open(COMETS_TS):
+        m = re.search(r'id: "(\w+)"', line)
+        if not m:
+            continue
+        num = lambda k: float(re.search(k + r": (-?[\d.e+-]+)", line).group(1))
+        per = re.search(r"periodDays: (null|[\d.e+-]+)", line).group(1)
+        rows[m.group(1)] = dict(q=num("qAu"), e=num("e"), i=num("iDeg") * DEG, node=num("nodeDeg") * DEG, w=num("periArgDeg") * DEG,
+                                tp=num("tpJd"), P=None if per == "null" else float(per))
+    return rows
+
+
+def orbit_point(c, nu):
+    """Heliocentric ecliptic place (AU) and velocity (AU/day) at true anomaly nu, two-body."""
+    p = c["q"] * (1 + c["e"])
+    r = p / (1 + c["e"] * math.cos(nu))
+    x, y = r * math.cos(nu), r * math.sin(nu)
+    h = GAUSS_K * math.sqrt(p)
+    vx, vy = -GAUSS_K / math.sqrt(p) * math.sin(nu), GAUSS_K / math.sqrt(p) * (c["e"] + math.cos(nu))
+    def rot(a, b):
+        cO, sO, cw, sw, ci, si = math.cos(c["node"]), math.sin(c["node"]), math.cos(c["w"]), math.sin(c["w"]), math.cos(c["i"]), math.sin(c["i"])
+        return ((cO * cw - sO * sw * ci) * a + (-cO * sw - sO * cw * ci) * b,
+                (sO * cw + cO * sw * ci) * a + (-sO * sw + cO * cw * ci) * b,
+                sw * si * a + cw * si * b)
+    return rot(x, y), rot(vx, vy)
+
+
+def ecl_of(body, jd):
+    v = A.HelioVector(body, t_of(jd))
+    e = A.RotateVector(A.Rotation_EQJ_ECL(), v)
+    return (e.x, e.y, e.z)
+
+
+def journey_8():
+    rows = comet_rows()
+    st = rows["SwiftTuttle"]
+    # The Earth's closest pass to Swift-Tuttle's orbit in 2026: the orbit as 20,000 straight pieces by true anomaly
+    # (the half of it near the Sun), the Earth's distance to the nearest piece, smallest over 11 to 14 August.
+    N = 20000
+    nus = [(-math.pi / 2) + k * (math.pi / N) for k in range(N + 1)]
+    pts = [orbit_point(st, nu) for nu in nus]
+    def to_orbit(E):
+        best = (9.0, 0)
+        for k in range(N):
+            a, b = pts[k][0], pts[k + 1][0]
+            ab = [b[j] - a[j] for j in range(3)]
+            t = max(0.0, min(1.0, sum(ab[j] * (E[j] - a[j]) for j in range(3)) / sum(x * x for x in ab)))
+            d = math.dist([a[j] + t * ab[j] for j in range(3)], E)
+            if d < best[0]:
+                best = (d, k)
+        return best
+    f = lambda jd: to_orbit(ecl_of(A.Body.Earth, jd))[0]
+    lo, hi = 2461263.5, 2461266.5
+    for _ in range(60):
+        m1, m2 = lo + (hi - lo) / 3, hi - (hi - lo) / 3
+        if f(m1) < f(m2):
+            hi = m2
+        else:
+            lo = m1
+    jdm = (lo + hi) / 2
+    d, k = to_orbit(ecl_of(A.Body.Earth, jdm))
+    u = t_of(jdm).Utc()
+    put("J8-crossing", "the Earth's closest pass to Comet Swift-Tuttle's orbit in 2026: the date (UT), and the distance in Moon distances",
+        ["%04d-%02d-%02d" % (u.year, u.month, u.day), round(d * AU_KM / MOON_DIST_KM, 2)], "date, Moon distances",
+        "Earth (astronomy-engine) against the comet's two-body orbit", [0, 0.02])
+    # The radiant: where the grains seem to come from, seen from the Earth (minus their velocity relative to the
+    # Earth), its height and bearing from the hilltop at midnight, and how fast the grains meet the Earth.
+    vm = pts[k][1]
+    e0 = ecl_of(A.Body.Earth, jdm - 0.5)
+    e1 = ecl_of(A.Body.Earth, jdm + 0.5)
+    rel = tuple(a - (b1 - b0) for a, b0, b1 in zip(vm, e0, e1))
+    speed = math.sqrt(sum(x * x for x in rel)) * AU_KM / 86400.0
+    t = t_of(J8_AUG)
+    eqj = A.RotateVector(A.Rotation_ECL_EQJ(), A.Vector(-rel[0], -rel[1], -rel[2], t))
+    sph = A.SphereFromVector(eqj)
+    eqd = A.EquatorFromVector(A.RotateVector(A.Rotation_EQJ_EQD(t), eqj))
+    hor = A.Horizon(t, A.Observer(31.778, JER_LON_DEG, 750.0), eqd.ra, eqd.dec, A.Refraction.Airless)
+    put("J8-radiant", "the Perseids' radiant: right ascension and declination (J2000, degrees), the speed at which the grains meet the Earth (km/s), and its bearing and height from the hilltop at midnight (degrees)",
+        [round(sph.lon), round(sph.lat), round(speed), round(hor.azimuth), round(hor.altitude)], "degrees, degrees, km/s, degrees, degrees",
+        "minus the grain's velocity relative to the Earth, two-body; astronomy-engine Horizon", [1, 1, 1, 1, 1])
+    # How empty the belt is, and how heavy (asteroids.json, written at build from all the numbered asteroids).
+    info = json.load(open(os.path.join(SMALL, "asteroids.json")))
+    sp = info["spacing"]["medianNearestKm"]
+    put("J8-spacing", "numbered main-belt asteroids, the median distance to the nearest (km, to the 100,000), and that in Moon distances",
+        [info["numberedMainBelt"], int(round(sp / 1e5) * 1e5), round(sp / MOON_DIST_KM)], "count, km, Moon distances", "asteroids.json spacing", [0, 0, 0])
+    put("J8-mass", "the main belt's mass as a share of the Moon's, percent", round(100 * BELT_MASS_KG / MOON_MASS_KG), "percent", "Pitjeva and Pitjev 2018; NSSDC", 0.5)
+    # The gaps: where an orbit takes p laps for q of Jupiter's (Kepler's third law, NSSDC's semi-major axis).
+    aj = NSSDC["Jupiter"]["a_mkm"] * 1e6 / AU_KM
+    put("J8-gaps", "the orbit sizes, AU, of the 3:1, 5:2, 7:3 and 2:1 laps with Jupiter",
+        [round(aj * (q / p) ** (2.0 / 3.0), 2) for p, q in [(3, 1), (5, 2), (7, 3), (2, 1)]], "AU", "a_J (q/p)^(2/3)", 0.01)
+    g = info["gaps"]
+    kk = int((aj * (1 / 3) ** (2 / 3) - g["fromAu"]) / g["binAu"])
+    side = [g["counts"][kk + j] for j in (-8, -7, -6, -5, 5, 6, 7, 8)]
+    put("J8-gap-31", "at the 3:1 gap: the asteroids in its 0.01 AU bin, percent of the mean of bins 0.05 to 0.08 AU either side",
+        round(100 * g["counts"][kk] / (sum(side) / len(side))), "percent", "asteroids.json gaps", 1)
+    # The Trojans: how far ahead of and behind Jupiter, by longitude, in the file, on 12 August 2026.
+    with open(os.path.join(SMALL, "asteroids.bin"), "rb") as fh:
+        b = fh.read()
+    n = struct.unpack_from("<I", b, 8)[0]
+    cols = [struct.unpack_from("<%df" % n, b, 16 + 4 * n * j) for j in range(8)]
+    cls = b[16 + 32 * n: 16 + 33 * n]
+    J = ecl_of(A.Body.Jupiter, J8_AUG)
+    lj = math.atan2(J[1], J[0])
+    ahead, behind = [], []
+    for r in range(n):
+        if cls[r] != 1:
+            continue
+        a, e, i, O, w, m0, ep = (cols[j][r] for j in range(7))
+        M = (m0 + GAUSS_K / a ** 1.5 * (J8_AUG - 2461000.5 - ep)) % (2 * math.pi)
+        E = M
+        for _ in range(50):
+            E -= (E - e * math.sin(E) - M) / (1 - e * math.cos(E))
+        xp, yp = a * (math.cos(E) - e), a * math.sqrt(1 - e * e) * math.sin(E)
+        x = (math.cos(O) * math.cos(w) - math.sin(O) * math.sin(w) * math.cos(i)) * xp + (-math.cos(O) * math.sin(w) - math.sin(O) * math.cos(w) * math.cos(i)) * yp
+        y = (math.sin(O) * math.cos(w) + math.cos(O) * math.sin(w) * math.cos(i)) * xp + (-math.sin(O) * math.sin(w) + math.cos(O) * math.cos(w) * math.cos(i)) * yp
+        dl = (math.atan2(y, x) - lj + math.pi) % (2 * math.pi) - math.pi
+        (ahead if dl > 0 else behind).append(abs(dl) / DEG)
+    med = lambda v: sorted(v)[len(v) // 2]
+    put("J8-trojans", "Jupiter's Trojans in the file on 12 August 2026: how many ahead of Jupiter and behind, and the median angle ahead and behind (degrees)",
+        [len(ahead), len(behind), round(med(ahead)), round(med(behind))], "count, count, degrees, degrees", "asteroids.bin, two-body; Jupiter by astronomy-engine", [0, 0, 1, 1])
+    # Where the Sun, Jupiter and a point make a triangle of equal sides: 60 degrees ahead of and behind Jupiter.
+    put("J8-lagrange", "the angle at the Sun between Jupiter and the point that makes an equilateral triangle with them", round(math.degrees(math.atan2(math.sqrt(3) / 2, 0.5))), "degrees", "geometry", 0.01)
+    # Halley and Swift-Tuttle, from their JPL elements (comets.data.ts).
+    h = rows["Halley"]
+    def month(jd):
+        u = t_of(jd).Utc()
+        return "%04d-%02d" % (u.year, u.month)
+    put("J8-halley", "Halley's Comet: closest to the Sun (AU), farthest (AU), one lap (years), the month of its farthest point before 1986 and of its closest",
+        [round(h["q"], 2), round(h["q"] * (1 + h["e"]) / (1 - h["e"]), 1), round(h["P"] / 365.25), month(h["tp"] - h["P"] / 2), month(h["tp"])],
+        "AU, AU, years, month, month", "comets.data.ts (JPL SBDB, 1968 elements)", [0.01, 0.1, 1, 0, 0])
+    put("J8-swift", "Comet Swift-Tuttle: one lap (years) and the month it was last closest to the Sun",
+        [round(st["P"] / 365.25), month(st["tp"])], "years, month", "comets.data.ts (JPL SBDB)", [1, 0])
+
+
 def main():
     args = sys.argv[1:]
     hyg = args[args.index("--hyg") + 1] if "--hyg" in args else None
@@ -706,6 +856,7 @@ def main():
     calendar_anywhere()
     ladder()
     features()
+    journey_8()
     old = json.load(open(OUT)) if os.path.exists(OUT) else None
     if not have_stars and old:
         kept = [e for e in old["numbers"] if e["id"].startswith("J5-") or e["id"].startswith("J6-eye") or e["id"] == "LAD-eye"]
