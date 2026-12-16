@@ -43,6 +43,7 @@ import { ADAPT_MAX_DT_S, adaptation, settled, starLimit, stepAdaptation } from "
 import { eyeScene } from "./eye.ts";
 import { Hdr, canHalfFloat } from "./hdr.ts";
 import { TIERS, chooseTier, isSoftwareRenderer, type Tier } from "./tier.ts";
+import { asteroidFile, loadAsteroids } from "../data/asteroids.ts";
 import { AirLuts } from "./materials/atmosphere.ts";
 import { AIR_STEPS, earthAir } from "../world/air.ts";
 import { horizonTint } from "../world/scattering.ts";
@@ -435,6 +436,11 @@ export function Sky() {
       airTint,
       ...(airTint ? { airScale: layers.ground.displayScale } : {}),
     });
+    // U5: the asteroids, when the learner has turned them on in Explore or a step shows them (U5-A4).
+    const beltOn = (useUi.getState().mode === "explore" && useInstruments.getState().belt) || lessonShows.includes("asteroids");
+    if (beltOn && !asteroidFile()) void loadAsteroids(() => world.invalidate());
+    layers.solar.updateBelt({ jd, on: beltOn, tier: (gl.domElement.dataset.tier ?? "low") as Tier, pixelRatio: gl.getPixelRatio(), standing: standingOn !== null, onlySun: deep !== 0 });
+    if (layers.solar.beltShown) shown.current = { ...shown.current, asteroids: layers.solar.beltShown };
     const earthItems = layers.earth.update({ jd, camera, weight: deep !== 0 ? 0 : weight, pixelsPerRadian, standingOnEarth, standingOnMoon: standingOn === "Moon", moonFactor, ...(lift ? { lift } : {}), airTint, ...(airTint ? { airScale: layers.ground.displayScale } : {}) });
 
     // Depth bands (ARCHITECTURE 4.3): each layer splits when its contents span more than 100,000 : 1.

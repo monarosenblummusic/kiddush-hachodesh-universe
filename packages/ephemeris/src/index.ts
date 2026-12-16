@@ -25,6 +25,7 @@ import { J2000 } from "@khu/time";
 
 export * from "./bodies.ts";
 export * from "./data/planetFacts.data.ts";
+export * from "./smallBodyFile.ts";
 
 export const BODIES = ["Sun", "Mercury", "Venus", "Earth", "Moon", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"] as const;
 export type Body = (typeof BODIES)[number];

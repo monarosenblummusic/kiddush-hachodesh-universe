@@ -1,0 +1,109 @@
+/**
+ * The asteroid belt, the Jupiter Trojans, the Hildas and the Kuiper belt (U5, docs/U5-PLAN.md section 1), as the app
+ * draws and tags them. Pure apart from the loaded file (data/asteroids.ts) and the cached ephemeris.
+ *
+ * - How many per tier (U5-A1, owner's decision 16 December 2026): 5,000, 20,000, 50,000; a prefix of the file, which
+ *   holds each class in proportion.
+ * - Off by default (U5-A4): drawn only when the learner turns them on in Explore, or a lesson step shows `asteroids`.
+ * - The epoch rule (new in U5): two-body orbits from elements at one epoch drift from the truth as the years pass.
+ *   Within EPOCH_WINDOW_YEARS of the elements' epoch the places are Real data (approximate); beyond it the belt and
+ *   the Kuiper belt are an Illustration, and the Trojans and Hildas (whose two-body clouds smear within a century or
+ *   two, as their periods differ from Jupiter's by about 1%) are not drawn.
+ */
+import { add, dot, normalize, vec3, type Vec3 } from "@khu/frames";
+import { EPOCH_BASE, SMALL_CLASSES, smallBodyPlaces, type SmallBodyFile, type SmallClass } from "@khu/ephemeris";
+import type { Tier } from "../render/tier.ts";
+
+export const ASTEROIDS_PER_TIER: Record<Tier, number> = { low: 5_000, mid: 20_000, high: 50_000 };
+export const EPOCH_WINDOW_YEARS = 50;
+const YEAR = 365.25;
+
+/** The file's epoch: every row of the 2026 download shares JD 2461200.5; the median is used if they differ. */
+export function fileEpoch(f: SmallBodyFile): number {
+  const s = Array.from(f.epoch.subarray(0, Math.min(f.count, 2001))).sort((a, b) => a - b);
+  return EPOCH_BASE + s[Math.floor(s.length / 2)]!;
+}
+
+export type BeltTag = "approximate" | "illustration";
+/** The tag of the drawn small bodies at `jd`, and which classes are drawn. */
+export function beltState(f: SmallBodyFile, jd: number): { tag: BeltTag; classes: readonly SmallClass[] } {
+  const near = Math.abs(jd - fileEpoch(f)) <= EPOCH_WINDOW_YEARS * YEAR;
+  return near ? { tag: "approximate", classes: SMALL_CLASSES } : { tag: "illustration", classes: ["belt", "kuiper"] };
+}
+
+/** Places (heliocentric AU, J2000 ecliptic) of the first `n` rows, cached for one `jd`. */
+export class BeltPlaces {
+  private jd = Number.NaN;
+  private n = 0;
+  readonly helio: Float64Array;
+  constructor(readonly file: SmallBodyFile) {
+    this.helio = new Float64Array(file.count * 3);
+  }
+  at(jd: number, n: number): Float64Array {
+    if (jd !== this.jd || n > this.n) {
+      smallBodyPlaces(this.file, jd, n, this.helio);
+      this.jd = jd;
+      this.n = n;
+    }
+    return this.helio;
+  }
+}
+
+/** Absolute magnitude to a point's size and brightness: brighter (larger) bodies a little bigger. Illustration. */
+export const pointSize = (h: number): number => Math.max(1.8, Math.min(4, 4 - (h - 6) * 0.25));
+
+/** The colour of each class (a drawing decision, keyed in the belt panel). */
+export const CLASS_COLOUR: Record<SmallClass, string> = { belt: "#b9a98f", hilda: "#d9b36b", trojan: "#8fc1e6", kuiper: "#a08fe0" };
+
+/**
+ * The nearest drawn small body to the eye, metres, among the first `n` rows of the classes drawn. `sunEye`: the Sun's
+ * place relative to the eye, AU (SOLAR axes).
+ */
+export function nearestTo(places: Float64Array, f: SmallBodyFile, n: number, classes: readonly SmallClass[], sunEye: Vec3): { index: number; distanceAu: number } | null {
+  const on = new Set(classes.map((c) => SMALL_CLASSES.indexOf(c)));
+  let best = -1;
+  let bd = Infinity;
+  for (let k = 0; k < Math.min(n, f.count); k++) {
+    if (!on.has(f.cls[k]!)) continue;
+    const x = sunEye.x + places[3 * k]!;
+    const y = sunEye.y + places[3 * k + 1]!;
+    const z = sunEye.z + places[3 * k + 2]!;
+    const d = x * x + y * y + z * z;
+    if (d < bd) {
+      bd = d;
+      best = k;
+    }
+  }
+  return best < 0 ? null : { index: best, distanceAu: Math.sqrt(bd) };
+}
+
+/** A named asteroid within `radiusRad` of the tap's ray, nearest the ray; `sunEye` as above. */
+export function pickNamed(ray: Vec3, named: readonly { index: number }[], places: Float64Array, sunEye: Vec3, radiusRad: number): number | null {
+  let best: number | null = null;
+  let bestCos = Math.cos(radiusRad);
+  for (const { index: k } of named) {
+    const rel = add(sunEye, vec3(places[3 * k]!, places[3 * k + 1]!, places[3 * k + 2]!));
+    const c = dot(normalize(rel), ray);
+    if (c > bestCos) {
+      bestCos = c;
+      best = k;
+    }
+  }
+  return best;
+}
+
+/** The orbit's period, years, from its semi-major axis (Kepler's third law, the Sun's mass alone). */
+export const periodYears = (aAu: number): number => Math.pow(aAu, 1.5);
+
+/** The eye-to-asteroid vector, AU, for a row. */
+export const relOf = (places: Float64Array, k: number, sunEye: Vec3): Vec3 => add(sunEye, vec3(places[3 * k]!, places[3 * k + 1]!, places[3 * k + 2]!));
+
+/**
+ * The belt's mass, kg: Pitjeva and Pitjev 2018 (Astronomy Letters 44, 554), from the planets' and spacecraft's motions.
+ * Ceres's, kg: Park et al. 2016 (Nature 537, 515), from Dawn's tracking. The Moon's from NSSDC (planetFacts.data.ts).
+ */
+export const BELT_MASS_KG = 2.39e21;
+export const CERES_MASS_KG = 9.38e20;
+
+/** The resonances with Jupiter marked on the gap chart: p laps of the asteroid for q of Jupiter's. */
+export const GAPS: readonly (readonly [number, number])[] = [[3, 1], [5, 2], [7, 3], [2, 1]];

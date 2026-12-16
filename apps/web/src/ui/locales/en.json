@@ -92,7 +92,8 @@
     "Halley": "Halley's Comet",
     "Voyager1": "Voyager 1",
     "ground": "The ground",
-    "fly": "Your flight"
+    "fly": "Your flight",
+    "asteroids": "Asteroids"
   },
   "focus": {
     "label": "Fly to",
@@ -123,7 +124,8 @@
       "high": "Full"
     },
     "tierReload": "Reload the page to use it.",
-    "lines": "Constellation lines"
+    "lines": "Constellation lines",
+    "belt": "Asteroids and the Kuiper belt"
   },
   "help": {
     "controls": "Drag to look around. Scroll or pinch to zoom."
@@ -413,7 +415,9 @@
       "threeSigns": "the three signs, drawn for the story",
       "poleCircle": "the pole's circle: the precession of SPEC-SKY 7, a model",
       "gateRemoved": "a gate taken out: a calendar that never ran, a model",
-      "orbitRibbon": "a calendar ribbon round the orbit: real dates, the coil widened to show the years, a model"
+      "orbitRibbon": "a calendar ribbon round the orbit: real dates, the coil widened to show the years, a model",
+      "twoBodyBelt": "{{names}}: orbits from JPL's elements, without the pull of the planets",
+      "beltFarEpoch": "{{names}}: more than 50 years from the date of their orbits; the Trojans and Hildas are not drawn"
     },
     "millionMi": "{{n}} million mi",
     "speed": "Speed: {{v}} c",
@@ -1225,5 +1229,23 @@
       "day": "Day",
       "year": "Year"
     }
+  },
+  "belt": {
+    "title": "The asteroid belt",
+    "what": "Between Mars and Jupiter, about 1.5 million known rocky bodies go round the Sun, each on its own orbit. They are material that never formed a planet: Jupiter's pull kept stirring it. All of them together weigh about 3% of the Moon, and Ceres alone holds about two fifths of that.",
+    "drawn": "Drawn: {{n}} of the brightest, on their orbits from JPL",
+    "key": {
+      "belt": "Main belt",
+      "hilda": "Hildas (3 laps for every 2 of Jupiter's)",
+      "trojan": "Jupiter's Trojans (60° ahead of and behind Jupiter)",
+      "kuiper": "Kuiper belt (beyond Neptune)"
+    },
+    "empty": "It is mostly empty. Among the {{count}} numbered asteroids of the main belt, the median distance to the nearest neighbour is {{km}} km.",
+    "nearest": "Nearest drawn asteroid to you: {{d}}",
+    "gaps": "The gaps",
+    "gapsWhat": "How many numbered asteroids have each orbit size. Where an orbit would take an exact fraction of Jupiter's year (1/3, 2/5, 3/7, 1/2), Jupiter's pulls repeat at the same point and clear the orbit out.",
+    "gapsAxis": "Orbit size (distance from the Sun, AU)",
+    "close": "Close",
+    "show": "About the belt"
   }
 }

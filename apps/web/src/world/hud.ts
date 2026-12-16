@@ -319,6 +319,8 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   // Deep time: the stars' straight lines and the long-term precession, Model to ±100,000 years (ARCHITECTURE 3.2).
   const deep = deepTag(s.deepYears ?? 0);
   if (deep) out.push({ id: "deepTime", tag: deep, why: "deepTime" });
+  // U5: the asteroids on two-body orbits; far from their elements' epoch, an Illustration (world/asteroids.ts).
+  if (s.asteroids) out.push({ id: "asteroids", tag: s.asteroids, why: s.asteroids === "approximate" ? "twoBodyBelt" : "beltFarEpoch" });
   // Overlays that draw something other than the real sky carry their own tag.
   for (const id of s.overlays ?? []) {
     const o = OVERLAY_TAGS[id];

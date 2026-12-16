@@ -181,6 +181,8 @@ export type Shown = {
   overlays?: readonly string[];
   /** The eye is still adjusting (ARCHITECTURE 5.5): its speed is compressed, an Illustration. */
   adapting?: boolean;
+  /** U5: the asteroids drawn, and their tag (world/asteroids.ts beltState). */
+  asteroids?: "approximate" | "illustration";
 };
 export const shown: { current: Shown | null } = { current: null };
 

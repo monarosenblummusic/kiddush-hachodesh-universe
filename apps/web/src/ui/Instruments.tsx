@@ -8,6 +8,7 @@ import { world } from "../world/world.ts";
 import { shown } from "../world/pick.ts";
 import { measure, rulerPosition } from "../world/instruments.ts";
 import { formatDistance } from "./format.ts";
+import { loadAsteroids } from "../data/asteroids.ts";
 
 export function Instruments() {
   const { t, i18n } = useTranslation();
@@ -45,6 +46,19 @@ export function Instruments() {
           }}
         />{" "}
         {t("settings.cones")}
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          data-testid="belt-toggle"
+          checked={ins.belt}
+          onChange={(e) => {
+            ins.set({ belt: e.target.checked });
+            if (e.target.checked) void loadAsteroids(() => world.invalidate());
+            world.invalidate();
+          }}
+        />{" "}
+        {t("settings.belt")}
       </label>
       {reading && (
         <p className="ruler-reading" data-testid="ruler-reading">

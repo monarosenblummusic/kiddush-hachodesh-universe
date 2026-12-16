@@ -399,3 +399,25 @@ select option { background: #111; }
 .pcard .card dt { flex: 1 1 45%; }
 .pcard .card dd { flex: 1 1 55%; }
 .tapmenu:has(.pcard) { width: min(340px, calc(100vw - 16px)); }
+
+/* U5: the belt panel, in the calendar panel's place. */
+.belt-panel {
+  position: absolute; inset-inline-start: 0.9rem; inset-block-start: calc(var(--topbar-h, 3rem) + 3.6rem); z-index: 5;
+  inline-size: min(24rem, calc(100% - 4.5rem)); max-block-size: calc(100% - var(--topbar-h, 3rem) - var(--bottom-h, 9rem) - 4.4rem);
+  overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.8rem;
+  backdrop-filter: blur(6px); font-size: 0.85rem;
+}
+.belt-panel header { position: relative; padding-inline-end: 2.6rem; }
+.belt-panel h2 { margin: 0; font-size: 1.02rem; }
+.belt-panel p { margin: 0.35rem 0; }
+.belt-panel .close { position: absolute; inset-block-start: -0.2rem; inset-inline-end: -0.2rem; min-block-size: 40px; min-inline-size: 40px; }
+.belt-key { list-style: none; padding: 0; margin: 0.3rem 0; display: grid; gap: 0.15rem; font-size: 0.8rem; }
+.belt-swatch { display: inline-block; inline-size: 0.7rem; block-size: 0.7rem; border-radius: 50%; vertical-align: middle; }
+.belt-small { color: var(--muted); font-size: 0.78rem; }
+.gap-chart { margin: 0.3rem 0 0; }
+.gap-chart figcaption { color: var(--muted); font-size: 0.72rem; text-align: center; }
+.gap-bar { fill: #b9a98f; }
+.gap-mark { stroke: #ffd36b; stroke-width: 1; stroke-dasharray: 3 2; }
+.gap-label { fill: #ffd36b; font-size: 9px; }
+.gap-axis { fill: var(--muted); font-size: 9px; }
+.belt-reopen { position: absolute; inset-inline-start: 0.9rem; inset-block-start: calc(var(--topbar-h, 3rem) + 3.6rem); z-index: 5; }

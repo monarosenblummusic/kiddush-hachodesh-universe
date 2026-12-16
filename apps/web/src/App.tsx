@@ -13,6 +13,7 @@ import { ThreadEnd } from "./ui/ThreadEnd.tsx";
 import { ScaleLadder } from "./ui/ScaleLadder.tsx";
 import { Instruments } from "./ui/Instruments.tsx";
 import { CalendarPanel } from "./ui/CalendarPanel.tsx";
+import { BeltPanelSlot } from "./ui/BeltPanel.tsx";
 import { TopBar } from "./ui/TopBar.tsx";
 import { useHeightVar } from "./ui/measure.ts";
 import { useCalculator, useUi, useWorldView } from "./state/stores.ts";
@@ -119,6 +120,7 @@ export function App() {
       <ScaleLadder />
       <Instruments />
       <CalendarPanel />
+      <BeltPanelSlot />
       <TopBar />
       {mode === "calculator" && <CalculatorPanel />}
       {mode === "learn" && <LearnPanel />}
