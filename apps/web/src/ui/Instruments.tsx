@@ -3,7 +3,7 @@
  * reading, and a way to clear the ruler and the trails. Started from the tap menu (Measure from here, Trail).
  */
 import { useTranslation } from "react-i18next";
-import { useInstruments, useSettings, useUi, useWorldView } from "../state/stores.ts";
+import { useInstruments, usePlay, useSettings, useUi, useWorldView } from "../state/stores.ts";
 import { world } from "../world/world.ts";
 import { shown } from "../world/pick.ts";
 import { measure, rulerPosition } from "../world/instruments.ts";
@@ -17,6 +17,7 @@ export function Instruments() {
   const ins = useInstruments();
   const units = useSettings((s) => s.units);
   const jd = useWorldView((s) => s.jd); // read again as the clock moves
+  const playOpen = usePlay((s) => s.open);
   // Its height, so the belt and comet panels stop above it however many rows it wraps to (U5 audit S5).
   const row = useHeightVar<HTMLElement>("--instruments-h", mode === "explore");
   if (mode !== "explore") return null;
@@ -75,6 +76,9 @@ export function Instruments() {
         />{" "}
         {t("settings.comets")}
       </label>
+      <button type="button" className="play-open" data-testid="play-open" aria-pressed={playOpen} onClick={() => usePlay.getState().set({ open: !playOpen, ...(playOpen ? {} : { origin: world.clock.jd }) })}>
+        {t("play.open")}
+      </button>
       {reading && (
         <p className="ruler-reading" data-testid="ruler-reading">
           {reading}{" "}

@@ -7,6 +7,10 @@
  * - star-flag: from the Earth toward the stars the Moon stood against at the reference moment.
  * - sun-flag: from the Earth toward the Sun, now.
  * - molad-marker: where a Moon moving at the molad's even pace would be (a Model).
+ * - jerusalem-line, sun-star-flag (U6 scene 1): from the Earth's centre through Jerusalem; toward the star the Sun stood
+ *   against at the reference moment.
+ * - earth-axis, season-marks (U6 scene 3): the Earth's axis, drawn long, and its places at this year's tekufot and
+ *   perihelion.
  * - rambam-stations: the Rambam's mean and true Sun and Moon, his head and latitude, and his first longitude, for
  *   the evening of 2 Iyar 4938, lit station by station (ARCHITECTURE 8 "Drawing"; tagged as his calculation).
  */
@@ -21,6 +25,9 @@ import type { SKY_OVERLAYS } from "../../modes/learn/registry.ts";
 import { j2000LonOf, rambamSky, type RambamMark } from "../../modes/learn/rambamSky.ts";
 import { AU_KM } from "@khu/sky";
 import { RIBBON_SAMPLES, ribbon, ribbonMonths, type RibbonMonth } from "../../world/calendarRibbon.ts";
+import { EARTH_POLE, seasonMarks } from "../../world/playScenes.ts";
+import { civilFromJd } from "@khu/time";
+import { bodyPosition } from "@khu/ephemeris";
 
 /** The Rambam's own example (SPEC-RAMBAM, vector B1): the evening that begins 2 Iyar 4938. */
 export const RAMBAM_EXAMPLE = [4938, 2, 2] as const;
@@ -144,6 +151,16 @@ export class OverlayLayer {
   private readonly sunFlag = line(0xffc94a, 2);
   private readonly sunTip = points(0xffc94a, 7);
   private readonly molad = points(0xd8dde6, 9);
+  /** U6 scene 1. */
+  /** Green, apart from the gold Thread home and the Sun's yellow line. */
+  private readonly jerusalemLine = line(0x6fe39a, 2);
+  private readonly jerusalemTip = points(0x6fe39a, 7);
+  private readonly sunStarFlag = line(0xffffff, 2, 0.9);
+  private readonly sunStarTip = points(0xffffff, 7);
+  /** U6 scene 3: the axis, and the tekufot (blue) and perihelion (orange) on the orbit. */
+  private readonly axis = line(0x9fe0ff, 2, 0.9);
+  private readonly seasonDots = points(0x7fb0ff, 9, 4);
+  private readonly periDot = points(0xff9d2e, 9, 1);
   /** Lesson 10 beat 6 (Phase 4b): the calendar ribbon round the Earth's orbit, one colour per kind of month. */
   private readonly ribbonKinds = ["even", "odd", "added", "nisan"] as const;
   private readonly ribbonLines = (() => {
@@ -164,6 +181,10 @@ export class OverlayLayer {
       "star-flag": [this.starFlag, this.starTip],
       "sun-flag": [this.sunFlag, this.sunTip],
       "molad-marker": [this.molad],
+      "jerusalem-line": [this.jerusalemLine, this.jerusalemTip],
+      "sun-star-flag": [this.sunStarFlag, this.sunStarTip],
+      "earth-axis": [this.axis],
+      "season-marks": [this.seasonDots, this.periDot],
       "rambam-stations": [...this.rambamMarks.map(([, p]) => p), this.rambamLat, this.rambamLong1],
       // Journey 5's figures are drawn by the Stars layer, with the stars (registry.ts STAR_OVERLAYS).
       figures: [],
@@ -286,6 +307,38 @@ export class OverlayLayer {
       this.sunFlag.visible = seg !== null;
       if (seg) write(this.sunFlag, seg);
       write(this.sunTip, [tip]);
+    }
+    if (on("jerusalem-line")) {
+      const tip = add(earth, scale(normalize(sub(rel(pos.jerusalem), earth)), FLAG_KM));
+      const seg = inFront(earth, tip, ctx.forward);
+      this.jerusalemLine.visible = seg !== null;
+      if (seg) write(this.jerusalemLine, seg);
+      write(this.jerusalemTip, [tip]);
+    }
+    if (on("sun-star-flag")) {
+      // The Sun's direction at the reference moment, kept: the star it stood against then.
+      // The EARTH frame's axes are the J2000 ecliptic, as bodyPosition's are.
+      const ref = ctx.refJd ?? ctx.jd;
+      const s = bodyPosition("Sun", ref);
+      const e = bodyPosition("Earth", ref);
+      const d = normalize(vec3(s.x - e.x, s.y - e.y, s.z - e.z));
+      const tip = add(earth, scale(d, FLAG_KM));
+      const seg = inFront(earth, tip, ctx.forward);
+      this.sunStarFlag.visible = seg !== null;
+      if (seg) write(this.sunStarFlag, seg);
+      write(this.sunStarTip, [tip]);
+    }
+    if (on("earth-axis")) {
+      // A quarter of an AU each way: a direction, drawn long enough to see from above the inner planets.
+      const half = scale(vec3(EARTH_POLE.x, EARTH_POLE.y, EARTH_POLE.z), 0.25 * AU_KM);
+      write(this.axis, withinFar([sub(earth, half), add(earth, half)]));
+    }
+    if (on("season-marks")) {
+      const sun = rel(pos.bodies.get("Sun")!);
+      const marks = seasonMarks(civilFromJd(ctx.jd).year);
+      const at = (m: (typeof marks)[number]) => add(sun, scale(vec3(m.au.x, m.au.y, m.au.z), AU_KM));
+      write(this.seasonDots, withinFar(marks.filter((m) => m.kind !== "perihelion").map(at)));
+      write(this.periDot, withinFar(marks.filter((m) => m.kind === "perihelion").map(at)));
     }
     if (on("molad-marker")) {
       // The molad's Moon: on the Sun's line at each molad, then turning evenly, one lap a mean month.

@@ -39,7 +39,7 @@ function nextSeason(jd: number): { jd: number; which: Season } {
 }
 
 /** The Hebrew year whose Rosh Hashanah day (its daytime) falls on or before `jdn`. */
-function hebrewYearOn(jdn: number): number {
+export function hebrewYearOn(jdn: number): number {
   // About 3760 years ahead of the Gregorian year; checked against the calendar.
   let y = civilFromJd(jdn).year + 3761;
   while (roshHashanah(y).eday + JDN_OF_EDAY_0 > jdn) y--;

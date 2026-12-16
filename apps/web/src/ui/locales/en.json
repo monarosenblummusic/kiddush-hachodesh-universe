@@ -1380,5 +1380,120 @@
     "reachedNewMoon": "New Moon: the Sun and the Moon at the same longitude",
     "reachedMolad": "Molad by the Rambam's calculation, in Jerusalem mean time",
     "reachedRoshHashanah": "Sunset in Jerusalem that begins 1 Tishrei {{year}}"
+  },
+  "play": {
+    "title": "Play the calendar",
+    "open": "Play the calendar",
+    "close": "Close Play the calendar",
+    "stop": "Stop at each event",
+    "days": "Days (sunsets in Jerusalem)",
+    "months": "Months (new Moons)",
+    "years": "Years (March equinoxes)",
+    "from": "Counted from {{date}}.",
+    "reset": "Counters to zero",
+    "scenes": "Scenes",
+    "choose": "Choose a scene, or press Play and watch the counters.",
+    "watch": "Press Play and watch.",
+    "yourGuess": "Your guess: {{g}}.",
+    "pressPlay": "Press Play and watch for the answer.",
+    "dhm": "{{d}} d {{h}} h {{m}} min",
+    "lapsPlanet": "Planet",
+    "laps": "Laps",
+    "lapYear": "One lap",
+    "lapDays": "{{n}} days",
+    "lapYears": "{{n}} years",
+    "season": {
+      "march": "March equinox: the Sun crosses the equator northward; day and night are about equal",
+      "june": "June solstice: the north is tilted most toward the Sun; Jerusalem's longest day",
+      "september": "September equinox: the Sun crosses the equator southward",
+      "december": "December solstice: the north is tilted most away from the Sun; Jerusalem's shortest day"
+    },
+    "event": {
+      "turn": "Jerusalem is back on the star line: one turn of the Earth against the stars",
+      "noon": "Jerusalem is under the Sun: noon",
+      "lap": "The Moon is back at the star line: one lap round the Earth against the stars",
+      "perihelion": "The Earth is at its nearest to the Sun"
+    },
+    "strip": {
+      "title": "Twelve real months, new Moon to new Moon",
+      "molad": "The molad's month, every month: 29 days, 12 hours and 793 chalakim (29 d 12 h 44 min 3⅓ s), the white mark",
+      "real": "The months above are measured from the real new Moons; the blue mark is each month's length"
+    },
+    "cycle": {
+      "next": "Next year",
+      "run": "Run the cycle",
+      "reset": "Start again",
+      "row": "Year {{place}} ({{year}}): 12 months, {{days}} days",
+      "rowLeap": "Year {{place}} ({{year}}): 13 months, {{days}} days",
+      "short": "{{n}} days short of the solar year",
+      "over": "{{n}} days over the solar year",
+      "jar": "The jar: the days the years have fallen short, added up",
+      "jarLevel": "In the jar: {{n}} days",
+      "pesachAfter": "15 Nisan {{year}} falls {{n}} days after the March equinox.",
+      "pesachBefore": "15 Nisan {{year}} falls {{n}} days before the March equinox.",
+      "noLeapAfter": "Without the months added since the cycle began, it would fall {{n}} days after it.",
+      "noLeapBefore": "Without the months added since the cycle began, it would fall {{n}} days before it.",
+      "foot": "Months, years and 15 Nisan from the fixed calendar; the solar year is Rav Ada's (365 d 5 h 997 p 48 r); the equinox is real"
+    },
+    "scene": {
+      "1": {
+        "title": "A day",
+        "intro": "Seen from above the Earth's north pole. The green line runs from the Earth's centre through Jerusalem. The yellow line points to the Sun. The white line points to the star the Sun stood against at noon in Jerusalem, when the scene began.",
+        "guess": {
+          "q": "After one full turn of the Earth against the stars, where is the Sun?",
+          "short": "Not yet over Jerusalem",
+          "same": "Over Jerusalem again",
+          "past": "Already past Jerusalem"
+        },
+        "answer": "One turn against the stars takes 23 hours 56 minutes. In that time the Earth moves about 1° along its orbit, so it turns about 4 minutes more before the Sun is back over Jerusalem. A day, Sun to Sun, is 24 hours on average.",
+        "key": "Green: Jerusalem. Yellow: the Sun now. White: the star line, fixed. Gold: the Thread home."
+      },
+      "2": {
+        "title": "A month",
+        "intro": "Seen from above the Earth and the Moon. The yellow line points to the Sun. The white line points to the star the Moon stood against at the new Moon the scene began with. The grey dot moves at the molad's even pace.",
+        "guess": {
+          "q": "When the Moon has gone once round the Earth, back to the same star, is it new again?",
+          "no": "No, not yet",
+          "yes": "Yes"
+        },
+        "answer": "The Moon reaches the star line after about 27.3 days. By then the Sun's line has moved on about 27°, and the Moon needs about two more days to reach it. New Moon to new Moon is about 29.5 days: that is the month."
+      },
+      "3": {
+        "title": "A solar year",
+        "intro": "Seen from above the inner planets. The blue line is the Earth's axis, drawn long: it keeps its direction all year. Blue dots: this year's equinoxes and solstices. Orange dot: where the Earth is nearest the Sun.",
+        "guess": {
+          "q": "Is the Earth nearest the Sun in the northern summer or in the northern winter?",
+          "winter": "In the winter",
+          "summer": "In the summer"
+        },
+        "answer": "The Earth is nearest the Sun in early January, in the northern winter. The seasons come from the tilt of the axis, not from the distance. Equinox to equinox takes 365.24 days: that is the solar year.",
+        "key": "Blue line: the Earth's axis, drawn 75 million km long. Blue dots: the tekufot. Orange: nearest the Sun."
+      },
+      "4": {
+        "title": "Twelve months against the year",
+        "intro": "Each row is one year of the nineteen-year cycle that holds the clock's Hebrew year: its months, its days, and how far it falls short of the solar year. The jar holds the shortfall, added up.",
+        "guess": {
+          "q": "Twelve months of the Moon against one solar year: how many days are left over?",
+          "eleven": "About 11",
+          "thirty": "About 30",
+          "none": "None"
+        },
+        "answer": "Twelve months come to about 354 days and the solar year to about 365, so about 11 days are left over each year. In years 3, 6, 8, 11, 14, 17 and 19 of the cycle a thirteenth month is added and the jar empties. After 19 years the two meet within about 2 hours."
+      },
+      "5": {
+        "title": "All the planets",
+        "intro": "The whole Solar System from above, the planets drawn larger than life. Each planet's laps round the Sun are counted from the moment the scene began.",
+        "guess": {
+          "q": "Which planet finishes its year first?",
+          "mercury": "Mercury",
+          "earth": "The Earth",
+          "neptune": "Neptune"
+        },
+        "answer": "Mercury goes round in 88 days, the Earth in 365, Neptune in about 165 years. Each world has its own day, month and year; ours are one case.",
+        "key": "Laps are counted from the planets' real places."
+      }
+    },
+    "more": "Scenes and details",
+    "less": "Fewer details"
   }
 }

@@ -430,3 +430,56 @@ select option { background: #111; }
 .belt-reopen { position: absolute; inset-inline-end: 4.2rem; inset-block-end: calc(var(--bottom-h, 9rem) + 0.4rem); z-index: 5; font-size: 0.8rem; }
 .label-asteroid { font-size: 0.7rem; opacity: 0.85; }
 .label-comet { font-size: 0.7rem; opacity: 0.85; color: #cfe6ff; }
+
+/* U6: Play the calendar. Beside the sky, on the inline end so the Earth or the Sun in the middle stays clear. */
+.play-panel {
+  position: absolute; inset-inline-end: 0.9rem; inset-block-start: calc(var(--topbar-h, 3rem) + 0.6rem); z-index: 5;
+  inline-size: min(25rem, calc(100% - 4.5rem)); max-block-size: calc(100% - var(--topbar-h, 3rem) - var(--bottom-h, 9rem) - var(--instruments-h, 2.5rem) - 1.8rem);
+  overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.8rem;
+  backdrop-filter: blur(6px); font-size: 0.86rem;
+}
+.play-panel header { position: relative; padding-inline-end: 2.6rem; }
+.play-panel h2 { margin: 0; font-size: 1.02rem; }
+.play-panel h3 { margin: 0.5rem 0 0.2rem; font-size: 0.9rem; }
+.play-panel p { margin: 0.3rem 0; }
+.play-panel .close { position: absolute; inset-block-start: -0.2rem; inset-inline-end: -0.2rem; min-block-size: 40px; min-inline-size: 40px; }
+.play-controls, .play-scenes, .play-options, .play-cycle-buttons { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; margin: 0.35rem 0; }
+.play-big { min-inline-size: 5.5rem; font-weight: 600; }
+.play-scenes button[aria-pressed="true"], .play-open[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.play-counters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; margin: 0.3rem 0; }
+.play-counters div { border: 1px solid var(--line); border-radius: 6px; padding: 0.2rem 0.4rem; }
+.play-counters dt { font-size: 0.74rem; opacity: 0.8; }
+.play-counters dd { margin: 0; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.play-now { color: var(--accent); min-block-size: 2.4em; }
+.play-answer { border-inline-start: 3px solid var(--accent); padding-inline-start: 0.5rem; }
+.play-key, .play-tagline, .play-from { font-size: 0.78rem; opacity: 0.85; }
+.play-months ul { list-style: none; margin: 0; padding: 0; }
+.play-months li { display: grid; grid-template-columns: 8.5rem 8.5rem 1fr; gap: 0.3rem; align-items: center; font-size: 0.78rem; }
+.play-months .bar { position: relative; block-size: 0.6rem; border-block-end: 1px solid var(--line); }
+.play-months .tick, .play-months .molad { position: absolute; inset-block: 0; inline-size: 2px; }
+.play-months .tick { background: #7fb0ff; }
+.play-months .molad { background: #ffffff; opacity: 0.8; }
+.play-cycle-body { display: flex; gap: 0.5rem; align-items: flex-start; }
+.play-rows { flex: 1; margin: 0; padding: 0; list-style: none; font-size: 0.76rem; }
+.play-rows li { display: grid; grid-template-columns: 1fr 4rem; gap: 0.1rem 0.3rem; }
+.play-rows li[data-leap="1"] .row-label { color: #ffd060; }
+.play-rows .row-label { grid-column: 1 / 3; }
+.play-rows .row-bar { position: relative; block-size: 0.45rem; background: rgba(255, 255, 255, 0.06); }
+.play-rows .row-bar span { position: absolute; inset-block: 0; inset-inline-start: 0; }
+.play-rows .row-bar .short { background: #7fb0ff; }
+.play-rows .row-bar .over { background: #ff8a65; }
+.play-rows .row-short { font-size: 0.72rem; opacity: 0.85; grid-column: 1 / 3; }
+.play-laps { inline-size: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.play-laps th, .play-laps td { text-align: start; padding: 0.1rem 0.3rem; }
+@media (max-width: 640px) {
+  .play-panel { inset-inline: 0.5rem; inline-size: auto; max-block-size: 42vh; }
+  .play-months li { grid-template-columns: 1fr 7rem; }
+  .play-months .bar { grid-column: 1 / 3; }
+}
+.play-more { font-size: 0.8rem; }
+@media (max-width: 640px) {
+  .play-panel { padding: 0.4rem 0.6rem; font-size: 0.8rem; }
+  .play-counters dt { font-size: 0.66rem; }
+  .play-counters dd { font-size: 1rem; }
+  .play-now { min-block-size: 0; }
+}
