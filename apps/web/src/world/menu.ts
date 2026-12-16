@@ -28,6 +28,13 @@ export function cometPlace(id: CometId, jd: number): Position {
   return { frame: sun.frame, x: sun.x + p.x, y: sun.y + p.y, z: sun.z + p.z };
 }
 
+/**
+ * U5 audit B1: Fly to an asteroid or comet stops this far short of it, 3 million km. The widest named one, Eris
+ * (2,326 km), then spans under a thousandth of a radian, about a pixel; Pallas (513 km) a fifth of that. They are drawn
+ * as points, so a nearer stop would show a dot where the body would fill the view.
+ */
+export const SMALL_BODY_STOP_M = 3e9;
+
 export const ACTIONS = ["flyTo", "flyHere", "orbit", "lookFrom", "floatClouds", "landHere", "takeHome", "homeTime", "rideAlong", "measure", "trail", "card", "months"] as const;
 export type ActionId = (typeof ACTIONS)[number];
 
@@ -94,8 +101,8 @@ export function applyAction(a: ActionId, t: MenuTarget, current: Observer, w: Ob
     if (!at) return current;
     const rel = scale(w.tree.relative(eye, at, jd, "EARTH"), kmM);
     const d = length(rel);
-    // Stop short of it by a thousand kilometres, so it is in front of you.
-    return applyAction("flyHere", { kind: "point", direction: scale(rel, 1 / d), distanceM: Math.max(0, d - 1e6) }, current, w, jd, nowMs, reduceMotion);
+    // Stop short of it where a dot is honest (U5 audit B1): no asteroid or comet is wider than a pixel from there.
+    return applyAction("flyHere", { kind: "point", direction: scale(rel, 1 / d), distanceM: Math.max(0, d - SMALL_BODY_STOP_M) }, current, w, jd, nowMs, reduceMotion);
   }
   if (t.kind === "point") {
     // Fly here: to the point, then Orbit at zero distance, looking along the tap.

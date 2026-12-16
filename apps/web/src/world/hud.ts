@@ -324,6 +324,8 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   // U5: the comets' heads on two-body orbits (drawn only near their elements' epoch); their tails and the Perseids'
   // stream are drawn to show the idea, an Illustration (world/comets.ts).
   if (s.comets?.heads) out.push({ id: "comets", tag: "approximate", why: "twoBodyComets" });
+  // Only orbit lines (every comet far from its elements' date): the lines are no longer where the orbits are (audit S6a).
+  else if (s.comets?.orbits) out.push({ id: "comets", tag: "illustration", why: "staleCometOrbits" });
   if (s.comets?.tails) out.push({ id: "cometTails", tag: "illustration", why: "cometTails" });
   if (s.comets?.stream) out.push({ id: "meteorStream", tag: "illustration", why: "meteorStream" });
   // Overlays that draw something other than the real sky carry their own tag.

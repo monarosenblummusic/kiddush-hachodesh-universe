@@ -31,9 +31,11 @@ type Row = { spkid: number; fullName: string; name: string | null; cls: string; 
 
 async function query(params: Record<string, string>, file: string): Promise<{ fields: string[]; data: (string | number | null)[][] }> {
   mkdirSync(CACHE, { recursive: true });
-  const p = join(CACHE, file);
+  const p = join(CACHE, file.replace(/\.json$/, "-fp.json"));
   if (existsSync(p)) return JSON.parse(readFileSync(p, "utf8"));
-  const url = `${API}?${new URLSearchParams(params)}`;
+  // Full precision (U5 audit S1): without it every element comes rounded to about four figures, and the gap chart's
+  // 0.01 AU bins alternate high and low.
+  const url = `${API}?${new URLSearchParams({ ...params, "full-prec": "true" })}`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${file}: ${res.status}`);
   const text = await res.text();

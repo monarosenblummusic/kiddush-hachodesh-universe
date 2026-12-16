@@ -1,13 +1,13 @@
 /**
  * The comet card (U5, docs/U5-PLAN.md section 2): what kind of comet it is, its nucleus, its orbit, when it was last
- * closest to the Sun in JPL's elements and when it next will be (only while that stays near the elements' epoch),
+ * closest to the Sun in JPL's elements and when it next will be (JPL Horizons' dates, 1985 to 2076),
  * where it is now, the meteor shower it feeds and the spacecraft that visited it.
  */
 import { useTranslation } from "react-i18next";
 import { aphelionAu, cometRow, perihelia, type CometId } from "@khu/ephemeris";
 import { civilFromJd } from "@khu/time";
 import { length } from "@khu/frames";
-import { headShown } from "../world/comets.ts";
+import { COMETS_IN_BODY_TABLE, headShown } from "../world/comets.ts";
 import { cometPlace } from "../world/menu.ts";
 import { shown } from "../world/pick.ts";
 import { drawnPositionsAt, tree, world } from "../world/world.ts";
@@ -60,15 +60,18 @@ export function CometCard({ id }: { id: CometId }) {
   rows.push(["q", au(num(r.qAu, 2)), real]);
   if (aph !== null) rows.push(["aphelion", au(num(aph, aph >= 100 ? 0 : 1)), real]);
   rows.push(["lastPerihelion", monthText(p.elementsJd, lang), real]);
-  if (r.periodDays !== null && kind === "short") rows.push(["nextPerihelion", p.nextJd !== null ? monthText(p.nextJd, lang) : t("card.comet.tooFar"), approx]);
-  if (headShown(r, jd) && shown.current) {
+  // From JPL Horizons' dates, which follow the planets' pull (U5 audit B2).
+  if (r.periodDays !== null && kind === "short") rows.push(["nextPerihelion", p.nextJd !== null ? monthText(p.nextJd, lang) : t("card.comet.tooFar"), p.nextJd !== null ? real : approx]);
+  // A comet in the body table (Halley) has its place on the body's own card already (U5 audit S7).
+  const inBodyTable = COMETS_IN_BODY_TABLE.includes(id);
+  if (!inBodyTable && headShown(r, jd) && shown.current) {
     const at = cometPlace(id, jd);
     const auM = tree.get("SOLAR").unitMeters;
     const sun = drawnPositionsAt(jd).bodies.get("Sun")!;
     const fmt = (m: number) => formatDistance(m, lang, au, { units });
     rows.push(["fromYou", fmt(length(tree.relative(shown.current.eye, at, jd, "SOLAR")) * auM), approx]);
     rows.push(["fromSun", fmt(length(tree.relative(sun, at, jd, "SOLAR")) * auM), approx]);
-  } else rows.push(["now", t("card.comet.notDrawn"), real]);
+  } else if (!inBodyTable) rows.push(["now", t("card.comet.notDrawn"), real]);
   if (r.shower.length) rows.push(["shower", r.shower.map((s) => t(`shower.${s}`)).join("; "), real]);
   if (r.visited.length) rows.push(["visited", r.visited.map((v) => t(`visit.${v}`)).join("; "), real]);
   return (

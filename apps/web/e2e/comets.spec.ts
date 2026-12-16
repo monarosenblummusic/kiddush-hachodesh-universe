@@ -51,8 +51,8 @@ test("Encke is labelled; a tap opens its menu and its card", async ({ page }) =>
   await expect(page.getByTestId("comet-card-kind")).toContainText("Short-period comet");
   expect(await plain(page, "comet-card-period")).toContain("3.3 years");
   await expect(page.getByTestId("comet-card-shower")).toContainText("the Taurids");
-  // The next return, 2027, from JPL's 2025 elements plus one lap: an approximate date.
-  await expect(page.getByTestId("comet-card-nextPerihelion")).toContainText("February 2027");
+  // The next return, 10 February 2027, from JPL Horizons' dates (U5 audit B2).
+  await expect(page.getByTestId("comet-card-nextPerihelion")).toContainText("February 2027 (Real data)");
   await expect(page.getByTestId("comet-card-fromSun")).toContainText("(Real data, approximate)");
 });
 
@@ -72,6 +72,11 @@ test("Halley's card in 1986 names the month it was closest and the spacecraft; i
   await expect(page.getByTestId("comet-card-lastPerihelion")).toContainText("February 1986");
   await expect(page.getByTestId("comet-card-visited")).toContainText("Giotto (ESA), 1986");
   await expect(page.getByTestId("comet-card-shower")).toContainText("the Orionids");
+  await expect(page.getByTestId("comet-card-nextPerihelion")).toContainText("July 2061");
+  // U5 audit S7: the body's own card has its place; the comet card does not repeat it or contradict it.
+  await expect(page.getByTestId("comet-card-fromSun")).toHaveCount(0);
+  await expect(page.getByTestId("comet-card-fromYou")).toHaveCount(0);
+  await expect(page.getByTestId("comet-card-now")).toHaveCount(0);
 });
 
 test("in Hebrew, the panel and the switch", async ({ page }) => {

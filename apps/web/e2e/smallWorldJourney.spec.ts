@@ -65,3 +65,28 @@ test("the stream beat draws the Perseids' stream, tagged, in Hebrew too", async 
   await expect(page.getByTestId("learn")).toContainText("סוויפט–טאטל");
   await expect.poll(() => honesty(page), { timeout: 15_000 }).toContain("זרם הפרסאידים");
 });
+
+// U5 audit B3: the Trojans beat speaks of Jupiter and two swarms; all three are on screen, clear of the lesson panel.
+test("the Trojans beat shows Jupiter, Hektor's swarm and Patroclus's swarm clear of the panel", async ({ page }) => {
+  await page.goto("/journey/j8-rocks-ice?lang=en#trojans");
+  await waiting(page);
+  const vp = page.viewportSize()!;
+  await expect
+    .poll(
+      async () => {
+        const panel = (await page.getByTestId("learn").boundingBox())!;
+        const bad: string[] = [];
+        for (const id of ["Jupiter", "ast.Hektor", "ast.Patroclus"]) {
+          const l = page.locator(`[data-label="${id}"]`);
+          const r = (await l.count()) ? await l.evaluate((el) => (getComputedStyle(el).display === "none" ? null : el.getBoundingClientRect().toJSON())) : null;
+          if (!r) bad.push(`${id} not drawn`);
+          else if (r.x < 0 || r.x > vp.width || r.y < 0 || r.y > vp.height) bad.push(`${id} off screen`);
+          else if (r.x >= panel.x && r.x <= panel.x + panel.width && r.y >= panel.y && r.y <= panel.y + panel.height) bad.push(`${id} under the panel`);
+        }
+        return bad.join("; ");
+      },
+      { timeout: 20_000 },
+    )
+    .toBe("");
+  expect(await honesty(page)).toContain("Jupiter");
+});

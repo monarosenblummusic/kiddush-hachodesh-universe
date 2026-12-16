@@ -4,7 +4,7 @@
  * all are drawn with the depth test off and placed at the Sun's place relative to the camera (float64 each frame);
  * each place is heliocentric float64 (world/comets.ts) stored in float32 relative to the Sun.
  */
-import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, Line, LineBasicMaterial, LineLoop, Points, ShaderMaterial, Vector3, type Object3D, type Scene } from "three";
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, Line, LineBasicMaterial, LineLoop, Points, ShaderMaterial, Vector3, type Object3D, type Quaternion, type Scene } from "three";
 import { cometHelio, cometRow, type CometId } from "@khu/ephemeris";
 import { COMET_IDS, COMETS_IN_BODY_TABLE, TAIL_POINTS, allTails, cometsAt, orbitPoints } from "../../world/comets.ts";
 import { toThree } from "../toThree.ts";
@@ -26,6 +26,9 @@ function rand(seed: number): () => number {
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
 }
 
+/** The camera's turn and field, for what is on screen. */
+export type View = { q: Quaternion; fovDeg: number; aspect: number };
+
 export class CometLayer {
   readonly group: Object3D[] = [];
   private readonly pts: Points;
@@ -37,7 +40,9 @@ export class CometLayer {
   private readonly stream: Points;
   private readonly streamMat: ShaderMaterial;
   labels: LabelPoint[] = [];
-  shown: { heads: boolean; tails: boolean; stream: boolean } = { heads: false, tails: false, stream: false };
+  shown: { heads: boolean; tails: boolean; stream: boolean; orbits: boolean } = { heads: false, tails: false, stream: false, orbits: false };
+  /** The tails' points last drawn, relative to the camera, three.js axes (for tailsSeen). */
+  private tailRel: number[] = [];
 
   constructor(scene: Scene) {
     const g = new BufferGeometry();
@@ -95,12 +100,13 @@ export class CometLayer {
   }
 
   /** `sunRel`: the Sun relative to the camera, three.js axes; called after the Solar layer has placed the Sun. */
-  update(o: { jd: number; on: boolean; stream: boolean; sunRel: Vector3; pixelRatio: number }): void {
+  update(o: { jd: number; on: boolean; stream: boolean; sunRel: Vector3; pixelRatio: number; view?: View }): void {
     this.labels = [];
     this.stream.visible = o.stream;
     this.stream.position.copy(o.sunRel);
     this.streamMat.uniforms.uScale!.value = o.pixelRatio;
-    this.shown = { heads: false, tails: false, stream: o.stream };
+    this.shown = { heads: false, tails: false, stream: o.stream, orbits: o.on };
+    this.tailRel = [];
     for (const l of this.orbits.values()) {
       l.visible = o.on;
       l.position.copy(o.sunRel);
@@ -129,12 +135,30 @@ export class CometLayer {
       }
     }
     for (const t of allTails(o.jd)) {
-      this.shown.tails = true;
-      for (const p of t.points) put(p.pos, p.kind === "ion" ? ION : DUST, 0.55 * p.fade, p.kind === "ion" ? 2.6 : 3.2);
+      for (const p of t.points) {
+        put(p.pos, p.kind === "ion" ? ION : DUST, 0.55 * p.fade, p.kind === "ion" ? 2.6 : 3.2);
+        this.tailRel.push(v.x + o.sunRel.x, v.y + o.sunRel.y, v.z + o.sunRel.z);
+      }
     }
+    // U5 audit S6b: the tails count for the honesty list only where some of one is in the view.
+    this.shown.tails = o.view ? this.tailsSeen(o.view) : this.tailRel.length > 0;
     const g = this.pts.geometry;
     g.setDrawRange(0, n);
     for (const k of ["position", "colour", "size"]) (g.getAttribute(k) as BufferAttribute).needsUpdate = true;
+  }
+
+  /** Is any tail point in the view (camera turned by `q`, vertical field `fovDeg`, `aspect` width over height)? */
+  tailsSeen(view: View): boolean {
+    const inv = view.q.clone().invert();
+    const ty = Math.tan((view.fovDeg * Math.PI) / 360);
+    const tx = ty * view.aspect;
+    const v = new Vector3();
+    const r = this.tailRel;
+    for (let k = 0; k < r.length; k += 3) {
+      v.set(r[k]!, r[k + 1]!, r[k + 2]!).applyQuaternion(inv);
+      if (v.z < 0 && Math.abs(v.x) <= -v.z * tx && Math.abs(v.y) <= -v.z * ty) return true;
+    }
+    return false;
   }
 
   dispose(): void {
@@ -142,7 +166,14 @@ export class CometLayer {
     this.mat.dispose();
     this.stream.geometry.dispose();
     this.streamMat.dispose();
-    for (const l of this.orbits.values()) l.geometry.dispose();
+    // U5 audit R8: the line materials too, and everything out of the scene.
+    for (const l of this.orbits.values()) {
+      l.geometry.dispose();
+      (l.material as LineBasicMaterial).dispose();
+      l.removeFromParent();
+    }
+    this.pts.removeFromParent();
+    this.stream.removeFromParent();
   }
 }
 

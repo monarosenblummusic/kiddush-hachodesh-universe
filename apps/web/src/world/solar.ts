@@ -100,6 +100,14 @@ export function solarDepthItems(placed: readonly SolarPlacement[], forward?: Vec
 export const ORBIT_REACH_AU = 30.4;
 
 /**
+ * U5 audit B1: the near and far planes of the small bodies' own pass, in AU. They draw without depth, so the
+ * planes only clip: near is 150 m (a Fly to stops far beyond it), far is past the Oort cloud's inner edge and
+ * every asteroid and comet in the files.
+ */
+export const SMALL_BODY_NEAR_AU = 1e-9;
+export const SMALL_BODY_FAR_AU = 1e5;
+
+/**
  * The depth the Solar layer's orbit lines span along the line of sight `forward` (a unit vector), in AU, from
  * the eye at `camera`; null when they are all behind the eye (audit S1). A sphere round the Sun bounds them.
  */

@@ -7,6 +7,7 @@
  */
 import { vec3, type Vec3 } from "@khu/frames";
 import { COMET_ROWS } from "./data/comets.data.ts";
+import { COMET_RETURNS, COMET_RETURNS_FROM_JD, COMET_RETURNS_TO_JD } from "./data/cometReturns.data.ts";
 
 export type CometRow = (typeof COMET_ROWS)[number];
 export type CometId = CometRow["id"];
@@ -79,15 +80,15 @@ export const cometTag = (r: CometRow, jd: number): "real-approx" | "illustration
   Math.abs(jd - r.epochJd) <= COMET_EPOCH_WINDOW_YEARS * 365.25 ? "real-approx" : "illustration";
 
 /**
- * The perihelion passages the card can state: the one in JPL's elements (Real data), and for a periodic comet the
- * next one after `jd` by adding whole periods, only while that stays within the epoch window (else null).
+ * The perihelion passages the card can state: the one in JPL's elements, and for a short-period comet the next one
+ * after `jd` from JPL Horizons' dates (COMET_RETURNS, U5 audit B2), never by adding whole periods: a close pass of
+ * Jupiter moves a return by months. Null when `jd` or the next return lies outside the listed span.
  */
 export function perihelia(r: CometRow, jd: number): { elementsJd: number; nextJd: number | null } {
-  if (r.periodDays === null) return { elementsJd: r.tpJd, nextJd: null };
-  const n = Math.ceil((jd - r.tpJd) / r.periodDays);
-  const next = r.tpJd + n * r.periodDays;
-  const ok = Math.abs(next - r.epochJd) <= COMET_EPOCH_WINDOW_YEARS * 365.25;
-  return { elementsJd: r.tpJd, nextJd: ok ? next : null };
+  const list = COMET_RETURNS[r.id];
+  if (!list || jd < COMET_RETURNS_FROM_JD || jd > COMET_RETURNS_TO_JD) return { elementsJd: r.tpJd, nextJd: null };
+  const next = list.find((t) => t > jd);
+  return { elementsJd: r.tpJd, nextJd: next ?? null };
 }
 
 /**

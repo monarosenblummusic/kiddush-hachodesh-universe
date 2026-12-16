@@ -216,7 +216,7 @@
       "path": "smallbodies/asteroids.bin",
       "description": "Asteroids on two-body orbits for drawing: the 41201 brightest of the main belt, 799 Hildas, 5000 Jupiter Trojans and 3000 trans-Neptunian objects with well-determined orbits (condition code 0–4), interleaved by class (format in packages/ephemeris/src/smallBodyFile.ts)",
       "bytes": 1650016,
-      "sha256": "170509731bc39e058173ffd0a0abab458670d5574efc193bedfee8c5f4c39b8f",
+      "sha256": "f709661a06f8f07c90938294db9bf0e0e6d77a7e2c78cf51fe535ceceb6b855f",
       "count": 50000,
       "source": {
         "name": "JPL Small-Body Database",
@@ -230,8 +230,8 @@
     {
       "path": "smallbodies/asteroids.json",
       "description": "Names of the 400 brightest named bodies in the file; a histogram of the semi-major axes of all 870924 numbered main-belt asteroids; the median distance to the nearest neighbour among them on JD 2461000.5",
-      "bytes": 45828,
-      "sha256": "5adb29d4c0cb93fb556cf437509da30e192d7588ca88e01bdae56751465b268a",
+      "bytes": 45829,
+      "sha256": "65206c53185e610a2e05da25a0a9fe9cedb1422dd421883f5009ee3bb7add42c",
       "source": {
         "name": "JPL Small-Body Database",
         "version": "Query API, read 16 December 2026",

@@ -65,7 +65,9 @@ export const lesson = {
       say: "trojans.say",
       hide: ["belt-panel"],
       show: ["asteroids"],
-      observer: ABOVE_SUN(1.6e12),
+      // From high above the Sun, Jupiter turned to the foot of the screen, so it and both swarms lie clear of the
+      // lesson panel on a desktop and a phone (U5 audit B3).
+      observer: { ctl: "orbit", focus: "Sun", distanceMeters: 4.4e12, az: 2.22, el: 1.5, durationS: 8 },
       check: [
         { id: "J8-lagrange", fn: "physics.lagrangeAngle", args: [], near: 60, tol: 0.01 },
         { id: "J8-trojans", fn: "catalog.trojans", args: [NIGHT_JD], path: "ahead", equals: 2976 },

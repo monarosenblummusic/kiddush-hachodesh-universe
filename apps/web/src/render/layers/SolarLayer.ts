@@ -33,7 +33,7 @@ import i18n from "i18next";
 import { drawn, drawnPositionsAt, positionsAt, tree } from "../../world/world.ts";
 import { echoText, seenFrom } from "../../world/lightTime.ts";
 import { toThree } from "../toThree.ts";
-import { CometLayer } from "./comets.ts";
+import { CometLayer, type View } from "./comets.ts";
 import { setEclipse, withEclipse, type EclipseUniforms } from "../materials/eclipse.ts";
 import { eclipseState } from "../shade.ts";
 // Below this many pixels across, a body's eclipse factor is not worth computing; the honesty tag uses the same rule.
@@ -100,6 +100,11 @@ type Orbit = { line: LineLoop; jd0: number };
 export class SolarLayer {
   readonly scene = new Scene();
   readonly camera = new PerspectiveCamera(45, 1, 1e-3, 1e2);
+  /**
+   * U5 audit B1: the asteroids and comets draw without depth, in a pass of their own whose near and far planes
+   * cannot cut them (SMALL_BODY_NEAR_AU to SMALL_BODY_FAR_AU), before the bodies' bands so a planet hides them.
+   */
+  readonly smallScene = new Scene();
   private readonly meshes = new Map<BodyId, Mesh>();
   private readonly eclipse = new Map<BodyId, EclipseUniforms>();
   /** Saturn's rings, children of its mesh so they share its place, size and depth band; Saturn shadows them. */
@@ -123,7 +128,7 @@ export class SolarLayer {
   private readonly sunRel = new Vector3();
   beltShown: BeltTag | null = null;
   private comets: CometLayer | null = null;
-  cometsShown: { heads: boolean; tails: boolean; stream: boolean } | null = null;
+  cometsShown: { heads: boolean; tails: boolean; stream: boolean; orbits: boolean } | null = null;
 
   constructor() {
     const sphere = new SphereGeometry(1, 48, 24);
@@ -231,7 +236,7 @@ export class SolarLayer {
     if (show && !this.belt) {
       this.belt = new BeltPoints(f);
       this.beltPlaces = sharedBeltPlaces(f);
-      this.scene.add(this.belt.points);
+      this.smallScene.add(this.belt.points);
     }
     if (!this.belt || !this.beltPlaces || !f) return void (this.beltShown = null);
     if (!show) {
@@ -259,14 +264,15 @@ export class SolarLayer {
    * U5: the comets (off by default, U5-A4) and the Perseids' stream (a step's `meteor-stream`). Call after update().
    * Not drawn standing on a world or under deep time.
    */
-  updateComets(o: { jd: number; on: boolean; stream: boolean; pixelRatio: number; standing: boolean; onlySun: boolean }): void {
+  updateComets(o: { jd: number; on: boolean; stream: boolean; pixelRatio: number; standing: boolean; onlySun: boolean; view?: View }): void {
     const ok = !o.standing && !o.onlySun;
-    if ((o.on || o.stream) && ok && !this.comets) this.comets = new CometLayer(this.scene);
+    if ((o.on || o.stream) && ok && !this.comets) this.comets = new CometLayer(this.smallScene);
     if (!this.comets) return void (this.cometsShown = null);
-    this.comets.update({ jd: o.jd, on: o.on && ok, stream: o.stream && ok, sunRel: this.sunRel, pixelRatio: o.pixelRatio });
+    this.comets.update({ jd: o.jd, on: o.on && ok, stream: o.stream && ok, sunRel: this.sunRel, pixelRatio: o.pixelRatio, ...(o.view ? { view: o.view } : {}) });
     this.labels.push(...this.comets.labels);
     const s = this.comets.shown;
-    this.cometsShown = s.heads || s.tails || s.stream ? s : null;
+    // Orbit lines alone count too (U5 audit S6a: in 2106 no head is drawn, but fourteen lines are).
+    this.cometsShown = s.heads || s.tails || s.stream || s.orbits ? s : null;
   }
 
   /** The asteroids' heliocentric places last drawn, AU (for picking and the nearest-body reading). */

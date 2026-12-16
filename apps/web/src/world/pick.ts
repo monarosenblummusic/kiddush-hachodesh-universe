@@ -190,7 +190,7 @@ export type Shown = {
   /** U5: the asteroids drawn, and their tag (world/asteroids.ts beltState). */
   asteroids?: "approximate" | "illustration";
   /** U5: the comets drawn: heads (Real data, approximate), tails (Illustration), the Perseids' stream (Illustration). */
-  comets?: { heads: boolean; tails: boolean; stream: boolean };
+  comets?: { heads: boolean; tails: boolean; stream: boolean; orbits?: boolean };
 };
 export const shown: { current: Shown | null } = { current: null };
 
