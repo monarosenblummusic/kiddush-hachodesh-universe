@@ -89,3 +89,60 @@ Fix: in `honestyItems`, record the on-screen radius in pixels of each body insid
 - **N13. Files.** VISUAL-PLAN names `materials/body.ts`, `render/textures.ts` and `world/surfaces.ts`; this half put the loader in `render/surfaces.ts` and kept three's standard material. Say so in STATUS so V1b's diff is read against the right plan.
 - **N14. Flag V1-2 holds** (`sheet3.png`): on the mid and high tiers the scattering shell lays a strong blue over the day side; the land shows through, the sea is flat blue. Not worse than main.
 - **N15. CLAUDE.md rules.** No breach found other than B1. Integer-only calendar, frozen files, packages free of three and the DOM, the Calculator's locked sky and its tests, licences: all untouched.
+
+## 7. Re-audit, 16 December 2026 (addendum)
+
+Audited: `claude/project-thread-jcgpi2` at `c78024b` (`git diff 7247f47..c78024b`, 12 files). Nothing was committed or pushed; this addendum is the only change in the working tree. Pictures and logs are in `/tmp/v1a` with the prefix `re-`.
+
+### 7.1 Verdict
+
+**GO.** B1 to B4 are fixed and each was reproduced as fixed in the built app. S1 and S3 to S8 are fixed; S2 went to the owner as flag V1-3, which section 5 allowed. No new blocker. Three small items remain (R1 to R3 below); R1 is a wording correction in STATUS plus three cheap tests, and can ride with this pull request or open V1b.
+
+### 7.2 What was run
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck`, `pnpm lint`, `pnpm guard` | Pass. Guard: 202 test files on main, 203 here, none deleted or loosened, frozen paths unchanged |
+| `pnpm test` | 2,692 pass (2,687 before; five new) |
+| Tests touched by the fix | `hud.test.ts`: the one edited test was added by this pull request, not on main; its haze assertion moved into the new B1 test and the "listed once" test, where it is unconditional. Nothing from main edited. No `*.spec.ts` changed |
+| End to end, desktop and phone: `eclipse`, `crescentMid`, `moonNight`, `tiers`, `starTiers`, `hud`, `app`, `lessonTiers`, `worlds`, `planetCard`, `deepTime` | 178 tests, no failure (175 in one run that hit this session's time limit, the last phone `worlds` and `planetCard` tests in a second run, 7 of 7) |
+| `ladderFar.spec.ts`, the rest of the suite, CI on `c78024b` | Not run, not read |
+
+### 7.3 The blockers
+
+| Item | Evidence at `c78024b` | Result |
+|---|---|---|
+| B1, Moon close, Earth off screen (low tier, `?jd=2461390.5&v=2&focus=Moon&dist=8e6`) | List: "Model: Moon: its night side…", "Real data: Moon, placed by the ephemeris", "Real data: Moon: the surface is a spacecraft mosaic". No Earth line; tag Model, as on main | Fixed |
+| B1, deep time (`deep.cjs` again: Earth close, dial to 2,000 years) | Before: haze, Earth, Earth's map. After: the deep-time line only | Fixed |
+| B1, code | `hud.ts:261,273,313-314`: a surface or the haze counts only for an id that passed the loop's on-screen test, which already skips deep time and the world stood upon. `EarthMoonLayer.ts:278-283` clears both lists when the layer is hidden | Correct |
+| B2 (`re-Neptune-low.png`, `re-Neptune-high.png`) | Seven samples down the lit limb: green ÷ blue 0.89 to 0.90, red ÷ blue 0.63 to 0.67 at every latitude, on both tiers. One pale blue-green; no mauve, no green band | Fixed |
+| B3 (`re-Earth-far-crop.png`, `re-Earth-far-high-crop.png`, 1.2 million km) | The disc is blue on the low and the high tier; no map is asked for | Fixed |
+| B4 (`**/data/textures/**` aborted, five seconds) | Two requests in all: `surfaces.json` and `earth-day-1k.webp`, once. 151 before. `data-textures` reads "ready"; the Earth is drawn plain | Fixed |
+
+### 7.4 The should-fixes
+
+- **S1** fixed: "Real data: Earth: the surface is a composite…" appears once (`Sky.tsx:152`).
+- **S2** is flag V1-3 for the owner. Accepted; the lights still carry only the Real data tag until the owner rules.
+- **S3** fixed: `1.0 - smoothstep(-0.15, 0.05, sunUp)` (`EarthMoonLayer.ts:196`).
+- **S4** fixed, and checked on all three maps. three 0.187 gives `map`, `emissiveMap` and `roughnessMap` each its own UV transform from the texture's matrix, so `repeat (1, −1)`, `offset (0, 1)` reaches each. `re-Earth-low.png`: Africa north up, the Jerusalem marker on Israel (day map). `re-Earth-night.png`: the city lights of eastern North America, north up, on the dark side only (night map). `re-Earth-low.png` again: the Sun's glint lies on the Atlantic and stops at Africa's coast (water mask).
+- **S5** fixed: "ready" waits for the index (`surfaces.ts:154`).
+- **S6** partly done: (b) and (d) are tests now; (a) and (c), the two picture tests, are not. See R1.
+- **S7** fixed: the credit says Neptune was redrawn.
+- **S8** fixed: the bitmap is closed with its texture (`surfaces.ts:217`); the water mask loads at 2k on the high tier (seen in the request list: `earth-day-4k`, `earth-night-4k`, `earth-water-2k`).
+
+### 7.5 What the fixes were checked for
+
+- **Neptune's shader beside the eclipse shader.** `withEclipse` runs first and sets the cache key `khu-eclipse`; `withLumaTint` (`surfaces.ts:89-103`) calls the earlier `onBeforeCompile`, then adds its uniform and two lines, and its key is `khu-eclipse-luma`. Only Neptune's material has it, so no other body can be handed Neptune's program or the reverse. Both replacements find their anchors (`#include <common>` survives the eclipse chunk's own replacement; the eclipse chunk does not touch `map_fragment`). The line is inside `#ifdef USE_MAP`, so the small plain disc is unchanged. Neptune drew correctly on both tiers with no shader error.
+- **Closed bitmaps.** A texture is closed only when it leaves the cache, and both layers ask the cache again before every frame they draw a body in, so a material never draws a closed picture. A hidden mesh may still point at one, and is dressed again before it is next drawn.
+- **`dropUnseen`'s guard.** It cannot drop a map that is being asked for by its exact size. Two loose ends, R2.
+- **Tests.** None loosened (guard, and read by hand).
+
+### 7.6 Remaining items
+
+**R1 (should fix). STATUS says the four blockers are "all fixed with tests"; two have none, and one has a test of a stand-in.** B3 (small Earth blue) and B4 (no refetch) have no test. B2's test (`surfaces.test.ts:71-82`) checks `lumaTinted`, a TypeScript copy of the shader line, not the shader and not the file. S4's flip has no test, and a wrong sign there would pass CI as B1 to B3 did. Fix, in `apps/web/e2e` on the low tier, one new spec: (1) `?focus=Earth&dist=1.2e9`: the Earth's disc has blue above red; (2) `?focus=Earth&dist=3e7` at `jd=2461390.0`: a point in the Sahara is brighter and redder than a point in the Atlantic at the same distance from the centre (pins the flip and the orientation); (3) `?focus=Neptune&dist=1.2e8`: green ÷ blue at three heights on the lit limb agree within 10%; (4) with `page.route("**/data/textures/**", abort)`, at most one request per file in five seconds. Until then, STATUS should read "fixed; B1 and B2 with unit tests".
+
+**R2 (note). `dropUnseen` does a little less than its comment says** (`surfaces.ts:203-205, 212-215`). (a) A map handed back as "the best one held" is still not marked seen, so the guard does not cover the case N10 described; add `best.seen = frame` after the loop at line 204 (through a typed reference to the cache entry). (b) `dropUnseen(frame)` at line 192 gets the frame number of the request, captured when the fetch began, not the frame in which the map arrived; anything seen since the request began is kept, so the cache can hold more than `MAX_FULL` large maps until the next arrival. Harmless in every view tried; pass the current frame (keep the latest `frame` in a module variable set at line 161).
+
+**R3 (note). On the low tier the haze is added while the Earth's map has not arrived, or has failed** (`EarthMoonLayer.ts:244` tests the index entry, not `dayTex`). With the maps blocked, the plain blue Earth is drawn with the haze on top and the tag reads Illustration. The tag is true to the picture, so this is not B1 again; but the comment says the haze goes "only on the surface's colours". Test `dayTex` there.
+
+Notes N1, N6 to N9, N11, N12 and N14 of section 6 stand as written for V1b.

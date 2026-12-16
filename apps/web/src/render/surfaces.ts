@@ -127,6 +127,8 @@ export function meanColour(map: string, mean: readonly number[], plainLinear: re
 let index: SurfaceIndex | null = null;
 let indexAsked = false;
 let indexDone = false;
+/** The latest frame any layer asked for a map in: what dropUnseen compares against (V1A re-audit R2). */
+let lastFrame = 0;
 const failed = new Map<string, number>();
 const cache = new Map<string, { tex: Texture; size: number; seen: number }>();
 const pending = new Set<string>();
@@ -159,6 +161,7 @@ export const surfacesSettled = (): boolean => (!indexAsked || indexDone) && pend
  */
 export function surfaceTexture(map: string, size: number, frame: number, gl: WebGLRenderer | null, invalidate: () => void): Texture | null {
   onLoad = invalidate;
+  lastFrame = Math.max(lastFrame, frame);
   const key = `${map}-${size / 1024}k`;
   const have = cache.get(key);
   if (have) {
@@ -189,7 +192,7 @@ export function surfaceTexture(map: string, size: number, frame: number, gl: Web
         tex.needsUpdate = true;
         cache.set(key, { tex, size, seen: frame });
         failed.delete(key);
-        dropUnseen(frame);
+        dropUnseen(lastFrame);
         pending.delete(key);
         onLoad?.();
       })
@@ -200,8 +203,10 @@ export function surfaceTexture(map: string, size: number, frame: number, gl: Web
       });
   }
   // Meanwhile, the largest size of this map already held.
-  let best: { tex: Texture; size: number } | null = null;
+  let best: { tex: Texture; size: number; seen: number } | null = null;
   for (const [k, v] of cache) if (k.startsWith(`${map}-`) && (!best || v.size > best.size)) best = v;
+  // On screen as a stand-in, so marked seen: dropUnseen will not take it away (V1A re-audit R2).
+  if (best) best.seen = frame;
   return best?.tex ?? null;
 }
 

@@ -241,7 +241,8 @@ export class EarthMoonLayer {
       this.earthExtra.khuNight.value = 0;
     }
     // The haze stands in for the air only where the scattering shell is not drawn, and only on the surface's colours.
-    this.hazeShown = !this.shellShown && !!(day && earthPx >= MAP_MIN_PX);
+    // Only on the map: a plain blue Earth whose map is missing gets none (V1A re-audit R3).
+    this.hazeShown = !this.shellShown && !!(day && dayTex && earthPx >= MAP_MIN_PX);
     this.earthExtra.khuHaze.value.set(...(this.hazeShown ? EARTH_HAZE : ([0, 0, 0] as const)));
     // The Moon: its map at the brightness its colour was given (ground view or space), from a larger disc only.
     const mm = this.moon.material as MeshStandardMaterial;
