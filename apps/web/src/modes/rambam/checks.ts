@@ -6,7 +6,6 @@
 import { DEG, EPOCH_EDAY, FULL, apogeeThirds, daysFromEpoch, hebrewToEday, meanPositions, mod, visibilityForN } from "@khu/calendar";
 import { formatAngle, formatThirds } from "../calculator/format.ts";
 import { apogeeRow, mazalOf, sunEquationOf, sunRow, trueSunTenDays } from "./logic.ts";
-import { halacha } from "./sources.ts";
 
 type Scalar = number | string | boolean;
 type Fn = (...args: Scalar[]) => unknown;
@@ -77,14 +76,6 @@ export const RAMBAM_SECTION_CHECKS: Record<string, Fn> = {
   "calendar.sunEquation": (c) => formatAngle(sunEquationOf(num(c, "course")), { seconds: false }),
   /** 13:9–10: the Sun's figures for evening N. */
   "calendar.sunExample": (n) => sunExample(num(n, "N")),
-  /**
-   * A figure the words quote from the Rambam (R2 audit S3): true when the halacha's Hebrew in content/sources holds
-   * the phrase. It reads the text, not packages/calendar; the name keeps the runner's namespace.
-   */
-  "calendar.halachaSays": (id, phrase) => {
-    if (typeof id !== "string" || typeof phrase !== "string") throw new Error("halachaSays takes an id and a phrase");
-    return halacha(id).text.includes(phrase);
-  },
   /** The true Sun's motion over ten evenings around a course: slowest near the govah (0°), fastest opposite (180°). */
   "calendar.trueSunTenDays": (c) => formatAngle(trueSunTenDays(num(c, "course"))),
 };

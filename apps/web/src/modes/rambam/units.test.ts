@@ -3,6 +3,7 @@
  * beat's words is one of those checked values, the halachot are in content/sources with an English rendering, and
  * the words follow the owner's writing rule.
  */
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { visibility } from "@khu/calendar";
 import { CONSTANTS, TOLERANCES } from "@khu/rambam-model";
@@ -48,9 +49,14 @@ describe("Unit D's checks (CLAUDE.md: every factual claim has a check CI runs)",
   });
 
   it("each figure a beat quotes from the Rambam is in the halacha's Hebrew (R2 audit S3)", () => {
-    const quoted = UNIT_D.flatMap((b) => b.checks.filter((a) => a.fn === "calendar.halachaSays").map((a) => `${b.id} ${a.args[1]}`));
-    expect(quoted.length).toBeGreaterThanOrEqual(5);
-    expect(RAMBAM_SECTION_CHECKS["calendar.halachaSays"]!("kh.12.2", "בכל מאה שנה")).toBe(false);
+    const quotes = UNIT_D.flatMap((b) => (b.quotes ?? []).map(([id, phrase]) => ({ b: b.id, id, phrase })));
+    expect(quotes.length).toBeGreaterThanOrEqual(5);
+    for (const q of quotes) expect(halacha(q.id).text, `${q.b} ${q.id}`).toContain(q.phrase);
+  });
+
+  it("the check runner does not carry the halachot into the main bundle (R2 re-check N1)", () => {
+    const src = readFileSync(new URL("./checks.ts", import.meta.url), "utf8");
+    expect(src).not.toMatch(/from "\.\/sources|content\/sources/);
   });
 
   it("each beat that states a figure has checks, and only beats that say so are text only", () => {
