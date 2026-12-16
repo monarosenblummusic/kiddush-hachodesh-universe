@@ -221,7 +221,7 @@ Every new user-facing string of U5, with its English, made from the difference b
 | Key | Hebrew | English |
 |---|---|---|
 | `title` | סלעים וקרח | Rocks and ice |
-| `hill.say` | על הגבעה בחצות, בלילה שבין 12 ל־13 באוגוסט. זה לילה של מטר הפרסאידים: פסי אור חוצים את השמים, וכולם נראים כאילו יצאו מנקודה אחת, נמוך בצפון־מזרח. מהו כוכב נופל? | The hilltop at midnight, on the night of 12 to 13 August. This is the night of the Perseids: streaks of light cross the sky, and all of them seem to start from one point, low in the north-east. What is a shooting star? |
+| `hill.say` | על הגבעה בחצות, באמצע אוגוסט. זה לילה של מטר הפרסאידים: פסי אור חוצים את השמים, וכולם נראים כאילו יצאו מנקודה אחת, נמוך בצפון־מזרח. מהו כוכב נופל? | The hilltop at midnight, in mid-August. This is the night of the Perseids: streaks of light cross the sky, and all of them seem to start from one point, low in the north-east. What is a shooting star? |
 | `hill.star` | כוכב שנופל | A star that falls |
 | `hill.rock` | סלע מן החלל | A rock from space |
 | `hill.dust` | גרגר אבק | A grain of dust |

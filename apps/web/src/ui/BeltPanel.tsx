@@ -57,7 +57,7 @@ function GapChart() {
   );
 }
 
-export function BeltPanel({ onClose }: { onClose?: () => void }) {
+export function BeltPanel({ onClose, embedded }: { onClose?: () => void; embedded?: boolean }) {
   const { t, i18n } = useTranslation();
   const units = useSettings((s) => s.units);
   const tier = useTier((s) => s.inUse);
@@ -79,7 +79,7 @@ export function BeltPanel({ onClose }: { onClose?: () => void }) {
   }
   const loc = lang === "he" ? "he-IL" : "en-GB";
   return (
-    <section className="belt-panel" data-testid="belt-panel" aria-label={t("belt.title")}>
+    <section className={embedded ? "belt-panel embedded" : "belt-panel"} data-testid="belt-panel" aria-label={t("belt.title")}>
       <header>
         <h2>{t("belt.title")}</h2>
         {onClose && (
@@ -126,18 +126,28 @@ export function BeltPanelSlot() {
   const overlays = useLesson((s) => s.overlays);
   const [closed, setClosed] = useState(false);
   const [, loaded] = useState(0);
-  const lessonWants = overlays.includes("belt-panel");
-  const want = lessonWants || (mode === "explore" && belt && calendar === null);
+  // In a lesson step the panel sits inside the lesson panel (LessonBeltPanel), so it never covers the step's buttons.
+  const inLesson = overlays.includes("belt-panel");
+  const want = !inLesson && mode === "explore" && belt && calendar === null;
   useEffect(() => {
     if (want) void loadAsteroids(() => loaded((n) => n + 1));
   }, [want]);
   useEffect(() => setClosed(false), [belt]);
   if (!want) return null;
-  if (closed && !lessonWants)
+  if (closed)
     return (
       <button type="button" className="belt-reopen" data-testid="belt-reopen" onClick={() => setClosed(false)}>
         {t("belt.show")}
       </button>
     );
-  return <BeltPanel {...(lessonWants ? {} : { onClose: () => setClosed(true) })} />;
+  return <BeltPanel onClose={() => setClosed(true)} />;
+}
+
+/** The belt panel inside the lesson panel, for a step that shows `belt-panel`. */
+export function LessonBeltPanel() {
+  const [, loaded] = useState(0);
+  useEffect(() => {
+    void loadAsteroids(() => loaded((n) => n + 1));
+  }, []);
+  return <BeltPanel embedded />;
 }

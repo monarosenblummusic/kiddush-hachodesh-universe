@@ -16,7 +16,7 @@ export const COMET_KEY = [
   ["orbit", "#7fa7bf"],
 ] as const;
 
-export function CometPanel({ onClose }: { onClose?: () => void }) {
+export function CometPanel({ onClose, embedded }: { onClose?: () => void; embedded?: boolean }) {
   const { t, i18n } = useTranslation();
   const jd = useWorldView((s) => s.jd);
   const [more, setMore] = useState(false);
@@ -26,7 +26,7 @@ export function CometPanel({ onClose }: { onClose?: () => void }) {
     .sort((a, b) => a.rAu - b.rAu)
     .slice(0, 3);
   return (
-    <section className="belt-panel comet-panel" data-testid="comet-panel" aria-label={t("comets.title")}>
+    <section className={embedded ? "belt-panel comet-panel embedded" : "belt-panel comet-panel"} data-testid="comet-panel" aria-label={t("comets.title")}>
       <header>
         <h2>{t("comets.title")}</h2>
         {onClose && (
@@ -79,15 +79,15 @@ export function CometPanelSlot() {
   const calendar = useInstruments((s) => s.calendar);
   const overlays = useLesson((s) => s.overlays);
   const [closed, setClosed] = useState(false);
-  const lessonWants = overlays.includes("comet-panel");
-  const want = lessonWants || (mode === "explore" && comets && !belt && calendar === null);
+  // In a lesson step the panel sits inside the lesson panel (LearnPanel), so it never covers the step's buttons.
+  const want = !overlays.includes("comet-panel") && mode === "explore" && comets && !belt && calendar === null;
   useEffect(() => setClosed(false), [comets]);
   if (!want) return null;
-  if (closed && !lessonWants)
+  if (closed)
     return (
       <button type="button" className="belt-reopen" data-testid="comets-reopen" onClick={() => setClosed(false)}>
         {t("comets.show")}
       </button>
     );
-  return <CometPanel {...(lessonWants ? {} : { onClose: () => setClosed(true) })} />;
+  return <CometPanel onClose={() => setClosed(true)} />;
 }

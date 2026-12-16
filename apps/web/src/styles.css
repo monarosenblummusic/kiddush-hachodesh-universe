@@ -410,6 +410,8 @@ select option { background: #111; }
   overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.8rem;
   backdrop-filter: blur(6px); font-size: 0.85rem;
 }
+/* In a lesson step: part of the lesson panel's flow, not floating over the sky. */
+.belt-panel.embedded { position: static; inline-size: auto; max-block-size: none; margin-block: 0.5rem; backdrop-filter: none; }
 .belt-panel header { position: relative; padding-inline-end: 2.6rem; }
 .belt-panel h2 { margin: 0; font-size: 1.02rem; }
 .belt-panel p { margin: 0.35rem 0; }
