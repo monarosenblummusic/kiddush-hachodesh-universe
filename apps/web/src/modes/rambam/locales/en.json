@@ -109,7 +109,7 @@
       },
       "d3": {
         "title": "Even motion on a circle the Earth is not at the centre of",
-        "say": "Each body moves evenly on its own sphere, but the Earth is not at that sphere's centre. Measured against the circle of the mazalot, whose centre is the Earth, the same even motion is sometimes more and sometimes less from day to day. The even motion is the mean place; the place in the mazalot is the true place. The Rambam gives no size for the offset, but his table of 13:4 fixes it: an offset of 2;04,54 parts of 60 reproduces every entry of the table to within {{fit}} of a minute, closer than any other size, and its greatest equation is {{greatest}} against his {{table}}."
+        "say": "Each body moves evenly on its own sphere, but the Earth is not at that sphere's centre. Measured against the circle of the mazalot, whose centre is the Earth, the same even motion is sometimes more and sometimes less from day to day. The even motion is the mean place; the place in the mazalot is the true place. The Rambam gives no size for the offset, but his table of 13:4 fixes it: an offset of 2;04,54 parts of 60 reproduces every entry of the table to within {{fit}} of a minute. By its worst entry no other size comes closer, though sizes a few seconds either side fit the table almost as well. Its greatest equation is {{greatest}} against his {{table}}."
       },
       "d4": {
         "title": "The epoch and the place",
@@ -191,6 +191,8 @@
       "correctCourse": "Correct course",
       "fullDeferent": "Full construction",
       "fullFarSide": "Opposite point",
+      "fullEquation": "Equation by Ptolemy's construction",
+      "fullMoon": "Ptolemy's Moon, gap to his",
       "head": "Head",
       "tail": "Tail",
       "latitude": "Latitude",
@@ -296,14 +298,15 @@
         "name": "The small circle",
         "text": "The circle that does not surround the world. The Moon moves on it by the mean course (14:1).",
         "who": "The Rambam, 14:1",
-        "sizes": "Radius 5;15 parts, the Almagest's (book V). At the distance 58;36 it reproduces the table of 15:6 to within 3′."
+        "sizes": "His table of 15:6 fixes only the proportion of the small circle to its distance from the Earth. Drawn with radius 5;15 parts at the distance 58;36, fitted to that table, which it reproduces to within 3′."
       },
       "moonBody": {
         "name": "The Moon on its small circle",
         "text": "Drawn where the construction puts it, at the sizes that fit the table. Tonight it stands {{closure}} from the line of his true Moon.",
         "textEnlarged": "Drawn on the enlarged small circle, so it stands away from the line of his true Moon on purpose.",
         "textOutside": "Tonight the Rambam computes no true Moon. The Moon is drawn where the full construction of the Almagest puts it: a Model, not his figure.",
-        "who": "The Rambam, 14:1 and 15:4"
+        "who": "The Rambam, 14:1 and 15:4",
+        "whoOutside": "Ptolemy, the Almagest, book V. Not in the Rambam's text; he gives no rule for this evening (15:2)."
       },
       "courseAdd": {
         "name": "Degrees added to the course",
@@ -334,6 +337,16 @@
       "fullFarSide": {
         "name": "The opposite point",
         "text": "The point opposite the large circle's centre, as far from the Earth. The small circle's far point is set on the line from it.",
+        "who": "Ptolemy, the Almagest, book V. Not in the Rambam's text."
+      },
+      "fullEquation": {
+        "name": "Equation by Ptolemy's construction",
+        "text": "Tonight the Rambam gives no equation: his rule covers only evenings near the start of a month (15:2). This angle at the Earth, between the mean Moon and the Moon of Ptolemy's construction, belongs to that construction. It is a Model, not his figure.",
+        "who": "Ptolemy's construction, the Almagest, book V. Not in the Rambam's text."
+      },
+      "fullMoon": {
+        "name": "Ptolemy's Moon",
+        "text": "Where the full construction of the Almagest puts the Moon tonight. On an evening the Rambam computes, it stands a little away from his true Moon; the figure is that distance along the mazalot.",
         "who": "Ptolemy, the Almagest, book V. Not in the Rambam's text."
       },
       "inclined": {
@@ -373,6 +386,7 @@
       "sunBody": "the Sun drawn on its circle by the construction",
       "enlarged": "the Sun's circle drawn six times off-centre: drawn for clarity, not to scale",
       "moonFigures": "the Rambam's figures for the Moon, from the calendar, and the angles drawn at exactly those figures",
+      "moonFiguresOutside": "the Rambam's figures for the Moon, from the calendar; tonight he gives no equation and no true Moon, so the angles drawn for those are Ptolemy's construction's",
       "moonFiguresEnlarged": "the Rambam's figures, from the calendar; enlarged, the equation and the true Moon are drawn to the moved Moon, so those angles differ from his",
       "moonOutside": "tonight the Rambam computes no true Moon, so the Moon is placed by the full construction",
       "moonCircles": "the small circle on the large circle (the Rambam, 14:1), at sizes fitted to his table of 15:6",
@@ -399,7 +413,17 @@
       "in": "Zoom in",
       "out": "Zoom out",
       "circles": "the circles, placed for this evening.",
-      "shells": "the shells round them, at sizes of the app's choice."
+      "shells": "the shells round them, at sizes of the app's choice.",
+      "keyTitle": "Key",
+      "key": {
+        "earth": "Earth",
+        "sun": "Sun",
+        "moon": "Moon",
+        "head": "The head",
+        "sunCircle": "The Sun's circle",
+        "moonCircle": "The Moon's inclined circle",
+        "mazalot": "The circle of the mazalot"
+      }
     },
     "predictMoon": {
       "question": "In the table of 15:6, at what correct course is the Moon's equation greatest?",
@@ -413,7 +437,7 @@
     "e": {
       "e1": {
         "title": "Two mean motions",
-        "say": "The Moon has two mean motions (14:1). It moves on a small circle that does not surround the world; its motion there is the mean course, {{course}} a day. The small circle is carried on a large circle that surrounds the world; that motion is the mean Moon, {{moon}} a day. The Rambam gives no sizes. The drawing uses a small circle of {{radius}} parts at {{distance}} parts from the Earth, the sizes at which it reproduces his table of 15:6."
+        "say": "The Moon has two mean motions (14:1). It moves on a small circle that does not surround the world; its motion there is the mean course, {{course}} a day. The small circle is carried on a large circle that surrounds the world; that motion is the mean Moon, {{moon}} a day. The Rambam gives no sizes. His table of 15:6 fixes only the proportion of the small circle to its distance from the Earth; the drawing uses a small circle of {{radius}} parts at {{distance}} parts, fitted to that table."
       },
       "e2": {
         "title": "The rows and the epoch",

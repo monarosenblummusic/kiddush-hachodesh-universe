@@ -121,7 +121,7 @@ for (const lang of ["en", "he"] as const) {
             if (c[0] > r.left && c[0] < r.right && c[1] > r.top && c[1] < r.bottom) out.push(`${l.dataset.testid} lies over the Moon`);
           }
         }
-        const note = d.querySelector('[data-testid="moon-outside"]');
+        const note = document.querySelector('[data-testid="moon-outside"]');
         if (note) for (const s of d.querySelectorAll(".rambam-sign")) if (inter(box(note), box(s)) > 0) out.push(`the note lies over ${s.textContent}`);
         return out;
       });
@@ -225,8 +225,9 @@ test("R3 audit S5: the Moon's diagram draws the Earth, the Moon and its circles 
       { b64: png.toString("base64"), w: sb.width, pts: [[moon.x, moon.y], [earth.x, earth.y], [4, 4]] as [number, number][] },
     );
     const [m, e, bg] = px as [number[], number[], number[]];
-    // The Moon is a bright dot, the Earth blue, the corner dark.
-    expect(Math.min(m[0]!, m[1]!, m[2]!), `day ${n} Moon ${m}`).toBeGreaterThan(150);
+    // The Moon is a bright dot (white on his evenings, the construction's teal on others), the Earth blue, the corner dark.
+    if (n === 29) expect(Math.min(m[0]!, m[1]!, m[2]!), `day ${n} Moon ${m}`).toBeGreaterThan(150);
+    else expect(Math.min(m[1]!, m[2]!), `day ${n} Moon ${m}`).toBeGreaterThan(150);
     expect(e[2]!, `day ${n} Earth ${e}`).toBeGreaterThan(e[0]!);
     expect(Math.max(bg[0]!, bg[1]!, bg[2]!), `day ${n} corner ${bg}`).toBeLessThan(80);
     // The Moon stands on the small circle: the drawn ring passes through it.

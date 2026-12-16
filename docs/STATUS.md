@@ -24,6 +24,27 @@ Built on `claude/project-thread-umx8jk` from `main` at `5efa791` (R2 merged 16:1
 4. Main bundle +7 kB (2,301.9 kB against 2,294.9 kB at `da42eb8`): the new checks and logic, which the check runner needs in the main bundle.
 5. Transcription points (14:5, 15:6, 15:8, 15:9, 16:14) are listed in `HALACHIC-REVIEW-R3.md` §2; the calendar was not changed.
 6. Not done: the commentary layer (R0-3, no passages transcribed for chapters 14–16). On a phone in Hebrew some diagram labels sit close together near the Earth.
+7. **`REPLACED_R3_MOON` awaits the owner's approval in so many words** (R3 audit S7): the list of built units grows from `["d"]` to `["d", "e"]` and "not yet built" moves from Unit E to Unit F, like U4-A6, U5-A7 and U6-A7. It is left as it is.
+
+### R3 audit and fixes (16 December 2026)
+
+Audit `docs/audits/R3-AUDIT.md` (commit `8021bd2`). Tests first in their own commit (`r3audit.test.ts`, 14 unit tests; `e2e/rambam-moon-audit.spec.ts`, 13 tests × desktop and phone), then the fixes. The owner has not yet answered the audit's questions; each is built on the recommended reading and is easy to change.
+
+| Item | What was done |
+|---|---|
+| B1 | Outside the Rambam's evenings the equation's label is "Equation by Ptolemy's construction" ("מנת המסלול לפי הבנייה של תלמי") and its label and arc open a new Model card, `fullEquation`, whose chip names the Almagest, book V, "Not in the Rambam's text". His `moonEquation` card is used only on evenings he computes. The tag list then reads `moonFiguresOutside`, not "drawn at exactly those figures". The e2e test holds the audit's rule on days 14, 35, 100 and 29, in both languages: no label carrying a number opens a card tagged as his unless that card shows the same number. Owner's question 1 (recommended reading). |
+| S1 | Outside the window the Moon's chip reads "Ptolemy, the Almagest, book V. Not in the Rambam's text; he gives no rule for this evening (15:2)" (`moonBody.whoOutside`). |
+| S2 | With the full construction layer on, on his evenings, the Almagest's own Moon is drawn with its line, labelled "Ptolemy's Moon, gap to his" and its distance from his true Moon (3′42″ on 2 Iyar 4938), with a Model card `fullMoon`. |
+| S3 | The small circle's card and beat e1 say his table of 15:6 fixes only the proportion, and the drawing's 5;15 at 58;36 is fitted to that table. Neither names the Almagest; only the optional layer does. `HALACHIC-REVIEW-R3.md` point 7 says the same. Owner's question 2 (recommended reading). |
+| S4 | Labels are moved apart after layout (`useLabelsApart` in `MoonDiagram.tsx`): each, in order, goes straight up or down to the nearest place clear of the labels already placed and of the Moon's grip. The note for an evening outside the window stands below the drawing. The tag list opens below both tags; a second tap and Escape close it. An e2e sweep of 17 evenings in both languages on both screens holds: every label reachable at its centre, no two overlapping by more than 20%, none over the Moon, the note over no mazal's name. |
+| S5 | A picture test of the Moon's diagram (the Moon's dot, the Earth, the background, and the Moon on its small circle, days 29 and 14), and Hebrew runs of the cards, the Almagest layer, enlarged and the evening outside the window. |
+| S6 | Unit tests hold every typed figure: 10;19, 49;41 and 5;15 against `CONSTANTS`; "within 3′" and "within 1′" against the fits and `TOLERANCES`; 5°08′ at 100° against `MOON_EQ`; 3′11″ a day against the calendar's row and 16:2's Hebrew; 5° to 62° against 15:2's Hebrew; "about a third of an hour" against 14:6's Hebrew (English and Hebrew). |
+| S7 | Three more pinned values changed with the size 2;04,54, in table rows the guard does not read: `["model.sunEquationFit", 1, 20]` → `60` in `modelChecks.test.ts`, and in `fits.test.ts` `at: 20` → `60` and `measured: 0.54` → `0.50`. With the seven of `REPLACED_R3` that makes ten. A comment now stands at each of the two test titles that are no longer true ("R2 builds only Unit D", "2;04,45"). `REPLACED_R3_MOON` is flag 7 above. |
+| S8 | The 3D view has a key: Earth, Sun, Moon, the head, the Sun's circle, the Moon's inclined circle and the circle of the mazalot, each with its colour, in both languages. The colours come from one list (`spheresKey.ts`) that the scene also draws with. |
+| Remarks | Beat d3 says "by its worst entry no other size comes closer" and that sizes a few seconds either side fit almost as well, in both languages. The comment in `units.ts` now says the night that begins Friday. The duplicated block of the Moon's styles inside the phone rule of `rambam.css` was removed. Not done: the shared end-of-unit line, "הלוח" for both the calendar and his table, straight quotes in Hebrew beat titles, the beat bar's transparency. |
+| Owner | Questions 3 (`REPLACED_R3_MOON`) and 5 (the drag round the Earth, the ring) are left as they are. New and changed Hebrew: 18 new and 3 changed strings, `HEBREW-REVIEW-R3.md`; new reading points 12–14 in `HALACHIC-REVIEW-R3.md`. |
+
+Checks: `pnpm lint`, `pnpm typecheck` (exit 0), `pnpm test`, `pnpm -s guard` pass. Main bundle 2,344.98 kB against 2,344.95 kB before the fixes (+0.03 kB). e2e: `rambam.spec.ts` and `rambam-moon.spec.ts` 52 passed, `rambam-moon-audit.spec.ts` 26 passed.
 ## U6 audit and fixes (16 December 2026)
 
 Fable's audit of PR 21 at `e900733` (`docs/audits/U6-AUDIT.md`): NO-GO, two blockers. Fixed on this branch, tests first:

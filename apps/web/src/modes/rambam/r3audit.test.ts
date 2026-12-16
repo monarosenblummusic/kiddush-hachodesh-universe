@@ -13,7 +13,7 @@ import { MOON_CARD_IDS, MOON_CARDS, gapText, moonCardTag, moonCardWhoKey } from 
 import { DEFAULT_MOON_LAYERS, moonItems, moonRow, moonView } from "./logic.ts";
 import { halacha } from "./sources.ts";
 import { UNIT_D, UNIT_E } from "./units.ts";
-import { SPHERES_KEY } from "./spheres/legend.ts";
+import { SPHERES_KEY } from "./spheresKey.ts";
 import en from "./locales/en.json";
 import he from "./locales/he.json";
 
@@ -132,7 +132,7 @@ describe("R3 audit S6: the figures typed into the Moon's cards are held", () => 
 
   it("the equation's greatest entry, 5°08′ at 100° (15:6)", () => {
     const top = Math.max(...MOON_EQ);
-    const at = 10 * MOON_EQ.indexOf(top);
+    const at = 10 * (MOON_EQ as readonly number[]).indexOf(top);
     expect(formatAngle(top * 60, { seconds: false })).toBe("5°08′");
     expect(at).toBe(100);
     expect(E("rambam.card.moonEquation.text")).toContain(`${formatAngle(top * 60, { seconds: false })}, at ${at}°`);

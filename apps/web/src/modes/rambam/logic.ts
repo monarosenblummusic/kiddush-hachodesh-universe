@@ -280,7 +280,8 @@ export const DEFAULT_MOON_LAYERS: MoonLayers = { ...DEFAULT_LAYERS, full: false 
 /** What Unit E has on screen, with each item's tag (SPEC-RAMBAM-MODEL 9; ARCHITECTURE 6.6). */
 export function moonItems(layers: MoonLayers, view: { ok: boolean; enlarged: boolean }, figures: boolean, spheres3d: boolean): TagItem[] {
   const items: TagItem[] = [];
-  if (figures || layers.arcs) items.push({ tag: "rambam", why: view.enlarged && layers.arcs ? "moonFiguresEnlarged" : "moonFigures" });
+  // Outside his evenings he gives no equation or true Moon, so no angle is drawn at his figure (R3 audit B1).
+  if (figures || layers.arcs) items.push({ tag: "rambam", why: !view.ok ? "moonFiguresOutside" : view.enlarged && layers.arcs ? "moonFiguresEnlarged" : "moonFigures" });
   // Outside the evenings he computes, the Moon is placed by the full construction (SPEC-RAMBAM-MODEL 4.3).
   if (!view.ok) items.push({ tag: "model", why: "moonOutside" });
   if (layers.mazalot) items.push({ tag: "model", why: "mazalot" });

@@ -15,7 +15,7 @@ import { RAMBAM_MAX_N } from "../../url.ts";
 import { formatAngle } from "../calculator/format.ts";
 import { ACTIVE_UNITS, RAMBAM_DEFAULT_N, defaultNFor, useRambamNav } from "./nav.ts";
 import { addRambamStrings, formatRef, iso, readerRef } from "./i18n.ts";
-import { CARDS, MOON_CARDS, cardTag, closureText, isMoonCard, moonCardTag, moonClosureText, type AnyCardId } from "./cards.ts";
+import { CARDS, MOON_CARDS, cardTag, closureText, isMoonCard, moonCardTag, moonCardWhoKey, moonClosureText, type AnyCardId } from "./cards.ts";
 import { formatApogee } from "./checks.ts";
 import { beatValues } from "./values.ts";
 import {
@@ -84,18 +84,25 @@ function SectionTags() {
   useEffect(() => {
     setSlot(document.getElementById("rambam-tags"));
   }, []);
+  // Escape closes the list, as a second tap on its tag does (R3 audit S4).
+  useEffect(() => {
+    if (!open) return;
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [open]);
   const tag = sectionTag(items);
   if (!slot) return null;
   return createPortal(
-    <span className="honesty">
+    <span className="honesty rambam-honesty">
       {tag.rambam && (
-        <button type="button" className="tag tag-rambam" data-testid="rambam-calc-tag" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button type="button" className="tag tag-rambam" data-testid="rambam-calc-tag" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           <span aria-hidden="true">{SHAPE.rambam} </span>
           {t("rambam.tag.rambam")}
         </button>
       )}
       {tag.drawn && (
-        <button type="button" className={`tag tag-${tag.drawn}`} data-testid="rambam-tag" data-tag={tag.drawn} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button type="button" className={`tag tag-${tag.drawn}`} data-testid="rambam-tag" data-tag={tag.drawn} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           <span aria-hidden="true">{SHAPE[tag.drawn]} </span>
           {t(`rambam.tag.${tag.drawn}`)}
         </button>
@@ -705,7 +712,7 @@ function Card({ id, view, mview, onClose, onRead }: { id: AnyCardId; view: Retur
           {t(`rambam.tag.${tag}`)}
         </span>
         <p>
-          <b>{t("rambam.card.who")}:</b> {t(`rambam.card.${id}.who`)}
+          <b>{t("rambam.card.who")}:</b> {t(moonCard ? moonCardWhoKey(id, mview) : `rambam.card.${id}.who`)}
         </p>
         {def.sizes && (
           <p>

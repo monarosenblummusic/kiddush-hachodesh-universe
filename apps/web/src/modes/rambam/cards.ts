@@ -61,6 +61,8 @@ export const MOON_CARD_IDS = [
   "trueMoon",
   "fullDeferent",
   "fullFarSide",
+  "fullEquation",
+  "fullMoon",
   "inclined",
   "head",
   "tail",
@@ -97,11 +99,25 @@ export const MOON_CARDS: Record<MoonCardId, MoonCardDef> = {
   trueMoon: { ref: "15:4", halachot: ["kh.15.4", "kh.15.9"], tag: "rambam", value: (m) => ang(m.v.trueMoon) },
   fullDeferent: { ref: "14:1", halachot: ["kh.14.1"], tag: "model", sizes: true },
   fullFarSide: { ref: "14:1", halachot: ["kh.14.1"], tag: "model" },
+  // R3 audit B1: outside his evenings the equation drawn is Ptolemy's construction's, under its own name.
+  fullEquation: { ref: "15:2; 15:4", halachot: ["kh.15.2", "kh.15.4"], tag: "model", value: (m) => mins(Math.round(Math.abs(m.full.equation) * 3600)) },
+  // R3 audit S2: the Almagest's own Moon, and how far it stands from his true Moon tonight (SPEC-RAMBAM-MODEL 4.1).
+  fullMoon: { ref: "15:4", halachot: ["kh.15.4"], tag: "model", value: (m) => (m.full.minusCalendarArcsec === undefined ? null : gapText(m.full.minusCalendarArcsec)) },
   inclined: { ref: "16:1", halachot: ["kh.16.1", "kh.16.9"], tag: "model", enlargedTag: "illustration", sizes: true },
   head: { ref: "16:1–5", halachot: ["kh.16.1", "kh.16.2", "kh.16.3", "kh.16.5"], tag: "rambam", value: (m) => ang(m.v.node ?? mod(FULL - m.meanNode, FULL)) },
   tail: { ref: "16:3; 16:6", halachot: ["kh.16.3", "kh.16.6"], tag: "rambam", value: (m) => ang(mod((m.v.node ?? mod(FULL - m.meanNode, FULL)) + FULL / 2, FULL)) },
   latitude: { ref: "16:8–19", halachot: ["kh.16.8", "kh.16.10", "kh.16.11", "kh.16.19"], tag: "rambam", value: (m) => mins(m.v.lat1) },
 };
+
+/** A gap in arcseconds as minutes and seconds, "3′42″". */
+export const gapText = (arcsec: number): string => {
+  const a = Math.round(Math.abs(arcsec));
+  return `${Math.floor(a / 60)}′${String(a % 60).padStart(2, "0")}″`;
+};
+
+/** The "who states it" line: outside his evenings the Moon's place is the Almagest's (R3 audit S1; SPEC 9.2). */
+export const moonCardWhoKey = (id: MoonCardId, m: MoonView | null): string =>
+  id === "moonBody" && m && !m.ok ? "rambam.card.moonBody.whoOutside" : `rambam.card.${id}.who`;
 
 export const isMoonCard = (id: AnyCardId): id is MoonCardId => (MOON_CARD_IDS as readonly string[]).includes(id);
 export const moonCardTag = (id: MoonCardId, enlarged: boolean): ItemTag => (enlarged && MOON_CARDS[id].enlargedTag) || MOON_CARDS[id].tag;

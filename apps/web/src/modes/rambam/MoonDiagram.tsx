@@ -8,14 +8,19 @@
  * every arc that carries a figure turns by exactly the calendar's figure. On any other evening he computes no true
  * Moon, so the Moon is placed by the full construction, a Model. The full construction can also be shown as a layer
  * (off by default): it is the Almagest's, not the Rambam's text. Labels follow SunDiagram's pattern.
+ *
+ * R3 audit: outside his evenings the equation is labelled as Ptolemy's construction's and opens a Model card (B1);
+ * the Almagest layer shows its own Moon and its gap to his (S2); labels are moved apart after layout, so none lies
+ * over another or over the Moon (S4), and the note for such an evening stands below the drawing.
  */
-import { useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import type { Arc, Vec2 } from "@khu/rambam-model";
 import { DEG } from "@khu/calendar";
 import { formatAngle } from "../calculator/format.ts";
 import type { AnyCardId } from "./cards.ts";
 import { nForMeanMoon, type MoonLayers, type MoonView } from "./logic.ts";
+import { gapText } from "./cards.ts";
 import { arcPath, labelStyle } from "./SunDiagram.tsx";
 import type { Part } from "./units.ts";
 
@@ -41,9 +46,47 @@ type Props = {
 
 type Label = { id: string; card: AnyCardId; at: Vec2; from?: Vec2; text: string; value?: string; part: Part };
 
+/** Two boxes overlap, with a margin of `m` pixels. */
+const overlaps = (a: DOMRect, b: DOMRect, m: number) => a.left < b.right + m && b.left < a.right + m && a.top < b.bottom + m && b.top < a.bottom + m;
+
+/**
+ * Moves the labels apart after layout (R3 audit S4): each in turn, in the order drawn, is moved up or down out of
+ * any label already placed and out of the Moon's grip. Only the drawing's names move; no figure changes.
+ */
+export function useLabelsApart(host: RefObject<HTMLDivElement | null>, grip = ".moon-grip") {
+  useLayoutEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    const place = () => {
+      const ls = [...el.querySelectorAll<HTMLElement>(".rambam-label")];
+      for (const l of ls) l.style.translate = "";
+      const placed: DOMRect[] = [];
+      const g = el.querySelector(grip);
+      if (g) placed.push(g.getBoundingClientRect());
+      for (const l of ls) {
+        const r0 = l.getBoundingClientRect();
+        // The nearest clear place straight up or down, in small steps, alternating.
+        let r = r0;
+        for (let k = 1; k <= 80 && placed.some((p) => overlaps(p, r, 1)); k++) {
+          const dy = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 3;
+          r = new DOMRect(r0.x, r0.y + dy, r0.width, r0.height);
+        }
+        if (r.y !== r0.y) l.style.translate = `0 ${(r.y - r0.y).toFixed(1)}px`;
+        placed.push(r);
+      }
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
+}
+
 export function MoonDiagram({ view, layers, light, onPick, onDragN }: Props) {
   const { t } = useTranslation();
   const svg = useRef<SVGSVGElement>(null);
+  const host = useRef<HTMLDivElement>(null);
+  useLabelsApart(host);
   const drag = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
   const v = view.v;
   const E: Vec2 = [0, 0];
@@ -153,12 +196,13 @@ export function MoonDiagram({ view, layers, light, onPick, onDragN }: Props) {
         labels.push({ id: "dblElong", card: "dblElong", at: polar(E, 30, Mm - dblDeg - 11), from: E, text: t("rambam.label.dblElong"), value: formatAngle(v.dblElong!), part: "dblElong" });
       }
       labels.push({ id: "elong", card: "elong", at: polar(E, 10, Sm - 70), from: E, text: t("rambam.label.elong"), value: formatAngle(v.elong), part: "elong" });
+      // On his evenings the equation is his figure; on others it is Ptolemy's construction's, under that name (B1).
       labels.push({
-        id: "moonEquation",
-        card: "moonEquation",
+        id: view.ok ? "moonEquation" : "fullEquation",
+        card: view.ok ? "moonEquation" : "fullEquation",
         at: polar(E, 40, Mm - s * 14),
         from: polar(E, 40, Mm),
-        text: t("rambam.label.equation"),
+        text: t(view.ok ? "rambam.label.equation" : "rambam.label.fullEquation"),
         value: view.ok ? formatAngle(Math.abs(v.moonEq!), { seconds: false }) : formatAngle(arcsec(Math.abs(full.equation)), { seconds: false }),
         part: "moonEquation",
       });
@@ -198,6 +242,18 @@ export function MoonDiagram({ view, layers, light, onPick, onDragN }: Props) {
         text: t("rambam.label.fullDeferent"),
         part: "carrier",
       });
+      if (view.ok && full.minusCalendarArcsec !== undefined) {
+        // The Almagest's own Moon, and how far it stands from his (S2; SPEC-RAMBAM-MODEL 4.1).
+        labels.push({
+          id: "fullMoon",
+          card: "fullMoon",
+          at: polar(full.body, 6, angOf(full.body) + 180),
+          from: full.body,
+          text: t("rambam.label.fullMoon"),
+          value: gapText(full.minusCalendarArcsec),
+          part: "carrier",
+        });
+      }
       labels.push({ id: "fullFarSide", card: "fullFarSide", at: polar(full.farSidePoint, 3, angOf(full.farSidePoint)), from: full.farSidePoint, text: t("rambam.label.fullFarSide"), part: "carrier" });
     }
   }
@@ -206,7 +262,9 @@ export function MoonDiagram({ view, layers, light, onPick, onDragN }: Props) {
   const fullK = full.epicycleCentre;
 
   return (
+    <>
     <div
+      ref={host}
       className="rambam-diagram"
       dir="ltr"
       data-testid="moon-diagram"
@@ -243,7 +301,7 @@ export function MoonDiagram({ view, layers, light, onPick, onDragN }: Props) {
                 {arcD(E, 24, Mm - dblDeg, dblDeg, "dbl")}
               </Tap>
             )}
-            <Tap id="moonEquation" part="moonEquation" card="moonEquation">
+            <Tap id="moonEquation" part="moonEquation" card={view.ok ? "moonEquation" : "fullEquation"}>
               {arcD(E, 40, eqArc.from, eqArc.sweep, "equation")}
             </Tap>
             <Tap id="trueMoon" part="trueMoon" card={view.ok ? "trueMoon" : "moonBody"}>
@@ -266,10 +324,15 @@ export function MoonDiagram({ view, layers, light, onPick, onDragN }: Props) {
               <circle cx={sx(full.farSidePoint[0])} cy={sy(full.farSidePoint[1])} r={3} className="hit-fill" />
             </Tap>
             {view.ok && (
-              <Tap id="fullEpicycle" part="epicycle" card="fullDeferent">
-                {circle(fullK, full.epicycleRadius, "full")}
-                <circle cx={sx(fullBody[0])} cy={sy(fullBody[1])} r={1.6} className="pt full" />
-              </Tap>
+              <>
+                <Tap id="fullEpicycle" part="epicycle" card="fullDeferent">
+                  {circle(fullK, full.epicycleRadius, "full")}
+                </Tap>
+                <Tap id="fullMoon" part="carrier" card="fullMoon">
+                  {line(E, polar(E, R_MAZALOT, full.longitude), "full thin")}
+                  <circle cx={sx(fullBody[0])} cy={sy(fullBody[1])} r={1.6} className="pt full" />
+                </Tap>
+              </>
             )}
           </g>
         )}
@@ -354,11 +417,13 @@ export function MoonDiagram({ view, layers, light, onPick, onDragN }: Props) {
         onPointerUp={up}
         onPointerCancel={() => (drag.current = null)}
       />
-      {!view.ok && (
-        <p className="rambam-diagram-note" data-testid="moon-outside">
-          {t(v.status === "MOON_BEHIND_SUN" ? "rambam.moon.behind" : "rambam.moon.tooFar")}
-        </p>
-      )}
     </div>
+    {/* Below the drawing, so it covers none of the mazalot's names (S4). */}
+    {!view.ok && (
+      <p className="rambam-diagram-note" data-testid="moon-outside">
+        {t(v.status === "MOON_BEHIND_SUN" ? "rambam.moon.behind" : "rambam.moon.tooFar")}
+      </p>
+    )}
+    </>
   );
 }

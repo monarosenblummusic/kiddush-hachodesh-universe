@@ -18,6 +18,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { meanPositions, visibilityForN } from "@khu/calendar";
 import { CONSTANTS, spheres3d, type Vec3 } from "@khu/rambam-model";
 import { ENLARGE_MOON, TRUE_SCALE } from "../logic.ts";
+import { KEY_COLOUR, SPHERES_KEY } from "../spheresKey.ts";
 
 const D = CONSTANTS.display;
 const MIN_DIST = 180;
@@ -112,16 +113,16 @@ function Scene({ n, enlarged }: { n: number; enlarged: boolean }) {
       <ambientLight intensity={0.9} />
       <mesh>
         <sphereGeometry args={[7, 16, 12]} />
-        <meshBasicMaterial color="#5b8fd6" />
+        <meshBasicMaterial color={KEY_COLOUR.earth} />
       </mesh>
       <lineLoop geometry={geo.mazalot}>
-        <lineBasicMaterial color="#8c7a4a" />
+        <lineBasicMaterial color={KEY_COLOUR.mazalot} />
       </lineLoop>
       <lineLoop geometry={geo.sunCircle}>
-        <lineBasicMaterial color="#e0b33a" />
+        <lineBasicMaterial color={KEY_COLOUR.sunCircle} />
       </lineLoop>
       <lineLoop geometry={geo.moonCircle}>
-        <lineBasicMaterial color="#c9d3e6" />
+        <lineBasicMaterial color={KEY_COLOUR.moonCircle} />
       </lineLoop>
       {/* The shells: an Illustration. */}
       <mesh>
@@ -134,15 +135,15 @@ function Scene({ n, enlarged }: { n: number; enlarged: boolean }) {
       </mesh>
       <mesh position={s.p.sun as unknown as [number, number, number]}>
         <sphereGeometry args={[9, 16, 12]} />
-        <meshBasicMaterial color="#ffd257" />
+        <meshBasicMaterial color={KEY_COLOUR.sun} />
       </mesh>
       <mesh position={s.p.moon as unknown as [number, number, number]}>
         <sphereGeometry args={[4.5, 16, 12]} />
-        <meshBasicMaterial color="#f2f2f2" />
+        <meshBasicMaterial color={KEY_COLOUR.moon} />
       </mesh>
       <mesh position={[head[0] * s.moonDist, head[1] * s.moonDist, 0]}>
         <sphereGeometry args={[2.6, 12, 8]} />
-        <meshBasicMaterial color="#5fd18a" />
+        <meshBasicMaterial color={KEY_COLOUR.head} />
       </mesh>
     </group>
   );
@@ -179,6 +180,15 @@ export default function Spheres3D({ n, enlarged }: { n: number; enlarged: boolea
           −
         </button>
       </div>
+      {/* The key: what each colour is (R3 audit S8). */}
+      <ul className="rambam-3d-key" data-testid="spheres3d-key" aria-label={t("rambam.spheres3d.keyTitle")} dir="auto">
+        {SPHERES_KEY.map((k) => (
+          <li key={k.id}>
+            <span className={`swatch swatch-${k.shape}`} style={k.shape === "dot" ? { background: k.colour } : { borderColor: k.colour }} aria-hidden="true" />
+            {t(`rambam.spheres3d.key.${k.id}`)}
+          </li>
+        ))}
+      </ul>
       <p className="rambam-3d-note" dir="auto">
         <span className="tag tag-model">▲ {t("rambam.tag.model")}</span> {t("rambam.spheres3d.circles")}{" "}
         <span className="tag tag-illustration">✎ {t("rambam.tag.illustration")}</span> {t("rambam.spheres3d.shells")}

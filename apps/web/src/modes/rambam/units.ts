@@ -212,7 +212,7 @@ export const UNIT_D: Beat[] = [
   },
 ];
 
-/** The Moon's example: the night of Shabbat, 2 Iyar 4938 (15:8, 16:4, 16:19), day 29 (SPEC-RAMBAM 8.7, B1). */
+/** The Moon's example: the night that begins Friday (the eve of Shabbat), 2 Iyar 4938 (15:8, 16:4, 16:19), day 29 (SPEC-RAMBAM 8.7, B1). */
 export const MOON_EXAMPLE_N = 29;
 const X = MOON_EXAMPLE_N;
 const ex = (path: string, equals: number | string) => v("calendar.moonExample", [X], equals, path);

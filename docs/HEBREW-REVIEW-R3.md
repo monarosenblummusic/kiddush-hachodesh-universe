@@ -170,3 +170,43 @@ The size is now written in digits, 2;04,54 parts of 60, in both languages, so it
 1. `rambam.label.carrier` and `rambam.label.epicycle`: "הגלגל הגדול" and "הגלגל הקטן", the Rambam's own words in 14:1. The English says "large circle" and "small circle" (he says גלגל, sphere; the drawing is a circle). Keep, or write "sphere" in English?
 2. `rambam.predictMoon.choice.c180`: "כנגד הגובה של הגלגל הקטן" for the far point of the small circle. The Rambam does not name that point in chapter 15. Keep, or another word?
 3. `rambam.label.dblElong` is "המרחק הכפול" (15:1) and `rambam.label.elong` "המרחק". Approve.
+
+## R3 audit fixes (16 December 2026)
+
+After the R3 audit (`docs/audits/R3-AUDIT.md`): B1 and S1 (outside the Rambam's evenings the equation and the Moon are named as Ptolemy's construction's), S2 (the Almagest layer's own Moon and its gap), S3 (where the small circle's size comes from), S8 (the 3D view's key) and the remark on beat d3 ("by its worst entry"). 18 new strings and 3 changed, in both files. No figure changed.
+
+### New
+
+| Key | Hebrew | English |
+|---|---|---|
+| `rambam.label.fullEquation` | מנת המסלול לפי הבנייה של תלמי | Equation by Ptolemy's construction |
+| `rambam.label.fullMoon` | הירח לפי תלמי, ההפרש מן הרמב״ם | Ptolemy's Moon, gap to his |
+| `rambam.card.fullEquation.name` | מנת המסלול לפי הבנייה של תלמי | Equation by Ptolemy's construction |
+| `rambam.card.fullEquation.text` | הערב הרמב״ם אינו נותן מנה: הכלל שלו הוא רק לערבים שבתחילת החודש (טו, ב). הזווית הזאת שבארץ, בין הירח האמצעי לירח של הבנייה של תלמי, שייכת לבנייה הזאת. היא מודל, לא החשבון שלו. | Tonight the Rambam gives no equation: his rule covers only evenings near the start of a month (15:2). This angle at the Earth, between the mean Moon and the Moon of Ptolemy's construction, belongs to that construction. It is a Model, not his figure. |
+| `rambam.card.fullEquation.who` | הבנייה של תלמי, האלמגסט, מאמר ה. אינה בדברי הרמב״ם. | Ptolemy's construction, the Almagest, book V. Not in the Rambam's text. |
+| `rambam.card.fullMoon.name` | הירח לפי תלמי | Ptolemy's Moon |
+| `rambam.card.fullMoon.text` | המקום שהבנייה המלאה של האלמגסט נותנת לירח הערב. בערב שהרמב״ם מחשב הוא רחוק מעט מן הירח האמיתי שלו; המספר הוא המרחק הזה בגלגל המזלות. | Where the full construction of the Almagest puts the Moon tonight. On an evening the Rambam computes, it stands a little away from his true Moon; the figure is that distance along the mazalot. |
+| `rambam.card.fullMoon.who` | תלמי, האלמגסט, מאמר ה. אינה בדברי הרמב״ם. | Ptolemy, the Almagest, book V. Not in the Rambam's text. |
+| `rambam.card.moonBody.whoOutside` | תלמי, האלמגסט, מאמר ה. אינה בדברי הרמב״ם; הוא אינו נותן כלל לערב הזה (טו, ב). | Ptolemy, the Almagest, book V. Not in the Rambam's text; he gives no rule for this evening (15:2). |
+| `rambam.why.moonFiguresOutside` | החשבונות של הרמב״ם לירח, מן הלוח; הערב אין לו מנה ולא מקום אמיתי, ולכן הזוויות שמצוירות להם הן של הבנייה של תלמי | the Rambam's figures for the Moon, from the calendar; tonight he gives no equation and no true Moon, so the angles drawn for those are Ptolemy's construction's |
+| `rambam.spheres3d.keyTitle` | מקרא | Key |
+| `rambam.spheres3d.key.earth` | הארץ | Earth |
+| `rambam.spheres3d.key.sun` | השמש | Sun |
+| `rambam.spheres3d.key.moon` | הירח | Moon |
+| `rambam.spheres3d.key.head` | הראש | The head |
+| `rambam.spheres3d.key.sunCircle` | גלגל השמש | The Sun's circle |
+| `rambam.spheres3d.key.moonCircle` | עגולת הירח הנוטה | The Moon's inclined circle |
+| `rambam.spheres3d.key.mazalot` | גלגל המזלות | The circle of the mazalot |
+
+### Changed
+
+| Key | Hebrew (new) | English (new) |
+|---|---|---|
+| `rambam.card.epicycle.sizes` | הלוח שבהלכה טו, ו קובע רק את היחס בין הגלגל הקטן למרחקו מן הארץ. מצויר בחצי קוטר ⁦5;15⁩ חלקים במרחק ⁦58;36⁩, מותאם ללוח הזה, ומחזיר אותו בתוך ⁦3′⁩. | His table of 15:6 fixes only the proportion of the small circle to its distance from the Earth. Drawn with radius 5;15 parts at the distance 58;36, fitted to that table, which it reproduces to within 3′. |
+| `rambam.e.e1.say` | לירח שני מהלכים אמצעיים (יד, א). הוא סובב בגלגל קטן שאינו מקיף את העולם, ומהלכו שם הוא אמצע המסלול, {{course}} ביום. הגלגל הקטן סובב בגלגל גדול המקיף את העולם, ומהלך זה הוא אמצע הירח, {{moon}} ביום. הרמב״ם אינו נותן גדלים. הלוח שבהלכה טו, ו קובע רק את היחס בין הגלגל הקטן למרחקו מן הארץ; בציור הגלגל הקטן הוא בן {{radius}} חלקים, במרחק {{distance}} חלקים, מותאם ללוח הזה. | The Moon has two mean motions (14:1). It moves on a small circle that does not surround the world; its motion there is the mean course, {{course}} a day. The small circle is carried on a large circle that surrounds the world; that motion is the mean Moon, {{moon}} a day. The Rambam gives no sizes. His table of 15:6 fixes only the proportion of the small circle to its distance from the Earth; the drawing uses a small circle of {{radius}} parts at {{distance}} parts, fitted to that table. |
+| `rambam.d.d3.say` | כל אחד נע בשווה בגלגל שלו, אבל הארץ אינה באמצע הגלגל הזה. כשמודדים אותו בגלגל המזלות, שהארץ באמצעו, אותו מהלך שווה פעמים יותר ופעמים פחות מיום ליום. המהלך השווה הוא המקום האמצעי; המקום בגלגל המזלות הוא המקום האמיתי. הרמב״ם אינו נותן את שיעור ההרחקה, אבל הלוח שלו בהלכה יג, ד קובע אותו: הרחקה של ⁦2;04,54⁩ חלקים מתוך ⁦60⁩ מחזירה כל שורה בלוח בתוך {{fit}} של חלק. לפי השורה הרחוקה ביותר אין שיעור אחר שמתקרב יותר, אף ששיעורים ששונים ממנו בשניות אחדות מתאימים ללוח כמעט כמוהו. המנה הגדולה שלה {{greatest}} מול {{table}} שלו. | Each body moves evenly on its own sphere, but the Earth is not at that sphere's centre. Measured against the circle of the mazalot, whose centre is the Earth, the same even motion is sometimes more and sometimes less from day to day. The even motion is the mean place; the place in the mazalot is the true place. The Rambam gives no size for the offset, but his table of 13:4 fixes it: an offset of 2;04,54 parts of 60 reproduces every entry of the table to within {{fit}} of a minute. By its worst entry no other size comes closer, though sizes a few seconds either side fit the table almost as well. Its greatest equation is {{greatest}} against his {{table}}. |
+
+### Questions
+
+4. `rambam.label.fullEquation` and the card's name: "מנת המסלול לפי הבנייה של תלמי". Approve, or a shorter label for the phone?
+5. `rambam.d.d3.say`: "לפי השורה הרחוקה ביותר" for "by its worst entry". Approve, or another phrase?
