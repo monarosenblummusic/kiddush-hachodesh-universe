@@ -1429,6 +1429,7 @@
       "over": "{{n}} days over the solar year",
       "jar": "The jar: the days the years have fallen short, added up",
       "jarLevel": "In the jar: {{n}} days",
+      "jarOver": "In the jar: none; the years have run {{n}} days over",
       "pesachAfter": "15 Nisan {{year}} falls {{n}} days after the March equinox.",
       "pesachBefore": "15 Nisan {{year}} falls {{n}} days before the March equinox.",
       "noLeapAfter": "Without the months added since the cycle began, it would fall {{n}} days after it.",
@@ -1466,7 +1467,7 @@
           "winter": "In the winter",
           "summer": "In the summer"
         },
-        "answer": "The Earth is nearest the Sun in early January, in the northern winter. The seasons come from the tilt of the axis, not from the distance. Equinox to equinox takes 365.24 days: that is the solar year.",
+        "answer": "In our time the Earth is nearest the Sun in early January, in the northern winter; the date moves slowly over the centuries. The seasons come from the tilt of the axis, not from the distance. Equinox to equinox takes 365.24 days: that is the solar year.",
         "key": "Blue line: the Earth's axis, drawn 75 million km long. Blue dots: the tekufot. Orange: nearest the Sun."
       },
       "4": {
@@ -1478,7 +1479,7 @@
           "thirty": "About 30",
           "none": "None"
         },
-        "answer": "Twelve months come to about 354 days and the solar year to about 365, so about 11 days are left over each year. In years 3, 6, 8, 11, 14, 17 and 19 of the cycle a thirteenth month is added and the jar empties. After 19 years the two meet within about 2 hours."
+        "answer": "Twelve months come to about 354 days and the solar year to about 365, so about 11 days are left over each year. In years 3, 6, 8, 11, 14, 17 and 19 of the cycle a thirteenth month is added, and the jar drops by a month's days. Nineteen of Rav Ada's years are exactly 235 months, so the jar ends the cycle within a day of empty; what remains comes from the postponements of Rosh Hashanah. Against the real solar year, 235 months run about 2 hours longer than 19 years."
       },
       "5": {
         "title": "All the planets",

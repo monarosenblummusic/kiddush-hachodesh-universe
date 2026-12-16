@@ -68,12 +68,31 @@ test("scene 5: the planets' laps; Mercury finishes first", async ({ page }) => {
   await expect(page.getByTestId("play-laps-Neptune")).toHaveText(/0/);
 });
 
-test("opens from the Earth's Months and years here, and in Hebrew", async ({ page }) => {
+test("opens from the switches row, and in Hebrew", async ({ page }) => {
   await page.goto("/?jd=2461406.5&lang=he");
   await page.getByTestId("play-open").click();
   await expect(page.getByTestId("play-panel")).toContainText("הלוח בתנועה");
   await page.getByTestId("play-close").click();
   await expect(page.getByTestId("play-panel")).toHaveCount(0);
+});
+
+test("opens from the Earth's Months and years here (U6-AUDIT S5)", async ({ page }) => {
+  await page.goto("/?jd=2461383.5&v=2&ctl=stand&focus=Earth&site=31.778,35.2354&lang=en");
+  await page.getByTestId("hud-calendar").click();
+  await page.getByTestId("cal-play").click();
+  await expect(page.getByTestId("calendar")).toHaveCount(0);
+  await expect(page.getByTestId("play-panel")).toBeVisible();
+});
+
+test("with no scene chosen, Stop at each event stops at the next sunset (U6-AUDIT S4); scene 5 has nothing to stop at", async ({ page }) => {
+  await open(page);
+  await expect(page.getByTestId("play-stop")).toBeChecked();
+  await page.getByTestId("play-speed").selectOption("day");
+  await page.getByTestId("play-toggle").click();
+  await expect(page.getByTestId("play-now")).toContainText("Sunset in Jerusalem", { timeout: 15_000 });
+  await expect(page.getByTestId("play-toggle")).toHaveText("Play");
+  await page.getByTestId("play-scene-5").click();
+  await expect(page.getByTestId("play-stop")).toBeDisabled();
 });
 
 test("is not offered in the Calculator", async ({ page }) => {

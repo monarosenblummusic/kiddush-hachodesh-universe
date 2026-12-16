@@ -2,6 +2,23 @@
 
 Last updated: 16 December 2026 (U6 at the gate)
 
+## U6 audit and fixes (16 December 2026)
+
+Fable's audit of PR 21 at `e900733` (`docs/audits/U6-AUDIT.md`): NO-GO, two blockers. Fixed on this branch, tests first:
+
+| Finding | Fix | Test |
+|---|---|---|
+| B1 the Earth's pole had the wrong sign (scene 1's view, Journey 9 beat 2, scene 3's axis) | `packages/ephemeris` `earthPole(jd)`: the pole of date (precession and nutation) in the J2000 ecliptic. Scene 1 looks down it (`abovePole`, at the scene's date); the axis is drawn along it; Journey 9's view turned to longitude 90° | `playScenes.audit.test.ts`: the pole at longitude 90°, 66.56° up; Jerusalem's and the Sun's lines within 0.1° at noon from the view; 66.56°/113.44° from the Sun at the solstices |
+| B2 seasons and perihelion of the years 0–99 read as 1900–1999 (`Date.UTC`) | `equinox` searches the Sun's longitude from `jdOfCivilStart(year)`, built from the year's number; `perihelion` uses it too | years 30, 66, 99; the next season after 1 Feb 30 CE is March 30 CE; 2027 unchanged |
+| S1 axis was J2000's at any date | Done with B1 (pole of date) | precession about 26° by 2999 BCE |
+| S2 scene 3's answer fixed to our time | "In our time … the date moves slowly over the centuries" | — |
+| S3 scene 4: words against numbers | (a) the answer names Rav Ada's year (235 months exactly, the jar ends within a day of empty from the postponements) and the real year (about 2 hours); (b) "the jar drops by a month's days"; (c) a negative jar reads "none; the years have run n days over" (`play.cycle.jarOver`); (d) 15 Nisan measured from noon of its day | 5777 reads 22 days |
+| S4 "Stop at each event" inert with no scene | With no scene the panel watches sunset, new Moon and the seasons; the box is disabled where a scene has nothing to stop at (scene 5) | `e2e/play.spec.ts` |
+| S5 test gaps | direction tests (above); `cal-play` pressed by a test; the switches-row test retitled | `e2e/play.spec.ts` |
+| S6 no green run on `e900733` | The fix head goes through CI before the merge card | — |
+
+Hebrew: 2 changed and 1 new string at the end of `docs/HEBREW-REVIEW-U6.md`. Remarks R1–R9 stay open in the audit file.
+
 ## U6 at the gate (Play the calendar, Journey 9)
 
 Built on `claude/project-thread-q9gezk` from `main` 60a6e1a by the plan below. For Fable's audit; merges after GO and one finished green GitHub run on the final head.

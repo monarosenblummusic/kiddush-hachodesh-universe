@@ -10,7 +10,7 @@
  * 4 Twelve months against the year: nineteen rows of the cycle and the jar (a panel; U6-A6).
  * 5 All the planets: the whole Solar System from above, each planet with its laps.
  */
-import { JERUSALEM, ORBITAL_PERIOD_DAYS, PLANETS, bodyPosition, equinox, nextNewMoon, perihelion, sunNoon, type Season } from "@khu/ephemeris";
+import { JERUSALEM, ORBITAL_PERIOD_DAYS, PLANETS, bodyPosition, earthPole, equinox, nextNewMoon, perihelion, sunNoon, type Season } from "@khu/ephemeris";
 import { MONTH, hebrewToEday, isLeap, roshHashanah } from "@khu/calendar";
 import { civilFromJd, jdnFromEday } from "@khu/time";
 import type { RateId } from "./clock.ts";
@@ -25,7 +25,15 @@ export type SceneId = (typeof SCENES)[number];
 export type SceneEventKind = EventKind | "turn" | "noon" | "lap" | "perihelion";
 export type SceneEvent = { kind: SceneEventKind; jd: number; tag: "real" | "rambam"; which?: Season; year?: number };
 
-export type SceneView = { focus: "Earth" | "Sun"; distanceMeters: number; az: number; el: number; fov?: number };
+export type SceneView = {
+  focus: "Earth" | "Sun";
+  distanceMeters: number;
+  az: number;
+  el: number;
+  fov?: number;
+  /** Look down the Earth's axis of the scene's date (abovePole) instead of az and el. */
+  pole?: boolean;
+};
 export type Scene = {
   id: SceneId;
   rate: RateId;
@@ -46,9 +54,10 @@ export const SCENE_TABLE: Readonly<Record<SceneId, Scene>> = {
   1: {
     id: 1,
     rate: "hour",
-    // From above the Earth's north pole (90° − 23.44° above the ecliptic, toward ecliptic longitude 270°), 90,000 km
-    // out: Jerusalem's line turns in the plane of the picture, and meets the Sun's line at each noon.
-    view: { focus: "Earth", distanceMeters: 9e7, az: -Math.PI / 2, el: ((90 - 23.4392911) * Math.PI) / 180 },
+    // From above the Earth's north pole (90° − 23.44° above the ecliptic, toward ecliptic longitude 90° in our time),
+    // 90,000 km out: Jerusalem's line turns in the plane of the picture, and meets the Sun's line at each noon.
+    // openScene replaces az and el with the pole of the scene's date (abovePole).
+    view: { focus: "Earth", distanceMeters: 9e7, az: Math.PI / 2, el: ((90 - 23.4392911) * Math.PI) / 180, pole: true },
     overlays: ["jerusalem-line", "sun-flag", "sun-star-flag"],
     kinds: ["turn", "noon", "sunset"],
     answer: "turn",
@@ -234,10 +243,13 @@ export function cycleRows(y: number): CycleRow[] {
   return rows;
 }
 
-/** 15 Nisan of Hebrew year y (from its evening's day), days after the March equinox of that spring. */
+/**
+ * 15 Nisan of Hebrew year y, days after the March equinox of that spring, measured from noon of its daytime (the
+ * JDN's own instant). U6-AUDIT S3d: measuring from the end of the civil day read a day high.
+ */
 export function pesachAfterEquinox(y: number): number {
   const jdn = jdnFromEday(hebrewToEday(y, 1, 15));
-  return jdn + 0.5 - equinox(civilFromJd(jdn).year, "march");
+  return jdn - equinox(civilFromJd(jdn).year, "march");
 }
 
 /* ---------- scene 5: the planets' laps ---------- */
@@ -264,11 +276,15 @@ export function lapsSince(planet: (typeof PLANETS)[number], from: number, jd: nu
 
 /** The J2000 obliquity, degrees (IAU 2006: 84,381.406″). */
 export const OBLIQUITY_DEG = 84381.406 / 3600;
-/** The Earth's north pole in the J2000 ecliptic (precession moves it 1° in 72 years; not drawn at this scale). */
-export const EARTH_POLE = (() => {
-  const e = (OBLIQUITY_DEG * Math.PI) / 180;
-  return { x: 0, y: -Math.sin(e), z: Math.cos(e) };
-})();
+/**
+ * Orbit angles that look down the Earth's axis from above its north pole on a date (scene 1). The pole of date
+ * (packages/ephemeris earthPole) points toward ecliptic longitude 90° in our time (U6-AUDIT B1 had the sign
+ * reversed) and moves with precession on other dates (U6-AUDIT S1).
+ */
+export function abovePole(jd: number): { az: number; el: number } {
+  const p = earthPole(jd);
+  return { az: Math.atan2(p.y, p.x), el: Math.asin(Math.max(-1, Math.min(1, p.z))) };
+}
 
 export type SeasonMark = { kind: Season | "perihelion"; jd: number; /** The Earth from the Sun, AU, J2000 ecliptic. */ au: { x: number; y: number; z: number } };
 const markCache = new Map<number, SeasonMark[]>();

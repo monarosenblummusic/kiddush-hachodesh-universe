@@ -17,6 +17,7 @@ import {
   SCENES,
   SCENE_TABLE,
   SceneWatcher,
+  abovePole,
   cycleRows,
   lapsSince,
   realMonths,
@@ -107,7 +108,7 @@ export function openScene(id: SceneId): boolean {
   )
     return false;
   if (scene.view) {
-    const v = scene.view;
+    const v = scene.view.pole ? { ...scene.view, ...abovePole(ref) } : scene.view;
     const target = orbitAt(
       v.focus,
       { distanceMeters: v.distanceMeters, azimuth: v.az, elevation: v.el },
@@ -136,6 +137,12 @@ export function openScene(id: SceneId): boolean {
   return true;
 }
 
+/** What the panel watches before a scene is chosen: sunset in Jerusalem, the new Moon, the equinoxes and solstices. */
+const FREE_PLAY = {
+  kinds: ["sunset", "newMoon", "season"] as const,
+  answer: null,
+};
+
 export function PlayPanel() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
@@ -151,11 +158,12 @@ export function PlayPanel() {
 
   // Watch the clock for the scene's events: say what happened, and stop there if asked.
   useEffect(() => {
-    if (!p.open || mode !== "explore" || p.scene === null || p.ref === null)
-      return;
-    const scene = SCENE_TABLE[p.scene];
+    if (!p.open || mode !== "explore") return;
+    // With no scene chosen, "Stop at each event" stops at the calendar's own events (U6-AUDIT S4).
+    const scene =
+      p.scene === null ? FREE_PLAY : SCENE_TABLE[p.scene];
     if (scene.kinds.length === 0) return;
-    const w = new SceneWatcher(scene.kinds, p.ref);
+    const w = new SceneWatcher(scene.kinds, p.ref ?? world.clock.jd);
     w.seed(world.clock.jd);
     let raf = 0;
     const tick = () => {
@@ -260,6 +268,7 @@ export function PlayPanel() {
             type="checkbox"
             data-testid="play-stop"
             checked={p.stop}
+            disabled={scene !== null && scene.kinds.length === 0}
             onChange={(e) => p.set({ stop: e.target.checked })}
           />{" "}
           {t("play.stop")}
@@ -569,7 +578,9 @@ function CycleRows() {
       {last && (
         <>
           <p data-testid="play-jar-level">
-            {t("play.cycle.jarLevel", { n: num(last.jar, 1, lang) })}
+            {last.jar >= 0
+              ? t("play.cycle.jarLevel", { n: num(last.jar, 1, lang) })
+              : t("play.cycle.jarOver", { n: num(-last.jar, 1, lang) })}
           </p>
           <p data-testid="play-pesach">
             {t(

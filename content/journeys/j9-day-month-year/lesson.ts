@@ -11,8 +11,8 @@ const SUNSET = { civil: "2027-01-01", at: "sunset", rate: 0, playing: false } as
 /** Noon in Jerusalem on 1 January 2027 (the Sun on the meridian; world/playScenes.ts nextNoon). */
 const NOON_JD = 2461406.904481836;
 const HILL = (durationS = 4) => ({ ctl: "stand", site: "jerusalem", look: { az: 244, alt: 4 }, durationS }) as const;
-/** Above the Earth's north pole: 90° − 23.44° above the ecliptic, toward longitude 270° (scene 1). */
-const ABOVE_POLE = { ctl: "orbit", focus: "Earth", distanceMeters: 9e7, az: -Math.PI / 2, el: ((90 - 23.4392911) * Math.PI) / 180, durationS: 6 } as const;
+/** Above the Earth's north pole: 90° − 23.44° above the ecliptic, toward longitude 90° (scene 1; U6-AUDIT B1). */
+const ABOVE_POLE = { ctl: "orbit", focus: "Earth", distanceMeters: 9e7, az: Math.PI / 2, el: ((90 - 23.4392911) * Math.PI) / 180, durationS: 6 } as const;
 const TURN = (path: string, value: number, tol?: number) =>
   tol === undefined ? { id: "J9-turn", fn: "ephemeris.turn", args: [], path, equals: value } : { id: "J9-turn", fn: "ephemeris.turn", args: [], path, near: value, tol };
 const CYCLE = (path: string, value: number) => ({ id: "J9-cycle", fn: "calendar.cycle", args: [2027], path, equals: value });

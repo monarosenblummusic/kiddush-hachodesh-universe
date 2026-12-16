@@ -25,9 +25,9 @@ import type { SKY_OVERLAYS } from "../../modes/learn/registry.ts";
 import { j2000LonOf, rambamSky, type RambamMark } from "../../modes/learn/rambamSky.ts";
 import { AU_KM } from "@khu/sky";
 import { RIBBON_SAMPLES, ribbon, ribbonMonths, type RibbonMonth } from "../../world/calendarRibbon.ts";
-import { EARTH_POLE, seasonMarks } from "../../world/playScenes.ts";
+import { seasonMarks } from "../../world/playScenes.ts";
 import { civilFromJd } from "@khu/time";
-import { bodyPosition } from "@khu/ephemeris";
+import { bodyPosition, earthPole } from "@khu/ephemeris";
 
 /** The Rambam's own example (SPEC-RAMBAM, vector B1): the evening that begins 2 Iyar 4938. */
 export const RAMBAM_EXAMPLE = [4938, 2, 2] as const;
@@ -330,7 +330,8 @@ export class OverlayLayer {
     }
     if (on("earth-axis")) {
       // A quarter of an AU each way: a direction, drawn long enough to see from above the inner planets.
-      const half = scale(vec3(EARTH_POLE.x, EARTH_POLE.y, EARTH_POLE.z), 0.25 * AU_KM);
+      // The pole of the clock's date (U6-AUDIT B1, S1): toward ecliptic longitude 90° now, moved by precession.
+      const half = scale(earthPole(ctx.jd), 0.25 * AU_KM);
       write(this.axis, withinFar([sub(earth, half), add(earth, half)]));
     }
     if (on("season-marks")) {
