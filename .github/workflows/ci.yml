@@ -46,6 +46,8 @@ jobs:
         run: pnpm test
       - name: Build
         run: pnpm build
+      - name: Rambam model reference reproduces its vectors (R1 audit S2)
+        run: python3 -I docs/reference/rambam_model_ref.py --check
 
   e2e:
     runs-on: ubuntu-latest

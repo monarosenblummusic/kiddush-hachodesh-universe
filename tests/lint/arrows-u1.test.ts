@@ -32,6 +32,7 @@ describe("the table itself", () => {
       lessons: ["time"],
       sky: ["time", "frames"],
       catalog: ["time", "frames", "sky"],
+      "rambam-model": ["calendar"],
     });
   });
 });

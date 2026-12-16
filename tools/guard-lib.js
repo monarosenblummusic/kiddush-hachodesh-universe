@@ -401,3 +401,19 @@ export const REPLACED_P4 = [
   why: "P4-A2 (owner, 10 Dec 2026): Lessons 4–10 join the one lesson list (STORYBOARDS 3); same pattern as U4-A6",
 }));
 
+
+/**
+ * R1 (ARCHITECTURE 2, amendment of 16 December 2026, approved by the owner with decisions R1–R6 of
+ * RAMBAM-SECTION-PLAN): `ARROWS` gains the row `"rambam-model": ["calendar"]`. The U1 test that pins the whole
+ * table now pins it with that row; every other row is as it was, and the new row has its own lint tests
+ * (tests/lint/arrows-rambam.test.ts).
+ */
+export const REPLACED_R1 = [
+  {
+    file: "arrows-u1.test.ts",
+    test: "the table itself › has the three new rows and leaves the others as they were",
+    from: `expect(ARROWS).toEqual({ time: [], frames: ["time"], ephemeris: ["time", "frames", "sky"], calendar: ["time"], physics: ["time"], lessons: ["time"], sky: ["time", "frames"], catalog: ["time", "frames", "sky"], });`,
+    to: `expect(ARROWS).toEqual({ time: [], frames: ["time"], ephemeris: ["time", "frames", "sky"], calendar: ["time"], physics: ["time"], lessons: ["time"], sky: ["time", "frames"], catalog: ["time", "frames", "sky"], "rambam-model": ["calendar"], });`,
+    why: "R0 amendment to ARCHITECTURE 2 (owner, 16 Dec 2026, decisions R1–R6): the ARROWS row for packages/rambam-model; no other row changes",
+  },
+];

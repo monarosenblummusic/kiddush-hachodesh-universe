@@ -25,6 +25,8 @@ export const ARROWS = {
   // U1 (ARCHITECTURE 2): the rows for packages that arrive in U2 and U3.
   sky: ["time", "frames"],
   catalog: ["time", "frames", "sky"],
+  // Rambam section (ARCHITECTURE 2, amendment of 16 December 2026). apps/web has no row: it may import any package.
+  "rambam-model": ["calendar"],
 };
 
 const DRAWING = /^(three|three-.+|react|react-dom|react-.+|preact|scheduler|@react-three\/.+|@types\/(three|react|react-dom))$/;
