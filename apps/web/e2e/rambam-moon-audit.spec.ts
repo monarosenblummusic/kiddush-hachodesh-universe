@@ -198,7 +198,8 @@ for (const lang of ["en", "he"] as const) {
 test("R3 audit S5: the Moon's diagram draws the Earth, the Moon and its circles where the construction puts them", async ({ page }) => {
   for (const n of [29, 14]) {
     await page.goto(`/?mode=rambam&ru=e&rn=${n}&rs=4&lang=en`);
-    await page.addStyleTag({ content: ".rambam-label, .rambam-sign, .moon-grip, .rambam-diagram-note { visibility: hidden !important; }" });
+    await page.addStyleTag({ content: ".rambam-label, .rambam-sign, .moon-grip, .rambam-diagram-note { visibility: hidden !important; } .rambam-diagram .dim { opacity: 1 !important; }" });
+    // The step dims the parts it does not name; the picture reads positions, so every part is drawn at full strength.
     const svg = page.getByTestId("moon-diagram").locator("svg");
     const sb = (await svg.boundingBox())!;
     const at = async (sel: string) => {
