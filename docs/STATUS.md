@@ -27,6 +27,8 @@ Fable's audit of PR 17 at `ddb35bd`: NO-GO, three blockers (`docs/audits/U5-AUDI
 | R9 | The panel: Jupiter-family comets from the scattered disc, Halley-type probably from the Oort cloud | — |
 | Not done | R2 (Kuiper lopsided by survey), R3 (asteroid brightness note), R4 (Barker branch), R5 (equatorial gravity), R7 (unused strings), R11 (Tempel 1 period): noted for U6 | — |
 
+Re-audit (Fable, at `f84d308`): GO once the GitHub run is green (`docs/audits/U5-AUDIT.md`, addendum). Its N2 is fixed (Swift–Tuttle's 1992 return listed, with a test). N1, recorded here: the small-body pass is a ninth pass beside ARCHITECTURE 4.3's eight, and spans 10¹¹ : 1 against 4.3's 100,000 : 1. It draws without depth, so the depth-band rule (which exists for depth precision) does not apply to it; ARCHITECTURE 4.3 stays as written and this pass is the recorded exception. N3–N6 are remarks for U6 (a shader z = 0 for the points, a worker error handler, the card's and tap's main-thread solve, the heads item from the screen). Local results at the final head: unit 2,340 passed (139 files); typecheck, lint and guard clean (168 test files on `main`, 180 here); full e2e 517 passed, 61 skipped, none failed (46.6 min).
+
 Fly to Pallas test is desktop only: on a phone Pallas's name is thinned out at that view, so there is nothing to tap. Hebrew: 9 changed or new strings at the end of `docs/HEBREW-REVIEW-U5.md`.
 
 ## U5 at the gate (small worlds and cards)

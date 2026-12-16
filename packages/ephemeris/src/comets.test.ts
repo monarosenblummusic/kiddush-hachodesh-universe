@@ -74,6 +74,8 @@ describe("comets (U5)", () => {
     expect(perihelia(row("SwiftTuttle"), 2461390.5).nextJd).toBeNull();
     expect(perihelia(row("PonsBrooks"), 2461390.5).nextJd).toBeNull(); // 2095 is past the span
     expect(civil(perihelia(row("Halley"), 2446400.5).nextJd!)).toBe("1986-02-09");
+    // Re-audit N2: Swift–Tuttle's 1992 return is in the span, so it is listed.
+    expect(civil(perihelia(row("SwiftTuttle"), 2447892.5).nextJd!)).toBe("1992-12-12");
     for (const [id, list] of Object.entries(COMET_RETURNS)) {
       const r = row(id);
       expect(r.periodDays! / 365.25).toBeLessThan(200);
