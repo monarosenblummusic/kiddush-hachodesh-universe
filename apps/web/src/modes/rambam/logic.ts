@@ -1,0 +1,170 @@
+/**
+ * The Rambam section's logic (RAMBAM-SECTION-PLAN 5; SPEC-RAMBAM-MODEL 3, 8, 9), pure: the section's day clock,
+ * the Rambam's rows as the calendar holds them, the Sun's figures for an evening, dragging the mean Sun to another
+ * evening, and the honesty tag of what is on screen. Every figure shown as the Rambam's comes from
+ * packages/calendar; packages/rambam-model only says where to draw.
+ */
+import {
+  DEG,
+  EPOCH_EDAY,
+  FULL,
+  SUN_EQ,
+  apogeeThirds,
+  edayToHebrew,
+  equation,
+  hebrewToEday,
+  meanPositions,
+  mod,
+  visibilityForN,
+  type VisibilityResult,
+} from "@khu/calendar";
+import { sunModel, type Enlarge, type SunModel } from "@khu/rambam-model";
+import { RAMBAM_MAX_N } from "../../url.ts";
+
+/** The calendar's periods for the mean motions, largest first (SPEC-RAMBAM decision D1): the Rambam's rows. */
+export const PERIODS = [10000, 1000, 100, 29, 10, 1] as const;
+export type Period = (typeof PERIODS)[number];
+
+/** The enlarged view of the Sun (SPEC-RAMBAM-MODEL 8): the eccentricity six times its size. */
+export const ENLARGE_SUN: Enlarge = { sun: 6, moon: 1, tilt: 1 };
+export const TRUE_SCALE: Enlarge = { sun: 1, moon: 1, tilt: 1 };
+
+export const clampN = (n: number) => Math.max(0, Math.min(RAMBAM_MAX_N, Math.round(n)));
+
+/* ---------- the section's day clock ---------- */
+
+/** The day number N of the evening that begins a Hebrew date, or null if there is no such date or it is before the epoch. */
+export function nFromHebrew(y: number, m: number, d: number): number | null {
+  if (![y, m, d].every(Number.isInteger)) return null;
+  let eday: number;
+  try {
+    eday = hebrewToEday(y, m, d);
+  } catch {
+    return null;
+  }
+  const n = eday - EPOCH_EDAY;
+  return n >= 0 && n <= RAMBAM_MAX_N ? n : null;
+}
+
+/** The Hebrew date whose evening is day N, and the weekday of that date (0 Sunday … 6 Shabbat). */
+export function eveningOfN(n: number): { y: number; m: number; d: number; weekday: number } {
+  const eday = EPOCH_EDAY + n;
+  const h = edayToHebrew(eday);
+  return { y: h.y, m: h.m, d: h.d, weekday: mod(eday, 7) };
+}
+
+/** The days of the Hebrew year (Tishrei to Elul) that holds evening N, clipped at the epoch: the slider's range. */
+export function yearWindow(n: number): { start: number; end: number } {
+  const y = edayToHebrew(EPOCH_EDAY + n).y;
+  const start = Math.max(0, hebrewToEday(y, 7, 1) - EPOCH_EDAY);
+  const end = Math.min(RAMBAM_MAX_N, hebrewToEday(y + 1, 7, 1) - EPOCH_EDAY - 1);
+  return { start, end };
+}
+
+/* ---------- the rows of 12:1–2, as the calendar holds them ---------- */
+
+/** The mean Sun's motion in `days` days, arcseconds, with whole circles removed (12:1). */
+export function sunRow(days: number): number {
+  return mod(meanPositions(days).meanSun - meanPositions(0).meanSun, FULL);
+}
+
+/** The govah's motion in `days` days, in thirds (12:2: 1½″ in ten days). */
+export function apogeeRow(days: number): number {
+  return apogeeThirds(days) - apogeeThirds(0);
+}
+
+/** N as the Rambam's rows add it up: so many 10,000s, 1,000s, 100s, 29s, 10s and single days (D1). */
+export function decompose(n: number): { period: Period; count: number }[] {
+  let rest = n;
+  return PERIODS.map((period) => {
+    const count = Math.floor(rest / period);
+    rest -= count * period;
+    return { period, count };
+  }).filter((x) => x.count > 0);
+}
+
+/** The mean Sun of evening N built from the epoch and the rows (12:2): the parts and their total, arcseconds. */
+export function meanSunSum(n: number): { epoch: number; parts: { period: Period; count: number; value: number }[]; total: number } {
+  const epoch = meanPositions(0).meanSun;
+  const parts = decompose(n).map((p) => ({ ...p, value: mod(p.count * sunRow(p.period), FULL) }));
+  const total = mod(parts.reduce((a, p) => a + p.value, epoch), FULL);
+  return { epoch, parts, total };
+}
+
+/** Which mazal a longitude falls in (11:8–9): 0 Taleh … 11 Dagim, and how far into it, arcseconds. */
+export function mazalOf(arcsec: number): { sign: number; within: number } {
+  const a = mod(arcsec, FULL);
+  return { sign: Math.floor(a / (30 * DEG)), within: a % (30 * DEG) };
+}
+
+/** The Rambam's equation for a course in whole degrees (13:4–8), arcseconds, as the calendar reads the table. */
+export const sunEquationOf = (courseDeg: number) => equation(SUN_EQ, courseDeg <= 180 ? courseDeg : 360 - courseDeg) * 60;
+
+/**
+ * The true Sun's motion over ten evenings centred on a course of `courseDeg`, arcseconds: the first evening from
+ * the epoch whose course is five degrees short of it, and ten evenings later. Seen from the Earth the Sun moves
+ * slowest near the govah and fastest opposite it.
+ */
+export function trueSunTenDays(courseDeg: number): number {
+  const want = mod(courseDeg - 5, 360);
+  for (let n = 0; n < 400; n++) {
+    if (visibilityForN(n).sunCourseDeg === want) return mod(visibilityForN(n + 10).trueSun - visibilityForN(n).trueSun, FULL);
+  }
+  throw new Error(`no evening with course ${want}° in the first 400 days`);
+}
+
+/* ---------- one evening's Sun ---------- */
+
+export type SunView = { n: number; v: VisibilityResult; model: SunModel; enlarged: boolean };
+
+export function sunView(n: number, enlarged: boolean): SunView {
+  const v = visibilityForN(n);
+  return { n, v, model: sunModel(v, enlarged ? ENLARGE_SUN : TRUE_SCALE), enlarged };
+}
+
+/** The mean Sun's daily motion, degrees (12:1: 0°59′08″). */
+export const DAILY_SUN_DEG = sunRow(1) / DEG;
+const wrap180 = (x: number) => mod(x + 180, 360) - 180;
+
+/**
+ * Dragging the mean Sun round its circle chooses another evening (plan 5.5; SPEC-RAMBAM-MODEL 9.4): the evening
+ * near N whose mean Sun is closest to the dragged direction `deg`. Every figure is then the calendar's again.
+ */
+export function nForMeanSun(deg: number, n: number): number {
+  const at = (k: number) => meanPositions(k).meanSun / DEG;
+  const k = n + Math.round(wrap180(deg - at(n)) / DAILY_SUN_DEG);
+  let best = clampN(k);
+  for (const c of [k - 1, k + 1].map(clampN)) if (Math.abs(wrap180(at(c) - deg)) < Math.abs(wrap180(at(best) - deg))) best = c;
+  return best;
+}
+
+/* ---------- honesty (SPEC-RAMBAM-MODEL 9; ARCHITECTURE 6.6) ---------- */
+
+export type Layers = { mazalot: boolean; circles: boolean; arcs: boolean; labels: boolean };
+export const DEFAULT_LAYERS: Layers = { mazalot: true, circles: true, arcs: true, labels: true };
+
+export type ItemTag = "rambam" | "model" | "illustration";
+/** One thing on screen and the tag it carries; `why` is an i18n key under rambam.why. */
+export type TagItem = { tag: ItemTag; why: string };
+
+/** What the Sun's diagram has on screen, with each item's tag. `figures`: the arithmetic and the numbers are showing. */
+export function sunItems(layers: Layers, enlarged: boolean, figures: boolean): TagItem[] {
+  const items: TagItem[] = [];
+  if (figures || layers.arcs) items.push({ tag: "rambam", why: "figures" });
+  if (layers.mazalot) items.push({ tag: "model", why: "mazalot" });
+  if (layers.circles) items.push({ tag: "model", why: "eccentric" }, { tag: "model", why: "govah" }, { tag: "model", why: "sunBody" });
+  if (enlarged && (layers.circles || layers.arcs)) items.push({ tag: "illustration", why: "enlarged" });
+  return items;
+}
+
+const ORDER: ItemTag[] = ["rambam", "model", "illustration"];
+/**
+ * The section's tags: "The Rambam's calculation" stands beside the others and is never merged with them
+ * (ARCHITECTURE 6.6); of the drawn items the weakest sets the tag (Model, or Illustration once anything is enlarged).
+ * The list, weakest first, is what pressing the tag shows.
+ */
+export function sectionTag(items: readonly TagItem[]): { rambam: boolean; drawn: "model" | "illustration" | null; list: TagItem[] } {
+  const list = [...items].sort((a, b) => ORDER.indexOf(b.tag) - ORDER.indexOf(a.tag));
+  const drawn = items.some((i) => i.tag === "illustration") ? "illustration" : items.some((i) => i.tag === "model") ? "model" : null;
+  return { rambam: items.some((i) => i.tag === "rambam"), drawn, list };
+}

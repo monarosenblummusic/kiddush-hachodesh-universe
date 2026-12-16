@@ -29,6 +29,7 @@ import { pinTarget } from "../calculator/pin.ts";
 import { JOURNEY_CHECKS } from "./journeyChecks.ts";
 import { CALENDAR_CHECKS } from "./calendarChecks.ts";
 import { MODEL_CHECKS } from "./modelChecks.ts";
+import { RAMBAM_SECTION_CHECKS } from "../rambam/checks.ts";
 
 type Scalar = number | string | boolean;
 type Fn = (...args: Scalar[]) => unknown;
@@ -295,7 +296,8 @@ export type CheckResult = { ok: boolean; actual: unknown; message: string };
  * Every check a lesson may use: Phase 3's, the calendar's of Phase 4 (calendarChecks.ts), and the Journeys' (a
  * bridge beat in a lesson uses them, as Lesson 5's Mars beat does), and the Rambam section's model.* (modelChecks.ts).
  */
-export const CHECKS: Record<string, Fn> = { ...BASE_CHECKS, ...CALENDAR_CHECKS, ...JOURNEY_CHECKS, ...MODEL_CHECKS };
+/** And the Rambam section's Unit D figures (rambam/checks.ts, phase R2). */
+export const CHECKS: Record<string, Fn> = { ...BASE_CHECKS, ...CALENDAR_CHECKS, ...JOURNEY_CHECKS, ...MODEL_CHECKS, ...RAMBAM_SECTION_CHECKS };
 const ALL_CHECKS: Record<string, Fn> = CHECKS;
 
 export function runCheck(a: Assertion): CheckResult {

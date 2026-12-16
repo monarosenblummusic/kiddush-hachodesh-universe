@@ -1,0 +1,246 @@
+{
+  "rambam": {
+    "title": "Hilchot Kiddush HaChodesh, as the Rambam teaches it",
+    "header": "This is the Rambam's astronomy as he teaches it in Hilchot Kiddush HaChodesh, not today's. Nothing in this section is a modern measurement.",
+    "compare": "Compare this evening with the measured sky (Calculator)",
+    "home": "Section home",
+    "units": {
+      "title": "Units",
+      "chapters": "Chapters {{range}}",
+      "coming": "coming",
+      "beats": "{{count}} beats",
+      "name": {
+        "a": "By sight",
+        "b": "The fixed calendar",
+        "c": "The tekufot",
+        "d": "The Sun",
+        "e": "The Moon",
+        "f": "Will it be seen",
+        "g": "After the calculation"
+      }
+    },
+    "clock": {
+      "title": "The section's day count",
+      "explain": "The section keeps its own count of whole days from the epoch, the evening that begins Thursday, 3 Nisan 4938 (11:16). It does not use the clock of the rest of the app.",
+      "n": "Day {{n}} from the epoch",
+      "evening": "The evening that begins {{weekday}}, {{date}}",
+      "year": "Year",
+      "month": "Month",
+      "day": "Day",
+      "go": "Show this evening",
+      "bad": "There is no such Hebrew date.",
+      "before": "The Rambam's count starts on 3 Nisan 4938. Choose that evening or a later one.",
+      "prev": "One evening back",
+      "next": "One evening on",
+      "example": "The Rambam's example for the Sun: 14 Tammuz 4938",
+      "weekday": {
+        "0": "Sunday",
+        "1": "Monday",
+        "2": "Tuesday",
+        "3": "Wednesday",
+        "4": "Thursday",
+        "5": "Friday",
+        "6": "Shabbat"
+      }
+    },
+    "play": {
+      "slider": "Evening within this year",
+      "play": "Play",
+      "pause": "Pause",
+      "rate": "Speed",
+      "rates": {
+        "day": "one evening a second",
+        "month": "a month a second",
+        "year": "a year a second"
+      }
+    },
+    "layers": {
+      "title": "Layers",
+      "mazalot": "Circle of the mazalot",
+      "circles": "The Rambam's circles",
+      "arcs": "His figures as angles",
+      "labels": "Labels"
+    },
+    "scale": {
+      "true": "True proportions",
+      "enlarged": "Enlarged",
+      "enlargedNote": "The Sun's circle is drawn six times further off-centre than the size that fits the Rambam's table. Angles at the Earth are drawn to the enlarged Sun; their labels still give his figures."
+    },
+    "player": {
+      "next": "Next",
+      "back": "Back",
+      "step": "Beat {{i}} of {{n}}",
+      "seeAll": "See all beats",
+      "stepByStep": "One beat at a time",
+      "done": "End of the unit. The next units, the Moon and the sighting, come in later phases.",
+      "again": "Start the unit again",
+      "toHome": "Back to the section home",
+      "halacha": "The Rambam's words",
+      "notProofread": "Not yet proofread against the printed edition",
+      "rendering": "In English (a fresh rendering for this app)",
+      "thisEvening": "This evening, by the Rambam's figures",
+      "dragHint": "Drag the Sun round its circle to choose another evening. Tap any circle, point, angle or number for its card.",
+      "attribution": "Hebrew text: Hebrew Wikisource transcription of the Mishneh Torah (CC BY-SA 4.0), via the Sefaria export; edition of record the Warsaw–Vilna print.",
+      "read": "Read {{ref}}"
+    },
+    "predict": {
+      "question": "Seen from the Earth, where on its circle does the Sun move fastest along the mazalot?",
+      "prompt": "Choose an answer first; then the calculation shows what happens.",
+      "choice": {
+        "govah": "At the govah",
+        "opposite": "Opposite the govah",
+        "same": "The same everywhere"
+      },
+      "your": "Your answer: {{choice}}.",
+      "reveal": "Opposite the govah. The Sun moves evenly about the centre of its circle, and the same arc looks larger from nearer. By the Rambam's figures the true Sun moves {{slow}} in ten evenings around the govah and {{fast}} in ten evenings around the opposite point; the mean Sun moves {{ten}} in both."
+    },
+    "d": {
+      "d1": {
+        "title": "Why he teaches the calculation",
+        "say": "The Rambam opens with his reasons. The court once calculated whether the new Moon could be seen, and the method deserves to be known even when no court fixes the month by sighting. He also says that where an approximation does not change whether the Moon is seen, he approximated on purpose, to keep the work short."
+      },
+      "d2": {
+        "title": "The circle and its divisions",
+        "say": "Every place is counted round a circle of {{circle}} degrees, from the start of mazal Taleh, through the twelve mazalot of 30 degrees each. A degree has 60 minutes and a minute 60 seconds; the calendar counts in seconds, {{degree}} to a degree. His example, 70°30′40″, is in Te'omim, {{example}} into it; 320° is in Deli, {{deli}} into it. A sum that passes 360° drops a whole circle; a subtraction that would fall below zero first adds one: 100°20′30″ less 200°50′40″ is {{subtract}}."
+      },
+      "d3": {
+        "title": "Even motion on a circle the Earth is not at the centre of",
+        "say": "Each body moves evenly on its own sphere, but the Earth is not at that sphere's centre. Measured against the circle of the mazalot, whose centre is the Earth, the same even motion is sometimes more and sometimes less from day to day. The even motion is the mean place; the place in the mazalot is the true place. The Rambam gives no size for the offset. An offset of 2;04,45 parts of 60, al-Battani's, reproduces his table of 13:4 to within {{fit}} of a minute, and its greatest equation is {{greatest}} against his {{table}}."
+      },
+      "d4": {
+        "title": "The epoch and the place",
+        "say": "The count starts at the beginning of the night of Thursday whose day is 3 Nisan 4938, year {{cycleYear}} of cycle {{cycle}}. That evening is day {{epochN}} of the section's count; the calendar numbers it {{eday}} from its own start. The calculation is built for Jerusalem and the places within six or seven days of it, about 32 degrees north of the equator. His example for the Sun, the night of Shabbat, 14 Tammuz of the same year, is day {{exampleN}}."
+      },
+      "d5": {
+        "title": "The mean Sun's rows",
+        "say": "The mean Sun moves {{day}} in a day. The Rambam gives rows for 10 days ({{ten}}), 100 days ({{hundred}}), 1,000 days ({{thousand}}) and 10,000 days ({{tenThousand}}), with whole circles removed, and one for 29 days ({{month}}), the days from one night of sighting to the next. Any count of days is made up of these rows; the line below adds them for the evening on the dial."
+      },
+      "d6": {
+        "title": "The govah",
+        "say": "One point of the Sun's sphere is where the Sun is farthest from the Earth: the govah. It moves forward slowly: {{ten}} in 10 days, {{hundred}} in 100, {{thousand}} in 1,000 and {{tenThousand}} in 10,000. The Rambam says about one degree in seventy years; at the rate of his rows it is one degree in about {{years}} years. At the epoch the mean Sun stood at {{sunEpoch}} of Taleh and the govah at {{apogeeEpoch}}, which is {{apogeeWithin}} into Te'omim. Adding the 100 days' row to the epoch gives his mean Sun for 14 Tammuz, {{exampleMean}}."
+      },
+      "d7": {
+        "title": "The course, its equation and the true Sun",
+        "say": "The course is the mean Sun less the govah. Round it to a whole degree and read its equation in the table of 13:4. Between two rows, share the difference by degrees: a course of 65° gives {{eq65}} and 67° gives {{eq67}}. Below 180° subtract the equation from the mean Sun; above 180°, add it, reading the table at 360° less the course: 200° gives {{eq200}} and 300° gives {{eq300}}. The result is the true Sun."
+      },
+      "d8": {
+        "title": "His example: 14 Tammuz 4938",
+        "say": "For the night of Shabbat, 14 Tammuz 4938, day {{n}}: the mean Sun is {{meanSun}} and the govah {{apogee}}, so the course is {{course}}, rounded to {{courseDeg}}°. Its equation is {{equation}}, subtracted because the course is under 180°, and the true Sun is {{trueSun}}: in Sartan, {{within}} into it, which the Rambam writes as 15 degrees less 35 seconds. In 13:9 the transcription prints 28″ for the mean Sun's seconds; 12:2 and the calendar have 25″."
+      }
+    },
+    "line": {
+      "mazal": "True Sun {{trueSun}} = {{sign}}, {{within}} into it",
+      "meanTrue": "Mean Sun {{mean}} · true Sun {{true}} · they differ by {{eq}}",
+      "dayCount": "Day {{n}} = the evening that begins {{weekday}}, {{date}}",
+      "rows": "Mean Sun: {{sum}} = {{mean}}",
+      "rowPart": "{{count}} × {{period}} days",
+      "epochPart": "epoch {{epoch}}",
+      "apogee": "Govah: {{epoch}} + {{n}} × 9‴ = {{apogee}}",
+      "course": "Course: {{mean}} − {{apogee}} = {{course}} → {{courseDeg}}° → equation {{eq}}",
+      "true": "True Sun: {{mean}} {{op}} {{eq}} = {{true}}"
+    },
+    "mazal": {
+      "0": "Taleh",
+      "1": "Shor",
+      "2": "Te'omim",
+      "3": "Sartan",
+      "4": "Aryeh",
+      "5": "Betulah",
+      "6": "Moznayim",
+      "7": "Akrav",
+      "8": "Keshet",
+      "9": "Gedi",
+      "10": "Deli",
+      "11": "Dagim"
+    },
+    "label": {
+      "earth": "Earth",
+      "taleh": "Start of Taleh",
+      "centre": "Centre",
+      "govah": "Govah",
+      "meanSun": "Mean Sun",
+      "trueSun": "True Sun",
+      "course": "Course",
+      "equation": "Equation"
+    },
+    "card": {
+      "close": "Close",
+      "halacha": "Halacha {{ref}}",
+      "who": "Who states it",
+      "sizes": "Sizes and limits",
+      "value": "This evening: {{value}}",
+      "readHalacha": "Read the halacha",
+      "earth": {
+        "name": "The Earth",
+        "text": "At the centre of the circle of the mazalot. A true place is the direction from here.",
+        "who": "The Rambam, 11:14"
+      },
+      "mazalot": {
+        "name": "The circle of the mazalot",
+        "text": "The circle round the Earth on which every place is counted: 360 degrees from the start of Taleh, twelve mazalot of 30 degrees.",
+        "who": "The Rambam, 11:7–9 and 11:14",
+        "sizes": "Its drawn size carries no meaning."
+      },
+      "eccentric": {
+        "name": "The Sun's sphere",
+        "text": "The Sun moves evenly on this circle. It surrounds the world, but the Earth is not at its centre.",
+        "who": "The Rambam, 11:13–15",
+        "sizes": "Offset 2;04,45 parts of 60, from al-Battani; it reproduces the table of 13:4 to within 1′."
+      },
+      "centre": {
+        "name": "The centre of the Sun's sphere",
+        "text": "The point about which the Sun's motion is even. The mean Sun is the direction from here. The Rambam says only that it is not the Earth.",
+        "who": "That it is off the Earth: the Rambam, 11:13",
+        "sizes": "Its distance from the Earth, 2;04,45 parts of 60: al-Battani. The direction toward it is the govah's."
+      },
+      "govah": {
+        "name": "The govah",
+        "text": "The point of the Sun's sphere farthest from the Earth. It moves forward 1½″ in ten days.",
+        "who": "The Rambam, 12:2",
+        "sizes": "Its place and its rate are the calendar's."
+      },
+      "sunBody": {
+        "name": "The Sun on its circle",
+        "text": "Drawn where the construction puts it, from the mean place, at the size that fits the table. Tonight it stands {{closure}} from the line of his true Sun.",
+        "textEnlarged": "Drawn on the enlarged circle, so it stands away from the line of his true Sun on purpose.",
+        "who": "The Rambam, 11:13–15 and 13:1–2",
+        "sizes": "Sizes as for the Sun's sphere."
+      },
+      "meanSun": {
+        "name": "The mean Sun",
+        "text": "The direction of the even motion: the radius from the centre to the Sun, and the same direction from the Earth.",
+        "who": "The calendar's figure, 12:1–2"
+      },
+      "trueSun": {
+        "name": "The true Sun",
+        "text": "The mean Sun corrected by the equation: where the Sun is in the mazalot.",
+        "who": "The calendar's figure, 13:2"
+      },
+      "course": {
+        "name": "The course",
+        "text": "The mean Sun less the govah: the angle at the centre from the govah to the Sun. It is rounded to a whole degree before the table is read.",
+        "who": "The calendar's figure, 13:1"
+      },
+      "equation": {
+        "name": "The equation of the course",
+        "text": "The angle at the Earth between the mean and the true Sun, read from the table of 13:4. It is never more than 1°59′.",
+        "textEnlarged": "Drawn to the enlarged Sun, so the angle drawn is larger than his. Its label is still his figure.",
+        "who": "The calendar's figure, 13:2–8"
+      }
+    },
+    "tag": {
+      "rambam": "The Rambam's calculation",
+      "model": "Model",
+      "illustration": "Illustration",
+      "list": "What sets the tags"
+    },
+    "why": {
+      "figures": "the Rambam's figures, from the calendar, and the angles drawn at exactly those figures",
+      "mazalot": "the circle of the mazalot, drawn at a size of the app's choice",
+      "eccentric": "the Sun's sphere off the Earth (the Rambam, 11:13), its offset from al-Battani",
+      "govah": "the govah as a point of that sphere (the Rambam, 12:2)",
+      "sunBody": "the Sun drawn on its circle by the construction",
+      "enlarged": "the Sun's circle drawn six times off-centre: drawn for clarity, not to scale"
+    }
+  }
+}

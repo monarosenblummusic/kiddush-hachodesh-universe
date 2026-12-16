@@ -1,0 +1,105 @@
+/* The Rambam section (phase R2). Loaded with the section. Logical properties throughout (ARCHITECTURE 10). */
+.rambam {
+  position: absolute; inset-block-start: var(--topbar-h, 3rem); inset-block-end: 0; inset-inline: 0;
+  overflow-y: auto; overscroll-behavior: contain; padding: 0.4rem 0.9rem 1.5rem;
+  background: radial-gradient(ellipse at 30% 20%, #141a26 0%, #07090d 70%);
+}
+.rambam h2 { margin: 0.2rem 0 0.3rem; font-size: 1.15rem; }
+.rambam h3 { margin: 0.6rem 0 0.4rem; font-size: 1rem; }
+.rambam h4 { margin: 0.7rem 0 0.3rem; font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+.rambam .muted { color: var(--muted); }
+.rambam .note { color: var(--muted); font-size: 0.85rem; }
+.rambam-head p { margin: 0 0 0.4rem; line-height: 1.45; }
+.rambam-home { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-inline-size: 70rem; }
+.rambam-units ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.rambam-units button { inline-size: 100%; min-block-size: 44px; text-align: start; padding-inline: 0.8rem; }
+.rambam-units button:disabled { opacity: 0.55; cursor: default; }
+.rambam-unit-letter { color: var(--accent); font-weight: 600; }
+.rambam-coming { color: var(--muted); font-style: italic; }
+.rambam-clock { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.5rem 0.8rem; }
+.rambam-clock h3 { margin-block-start: 0.2rem; }
+.rambam-clock form label { color: var(--muted); font-size: 0.85rem; }
+.rambam-unit-head h3 { margin: 0; }
+.rambam-grid { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; margin-block-start: 0.5rem; }
+.rambam-left { display: flex; flex-direction: column; gap: 0.5rem; }
+.rambam-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.9rem; }
+.rambam-nav { position: sticky; inset-block-start: 0; background: rgba(12, 16, 24, 0.96); padding-block: 0.3rem; z-index: 1; }
+.rambam-nav button { min-block-size: 40px; }
+.rambam-beat .say { font-size: 1rem; line-height: 1.5; }
+.rambam-lines { display: flex; flex-direction: column; gap: 0.3rem; align-items: stretch; }
+.rambam-line { text-align: start; font-variant-numeric: tabular-nums; line-height: 1.4; }
+.rambam-halacha { border-block-start: 1px solid var(--line); padding-block: 0.4rem; }
+.rambam-halacha blockquote { margin: 0.2rem 0; font-size: 1.02rem; line-height: 1.6; font-family: "Frank Ruehl CLM", "David", "Times New Roman", serif; }
+.rambam-ref { margin: 0; font-size: 0.85rem; }
+.rambam-unproofread { color: var(--muted); font-size: 0.75rem; }
+.rambam-rendering { margin: 0.2rem 0 0; line-height: 1.5; color: #d6dbe3; }
+.rambam-small { font-size: 0.75rem; }
+.rambam-predict { border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem 0.7rem; margin-block: 0.5rem; }
+.rambam-predict button { min-block-size: 40px; }
+.rambam-all { margin: 0; padding-inline-start: 1.2rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.rambam-all > li > button { text-align: start; inline-size: 100%; }
+.rambam-switches button { min-block-size: 36px; }
+.rambam-layers { border: 1px solid var(--line); border-radius: 8px; display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; font-size: 0.85rem; color: var(--muted); }
+.rambam-play { display: flex; flex-direction: column; gap: 0.3rem; }
+.rambam-slider { display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.85rem; }
+.rambam-slider input { inline-size: 100%; }
+.rambam-hint { font-size: 0.8rem; margin: 0; }
+
+.rambam-diagram { position: relative; inline-size: min(100%, 34rem); aspect-ratio: 1; margin-inline: auto; touch-action: none; }
+.rambam-diagram svg { display: block; inline-size: 100%; block-size: 100%; overflow: visible; }
+.rambam-diagram .ln { fill: none; stroke: #8794a8; stroke-width: 0.45; }
+.rambam-diagram .mazalot { stroke: #5d6878; stroke-width: 0.6; }
+.rambam-diagram .tick { stroke: #5d6878; }
+.rambam-diagram .taleh { stroke: #5d6878; stroke-dasharray: 1.5 1.5; }
+.rambam-diagram .eccentric { stroke: #f2c14e; stroke-width: 0.6; }
+.rambam-diagram .radius { stroke: #f2c14e; stroke-width: 0.35; }
+.rambam-diagram .apogee { stroke: #b48cff; stroke-dasharray: 2 1.5; }
+.rambam-diagram .mean { stroke: #9ec5ff; stroke-dasharray: 2 1.5; }
+.rambam-diagram .true { stroke: #ff9d2e; stroke-width: 0.6; }
+.rambam-diagram .ar { fill: none; stroke-width: 0.8; }
+.rambam-diagram .ar.course { stroke: #7fe0a8; }
+.rambam-diagram .ar.equation { stroke: #ff9d2e; stroke-width: 1.6; }
+.rambam-diagram .ar.apogee { stroke: #b48cff; stroke-dasharray: none; }
+.rambam-diagram .ar.mean { stroke: #9ec5ff; stroke-dasharray: none; }
+.rambam-diagram .pt.earth { fill: #4b8bd6; }
+.rambam-diagram .pt.centre { fill: #f2c14e; }
+.rambam-diagram .pt.govah { fill: #b48cff; }
+.rambam-diagram .pt.sun { fill: #ffd76a; stroke: #fff2c0; stroke-width: 0.4; }
+.rambam-diagram .hit { fill: none; stroke: transparent; stroke-width: 6; pointer-events: stroke; }
+.rambam-diagram .hit-fill { fill: transparent; }
+.rambam-diagram .rp { cursor: pointer; transition: opacity 0.2s; }
+.rambam-diagram .rp:focus-visible { outline: none; }
+.rambam-diagram .rp:focus-visible .ln, .rambam-diagram .rp:focus-visible .pt { stroke: var(--accent); }
+.rambam-diagram .sun-handle { cursor: grab; }
+.rambam-diagram .dim { opacity: 0.3; }
+.rambam-sign { position: absolute; transform: translate(-50%, -50%); font-size: 0.72rem; color: #7d8898; pointer-events: none; white-space: nowrap; }
+.rambam-label {
+  position: absolute; transform: translate(-50%, -50%); font-size: 0.72rem; line-height: 1.15;
+  padding: 0.05rem 0.3rem; background: rgba(8, 11, 17, 0.82); border: 1px solid var(--line); border-radius: 5px;
+  display: flex; flex-direction: column; align-items: center; white-space: nowrap; transition: opacity 0.2s;
+}
+.rambam-label.dim { opacity: 0.35; }
+.rambam-label .rl-value { font-variant-numeric: tabular-nums; color: var(--accent); }
+
+.rambam-card {
+  position: fixed; z-index: 20; inset-block-start: calc(var(--topbar-h, 3rem) + 1rem); inset-inline-end: 1rem;
+  inline-size: min(26rem, calc(100% - 2rem)); max-block-size: calc(100% - var(--topbar-h, 3rem) - 2rem); overflow-y: auto;
+  background: rgba(12, 16, 24, 0.97); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.9rem;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+}
+.rambam-card header { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.rambam-card header h3 { margin: 0.2rem 0; }
+.rambam-card header button { min-inline-size: 40px; min-block-size: 40px; }
+.rambam-reader { z-index: 21; inline-size: min(36rem, calc(100% - 2rem)); }
+.rambam-chip { border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem 0.6rem; font-size: 0.85rem; }
+.rambam-chip p { margin: 0.3rem 0 0; }
+.tag-illustration { color: #ff8a80; }
+.tag.tag-rambam { border-color: #ff9d2e; color: #ffcf96; }
+
+@media (max-width: 760px) {
+  .rambam-home, .rambam-grid { grid-template-columns: minmax(0, 1fr); }
+  .rambam { padding-inline: 0.6rem; }
+  .rambam-label { font-size: 0.62rem; }
+  .rambam-sign { font-size: 0.6rem; }
+  .rambam-card { inset-inline: 0.5rem; inline-size: auto; }
+}
