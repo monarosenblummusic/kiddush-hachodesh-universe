@@ -36,7 +36,8 @@ import { starField } from "../data/starField.ts";
 import { deepTurn, deepYears } from "../world/deepTime.ts";
 import { GroundLayer } from "./layers/GroundLayer.ts";
 import { OverlayLayer } from "./layers/OverlayLayer.ts";
-import { useLesson, useUi } from "../state/stores.ts";
+import { useLesson, usePlay, useUi } from "../state/stores.ts";
+import { SCENE_TABLE } from "../world/playScenes.ts";
 import { findLesson, tapped } from "../modes/learn/runtime.ts";
 import { liftEcliptic, moonGroundFactor, starLimitMag } from "../world/sky.ts";
 import { ADAPT_MAX_DT_S, adaptation, settled, starLimit, stepAdaptation } from "./exposure.ts";
@@ -351,7 +352,10 @@ export function Sky() {
     const turn = deep !== 0 && enuToEcliptic ? deepTurn(nowYear, nowYear + deep) : undefined;
     // The lesson's overlays (ARCHITECTURE 6.3): only in Learn mode. Journey 5's figures go with the stars.
     const lesson = useLesson.getState();
-    const overlaysOn = useUi.getState().mode === "learn" && lesson.id ? lesson.overlays : [];
+    // U6: Play the calendar's scene draws its own lines in Explore, from the moment it planted them.
+    const play = usePlay.getState();
+    const playOn = useUi.getState().mode === "explore" && play.open && play.scene !== null;
+    const overlaysOn = useUi.getState().mode === "learn" && lesson.id ? lesson.overlays : playOn ? [...SCENE_TABLE[play.scene!].overlays] : [];
     const named = (prefix: string) => (["orion", "dipper"] as const).filter((n) => overlaysOn.includes(`${prefix}-${n}` as never));
     const figures = { lines: named("figure"), ghosts: named("ghost"), marks: named("marks"), nowJd: jd };
     const allLines = (uiMode === "explore" && useSettings.getState().lines) || overlaysOn.includes("figures");
@@ -371,7 +375,7 @@ export function Sky() {
     layers.cosmic.update(galaxyFile(), [observerPc.x / 1e6, observerPc.y / 1e6, observerPc.z / 1e6], galaxiesOn, localGroupNames(), (gl.domElement.dataset.tier ?? "low") as Tier, (overlaysOn as readonly string[]).includes("galaxies") ? featureScale(width, height) : 0);
     layers.stars.update({ observerPc, limitMag, enuToEcliptic, jd: starJd, tint: airOn ? horizonTint : undefined, pxPerRad: height / 2 / Math.tan((fov * Math.PI) / 360), lines: allLines, figures, ...(turn ? { turn } : {}) });
 
-    layers.overlays.update({ jd, camera, active: overlaysOn, refJd: lesson.refJd, forward: normalize(look), stage: lesson.presses, ...(lift ? { lift } : {}) });
+    layers.overlays.update({ jd, camera, active: overlaysOn, refJd: playOn ? play.ref : lesson.refJd, forward: normalize(look), stage: lesson.presses, ...(lift ? { lift } : {}) });
     // The Thread home (ARCHITECTURE 6.3): always on outside the Calculator and in a Journey; a lesson draws its own.
     threadShown.dir = null;
     const finding = lesson.id !== null && !lesson.hint && findLesson(lesson.id)?.lesson.steps[lesson.index]?.labels === "hidden";

@@ -104,6 +104,15 @@ export function earthOrientation(jd: number): Quaternion {
   return quatFromBasis(image(1, 0, 0), image(0, 1, 0), image(0, 0, 1));
 }
 
+/**
+ * The Earth's north pole of date (precession and nutation), a unit vector in the J2000 ecliptic. In our time it
+ * points toward ecliptic longitude 90°, 66.56° above the ecliptic; precession carries it round in about 25,800 years.
+ */
+export function earthPole(jd: number): Vec3 {
+  const t = time(jd);
+  return eqjToEcl(A.RotateVector(A.Rotation_EQD_EQJ(t), new A.Vector(0, 0, 1, t)));
+}
+
 /** The observer's position relative to the Earth's centre, EARTH frame, kilometres. */
 export function observerPosition(jd: number, site: Site): Vec3 {
   return eqjToEcl(A.ObserverVector(time(jd), observer(site), false), KM_PER_AU);
@@ -189,13 +198,22 @@ export function perihelion(year: number): number {
   for (let i = 0; i < 4 && (a.kind !== 0 || jdOf(a.time) < jdOfCivilStart(year)); i++) a = A.NextPlanetApsis(A.Body.Earth, a);
   return jdOf(a.time);
 }
-const jdOfCivilStart = (year: number) => jdOf(A.MakeTime(new Date(Date.UTC(year, 0, 1))));
+/**
+ * 00:00 UT on 1 January of a proleptic Gregorian year, as a JD. Built from the year's number, not from Date.UTC,
+ * which reads the years 0 to 99 as 1900 to 1999 (U6-AUDIT B2).
+ */
+export function jdOfCivilStart(year: number): number {
+  const y = year + 4799; // the Fliegel–Van Flandern count from March of the year before, for 1 January
+  return 1 + Math.floor((153 * 10 + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045 - 0.5;
+}
+const SEASON_LONGITUDE = { march: 0, june: 90, september: 180, december: 270 } as const;
 
 export type Season = "march" | "june" | "september" | "december";
 /** Equinox or solstice of a Gregorian year. */
 export function equinox(year: number, which: Season): number {
-  const s = A.Seasons(year);
-  const t = { march: s.mar_equinox, june: s.jun_solstice, september: s.sep_equinox, december: s.dec_solstice }[which];
+  // A.Seasons(year) builds its start from Date.UTC, which reads the years 0 to 99 as 1900 to 1999 (U6-AUDIT B2).
+  const t = A.SearchSunLongitude(SEASON_LONGITUDE[which], time(jdOfCivilStart(year)), 366);
+  if (!t) throw new Error(`no ${which} season found in ${year}`);
   return jdOf(t);
 }
 

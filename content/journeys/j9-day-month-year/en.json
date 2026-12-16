@@ -1,0 +1,15 @@
+{
+  "title": "Day, month, year",
+  "hill.say": "The hilltop in Jerusalem at sunset, where a Hebrew day begins. The calendar is built on three clocks: the Earth's turn, the Moon's round and the Earth's year. From this sunset to the next, how far does the Earth turn?",
+  "hill.once": "Exactly once",
+  "hill.more": "A little more than once",
+  "hill.less": "A little less than once",
+  "hill.reveal": "A little more. One turn against the stars takes 23 hours 56 minutes. The Earth moves along its orbit meanwhile, so the Sun comes back about 4 minutes later.",
+  "day.say": "Above the north pole, an hour each second, from noon in Jerusalem. Green: Jerusalem. Yellow: the Sun. White: the star behind the Sun at noon. Jerusalem reaches the white line after 23 h 56 min, the yellow one about 4 minutes later.",
+  "month.say": "Above the Earth and the Moon, a day each second, from a new Moon. The Moon reaches the white star line after 27.3 days, the Sun's yellow line only after 29.8. New Moon to new Moon is the month: 29.53 days on average.",
+  "molad.say": "Real months differ. The 13 that begin this year run from 29.29 to 29.81 days. The molad's month is always 29 days, 12 hours and 793 chalakim, their average. The grey dot moves at its even pace.",
+  "year.say": "Above the inner planets, a week each second. The Earth's axis keeps its direction all year. The Earth is nearest the Sun in January, in the northern winter: the seasons come from the tilt. Equinox to equinox takes 365.24 days.",
+  "cycle.say": "Twelve molad months make 354 days; the solar year has 365. Each year of twelve months falls 11 days short. In 19 years the calendar adds 7 months, 235 in all, and these differ from 19 solar years by about 2 hours.",
+  "planets.say": "The whole Solar System, a month each second, the planets drawn larger than life. Mercury goes round the Sun in 88 days, Neptune in 165 years. Each world has its own day, month and year. Play the calendar counts them.",
+  "home.say": "The hilltop again at sunset. The Hebrew calendar joins the three clocks: the day from sunset to sunset, the month from the molad, and the year kept with the Sun by the added months."
+}

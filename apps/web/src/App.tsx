@@ -13,6 +13,7 @@ import { ThreadEnd } from "./ui/ThreadEnd.tsx";
 import { ScaleLadder } from "./ui/ScaleLadder.tsx";
 import { Instruments } from "./ui/Instruments.tsx";
 import { CalendarPanel } from "./ui/CalendarPanel.tsx";
+import { PlayPanel } from "./ui/PlayPanel.tsx";
 import { BeltPanelSlot } from "./ui/BeltPanel.tsx";
 import { CometPanelSlot } from "./ui/CometPanel.tsx";
 import { TopBar } from "./ui/TopBar.tsx";
@@ -134,6 +135,7 @@ export function App() {
           <ScaleLadder />
           <Instruments />
           <CalendarPanel />
+          <PlayPanel />
           <BeltPanelSlot />
           <CometPanelSlot />
         </>

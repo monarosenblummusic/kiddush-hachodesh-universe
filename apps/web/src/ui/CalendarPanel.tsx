@@ -6,7 +6,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { MoonName } from "@khu/sky";
 import { lessonFor, moonsFor, worldCalendar, type WorldCalendar } from "../world/calendarHere.ts";
-import { useInstruments, useUi, useWorldView } from "../state/stores.ts";
+import { useInstruments, usePlay, useUi, useWorldView } from "../state/stores.ts";
+import { world as theWorld } from "../world/world.ts";
 
 const iso = (s: string) => `⁦${s}⁩`;
 const n = (x: number, d: number, lang: string) => iso(x.toLocaleString(lang === "he" ? "he-IL" : "en-US", { maximumFractionDigits: d, minimumFractionDigits: 0 }));
@@ -121,6 +122,19 @@ export function CalendarPanel() {
         </p>
       )}
       <p className="cal-foot">{t("cal.foot")}</p>
+      {world === "Earth" && (
+        <button
+          type="button"
+          data-testid="cal-play"
+          onClick={() => {
+            // U6: the Earth's three clocks in motion (Play the calendar), in place of this panel.
+            usePlay.getState().set({ open: true, origin: usePlay.getState().origin ?? theWorld.clock.jd });
+            close();
+          }}
+        >
+          {t("play.open")}
+        </button>
+      )}
     </section>
   );
 }

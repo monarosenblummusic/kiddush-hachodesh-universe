@@ -43,7 +43,7 @@ describe("the Journey of U5", () => {
   });
 
   it("joins the one Journey list after Journey 7 (owner decision U5-A7), and the player lists it", () => {
-    expect(JOURNEYS.at(-1)!.lesson.id).toBe("j8-rocks-ice");
+    expect(JOURNEYS[7]!.lesson.id).toBe("j8-rocks-ice");
     expect(LESSON_LIST.some((l) => l.lesson.id === "j8-rocks-ice")).toBe(true);
     expect(learnPath("/journey/j8-rocks-ice", "#trojans")).toEqual({ lesson: "j8-rocks-ice", step: "trojans" });
   });

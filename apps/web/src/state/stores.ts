@@ -179,3 +179,23 @@ export const useTier = create<{ choice: TierPick; inUse: TierName | null; setCho
   },
   setInUse: (inUse) => set({ inUse }),
 }));
+
+/**
+ * Play the calendar (U6): whether its panel is open, the scene, the moment the scene's lines were planted (`ref`),
+ * where the counters count from (`origin`), "Stop at each event", the last event passed, and the scene's guess.
+ * Not in a link.
+ */
+export type PlayPanel = {
+  open: boolean;
+  scene: 1 | 2 | 3 | 4 | 5 | null;
+  ref: number | null;
+  origin: number | null;
+  stop: boolean;
+  last: { kind: string; jd: number; tag: "real" | "rambam"; which?: string; year?: number } | null;
+  guess: string | null;
+  /** The event that answers the guess has come. */
+  answered: boolean;
+  set: (p: Partial<Omit<PlayPanel, "set">>) => void;
+};
+export const PLAY_CLOSED = { open: false, scene: null, ref: null, origin: null, stop: true, last: null, guess: null, answered: false } as const;
+export const usePlay = create<PlayPanel>((set) => ({ ...PLAY_CLOSED, set: (p) => set(p) }));

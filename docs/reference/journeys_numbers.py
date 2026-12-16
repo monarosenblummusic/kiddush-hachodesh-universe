@@ -843,9 +843,83 @@ def journey_8():
         [round(st["P"] / 365.25), month(st["tp"])], "years, month", "comets.data.ts (JPL SBDB)", [1, 0])
 
 
+# Journey 9, "Day, month, year" (U6, docs/U5-PLAN.md section 5): the three clocks of the calendar in motion.
+J9_NEW_MOON_FROM = 2461412.5  # 7 January 2027, 00:00 UT
+
+
+def journey_9():
+    # A turn against the stars (IERS: 86,164.0905 s) and how much longer the mean solar day is.
+    sid_s = 86164.0905
+    put("J9-turn", "one turn of the Earth against the stars: hours and minutes; and the mean solar day's excess over it, minutes",
+        [int(sid_s // 3600), int((sid_s % 3600) // 60), round((86400 - sid_s) / 60, 2)], "h, min, min", "IERS sidereal day", [0, 0, 0.01])
+    # The month that starts at the new Moon of 7 January 2027: to the same star (sidereal) and to the Sun (synodic).
+    nm = jd_of(A.SearchMoonPhase(0, t_of(J9_NEW_MOON_FROM), 40))
+    def moon_lon(jd):
+        v = A.GeoMoon(t_of(jd))
+        e = A.RotateVector(A.Rotation_EQJ_ECL(), v)
+        return math.atan2(e.y, e.x)
+    target = moon_lon(nm)
+    a, b = nm + 20, nm + 35
+    f = lambda t: (moon_lon(t) - target + math.pi) % (2 * math.pi) - math.pi
+    for _ in range(60):
+        m = (a + b) / 2
+        if f(a) * f(m) <= 0:
+            b = m
+        else:
+            a = m
+    nm2 = jd_of(A.SearchMoonPhase(0, t_of(nm + 0.01), 40))
+    put("J9-month", "from the new Moon of 7 January 2027: days to the Moon's return to the same star, and to the next new Moon; the mean month (Meeus ch. 49)",
+        [round((a + b) / 2 - nm, 1), round(nm2 - nm, 1), round(29.530588853, 2)], "days", "astronomy-engine; Meeus", [0.05, 0.05, 0.01])
+    # The real months that begin in 2027: the shortest and the longest, new Moon to new Moon.
+    t = jd_of(A.SearchMoonPhase(0, t_of(2461406.5), 40))
+    lens = []
+    while t < 2461771.5:
+        n2 = jd_of(A.SearchMoonPhase(0, t_of(t + 0.01), 40))
+        lens.append(n2 - t)
+        t = n2
+    put("J9-real-months", "the months that begin in 2027, new Moon to new Moon: how many, the shortest and the longest (days)",
+        [len(lens), round(min(lens), 2), round(max(lens), 2)], "count, days, days", "astronomy-engine", [0, 0.01, 0.01])
+    # The year: equinox to equinox (Meeus's mean tropical year for 2027) and the month of perihelion.
+    T = (2027 - 2000) / 100
+    trop = 365.2421896698 - 6.15359e-6 * T - 7.29e-10 * T * T + 2.64e-10 * T ** 3
+    peri = A.SearchPlanetApsis(A.Body.Earth, t_of(2461406.5 - 30))
+    while peri.kind != A.ApsisKind.Pericenter:
+        peri = A.NextPlanetApsis(A.Body.Earth, peri)
+    pu = peri.time.Utc()
+    put("J9-year", "the solar year, equinox to equinox, in 2027 (days); the month the Earth is nearest the Sun in 2027",
+        [round(trop, 2), "%04d-%02d" % (pu.year, pu.month)], "days, month", "Meeus ch. 27 mean tropical year; astronomy-engine", [0.01, 0])
+    # Twelve months against the year, and the nineteen-year cycle: molad months (Rambam 6:3) against the real year.
+    month_d = R.MONTH / (24 * 1080)
+    put("J9-molad", "the molad's month (Rambam 6:3): days, hours and chalakim",
+        [R.MONTH // (24 * 1080), (R.MONTH % (24 * 1080)) // 1080, R.MONTH % 1080], "d, h, chalakim", "rambam_ref.MONTH", [0, 0, 0])
+    put("J9-cycle", "twelve molad months (days), the solar year (days, rounded), the days left over, the years of the cycle, its months, the months added, hours between 235 molad months and 19 solar years of 2027",
+        [round(12 * month_d), round(trop), round(trop - 12 * month_d), 19, 235, 7, round((235 * month_d - 19 * trop) * 24)],
+        "days, days, days, years, count, count, hours", "rambam_ref.MONTH; Meeus", [0, 0, 0, 0, 0, 0, 0])
+    put("J9-planets", "one lap round the Sun: Mercury (days), Neptune (years)",
+        [round(87.969), round(60182 / 365.25)], "days, years", "ORBITAL_PERIOD_DAYS (packages/ephemeris)", [0, 0])
+
+
 def main():
     args = sys.argv[1:]
     hyg = args[args.index("--hyg") + 1] if "--hyg" in args else None
+    if "--only" in args:
+        # One Journey's numbers, computed again and merged into the JSON (the full run takes about half an hour).
+        name = args[args.index("--only") + 1]
+        globals()[name]()
+        old = json.load(open(OUT))
+        ids = {e["id"] for e in entries}
+        merged = [e for e in old["numbers"] if e["id"] not in ids] + entries
+        doc = {"meta": {**old["meta"], "count": len(merged)}, "numbers": sorted(merged, key=lambda e: e["id"])}
+        if "--write" in args:
+            with open(OUT, "w") as fh:
+                json.dump(doc, fh, indent=1, ensure_ascii=False)
+                fh.write("\n")
+            print("wrote", len(merged), "numbers;", len(entries), "from", name)
+        else:
+            same = json.dumps(old, sort_keys=True) == json.dumps(doc, sort_keys=True)
+            print(len(entries), "numbers from", name + ";", "identical to the JSON" if same else "DIFFERENT from the JSON")
+            return 0 if same else 1
+        return 0
     journey_1()
     journey_2()
     journey_2_eclipses()
@@ -857,6 +931,7 @@ def main():
     ladder()
     features()
     journey_8()
+    journey_9()
     old = json.load(open(OUT)) if os.path.exists(OUT) else None
     if not have_stars and old:
         kept = [e for e in old["numbers"] if e["id"].startswith("J5-") or e["id"].startswith("J6-eye") or e["id"] == "LAD-eye"]
