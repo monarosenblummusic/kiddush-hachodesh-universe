@@ -30,3 +30,18 @@ export function formatRef(ref: string, lang: string): string {
 
 /** Wrap a number for a sentence in either direction (first strong isolate … pop). */
 export const iso = (s: string | number) => `⁨${s}⁩`;
+
+/**
+ * The reference for a list of halacha ids, as the reader's title: each run of consecutive halachot of one chapter
+ * on its own, "11:13; 13:1–2", so the title never joins halachot of different chapters (R2 audit S4).
+ */
+export function readerRef(ids: readonly string[], lang: string): string {
+  const runs: { ch: number; from: number; to: number }[] = [];
+  for (const id of ids) {
+    const [, ch, h] = id.split(".").map(Number) as [number, number, number];
+    const last = runs[runs.length - 1];
+    if (last && last.ch === ch && h === last.to + 1) last.to = h;
+    else runs.push({ ch, from: h, to: h });
+  }
+  return runs.map((r) => formatRef(r.from === r.to ? `${r.ch}:${r.from}` : `${r.ch}:${r.from}–${r.to}`, lang)).join("; ");
+}

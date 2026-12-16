@@ -14,7 +14,7 @@ import { useCalculator, useUi } from "../../state/stores.ts";
 import { RAMBAM_MAX_N } from "../../url.ts";
 import { formatAngle } from "../calculator/format.ts";
 import { ACTIVE_UNITS, RAMBAM_DEFAULT_N, useRambamNav } from "./nav.ts";
-import { addRambamStrings, formatRef, iso } from "./i18n.ts";
+import { addRambamStrings, formatRef, iso, readerRef } from "./i18n.ts";
 import { CARDS, cardTag, closureText, type CardId } from "./cards.ts";
 import { formatApogee } from "./checks.ts";
 import { beatValues } from "./values.ts";
@@ -50,11 +50,14 @@ const useSectionItems = create<{ items: TagItem[]; set: (items: TagItem[]) => vo
 function useDate() {
   const { t } = useTranslation();
   const lang = useUi((s) => s.lang);
-  const num = (n: number) => (lang === "he" ? formatHebrewNumber(n) : String(n));
+  // The section writes Hebrew numbers with geresh and gershayim, and a year with its thousands (R2 audit S4, R2-6).
+  const he = (n: number, thousands = false) => formatHebrewNumber(n, { thousands }).replace(/'/g, "׳").replace(/"/g, "״");
+  const num = (n: number) => (lang === "he" ? he(n) : String(n));
+  const year = (y: number) => (lang === "he" ? he(y, true) : String(y));
   const month = (y: number, m: number) => t(m === 12 && isLeap(y) ? "calc.month.12leap" : `calc.month.${m}`);
   return {
     lang,
-    hebrewDate: (h: { y: number; m: number; d: number }) => (lang === "he" ? `${num(h.d)} ב${month(h.y, h.m)} ${num(h.y)}` : `${h.d} ${month(h.y, h.m)} ${h.y}`),
+    hebrewDate: (h: { y: number; m: number; d: number }) => (lang === "he" ? `${num(h.d)} ב${month(h.y, h.m)} ${year(h.y)}` : `${h.d} ${month(h.y, h.m)} ${h.y}`),
     weekday: (w: number) => t(`rambam.clock.weekday.${w}`),
     month,
   };
@@ -536,7 +539,7 @@ function Line({ id, view, onCard }: { id: LineId; view: ReturnType<typeof sunVie
       mean: f(v.meanSun),
       apogee: iso(formatApogee(v.apogee)),
       course: iso(formatApogee(v.sunCourse)),
-      courseDeg: iso(v.sunCourseDeg),
+      courseDeg: iso(`${v.sunCourseDeg}°`),
       eq: iso(formatAngle(Math.abs(v.sunEq), { seconds: false })),
     });
     extra = t("rambam.line.true", { mean: f(v.meanSun), op: v.sunEq <= 0 ? "−" : "+", eq: iso(formatAngle(Math.abs(v.sunEq), { seconds: false })), true: f(v.trueSun) });
@@ -617,7 +620,7 @@ function Reader({ ids, onClose }: { ids: string[]; onClose: () => void }) {
   return (
     <div className="rambam-card rambam-reader" role="dialog" aria-modal="true" data-testid="rambam-reader">
       <header>
-        <h3>{t("rambam.player.read", { ref: formatRef(ids.length > 1 ? `${refOf(ids[0]!)}–${refOf(ids[ids.length - 1]!).split(":")[1]}` : refOf(ids[0]!), lang) })}</h3>
+        <h3>{t("rambam.player.read", { ref: readerRef(ids, lang) })}</h3>
         <button type="button" data-testid="rambam-reader-close" aria-label={t("rambam.card.close")} onClick={onClose}>
           ×
         </button>

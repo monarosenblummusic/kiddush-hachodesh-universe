@@ -42,6 +42,8 @@ const near = (fn: string, args: (number | string)[], value: number, tol: number,
   ...(format ? { format } : {}),
 });
 const eq = (fn: string, args: (number | string)[], equals: number | string | boolean, path?: string): Assertion => ({ fn, args, equals, ...(path ? { path } : {}) });
+/** A figure the words quote: the halacha's Hebrew holds the phrase (R2 audit S3). */
+const says = (id: string, phrase: string): Assertion => eq("calendar.halachaSays", [id, phrase], true);
 const range = (ch: number, from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `kh.${ch}.${from + i}`);
 
 /** The Sun's example: the night of Shabbat, 14 Tammuz 4938 (13:9–10), day 100. */
@@ -99,7 +101,7 @@ export const UNIT_D: Beat[] = [
       eday: v("calendar.epochEday", [], 1803407),
       exampleN: v("calendar.daysFromEpoch", [4938, 4, 14], 100),
     },
-    checks: [eq("calendar.weekdayOf", [4938, 1, 3], 4), eq("calendar.weekdayOf", [4938, 4, 14], 6)],
+    checks: [eq("calendar.weekdayOf", [4938, 1, 3], 4), eq("calendar.weekdayOf", [4938, 4, 14], 6), says("kh.11.17", "בכמו ששה או שבעה ימים"), says("kh.11.17", "בכמו ל\"ב מעלות")],
   },
   {
     id: "d5",
@@ -134,7 +136,7 @@ export const UNIT_D: Beat[] = [
       apogeeWithin: v("calendar.mazalOf", [86, 45, 8], "26°45′08″", "within"),
       exampleMean: v("calendar.sunExample", [SUN_EXAMPLE_N], "105°37′25″", "meanSun"),
     },
-    checks: [eq("calendar.mazalOf", [86, 45, 8], 2, "sign")],
+    checks: [eq("calendar.mazalOf", [86, 45, 8], 2, "sign"), says("kh.12.2", "ומהלכה בכל שבעים שנה בקירוב מעלה אחת"), eq("calendar.apogeeDailyThirds", [], 9)],
   },
   {
     id: "d7",
@@ -148,7 +150,7 @@ export const UNIT_D: Beat[] = [
       eq200: v("calendar.sunEquation", [200], "0°42′"),
       eq300: v("calendar.sunEquation", [300], "1°41′"),
       slow: v("calendar.trueSunTenDays", [0], "9°31′23″"),
-      fast: v("calendar.trueSunTenDays", [180], "10°10′23″"),
+      fast: v("calendar.trueSunTenDays", [180], "10°13′23″"),
       ten: v("calendar.sunRow", [10], "9°51′23″"),
     },
     checks: [eq("calendar.sunEquation", [180], "0°00′"), eq("calendar.sunEquation", [10], "0°20′")],
@@ -170,7 +172,7 @@ export const UNIT_D: Beat[] = [
       trueSun: v("calendar.sunExample", [SUN_EXAMPLE_N], "104°59′25″", "trueSun"),
       within: v("calendar.sunExample", [SUN_EXAMPLE_N], "14°59′25″", "within"),
     },
-    checks: [eq("calendar.sunExample", [SUN_EXAMPLE_N], 3, "sign"), eq("calendar.sunExample", [SUN_EXAMPLE_N], "−0°38′", "equation")],
+    checks: [eq("calendar.sunExample", [SUN_EXAMPLE_N], 3, "sign"), eq("calendar.sunExample", [SUN_EXAMPLE_N], "−0°38′", "equation"), says("kh.13.10", "בט\"ו מעלות בו פחות ל\"ה שניות"), says("kh.13.9", "וסימנו ק\"ה ל\"ז כ\"ח")],
   },
 ];
 

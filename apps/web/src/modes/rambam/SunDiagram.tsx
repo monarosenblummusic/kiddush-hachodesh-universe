@@ -28,6 +28,22 @@ const sx = (x: number) => x;
 const sy = (y: number) => -y;
 const polar = (c: readonly [number, number], r: number, deg: number): [number, number] => [c[0] + r * Math.cos(rad(deg)), c[1] + r * Math.sin(rad(deg))];
 const pct = (p: readonly [number, number]) => ({ left: `${((p[0] + VIEW) / (2 * VIEW)) * 100}%`, top: `${((VIEW - p[1]) / (2 * VIEW)) * 100}%` });
+/**
+ * Where a label stands: at `at`, with its box pushed away from `from` (the point it names), so that the box's near
+ * edge or corner touches `at` and the box lies on the far side. Its width does not matter, so a longer Hebrew label
+ * never reaches back over what it names (R2 audit B1).
+ */
+export function labelStyle(at: readonly [number, number], from?: readonly [number, number]) {
+  const base = pct(at);
+  if (!from) return { ...base, transform: "translate(-50%, -50%)" };
+  const dx = at[0] - from[0];
+  const dy = at[1] - from[1];
+  const m = Math.max(Math.abs(dx), Math.abs(dy)) || 1;
+  // Screen y runs down; the construction's y runs up.
+  const tx = -50 + 50 * (dx / m);
+  const ty = -50 - 50 * (dy / m);
+  return { ...base, transform: `translate(${tx.toFixed(1)}%, ${ty.toFixed(1)}%)` };
+}
 
 /** An SVG arc about `c` of radius `r`, from `from` turning by `sweep` degrees (counter-clockwise positive). */
 export function arcPath(c: readonly [number, number], r: number, from: number, sweep: number): string {
@@ -111,12 +127,12 @@ export function SunDiagram({ view, layers, light, onPick, onDragN }: Props) {
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
     return [p.x, -p.y];
   };
-  const down = (e: ReactPointerEvent<SVGGElement>) => {
+  const down = (e: ReactPointerEvent<Element>) => {
     e.stopPropagation();
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
     drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
   };
-  const move = (e: ReactPointerEvent<SVGGElement>) => {
+  const move = (e: ReactPointerEvent<Element>) => {
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4) return;
@@ -127,7 +143,7 @@ export function SunDiagram({ view, layers, light, onPick, onDragN }: Props) {
     const n = nForMeanSun((deg + 360) % 360, view.n);
     if (n !== view.n) onDragN(n);
   };
-  const up = (e: ReactPointerEvent<SVGGElement>) => {
+  const up = (e: ReactPointerEvent<Element>) => {
     const d = drag.current;
     drag.current = null;
     (e.currentTarget as Element).releasePointerCapture?.(e.pointerId);
@@ -136,19 +152,23 @@ export function SunDiagram({ view, layers, light, onPick, onDragN }: Props) {
 
   const P = m.body;
   const govah = m.apogeePoint;
-  const labels: { id: string; card: CardId; at: [number, number]; text: string; value?: string; part: Part }[] = [];
+  const labels: { id: string; card: CardId; at: readonly [number, number]; from?: readonly [number, number]; text: string; value?: string; part: Part }[] = [];
   // Labels for the Sun stand on the side away from the govah, so the two never cover each other.
   const side = ((((Lm - A) % 360) + 540) % 360) - 180 >= 0 ? 1 : -1;
   if (layers.labels) {
-    labels.push({ id: "earth", card: "earth", at: [0, -7], text: t("rambam.label.earth"), part: "earth" });
-    if (layers.mazalot) labels.push({ id: "taleh", card: "mazalot", at: [R_MAZALOT - 10, -5], text: t("rambam.label.taleh"), part: "taleh" });
-    if (layers.circles) {
-      labels.push({ id: "centre", card: "centre", at: polar(C, 6, A + 90), text: t("rambam.label.centre"), part: "centre" });
-      labels.push({ id: "govah", card: "govah", at: polar(govah, 11, A - side * 50), text: t("rambam.label.govah"), value: formatApogee(view.v.apogee), part: "govah" });
+    labels.push({ id: "earth", card: "earth", at: [0, -5], from: E, text: t("rambam.label.earth"), part: "earth" });
+    if (layers.mazalot) {
+      // The Sun's circle crosses the line of Taleh, so its label stands on the other side of the line from the Sun.
+      const away = P[1] >= 0 ? -1 : 1;
+      labels.push({ id: "taleh", card: "mazalot", at: [R_MAZALOT - 12, away * 4], from: [R_MAZALOT - 12, 0], text: t("rambam.label.taleh"), part: "taleh" });
     }
-    labels.push({ id: "meanSun", card: "meanSun", at: polar(P, 17, Lm + side * 60), text: t("rambam.label.meanSun"), value: formatAngle(view.v.meanSun), part: "meanSun" });
+    if (layers.circles) {
+      labels.push({ id: "centre", card: "centre", at: polar(C, 4, A + 90), from: C, text: t("rambam.label.centre"), part: "centre" });
+      labels.push({ id: "govah", card: "govah", at: polar(govah, 5, A - side * 50), from: govah, text: t("rambam.label.govah"), value: formatApogee(view.v.apogee), part: "govah" });
+    }
+    labels.push({ id: "meanSun", card: "meanSun", at: polar(P, 8, Lm + side * 60), from: P, text: t("rambam.label.meanSun"), value: formatAngle(view.v.meanSun), part: "meanSun" });
     if (layers.arcs) {
-      labels.push({ id: "trueSun", card: "trueSun", at: polar(E, 46, trueDir + side * 9), text: t("rambam.label.trueSun"), value: formatAngle(view.v.trueSun), part: "trueSun" });
+      labels.push({ id: "trueSun", card: "trueSun", at: polar(E, 46, trueDir + side * 9), from: P, text: t("rambam.label.trueSun"), value: formatAngle(view.v.trueSun), part: "trueSun" });
       labels.push({ id: "course", card: "course", at: polar(C, 20, A + course.sweep / 2), text: t("rambam.label.course"), value: `${formatApogee(view.v.sunCourse)}`, part: "course" });
       labels.push({ id: "equation", card: "equation", at: polar(E, 40, Lm + side * 40), text: t("rambam.label.equation"), value: formatAngle(view.v.sunEq, { seconds: false }), part: "equation" });
     }
@@ -207,10 +227,6 @@ export function SunDiagram({ view, layers, light, onPick, onDragN }: Props) {
             <Tap id="radius" part="meanSun" card="meanSun">
               {line(C, P, "radius")}
             </Tap>
-            <Tap id="centre" part="centre" card="centre">
-              <circle cx={sx(C[0])} cy={sy(C[1])} r={1.4} className="pt centre" />
-              <circle cx={sx(C[0])} cy={sy(C[1])} r={4} className="hit-fill" />
-            </Tap>
             <Tap id="govah" part="govah" card="govah">
               <circle cx={sx(govah[0])} cy={sy(govah[1])} r={2} className="pt govah" />
               <circle cx={sx(govah[0])} cy={sy(govah[1])} r={5} className="hit-fill" />
@@ -221,6 +237,13 @@ export function SunDiagram({ view, layers, light, onPick, onDragN }: Props) {
           <circle cx={0} cy={0} r={3} className="pt earth" />
           <circle cx={0} cy={0} r={5} className="hit-fill" />
         </Tap>
+        {layers.circles && (
+          // Drawn after the Earth, whose tap area would otherwise cover it: the centre is only 2 parts away.
+          <Tap id="centre" part="centre" card="centre">
+            <circle cx={sx(C[0])} cy={sy(C[1])} r={1.4} className="pt centre" />
+            <circle cx={sx(C[0])} cy={sy(C[1])} r={2.6} className="hit-fill" />
+          </Tap>
+        )}
         {layers.circles && (
           <g
             className={`rp rp-sunBody sun-handle${dim("sunBody")}`}
@@ -252,7 +275,7 @@ export function SunDiagram({ view, layers, light, onPick, onDragN }: Props) {
           type="button"
           className={`rambam-label rl-${l.id}${dim(l.part)}`}
           data-testid={`label-${l.id}`}
-          style={pct(l.at)}
+          style={labelStyle(l.at, l.from)}
           onClick={() => onPick(l.card)}
         >
           <span dir="auto">{l.text}</span>
@@ -263,6 +286,20 @@ export function SunDiagram({ view, layers, light, onPick, onDragN }: Props) {
           )}
         </button>
       ))}
+      {layers.circles && (
+        // The Sun's grip lies over the labels, so a press on the Sun always reaches the Sun (R2 audit B1). The SVG
+        // group above keeps the role and the keyboard; this one only takes the pointer.
+        <div
+          className="sun-grip"
+          data-testid="sun-grip"
+          aria-hidden="true"
+          style={pct(P)}
+          onPointerDown={down}
+          onPointerMove={move}
+          onPointerUp={up}
+          onPointerCancel={() => (drag.current = null)}
+        />
+      )}
     </div>
   );
 }

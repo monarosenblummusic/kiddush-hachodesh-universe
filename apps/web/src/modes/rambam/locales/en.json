@@ -92,7 +92,7 @@
         "same": "The same everywhere"
       },
       "your": "Your answer: {{choice}}.",
-      "reveal": "Opposite the govah. The Sun moves evenly about the centre of its circle, and the same arc looks larger from nearer. By the Rambam's figures the true Sun moves {{slow}} in ten evenings around the govah and {{fast}} in ten evenings around the opposite point; the mean Sun moves {{ten}} in both."
+      "reveal": "Opposite the govah. The Sun moves evenly about the centre of its circle, and the same arc looks larger from nearer. By the Rambam's figures, over ten evenings in which the course runs from 355° to 5°, around the govah, the true Sun moves {{slow}}; over ten in which it runs from 175° to 185°, around the opposite point, it moves {{fast}}. The mean Sun moves {{ten}} in both."
     },
     "d": {
       "d1": {
@@ -136,7 +136,7 @@
       "rowPart": "{{count}} × {{period}} days",
       "epochPart": "epoch {{epoch}}",
       "apogee": "Govah: {{epoch}} + {{n}} × 9‴ = {{apogee}}",
-      "course": "Course: {{mean}} − {{apogee}} = {{course}} → {{courseDeg}}° → equation {{eq}}",
+      "course": "Course: {{mean}} − {{apogee}} = {{course}} → {{courseDeg}} → equation {{eq}}",
       "true": "True Sun: {{mean}} {{op}} {{eq}} = {{true}}"
     },
     "mazal": {
@@ -235,6 +235,7 @@
       "list": "What sets the tags"
     },
     "why": {
+      "figuresEnlarged": "the Rambam's figures, from the calendar; enlarged, the equation and the true Sun are drawn to the moved Sun, so those angles are larger than his",
       "figures": "the Rambam's figures, from the calendar, and the angles drawn at exactly those figures",
       "mazalot": "the circle of the mazalot, drawn at a size of the app's choice",
       "eccentric": "the Sun's sphere off the Earth (the Rambam, 11:13), its offset from al-Battani",

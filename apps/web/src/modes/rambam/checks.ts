@@ -6,6 +6,7 @@
 import { DEG, EPOCH_EDAY, FULL, apogeeThirds, daysFromEpoch, hebrewToEday, meanPositions, mod, visibilityForN } from "@khu/calendar";
 import { formatAngle, formatThirds } from "../calculator/format.ts";
 import { apogeeRow, mazalOf, sunEquationOf, sunRow, trueSunTenDays } from "./logic.ts";
+import { halacha } from "./sources.ts";
 
 type Scalar = number | string | boolean;
 type Fn = (...args: Scalar[]) => unknown;
@@ -50,7 +51,10 @@ export const RAMBAM_SECTION_CHECKS: Record<string, Fn> = {
   "calendar.daysFromEpoch": (y, m, d) => daysFromEpoch(num(y, "y"), num(m, "m"), num(d, "d")),
   /** The weekday of a Hebrew date's day: 0 Sunday … 4 Thursday … 6 Shabbat. */
   "calendar.weekdayOf": (y, m, d) => mod(hebrewToEday(num(y, "y"), num(m, "m"), num(d, "d")), 7),
-  /** 11:16: which cycle of 19 years a year is in, and which year of it: cycle 260, year 17 for 4938. */
+  /**
+   * 11:16: which cycle of 19 years a year is in, and which year of it: cycle 260, year 17 for 4938. Arithmetic done
+   * here (a division by 19), not a function of packages/calendar; the name keeps the runner's namespace.
+   */
   "calendar.cycleOf": (y) => {
     const k = num(y, "y") - 1;
     return { cycle: Math.floor(k / 19) + 1, year: (k % 19) + 1 };
@@ -62,12 +66,25 @@ export const RAMBAM_SECTION_CHECKS: Record<string, Fn> = {
   "calendar.apogeeEpoch": () => formatApogee(apogeeThirds(0)),
   /** 12:2: the govah's row in thirds-aware text: 1″30‴ in 10 days, 15″ in 100, 2′30″ in 1,000, 25′ in 10,000. */
   "calendar.apogeeRow": (days) => formatApogee(apogeeRow(num(days, "days"))),
-  /** 12:2: at the rows' rate the govah moves one degree in this many years of 365¼ days. */
+  /** 12:2: the govah's motion in one day, in thirds: 9 (the "9‴" of the govah's arithmetic line). */
+  "calendar.apogeeDailyThirds": () => apogeeRow(1),
+  /**
+   * 12:2: at the rows' rate the govah moves one degree in this many years of 365¼ days. Arithmetic done here on the
+   * calendar's row, not a function of packages/calendar.
+   */
   "calendar.apogeeDegreeYears": () => (DEG * 60) / apogeeRow(1) / 365.25,
   /** 13:4–8: the equation for a course in whole degrees, as the calendar reads the table: "1°46′". */
   "calendar.sunEquation": (c) => formatAngle(sunEquationOf(num(c, "course")), { seconds: false }),
   /** 13:9–10: the Sun's figures for evening N. */
   "calendar.sunExample": (n) => sunExample(num(n, "N")),
+  /**
+   * A figure the words quote from the Rambam (R2 audit S3): true when the halacha's Hebrew in content/sources holds
+   * the phrase. It reads the text, not packages/calendar; the name keeps the runner's namespace.
+   */
+  "calendar.halachaSays": (id, phrase) => {
+    if (typeof id !== "string" || typeof phrase !== "string") throw new Error("halachaSays takes an id and a phrase");
+    return halacha(id).text.includes(phrase);
+  },
   /** The true Sun's motion over ten evenings around a course: slowest near the govah (0°), fastest opposite (180°). */
   "calendar.trueSunTenDays": (c) => formatAngle(trueSunTenDays(num(c, "course"))),
 };

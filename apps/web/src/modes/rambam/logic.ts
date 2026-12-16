@@ -101,16 +101,17 @@ export function mazalOf(arcsec: number): { sign: number; within: number } {
 export const sunEquationOf = (courseDeg: number) => equation(SUN_EQ, courseDeg <= 180 ? courseDeg : 360 - courseDeg) * 60;
 
 /**
- * The true Sun's motion over ten evenings centred on a course of `courseDeg`, arcseconds: the first evening from
- * the epoch whose course is five degrees short of it, and ten evenings later. Seen from the Earth the Sun moves
- * slowest near the govah and fastest opposite it.
+ * The true Sun's motion over ten evenings centred on a course of `courseDeg`, arcseconds: the ten days' row of 12:1
+ * with the equation at 5° before and 5° after. Seen from the Earth the Sun moves slowest near the govah and fastest
+ * opposite it. The course itself grows by 9.86° in ten evenings, so real evenings differ from this by a few seconds.
  */
 export function trueSunTenDays(courseDeg: number): number {
-  const want = mod(courseDeg - 5, 360);
-  for (let n = 0; n < 400; n++) {
-    if (visibilityForN(n).sunCourseDeg === want) return mod(visibilityForN(n + 10).trueSun - visibilityForN(n).trueSun, FULL);
-  }
-  throw new Error(`no evening with course ${want}° in the first 400 days`);
+  // One stretch, pinned (R2 audit S2): ten evenings whose course runs from 5° before `courseDeg` to 5° after, read
+  // from the table of 13:4 by whole degrees. Below 180° the equation is subtracted, above it added (13:2-3).
+  const before = mod(courseDeg - 5, 360);
+  const after = mod(courseDeg + 5, 360);
+  const signed = (c: number) => (c === 0 || c === 180 ? 0 : c < 180 ? -sunEquationOf(c) : sunEquationOf(c));
+  return sunRow(10) + signed(after) - signed(before);
 }
 
 /* ---------- one evening's Sun ---------- */
@@ -150,7 +151,8 @@ export type TagItem = { tag: ItemTag; why: string };
 /** What the Sun's diagram has on screen, with each item's tag. `figures`: the arithmetic and the numbers are showing. */
 export function sunItems(layers: Layers, enlarged: boolean, figures: boolean): TagItem[] {
   const items: TagItem[] = [];
-  if (figures || layers.arcs) items.push({ tag: "rambam", why: "figures" });
+  // Enlarged, the equation and the true Sun are drawn to the moved body, not at his angles (SPEC-RAMBAM-MODEL 8 rule 3).
+  if (figures || layers.arcs) items.push({ tag: "rambam", why: enlarged && layers.arcs ? "figuresEnlarged" : "figures" });
   if (layers.mazalot) items.push({ tag: "model", why: "mazalot" });
   if (layers.circles) items.push({ tag: "model", why: "eccentric" }, { tag: "model", why: "govah" }, { tag: "model", why: "sunBody" });
   if (enlarged && (layers.circles || layers.arcs)) items.push({ tag: "illustration", why: "enlarged" });

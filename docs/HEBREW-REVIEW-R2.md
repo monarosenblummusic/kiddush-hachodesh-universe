@@ -183,3 +183,18 @@ Points to look at first:
 | section | `rambam.why.govah` | הגובה כנקודה בגלגל הזה (הרמב״ם, יב, ב) | the govah as a point of that sphere (the Rambam, 12:2) |
 | section | `rambam.why.sunBody` | השמש מצוירת בגלגל שלה לפי הבנייה | the Sun drawn on its circle by the construction |
 | section | `rambam.why.enlarged` | גלגל השמש מצויר רחוק מן המרכז פי שישה: לשם הבהירות, לא בקנה מידה | the Sun's circle drawn six times off-centre: drawn for clarity, not to scale |
+
+
+## Changed or new after the R2 audit (16 December 2026)
+
+| where | key | Hebrew | English |
+|---|---|---|---|
+| section | `rambam.predict.reveal` | מול הגובה. השמש נעה בשווה סביב מרכז הגלגל שלה, ואותה קשת נראית גדולה יותר ממקום קרוב. לפי החשבון של הרמב״ם, בעשרה ערבים שבהם המסלול עובר משנ״ה מעלות עד ה׳ מעלות, סביב הגובה, השמש האמיתית עוברת {{slow}}; בעשרה ערבים שבהם הוא עובר מקע״ה מעלות עד קפ״ה מעלות, סביב הנקודה שמולו, היא עוברת {{fast}}. השמש האמצעית עוברת {{ten}} בשניהם. | Opposite the govah. ... By the Rambam's figures, over ten evenings in which the course runs from 355° to 5°, around the govah, the true Sun moves {{slow}}; over ten in which it runs from 175° to 185°, around the opposite point, it moves {{fast}}. The mean Sun moves {{ten}} in both. |
+| section | `rambam.line.course` | המסלול: {{mean}} − {{apogee}} = {{course}} ← {{courseDeg}} ← מנה {{eq}} | The degree sign now comes with the number, so it is drawn on the correct side in Hebrew ("19°", not "°19"). |
+| section | `rambam.why.figuresEnlarged` | החשבונות של הרמב״ם, מן הלוח; בהגדלה המנה והמקום האמיתי מצוירים אל השמש המוזזת, ולכן הזוויות האלה גדולות משלו | the Rambam's figures, from the calendar; enlarged, the equation and the true Sun are drawn to the moved Sun, so those angles are larger than his |
+| section | dates in the day count | י״ד בתמוז ד׳תתקל״ח (was י"ד בתמוז תתקל"ח) | The year now carries its thousands and the section's geresh and gershayim. Day 2,000,000 reads י׳תי״ד. |
+
+Two questions from the audit:
+
+1. **"הלוח".** The section uses it for the app's calendar engine ("הלוח מונה בשניות", "החשבון של הלוח", "מקומה ומהירותה הם של הלוח") and for the Rambam's table ("הלוח שבהלכה יג, ד"), sometimes in one beat. A reader will take both for the table. Suggested: "החשבון" or "חשבון היישום" for the engine, and keep "הלוח" for his table. Your choice.
+2. **2;04,45.** Beat d3 writes "ב׳ חלקים ד׳ שניות מ״ה שלישיות מתוך ס׳"; the cards write "ב׳ ד׳ מ״ה חלקים מתוך ס׳". In the Rambam's usage חלקים are minutes, so the first reads as 2′04″45‴. Which one wording should both use?
