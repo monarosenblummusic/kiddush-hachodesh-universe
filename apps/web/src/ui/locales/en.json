@@ -1131,5 +1131,99 @@
     "Triangulum": "Triangulum Galaxy",
     "LMC": "Large Magellanic Cloud",
     "SMC": "Small Magellanic Cloud"
+  },
+  "pcard": {
+    "group": {
+      "size": "Size",
+      "motion": "Motion",
+      "energy": "Energy",
+      "more": "More"
+    },
+    "line": {
+      "diameter": "Diameter",
+      "mass": "Mass",
+      "density": "Density",
+      "gravity": "Gravity at the surface",
+      "escape": "Escape speed",
+      "flattening": "Flattening at the poles",
+      "day": "Length of day (sunrise to sunrise)",
+      "rotation": "One turn against the stars",
+      "tilt": "Axial tilt",
+      "year": "Year (once round the Sun)",
+      "month": "Once round the Earth",
+      "sunNow": "From the Sun now",
+      "speedNow": "Speed round the Sun now",
+      "speedEarth": "Speed round the Earth now",
+      "nearSun": "Nearest to the Sun",
+      "farSun": "Farthest from the Sun",
+      "nearEarth": "Nearest to the Earth",
+      "farEarth": "Farthest from the Earth",
+      "moons": "Known moons",
+      "power": "Power given off",
+      "sunlight": "Sunlight on each square metre facing the Sun",
+      "intercepted": "All the sunlight it intercepts",
+      "absorbed": "Of that, absorbed",
+      "givesOff": "Heat given off ÷ sunlight absorbed",
+      "temperature": "Temperature",
+      "orbitEnergy": "Energy of its motion round the Sun",
+      "sunSeconds": "The Sun gives off as much in"
+    },
+    "note": {
+      "backwards": "turns backwards",
+      "oneBar": "at the level where the pressure is one bar; it has no solid surface",
+      "range": "from night to day",
+      "effective": "at the visible surface",
+      "givesOff": "More than 1 means heat from inside, left from its formation and slow contraction",
+      "sunlight": "From the Sun's power and the distance now",
+      "moonsDate": "IAU-recognised, as listed by JPL on 16 December 2026"
+    },
+    "unit": {
+      "km": "{{n}} km",
+      "kg": "{{n}} kg",
+      "kgm3": "{{n}} kg/m³",
+      "ms2": "{{n}} m/s²",
+      "kms": "{{n}} km/s",
+      "ratio": "{{n}}",
+      "hours": "{{n}} hours",
+      "days": "{{n}} days",
+      "deg": "{{n}}°",
+      "count": "{{n}}",
+      "wm2": "{{n}} W/m²",
+      "watts": "{{n}} W",
+      "kelvin": "{{n}} K",
+      "joules": "{{n}} J",
+      "seconds": "{{n}} s",
+      "m": "{{n}} m"
+    },
+    "dur": {
+      "hours": "{{n}} hours",
+      "days": "{{n}} days",
+      "years": "{{n}} years"
+    },
+    "times": "× Earth",
+    "timesValue": "{{n}} × Earth",
+    "showTimes": "Compare with the Earth",
+    "scale": "Drawn to scale beside the Earth",
+    "sunScale": "The Earth beside the Sun, to scale",
+    "what": {
+      "Sun": "A star: a ball of hot hydrogen and helium that gives off light from nuclear fusion at its centre.",
+      "Mercury": "The smallest planet and the nearest to the Sun: rock and a large iron core, with almost no air.",
+      "Venus": "A rocky planet nearly the Earth's size, under thick carbon dioxide cloud; the hottest surface of any planet.",
+      "Earth": "A rocky planet with liquid water on its surface and air of nitrogen and oxygen.",
+      "Moon": "The Earth's one natural moon, rock with no air; it keeps the same face toward the Earth.",
+      "Mars": "A small rocky planet with thin carbon dioxide air; its red colour is iron oxide in the dust.",
+      "Jupiter": "The largest planet: a gas giant, mostly hydrogen and helium, with no solid surface.",
+      "Saturn": "A gas giant, mostly hydrogen and helium, less dense than water, with wide rings of ice.",
+      "Uranus": "An ice giant of water, ammonia and methane under hydrogen and helium; it lies on its side.",
+      "Neptune": "The farthest planet: an ice giant like Uranus, with the strongest winds measured in the Solar System.",
+      "Pluto": "A dwarf planet of rock and ice in the Kuiper belt, beyond Neptune, with five moons."
+    },
+    "source": "Sources: NASA NSSDC fact sheets; moons from JPL; read 16 December 2026.",
+    "head": {
+      "diameter": "Diameter",
+      "mass": "Mass",
+      "day": "Day",
+      "year": "Year"
+    }
   }
 }

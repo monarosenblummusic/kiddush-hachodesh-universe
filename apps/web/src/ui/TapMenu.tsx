@@ -11,6 +11,8 @@ import type { TFunction } from "i18next";
 import { BODY_TABLE, isBodyId, type BodyId } from "@khu/ephemeris";
 import { scale } from "@khu/frames";
 import { bodyCard } from "../world/instruments.ts";
+import { hasFacts } from "@khu/ephemeris";
+import { HeadFacts, PlanetCardView } from "./PlanetCard.tsx";
 import { shown } from "../world/pick.ts";
 import { applyAction, menuFor, type ActionId, type MenuTarget } from "../world/menu.ts";
 import { observerWorld, tree, world } from "../world/world.ts";
@@ -259,10 +261,12 @@ export function TapMenu() {
 
   // Beside the tap, on the side with room, never over the thing tapped. Physical pixels from the canvas, so left/top.
   const wide = window.innerWidth > 640;
-  const left = tap.x + 24 + PANEL_W < window.innerWidth ? tap.x + 24 : Math.max(8, tap.x - 24 - PANEL_W);
+  const w = card ? 340 : PANEL_W;
+  const left = tap.x + 24 + w < window.innerWidth ? tap.x + 24 : Math.max(8, tap.x - 24 - w);
   // Never under the bottom bar: with "More" open the list can be long, so it scrolls inside (JOURNEYS 2.4).
   const bottomBar = parseFloat(document.documentElement.style.getPropertyValue("--bottom-h")) || 0;
-  const top = Math.max(8, Math.min(tap.y - 40, window.innerHeight - 280, window.innerHeight - bottomBar - 208));
+  // A planet card is long (U5): the panel then rises to just under the top bar, to use the screen's height.
+  const top = card && target.kind === "body" && hasFacts(target.id) ? 56 : Math.max(8, Math.min(tap.y - 40, window.innerHeight - 280, window.innerHeight - bottomBar - 208));
   const style = wide ? { left, top, maxHeight: Math.max(200, window.innerHeight - bottomBar - top - 8), overflowY: "auto" as const } : undefined;
 
   return (
@@ -273,6 +277,7 @@ export function TapMenu() {
         <p className="dist">
           <bdi dir="ltr">{formatDistance(tap.distanceM, lang, au, { units })}</bdi> · {t("menu.light")} <bdi dir="ltr">{formatLightTime(tap.distanceM, lang)}</bdi>
         </p>
+        {target.kind === "body" && <HeadFacts id={target.id} />}
         <button type="button" className="close" aria-label={t("menu.close")} onClick={close}>
           ×
         </button>
@@ -299,6 +304,7 @@ export function TapMenu() {
       </div>
       {times && <HomeTimes distanceM={tap.distanceM} />}
       {card && target.kind === "body" && isBodyId(target.id) && <Card id={target.id} />}
+      {card && target.kind === "body" && hasFacts(target.id) && <PlanetCardView id={target.id} jd={world.clock.jd} />}
       {card && target.kind === "star" && <StarCardView star={target.ref} />}
       {card && target.kind === "galaxy" && <GalaxyCardView index={target.index} />}
       {why && (
