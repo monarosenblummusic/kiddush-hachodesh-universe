@@ -91,13 +91,13 @@ describe("closures over the sweep (SPEC 10.5)", () => {
       for (let n = a; n < b; n++) {
         const v = visibilityForN(n);
         count++;
-        let c = Math.abs(sunModel(v).closureArcsec) / 60;
+        let c = Math.abs(sunModel(v).closureArcsec!) / 60;
         if (c > worst.sun[0]!) worst.sun = [c, n];
         if (v.status !== "OK") continue;
         ok++;
-        c = Math.abs(moonTableModel(v)!.closureArcsec) / 60;
+        c = Math.abs(moonTableModel(v)!.closureArcsec!) / 60;
         if (c > worst.moon[0]!) worst.moon = [c, n];
-        c = Math.abs(inclinedModel(v)!.closureArcsec) / 60;
+        c = Math.abs(inclinedModel(v)!.closureArcsec!) / 60;
         if (c > worst.lat[0]!) worst.lat = [c, n];
         c = Math.abs(moonFullModel(v, meanPositions(n).meanNode).minusCalendarArcsec!) / 60;
         full.push(c);

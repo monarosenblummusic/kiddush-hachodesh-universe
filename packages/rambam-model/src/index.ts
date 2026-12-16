@@ -54,8 +54,9 @@ export type SunModel = {
   body: Vec2;
   distance: number;
   geoLongitude: number;
-  closureArcsec: number;
-  missParts: number;
+  /** True scale only; null in an enlarged view, where the body is moved on purpose (SPEC 8 rule 7). */
+  closureArcsec: number | null;
+  missParts: number | null;
   arcs: Arc[];
 };
 
@@ -68,8 +69,9 @@ export type MoonTableModel = {
   body: Vec2;
   distance: number;
   geoLongitude: number;
-  closureArcsec: number;
-  missParts: number;
+  /** True scale only; null in an enlarged view, where the body is moved on purpose (SPEC 8 rule 7). */
+  closureArcsec: number | null;
+  missParts: number | null;
   arcs: Arc[];
 };
 
@@ -103,7 +105,8 @@ export type InclinedModel = {
   moonLongitude: number;
   moonLatitude: number;
   geoLatitude: number;
-  closureArcsec: number;
+  /** True scale only; null when the tilt is enlarged (SPEC 8 rule 7). */
+  closureArcsec: number | null;
   arcs: Arc[];
 };
 
@@ -230,6 +233,7 @@ function checkEnlarge(k: Enlarge): void {
   // SPEC 8 rule 6.
   if (!(k.moon * MOON_EPI + MOON_OFFSET < MOON_DEFERENT)) throw new RangeError("enlarge.moon × 5;15 + 10;19 must stay under 49;41");
   if (!(k.sun * SUN_ECC < 30)) throw new RangeError("enlarge.sun × 2;04,45 must stay under 30");
+  if (!(k.tilt * TILT < 30)) throw new RangeError("enlarge.tilt × 5° must stay under 30°");
 }
 
 type Turn = "ccw" | "cw" | "signed";
@@ -306,8 +310,8 @@ export function sunModel(v: VisibilityResult, enlarge: Enlarge = TRUE_SCALE): Su
     body,
     distance: norm(body),
     geoLongitude,
-    closureArcsec,
-    missParts: norm(body) * Math.abs(Math.sin(rad(closureArcsec / 3600))),
+    closureArcsec: enlarge.sun === 1 ? closureArcsec : null,
+    missParts: enlarge.sun === 1 ? norm(body) * Math.abs(Math.sin(rad(closureArcsec / 3600))) : null,
     arcs,
   };
 }
@@ -355,8 +359,8 @@ export function moonTableModel(v: VisibilityResult, enlarge: Enlarge = TRUE_SCAL
     body,
     distance: norm(body),
     geoLongitude,
-    closureArcsec,
-    missParts: norm(body) * Math.abs(Math.sin(rad(closureArcsec / 3600))),
+    closureArcsec: enlarge.moon === 1 ? closureArcsec : null,
+    missParts: enlarge.moon === 1 ? norm(body) * Math.abs(Math.sin(rad(closureArcsec / 3600))) : null,
     arcs,
   };
 }
@@ -396,7 +400,7 @@ export function moonFullModel(v: VisibilityResult, meanNode: number, enlarge: En
     distance: norm(body),
     longitude,
     equation: wrap180(longitude - Mm),
-    latitude: TILT * Math.sin(rad(longitude - node)),
+    latitude: TILT * enlarge.tilt * Math.sin(rad(longitude - node)),
     arcs: [
       // R0 audit B1: the calendar's arc exactly when visibilityForN returns dblElong; otherwise a model arc.
       v.dblElong !== undefined
@@ -439,7 +443,7 @@ export function inclinedModel(v: VisibilityResult, enlarge: Enlarge = TRUE_SCALE
     moonLongitude: fromArcsec(trueMoonMin),
     moonLatitude: fromArcsec(lat1),
     geoLatitude,
-    closureArcsec: (geoLatitude - fromArcsec(lat1)) * 3600,
+    closureArcsec: enlarge.tilt === 1 ? (geoLatitude - fromArcsec(lat1)) * 3600 : null,
     arcs,
   };
 }

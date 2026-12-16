@@ -26,6 +26,8 @@ Built on `claude/project-thread-umx8jk` from `main` at `af5f7e8` (R0 merged): te
 **Next:** Fable's audit of R1; the owner's GO on R1-1 and R1-3; then R2.
 
 
+**Fable's audit (`docs/audits/R1-AUDIT.md`): GO, no blockers.** Should-fixes taken: S2, CI now runs `rambam_model_ref.py --check`; S3, the enlarged view's edges (the full construction's latitude follows the enlarged tilt, closures are null when enlarged, `enlarge.tilt × 5° < 30°`), tests first; S1, R0-4 narrowed (the Moon's sizes found cited; al-Battani's 2;04,45 still owed a direct reading, moved to R2 in spec 13.1). Remarks left as they are: spec 7.1, 7.2 and 9.3 are built with the screens in R2–R3; the package enters the main bundle through the check runner, to revisit when the mode is lazy-loaded in R2.
+
 ## Rambam section, phase R0 (sources, specification, amendment)
 
 The owner asked (16 December 2026) for a separate section that teaches Hilchot Kiddush HaChodesh as the Rambam presents it, apart from the modern universe, explained through Jewish seforim older than 100 years. The plan is `docs/RAMBAM-SECTION-PLAN.md`; the owner approved its six choices on 16 December 2026, 01:28 UTC, and asked that the section be hands-on (plan 5.5). R0 is documents and data only; no app code changes.

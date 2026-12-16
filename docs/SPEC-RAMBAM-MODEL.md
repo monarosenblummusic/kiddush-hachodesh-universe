@@ -398,7 +398,8 @@ Rules:
 3. Angles at the Earth do not: the body moves, so the equation and the true place as drawn are larger than the Rambam's. Arcs `sun.equation`, `sun.true`, `moon.equation`, `moon.true` and `lat.lat1` are then drawn to the enlarged body and marked `toScale: false`. Their labels still show the calendar's figures.
 4. **No arc is drawn between the Sun and the Moon in an enlarged view** (no first longitude, no elongation between true places). Enlarging moves the two bodies by different amounts and can put the Moon on the wrong side of the Sun: for N = 29 the enlarged true Sun stands at 43.79° and the enlarged Moon at 43.39°.
 5. The chart and ladder of section 6 are never enlarged.
-6. Constraint on the factors: `enlarge.moon × MOON_EPI + MOON_OFFSET < MOON_DEFERENT`, and `enlarge.sun × SUN_ECC < 30`.
+6. Constraint on the factors: `enlarge.moon × MOON_EPI + MOON_OFFSET < MOON_DEFERENT`, `enlarge.sun × SUN_ECC < 30`, and `enlarge.tilt × TILT < 30°` (R1 audit S3).
+7. Closures and the miss in parts (section 10) are reported only at true scale. In an enlarged view, where the body is moved on purpose, they are `null`; the full construction's latitude uses the enlarged tilt (R1 audit S3).
 
 ## 9. Honesty tags and source chips
 
@@ -560,7 +561,7 @@ Two notes for the owner and for `STATUS.md`, with no change made:
 
 ## 13. Open points
 
-1. **Sizes not read in a source this session.** 2;04,45 (al-Battani), 5;15, 10;19 and 49;41 (Almagest) must be read in a printed source, and the source recorded, before R1 closes. The fits make a slip unlikely; they do not replace the reading.
+1. **Sizes not read in a source this session.** *R1 audit (16 December 2026): narrowed.* The Moon's 5;15, 10;19 and 49;41 match arXiv:1001.1432 note 8 (citing Toomer's Almagest, pp. 251 and 259: 5;10, 38;43 and 59 Earth radii, the same proportions), and Wikipedia's "Hipparchus" gives 60 : 5¼. Al-Battani's 2;04,45 was seen only in a search summary of van Dalen's entry in the Biographical Encyclopedia of Astronomers (2007). A direct reading of the Sun's value is owed before R2 closes (moved from R1 by the R1 audit). 2;04,45 (al-Battani), 5;15, 10;19 and 49;41 (Almagest) must be read in a printed source, and the source recorded, before R1 closes. The fits make a slip unlikely; they do not replace the reading.
 2. **58;36 is this spec's own number.** It is a fitted distance with no source. The chip says "fitted". The owner may prefer that the default layer draw no carrying circle at all, only the small circle and its centre's direction.
 3. **Which construction is the default.** This spec makes the table construction the default and the full one the commentaries' layer, because only the first can carry the Rambam's figures. The alternative, one eccentric construction with the Moon up to half a degree from his figure, was rejected. Owner to confirm after seeing R3.
 4. **The Peirush's own construction.** If the Peirush or the Ralbach explains 15:3 or chapter 17 with a different figure from Ptolemy's, the commentaries' layer must follow the passage, and section 4.3 or 6.3 gets a new version. Not known until the passages are transcribed.
