@@ -167,6 +167,19 @@ Local results on the final head: unit 2,300 passed; typecheck and lint clean; gu
 - U5-A11: the plan's "stand on Ceres: how many asteroids the eye could see" was not built in U5. Recommended for U6 or Phase 7.
 - U5-A12: the radiant Journey 8 computes from the two-body orbit is RA 46°, Dec +58°; the observed Perseid radiant is about RA 48°. That lies on the Perseus–Cassiopeia border, so the Journey says "one point, low in the north-east" and does not name a constellation.
 
+## Visual upgrade: the owner's answers (16 December 2026, 19:52 UTC)
+
+PR 20 (V0) merged to `main` at `a2e93b5` on the owner's choice; its one red check was the phone frame-time test `e2e/ladderFar.spec.ts:40` (100 ms against < 100 ms), which failed the same way on `main` at `af5f7e8` (Phase 4b R1).
+
+The owner approved all five visual flags as recommended:
+- **V-A2** the surface rows of ARCHITECTURE 6.6 (written in), with V0-6 (the water mask is not an item) and V0-3 (Mars stays Real data).
+- **V-A3** the highlight floor of ARCHITECTURE 5.5 (written in; built in V1).
+- **V-A4** Earth's clouds off by default, behind a switch (V3).
+- **V-A5** Neptune in the pale green-blue of the 2024 reprocessing of Voyager data (Irwin and others); V1 tints the map and records the source.
+- **V-A6** a sourced Cassini ring profile may later replace the pinned "rings are an Illustration" test, through the guard's recorded route, as with R1-1.
+
+**Next:** V1 once U6 merges.
+
 ## Visual upgrade, phase V0 (surface maps and licences; no app code)
 
 The owner asked (16 December 2026) that every world look real, close up and from far away, with real light and brightness, and chose the timing: after PR 17, V0 alongside U6, V1–V3 once U6 merges. Plan: `docs/VISUAL-PLAN.md`; Fable's audit of `main` with screenshots: `docs/audits/VISUAL-AUDIT.md`.

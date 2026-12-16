@@ -465,6 +465,8 @@ The constants (the key value, `L_dark`, the glare factor, the two time constants
 
 `adaptation()` and `exposure()` are pure functions with tests: more light in view never raises exposure; exposure is continuous as a body enters the view; the three scenes give the stated star limits.
 
+**Highlight floor (amendment, approved by the owner 16 December 2026, VISUAL-PLAN V-A3).** Weighting a disc by its share of the view lets a planet that fills a tenth of the view set the eye about a hundred times darker than its own surface (Jupiter filling half the view height: adaptation 6.7 cd/m², sunlit surface about 750 cd/m²), so the surface would be written pure white. A new pure function, `highlightFloor(sources)`, gives the luminance of the brightest lit disc wider than `DISC_PX` times `KEY ÷ WHITE` (`WHITE` about 1.2: a sunlit surface of albedo 1 facing the Sun lands just under the shoulder of the tone curve). The Sun's own disc is left out; it may clip, as in any photograph. The frame loop adapts to `max(adaptation, highlightFloor)`. `adaptation()`, `exposure()`, their constants and their tests are unchanged; the floor brings its own tests (Jupiter filling half the view is drawn between 55% and 95% of white; the Moon beside the Earth is darker by about their albedo ratio; Neptune close up is well exposed).
+
 ### 5.6 Atmospheres
 
 ```ts
@@ -609,6 +611,8 @@ The HUD's design is in `docs/JOURNEYS.md`. The architecture owes it these values
 
 **The honesty tag is computed, and the weakest thing on screen wins.** Each thing drawn carries its own tag. The HUD shows the lowest in this order: Real data, Real data (approximate), Model, Illustration. Tapping the tag lists what set it.
 
+A surface map counts only once it has loaded and while its disc is at least `DISC_PX` wide; a map never drawn as a picture (the Earth's water mask, which only places the Sun's reflection) is not an item. The class of each map is in the data manifest (`tag`, `why`).
+
 | Thing | Tag |
 |---|---|
 | Sun, Moon, planets, 1600–2200 | Real data |
@@ -621,6 +625,9 @@ The HUD's design is in `docs/JOURNEYS.md`. The architecture owes it these values
 | Light-time "as you would see it" | Same tag as the body |
 | Atmosphere `scattering`; planetshine; eclipse shadows | Model |
 | Atmosphere `gradient` or `rim`; ring transparency; how fast the eye adapts; anything enlarged | Illustration |
+| A world's surface map (amendment, approved 16 December 2026, VISUAL-PLAN V-A2): a spacecraft mosaic | Real data |
+| A surface map with gaps filled, a tint chosen by a person, or a real pattern of another date (Jupiter's clouds, Mercury) | Model |
+| A surface or cloud deck made by an artist (Venus's clouds, Saturn, Uranus, Neptune, Saturn's ring strip); frozen Earth clouds | Illustration |
 | The Milky Way model; the cosmic web between catalogued galaxies | Model |
 | Flying faster than light | Illustration |
 | The Rambam's computed positions | The Rambam's calculation (shown beside the others, never merged with them) |
