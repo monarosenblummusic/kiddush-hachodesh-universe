@@ -131,3 +131,42 @@ Either way the vectors change on E-B15, so it has to be done before R1's tests e
 **R3.** A finished green GitHub run on the head that carries R1.
 
 Unchanged from the first audit and not holding the verdict: R0-4 (sizes not yet read in a printed source), R0-5 (CLAUDE.md and `tools/guard.js` do not yet name SPEC-RAMBAM-MODEL or protect `rambam-model-vectors.json`; the owner's call), and the owner's review of `docs/HALACHIC-REVIEW-R0.md`.
+
+---
+
+## Second re-audit, 16 December 2026
+
+Auditor: Claude Fable 5.2. Head `4ac57b7` (four files: the script, the spec, the vectors, STATUS.md). This re-audit changes no other file.
+
+### Verdict: GO, on condition of a finished green GitHub run on `4ac57b7`.
+
+R1 and R2 are fixed. R3 was not finished when this was written: `guard` and Vercel were green and `check` was still running, and no `e2e` run was listed yet. If that run ends green, the GO stands with no further audit. If any job fails, it is NO-GO until the head is green.
+
+### What I ran
+
+| Check | Result |
+| --- | --- |
+| `python3 -I docs/reference/rambam_model_ref.py --check` | "ok: rambam-model-vectors.json matches" |
+| Every key named `dblElong` in the vectors, my own code walking the whole file | Ten, all at `evenings[i].calendar.dblElong`. None anywhere else. The text of the file has ten occurrences of `"dblElong":`, the same ten |
+| Those ten against `visibilityForN` from the TypeScript | Each is identical to the calendar's result (eight with status OK; E-T1 1,179,082 and E-B16 263,944). E-B15: the calendar returns none, and the `calendar` block has none. All eleven `calendar` blocks equal the calendar's whole result |
+| `moonFull.twiceElongArcsec` | Present on all eleven evenings. Equal to the calendar's `dblElong` on the ten where it exists; 21,220 on E-B15, under its own name |
+| The arc `moonFull.dblElong` (an arc id, not a field) | Unchanged: `calendar` with the calendar's integer and `field: "dblElong"` on ten evenings; `model`, `value: null`, `field: null` on E-B15 |
+| Every other `VisibilityResult` field name used as a key outside the `calendar` blocks | Three, none a defect. `meanNode` on each evening: identical to `meanPositions(N).meanNode` on all eleven, which is the calendar's own integer and what spec 1.2 says to use where the result omits it. `N` in `enlarged`: the calendar's day number. `fits.courseAdd`: the residuals of a fit, not a result object of section 14 |
+| The diff `fa437e6..4ac57b7` | Script: one line, the key's name. Vectors: eleven lines, the key's name only; no number moved. Spec 4.3: the comment now reads "whenever the calendar returns it" and names `twiceElongArcsec`. STATUS.md: the report |
+| `pnpm lint` | clean |
+| `pnpm -s guard` | 168 test files on main, 168 here; no test deleted or loosened; frozen paths unchanged |
+| Frozen files, `6bbc590..4ac57b7` | nothing under `packages/`, `apps/`, `SPEC-RAMBAM.md`, `rambam_ref.py`, `rambam-vectors.json` or `sky-vectors.json` |
+| GitHub CI on `4ac57b7` | `guard` success, Vercel success, `check` in progress. Not confirmed finished |
+
+### The remaining items
+
+| Item | State |
+| --- | --- |
+| R1, the plain field on E-B15 | Fixed, by the cleaner of the two ways: the construction's input has its own name on every evening, and `dblElong` appears only in the calendar's own block. A builder who matches the JSON now passes the test promised in spec 14 |
+| R2, the comment in spec 4.3 | Fixed. It agrees with 1.3 and the table below it |
+| R3, a finished green run | Open. The one condition on this verdict |
+
+### Notes, not holding the verdict
+
+- Spec 14 gives `rhoFull(dblElongDeg: number)` and `courseAddGeo(dblElongDeg: number)`. `dblElongDeg` is a calendar field name used here as a parameter, not as a returned value, so the promised test does not reach it. R1's builder may prefer another parameter name for the same reason the field was renamed.
+- Unchanged from the earlier audits: R0-4 (sizes not yet read in a printed source), R0-5 (CLAUDE.md and `tools/guard.js` do not yet name SPEC-RAMBAM-MODEL or protect `rambam-model-vectors.json`; the owner's call, and due before R1's tests exist), and the owner's review of `docs/HALACHIC-REVIEW-R0.md`.
