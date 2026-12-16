@@ -433,7 +433,13 @@
       "twoBodyComets": "{{names}}: orbits from JPL's elements, without the pull of the planets; drawn only within 50 years of the date of each orbit",
       "staleCometOrbits": "{{names}}: only their orbit lines are drawn, from elements more than 50 years from this date; the planets' pull has changed the orbits since",
       "cometTails": "{{names}}: drawn to show their direction away from the Sun; their length is not to scale",
-      "meteorStream": "{{names}}: Comet Swift–Tuttle's orbit drawn as a band of dust; the real stream's width is not measured here"
+      "meteorStream": "{{names}}: Comet Swift–Tuttle's orbit drawn as a band of dust; the real stream's width is not measured here",
+      "surfaceComposite": "{{names}}: the surface is a composite of satellite images, not of today",
+      "surfaceMosaic": "{{names}}: the surface is a spacecraft mosaic",
+      "surfaceOtherDate": "{{names}}: the surface is a spacecraft map of another date; the clouds have moved since",
+      "surfaceTint": "{{names}}: the surface is built on spacecraft data, its colour set by the map's author",
+      "surfaceArtist": "{{names}}: the surface is drawn by an artist from spacecraft images",
+      "airHaze": "{{names}}: the blue haze of the air is drawn by eye"
     },
     "millionMi": "{{n}} million mi",
     "speed": "Speed: {{v}} c",

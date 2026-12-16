@@ -25,7 +25,8 @@ import { useEye, useInstruments, useSettings, useTap, useTier, useWorldView, typ
 import { FINGER_PX, MOUSE_PX, shown, tapTarget } from "../world/pick.ts";
 import { attachControls } from "./controls.ts";
 import { EarthMoonLayer } from "./layers/EarthMoonLayer.ts";
-import { SolarLayer, bodyColor } from "./layers/SolarLayer.ts";
+import { SolarLayer, bodyColor, type SurfaceCtx } from "./layers/SolarLayer.ts";
+import { SURFACE_WHY, surfaceIndex, surfaceTag, surfacesSettled } from "./surfaces.ts";
 import { SYS_RADIUS_AU } from "../world/nearStars.ts";
 import { GalaxyLayer } from "./layers/GalaxyLayer.ts";
 import { CosmicLayer } from "./layers/CosmicLayer.ts";
@@ -141,6 +142,15 @@ function instrumentsAt(camera: Position, jd: number, o: Observer, lessonOverlays
 }
 
 /** The eye's state, held by the frame loop (ARCHITECTURE 6.1: world state is plain objects, not React). */
+const surfaceFrame = { n: 0 };
+
+/** The surface maps on screen as honesty items (ARCHITECTURE 6.6), from the index's classes. */
+function surfaceItems(shown: readonly { id: string; map: string }[], haze: boolean): { surfaces?: { id: string; tag: "real" | "model" | "illustration"; why: string }[]; earthHaze?: boolean } {
+  const idx = surfaceIndex();
+  const out = idx ? shown.flatMap((s) => (idx.maps[s.map] ? [{ id: s.id, tag: surfaceTag(idx.maps[s.map]!.tag), why: SURFACE_WHY[s.map] ?? "surfaceArtist" }] : [])) : [];
+  return { ...(out.length ? { surfaces: out } : {}), ...(haze ? { earthHaze: true } : {}) };
+}
+
 /** `luminance`: what the eye adapts to; `starLuminance`: the same eye with Phase 3's sky, which sets which stars show (P4b-A4). */
 const eye = { luminance: 0, starLuminance: 0, adapting: false, limitMag: 6.5, by: { kind: "dark" } as EyeSetBy };
 /** What the HUD shows of the eye; the store changes only when something it shows changes. */
@@ -391,6 +401,9 @@ export function Sky() {
     gl.domElement.dataset.beam = layers.overlays.beamShown ? "1" : "0";
     gl.domElement.dataset.cones = layers.overlays.conesShown ? "1" : "0";
 
+    // V1: the surface maps, loaded as bodies grow large enough to show them (render/surfaces.ts).
+    surfaceFrame.n++;
+    const surfaces: SurfaceCtx = { tier: (gl.domElement.dataset.tier ?? "low") as Tier, frame: surfaceFrame.n, invalidate: () => world.invalidate(), gl };
     // What this frame shows, so that a tap can be turned into a ray without any work per frame (ARCHITECTURE 4.9).
     const factors = { earthMoonWeight: weight, planetFactor, sunFactor: sunEnlargement(planetFactor), pixelsPerRadian, focusId: observerAnchorId(world.observer) };
     shown.current = {
@@ -440,6 +453,7 @@ export function Sky() {
       onlySun: deep !== 0,
       airTint,
       ...(airTint ? { airScale: layers.ground.displayScale } : {}),
+      surfaces,
     });
     // U5: the asteroids, when the learner has turned them on in Explore or a step shows them (U5-A4).
     const beltOn = (useUi.getState().mode === "explore" && useInstruments.getState().belt) || lessonShows.includes("asteroids");
@@ -452,7 +466,12 @@ export function Sky() {
     const cometsOn = (useUi.getState().mode === "explore" && useInstruments.getState().comets) || lessonShows.includes("comets");
     layers.solar.updateComets({ jd, on: cometsOn, stream: lessonShows.includes("meteor-stream"), pixelRatio: gl.getPixelRatio(), standing: standingOn !== null, onlySun: deep !== 0, view: { q: aim.quaternion, fovDeg: fov, aspect: width / height } });
     if (layers.solar.cometsShown) shown.current = { ...shown.current, comets: layers.solar.cometsShown };
-    const earthItems = layers.earth.update({ jd, camera, weight: deep !== 0 ? 0 : weight, pixelsPerRadian, standingOnEarth, standingOnMoon: standingOn === "Moon", moonFactor, ...(lift ? { lift } : {}), airTint, ...(airTint ? { airScale: layers.ground.displayScale } : {}) });
+    const earthItems = layers.earth.update({ jd, camera, weight: deep !== 0 ? 0 : weight, pixelsPerRadian, standingOnEarth, standingOnMoon: standingOn === "Moon", moonFactor, ...(lift ? { lift } : {}), airTint, ...(airTint ? { airScale: layers.ground.displayScale } : {}), surfaces });
+    // The surface items come from this frame's layers, after they have dressed the worlds: a map that arrives
+    // wakes one frame only, so last frame's list would leave the tag behind (V1).
+    shown.current = { ...shown.current, ...surfaceItems([...layers.solar.surfacesShown, ...(weight > 0.5 ? layers.earth.surfacesShown : [])], layers.earth.hazeShown && weight > 0.5) };
+    // For the picture tests (V1): whether every surface map asked for has arrived.
+    gl.domElement.dataset.textures = surfacesSettled() ? "ready" : "loading";
 
     // Depth bands (ARCHITECTURE 4.3): each layer splits when its contents span more than 100,000 : 1.
     // Layers far to near, each layer's bands far to near, the depth buffer cleared between passes.

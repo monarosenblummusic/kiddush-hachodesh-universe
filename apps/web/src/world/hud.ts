@@ -305,6 +305,9 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   // On the mid and high tiers the Earth's air is `scattering`, a Model (5.6): from the ground, and from space.
   if (s.skyScattering) out.push({ id: "sky", tag: "model", why: "scattering" });
   if (s.earthAir && earthPx >= RIM_MIN_PX) out.push({ id: "Earth", tag: "model", why: "scattering" });
+  // V1: a world's surface map, once loaded and wide enough to show (ARCHITECTURE 6.6, the surface rows).
+  for (const m of s.surfaces ?? []) out.push({ id: m.id, tag: m.tag, why: m.why });
+  if (s.earthHaze) out.push({ id: "Earth", tag: "illustration", why: "airHaze" });
   // U3: from the tiles of HYG and Gaia, from wherever you are; a star's place within 100,000 years is Real data.
   if (s.starsShown) out.push({ id: "stars", tag: "real", why: s.starTiles ? "starTiles" : "catalogue" });
   if (s.starDisc) out.push({ id: "stars", tag: s.starDisc, why: "starRadius" });

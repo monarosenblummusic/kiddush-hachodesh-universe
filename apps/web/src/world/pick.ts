@@ -156,6 +156,10 @@ export type Shown = {
   skyScattering?: boolean;
   /** The Earth's air was drawn from space by `scattering`. */
   earthAir?: boolean;
+  /** V1: the surface maps on screen (render/surfaces.ts), each with the class the data manifest gives it (ARCHITECTURE 6.6). */
+  surfaces?: readonly { id: string; tag: "real" | "model" | "illustration"; why: string }[];
+  /** V1: the low tier's haze over the Earth, drawn where the scattering shell is not (an Illustration). */
+  earthHaze?: boolean;
   /** Stars of the home file were drawn. */
   starsShown?: boolean;
   /** U4: the galaxies drawn, for picking; "placesModel" when some are placed by their redshift away from home. */

@@ -8,7 +8,6 @@ import {
   NormalBlending,
   BufferAttribute,
   BufferGeometry,
-  CanvasTexture,
   DirectionalLight,
   Line,
   LineBasicMaterial,
@@ -18,14 +17,13 @@ import {
   PerspectiveCamera,
   Points,
   PointsMaterial,
-  SRGBColorSpace,
   type ShaderMaterial,
   Scene,
   SphereGeometry,
   Vector3,
 } from "three";
 import { length, normalize, type Position, type Vec3 } from "@khu/frames";
-import { BODY_RADIUS_KM, JERUSALEM, moonGeocentric } from "@khu/ephemeris";
+import { BODY_RADIUS_KM, moonGeocentric, orientation } from "@khu/ephemeris";
 import type { LayerItem } from "../../world/camera.ts";
 import { drawnPositionsAt, tree } from "../../world/world.ts";
 import { quatToThree, toThree } from "../toThree.ts";
@@ -34,51 +32,23 @@ import { eclipseState } from "../shade.ts";
 import type { LabelPoint } from "../labels.ts";
 import { setShellInside, shellMaterial, type AirLuts } from "../materials/atmosphere.ts";
 import { EARTH_SHELL_KM, RIM_MIN_PX, moonDisplay, spaceDisplayScale } from "../../world/air.ts";
+import { MAP_MIN_PX, MOON_MAP_MIN_PX, meanColour, surfaceIndex, surfaceTexture, wantedSize } from "../surfaces.ts";
+import type { SurfaceCtx } from "./SolarLayer.ts";
+
+/** The Earth's surface brightness relative to its map's mean (a cloud-free surface reflects about a tenth; V1). */
+export const EARTH_SURFACE_LUM = 0.1;
+/**
+ * Where the scattering shell is not drawn (the low tier), the blue light of the air over the sunlit Earth, added to
+ * the surface's reflectance: from space the oceans are dark blue, not black. A drawing decision (Illustration).
+ */
+export const EARTH_HAZE: readonly [number, number, number] = [0.03, 0.05, 0.1];
+/** The city lights' brightness on the night side, as a colour (a drawing decision until V1b's exposure). */
+const NIGHT_LIGHTS: readonly [number, number, number] = [1.0, 0.82, 0.55];
 
 /** Points along the lit edge (R3). */
 const LIMB_POINTS = 49;
 const MOON_ORBIT_SAMPLES = 240;
 const SIDEREAL_MONTH = 27.321661;
-
-/** A schematic globe: a latitude–longitude grid, with Jerusalem marked. Real imagery waits for its licence check. */
-function gridTexture(): CanvasTexture | null {
-  if (typeof document === "undefined") return null;
-  const w = 1024;
-  const h = 512;
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  const g = c.getContext("2d");
-  if (!g) return null;
-  g.fillStyle = "#1d4e89";
-  g.fillRect(0, 0, w, h);
-  for (let lon = -180; lon <= 180; lon += 15) {
-    const x = ((lon + 180) / 360) * w;
-    g.strokeStyle = lon === 0 ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.22)";
-    g.lineWidth = lon === 0 ? 2 : 1;
-    g.beginPath();
-    g.moveTo(x, 0);
-    g.lineTo(x, h);
-    g.stroke();
-  }
-  for (let lat = -75; lat <= 75; lat += 15) {
-    const y = ((90 - lat) / 180) * h;
-    g.strokeStyle = lat === 0 ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.22)";
-    g.lineWidth = lat === 0 ? 2 : 1;
-    g.beginPath();
-    g.moveTo(0, y);
-    g.lineTo(w, y);
-    g.stroke();
-  }
-  g.fillStyle = "#ffcc33";
-  g.beginPath();
-  g.arc(((JERUSALEM.lon + 180) / 360) * w, ((90 - JERUSALEM.lat) / 180) * h, 4, 0, Math.PI * 2);
-  g.fill();
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
 
 /** `standingOnEarth`: the observer stands on the Earth, so layer 2 does not draw the globe under it (ARCHITECTURE 4.3). */
 export type EarthMoonCtx = {
@@ -97,6 +67,8 @@ export type EarthMoonCtx = {
   moonFactor?: number;
   /** From the ground: refraction lifts the Moon as horizontal() does (ARCHITECTURE 5.6). Takes and gives EARTH-axis vectors. */
   lift?: (v: Vec3) => Vec3;
+  /** V1: the surface maps; without it the Earth and Moon keep their plain colours. */
+  surfaces?: SurfaceCtx;
 };
 
 export class EarthMoonLayer {
@@ -133,6 +105,11 @@ export class EarthMoonLayer {
   private readonly groundSun = 9;
   /** Whether the air's shell is drawn this frame (the honesty tag reads it). */
   shellShown = false;
+  /** V1: the surface maps drawn this frame (the honesty tag reads them), and whether the low tier's haze is drawn. */
+  surfacesShown: { id: "Earth" | "Moon"; map: string }[] = [];
+  hazeShown = false;
+  /** The Earth's own shader additions: the Sun's direction (layer axes), the haze, and whether night lights are on. */
+  private readonly earthExtra = { khuSunDirW: { value: new Vector3(1, 0, 0) }, khuHaze: { value: new Vector3() }, khuNight: { value: 0 } };
 
   /** Draw the Earth's air from space by scattering, from tables already built on the GPU. */
   enableAir(luts: AirLuts, steps: number): void {
@@ -144,17 +121,17 @@ export class EarthMoonLayer {
   }
 
   constructor() {
-    const map = gridTexture();
     this.earth = new Mesh(
-      new SphereGeometry(BODY_RADIUS_KM.Earth, 96, 48),
-      new MeshStandardMaterial({ color: map ? 0xffffff : 0x2b5fa8, map, roughness: 0.9, metalness: 0 }),
+      new SphereGeometry(BODY_RADIUS_KM.Earth, 128, 64),
+      new MeshStandardMaterial({ color: 0x1d4e89, roughness: 0.9, metalness: 0, emissive: 0x000000 }),
     );
     this.earth.name = "Earth";
-    this.moon = new Mesh(new SphereGeometry(BODY_RADIUS_KM.Moon, 64, 32), new MeshStandardMaterial({ color: 0xbdbdbd, roughness: 1, metalness: 0 }));
+    this.moon = new Mesh(new SphereGeometry(BODY_RADIUS_KM.Moon, 96, 48), new MeshStandardMaterial({ color: 0xbdbdbd, roughness: 1, metalness: 0 }));
     this.moon.name = "Moon";
     // Eclipse shadows (ARCHITECTURE 5.7): the Moon's on the Earth, the Earth's on the Moon; earthshine is planetshine.
     this.earthEclipse = withEclipse(this.earth.material as MeshStandardMaterial);
     this.moonEclipse = withEclipse(this.moon.material as MeshStandardMaterial);
+    this.earthShader(this.earth.material as MeshStandardMaterial);
     const og = new BufferGeometry();
     og.setAttribute("position", new BufferAttribute(new Float32Array(MOON_ORBIT_SAMPLES * 3), 3));
     this.orbit = new LineLoop(og, new LineBasicMaterial({ color: 0x8899aa, transparent: true, opacity: 0.4, depthWrite: false }));
@@ -186,6 +163,93 @@ export class EarthMoonLayer {
     this.scene.add(this.limb);
     this.scene.add(this.glow);
     this.scene.add(this.earth, this.moon, this.orbit, this.jerusalem, this.markers, this.sun, this.sun.target, this.ambient);
+  }
+
+  /**
+   * V1, the Earth's additions on top of the eclipse chunk: the haze of the air where the shell is not drawn, the city
+   * lights only where the Sun is down (faded through twilight), and the Sun's glint on water (the water mask, 255 is
+   * water, lowers the roughness there).
+   */
+  private earthShader(mat: MeshStandardMaterial): void {
+    const before = mat.onBeforeCompile.bind(mat);
+    const u = this.earthExtra;
+    mat.onBeforeCompile = (shader, renderer) => {
+      before(shader, renderer);
+      Object.assign(shader.uniforms, u);
+      shader.fragmentShader = shader.fragmentShader
+        .replace("#include <common>", "#include <common>\nuniform vec3 khuSunDirW;\nuniform vec3 khuHaze;\nuniform float khuNight;")
+        .replace("#include <map_fragment>", "#include <map_fragment>\n  diffuseColor.rgb += khuHaze;")
+        .replace(
+          "#include <roughnessmap_fragment>",
+          `float roughnessFactor = roughness;
+#ifdef USE_ROUGHNESSMAP
+  roughnessFactor = mix(roughness, 0.35, texture2D(roughnessMap, vRoughnessMapUv).g);
+#endif`,
+        )
+        .replace(
+          "#include <emissivemap_fragment>",
+          `#include <emissivemap_fragment>
+  {
+    float sunUp = dot(normal, normalize((viewMatrix * vec4(khuSunDirW, 0.0)).xyz));
+    totalEmissiveRadiance *= khuNight * smoothstep(0.05, -0.15, sunUp);
+  }`,
+        );
+    };
+    mat.customProgramCacheKey = () => "khu-eclipse-earth";
+    mat.needsUpdate = true;
+  }
+
+  /** V1: the Earth's and the Moon's maps (render/surfaces.ts), as SolarLayer.dressSurface does for the planets. */
+  private dress(ctx: EarthMoonCtx, earthPx: number, moonPx: number, moonColour: { r: number; g: number; b: number }): void {
+    this.surfacesShown = [];
+    const s = ctx.surfaces;
+    const idx = s ? surfaceIndex(s.invalidate) : null;
+    const get = (map: string, px: number, min = MAP_MIN_PX) => {
+      const e = idx?.maps[map];
+      const size = e && s ? wantedSize(px, s.tier, e.sizes, min) : null;
+      return e && size !== null && s ? surfaceTexture(map, size, s.frame, s.gl, s.invalidate) : null;
+    };
+    const set = (mat: MeshStandardMaterial, key: "map" | "emissiveMap" | "roughnessMap", tex: import("three").Texture | null) => {
+      if (mat[key] !== tex) {
+        mat[key] = tex;
+        mat.needsUpdate = true;
+      }
+    };
+    const lum = (c: readonly number[]) => 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+    // The Earth.
+    const em = this.earth.material as MeshStandardMaterial;
+    const day = idx?.maps["earth-day"];
+    const dayTex = get("earth-day", earthPx);
+    set(em, "map", dayTex);
+    set(em, "emissiveMap", dayTex ? get("earth-night", earthPx) : null);
+    set(em, "roughnessMap", dayTex ? get("earth-water", earthPx) : null);
+    if (day && dayTex) {
+      const k = EARTH_SURFACE_LUM / Math.max(lum(day.mean), 1e-6);
+      em.color.setRGB(k, k, k);
+      this.surfacesShown.push({ id: "Earth", map: "earth-day" });
+      if (em.emissiveMap) {
+        em.emissive.setRGB(...NIGHT_LIGHTS);
+        this.earthExtra.khuNight.value = 1;
+        this.surfacesShown.push({ id: "Earth", map: "earth-night" });
+      } else this.earthExtra.khuNight.value = 0;
+    } else {
+      if (day) em.color.copy(meanColour("earth-day", day.mean, [0, 0, 0], EARTH_SURFACE_LUM));
+      else em.color.set(0x1d4e89);
+      this.earthExtra.khuNight.value = 0;
+    }
+    // The haze stands in for the air only where the scattering shell is not drawn, and only on the surface's colours.
+    this.hazeShown = !this.shellShown && !!(day && earthPx >= MAP_MIN_PX);
+    this.earthExtra.khuHaze.value.set(...(this.hazeShown ? EARTH_HAZE : ([0, 0, 0] as const)));
+    // The Moon: its map at the brightness its colour was given (ground view or space), from a larger disc only.
+    const mm = this.moon.material as MeshStandardMaterial;
+    const moon = idx?.maps["moon"];
+    const moonTex = get("moon", moonPx, MOON_MAP_MIN_PX);
+    set(mm, "map", moonTex);
+    if (moon && moonTex) {
+      const k = 1 / Math.max(lum(moon.mean), 1e-6);
+      mm.color.setRGB(moonColour.r * k, moonColour.g * k, moonColour.b * k);
+      this.surfacesShown.push({ id: "Moon", map: "moon" });
+    }
   }
 
   private refreshOrbit(jd: number): void {
@@ -257,7 +321,8 @@ export class EarthMoonLayer {
     // A young crescent is lit almost edge-on; from the ground the sunlight is turned up so its sliver shows (Illustration).
     this.sun.intensity = onEarth ? this.groundSun : 2.4;
     this.ambient.intensity = onEarth ? 0 : 0.05;
-    this.moon.lookAt(e); // the near side faces the Earth
+    // The Moon turned as it really turns (IAU), so its near side faces the Earth and its map's longitudes are right (V1).
+    quatToThree(orientation("Moon", jd), this.moon.quaternion);
     this.orbit.position.copy(e);
 
     // Jerusalem, lifted a hair above the surface so the globe hides it from behind.
@@ -343,6 +408,8 @@ export class EarthMoonLayer {
         this.shellShown = true;
       }
     }
+    this.dress(ctx, onEarth ? 0 : px(BODY_RADIUS_KM.Earth, length(earthRel)), this.moon.visible ? px(BODY_RADIUS_KM.Moon * moonFactor, length(moonRel)) : 0, moonMat.color.clone());
+    this.earthExtra.khuSunDirW.value.copy(this.sun.position).normalize();
     this.markerPos.set([e.x, e.y, e.z, m.x, m.y, m.z]);
     this.markerCol[3] = px(BODY_RADIUS_KM.Earth, length(earthRel)) < 3 ? weight : 0;
     this.markerCol[7] = px(BODY_RADIUS_KM.Moon * moonFactor, length(moonRel)) < 3 ? weight : 0;

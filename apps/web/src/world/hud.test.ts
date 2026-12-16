@@ -138,6 +138,15 @@ describe("the honesty tag (ARCHITECTURE 6.6, JOURNEYS 3.5)", () => {
   it("far from today the bodies are Real data, approximate", () => {
     expect(honestyTag(honestyItems(frame({ jd: 2151494.5 }), "approximate")).tag).toBe("approximate");
   });
+  it("V1: a surface map on screen is an item of its own class, and the weakest still wins", () => {
+    const f = frame({});
+    expect(honestyItems(f, "real").some((i) => i.why.startsWith("surface"))).toBe(false);
+    const withMaps = honestyItems({ ...f, surfaces: [{ id: "Moon", tag: "real", why: "surfaceMosaic" }, { id: "Neptune", tag: "illustration", why: "surfaceArtist" }] }, "real");
+    expect(withMaps).toContainEqual({ id: "Moon", tag: "real", why: "surfaceMosaic" });
+    expect(withMaps).toContainEqual({ id: "Neptune", tag: "illustration", why: "surfaceArtist" });
+    expect(honestyTag(withMaps).tag).toBe("illustration");
+    expect(honestyItems({ ...f, earthHaze: true }, "real")).toContainEqual({ id: "Earth", tag: "illustration", why: "airHaze" });
+  });
   it("only what is on screen counts: an enlarged planet behind you does not", () => {
     const f = frame({ factors: { planetFactor: 15, sunFactor: 3.75, earthMoonWeight: 0 } });
     const turned = { ...f, look: { x: -f.look.x, y: -f.look.y, z: -f.look.z }, fovDeg: 1 };

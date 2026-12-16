@@ -26,13 +26,15 @@ import {
   Vector3,
 } from "three";
 import { sub, toLayer, type Position, type Vec3 } from "@khu/frames";
-import { BODY_TABLE, ORBITAL_PERIOD_DAYS, PLANETS, bodyPosition, type BodyId } from "@khu/ephemeris";
+import { BODY_TABLE, ORBITAL_PERIOD_DAYS, PLANETS, bodyPosition, orientation, rotationSource, type BodyId } from "@khu/ephemeris";
 import type { LayerItem } from "../../world/camera.ts";
 import { MIN_ALPHA, SOLAR_BODIES, solarPlacements } from "../../world/solar.ts";
 import i18n from "i18next";
 import { drawn, drawnPositionsAt, positionsAt, tree } from "../../world/world.ts";
 import { echoText, seenFrom } from "../../world/lightTime.ts";
-import { toThree } from "../toThree.ts";
+import { quatToThree, toThree } from "../toThree.ts";
+import { COLOUR_MAP, MAP_MIN_PX, MOON_MAP_MIN_PX, mapTint, meanColour, surfaceIndex, surfaceTexture, wantedSize } from "../surfaces.ts";
+import type { WebGLRenderer } from "three";
 import { CometLayer, type View } from "./comets.ts";
 import { setEclipse, withEclipse, type EclipseUniforms } from "../materials/eclipse.ts";
 import { eclipseState } from "../shade.ts";
@@ -91,7 +93,12 @@ export type SolarCtx = {
   airTint?: ((rel: Vec3) => readonly [number, number, number]) | undefined;
   /** With airTint: the ground view's drawing scale, display value per cd/m² (U2-SCATTERING-AUDIT B1). */
   airScale?: number;
+  /** V1: the surface maps (render/surfaces.ts); without it every body keeps its plain colour. */
+  surfaces?: SurfaceCtx;
 };
+
+/** What the surface maps need from the frame loop: the tier, a frame counter, a way to ask for another frame. */
+export type SurfaceCtx = { tier: Tier; frame: number; invalidate: () => void; gl: WebGLRenderer | null };
 
 type Orbit = { line: LineLoop; jd0: number };
 
@@ -109,6 +116,10 @@ export class SolarLayer {
   private readonly eclipse = new Map<BodyId, EclipseUniforms>();
   /** Saturn's rings, children of its mesh so they share its place, size and depth band; Saturn shadows them. */
   private readonly rings: { mesh: Mesh; u: EclipseUniforms }[] = [];
+  /** The rings' turn in the layer's axes (their plane is Saturn's equator); kept as Saturn's globe turns under them. */
+  private readonly ringWorldQ = new Quaternion();
+  /** V1: the surface maps drawn this frame, by body (the honesty tag reads them). */
+  surfacesShown: { id: BodyId; map: string }[] = [];
   /** `rim` air glows (ARCHITECTURE 5.6), children of their world's mesh. */
   private readonly rims = new Map<BodyId, Mesh>();
   private readonly orbits = new Map<(typeof PLANETS)[number], Orbit>();
@@ -131,7 +142,8 @@ export class SolarLayer {
   cometsShown: { heads: boolean; tails: boolean; stream: boolean; orbits: boolean } | null = null;
 
   constructor() {
-    const sphere = new SphereGeometry(1, 48, 24);
+    // V1: fine enough that a disc filling the view keeps a round edge (VISUAL-AUDIT: the 48 × 24 sphere showed its facets).
+    const sphere = new SphereGeometry(1, 96, 48);
     for (const b of SOLAR_BODIES) {
       const mat =
         b === "Sun"
@@ -152,7 +164,8 @@ export class SolarLayer {
       const ring = new Mesh(new RingGeometry(r.innerKm / rS, r.outerKm / rS, 128, 1), mat);
       ring.name = `Saturn.ring.${r.name}`;
       // RingGeometry lies in its XY plane: turn its +Z onto Saturn's pole.
-      ring.quaternion.copy(new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), pole));
+      this.ringWorldQ.setFromUnitVectors(new Vector3(0, 0, 1), pole);
+      ring.quaternion.copy(this.ringWorldQ);
       saturn.add(ring);
       this.rings.push({ mesh: ring, u: withEclipse(mat) });
     }
@@ -281,6 +294,33 @@ export class SolarLayer {
     return this.beltPlaces ? this.beltPlaces.at(jd, n).helio : null;
   }
 
+  /**
+   * V1: turn a body as it really turns (its map's longitudes then face the right way) and dress it in its surface map
+   * once its disc is large enough to show one; until the map arrives, in the map's mean colour. The map is scaled to
+   * the body's plain colour's brightness (render/surfaces.ts mapTint) until V1b puts bodies on the one exposure.
+   */
+  private dressSurface(b: BodyId, mesh: Mesh, px: number, ctx: SolarCtx): void {
+    const mat = mesh.material as MeshStandardMaterial;
+    if (rotationSource(b) !== null && px >= 1) quatToThree(orientation(b, ctx.jd), mesh.quaternion);
+    else mesh.quaternion.identity();
+    const plain = new Color(bodyColor(b));
+    const plainLin = [plain.r, plain.g, plain.b];
+    const mapId = COLOUR_MAP[b];
+    const idx = ctx.surfaces && mapId ? surfaceIndex(ctx.surfaces.invalidate) : null;
+    const entry = idx && mapId ? idx.maps[mapId] : undefined;
+    const size = entry ? wantedSize(px, ctx.surfaces!.tier, entry.sizes, b === "Moon" ? MOON_MAP_MIN_PX : MAP_MIN_PX) : null;
+    const tex = entry && size !== null ? surfaceTexture(mapId!, size, ctx.surfaces!.frame, ctx.surfaces!.gl, ctx.surfaces!.invalidate) : null;
+    if (mat.map !== tex) {
+      mat.map = tex;
+      mat.needsUpdate = true;
+    }
+    if (tex && entry) {
+      mat.color.setRGB(...mapTint(mapId!, entry.mean, plainLin));
+      this.surfacesShown.push({ id: b, map: mapId! });
+    } else if (entry) mat.color.copy(meanColour(mapId!, entry.mean, plainLin));
+    else mat.color.copy(plain);
+  }
+
   update(ctx: SolarCtx): LayerItem[] {
     const { jd, camera } = ctx;
     const items: LayerItem[] = [];
@@ -303,6 +343,7 @@ export class SolarLayer {
       focusId: ctx.focusId ?? null,
     });
     for (const m of this.meshes.values()) m.visible = false;
+    this.surfacesShown = [];
     this.markerCol.fill(0);
     this.ghostCol.fill(0);
     const seen = drawn.seenFrom ? seenFrom(drawn.seenFrom, jd) : null;
@@ -333,6 +374,7 @@ export class SolarLayer {
       if (mesh.visible) items.push({ distance: dist, radius: b === "Saturn" ? radius * RING_REACH(BODY_TABLE.Saturn.radiusKm) : radius, object: mesh, rel });
 
       const px = (radius / Math.max(dist, 1e-30)) * ctx.pixelsPerRadian;
+      if (b !== "Sun" && mesh.visible) this.dressSurface(b, mesh, px, ctx);
       // Shadows only matter where the disc is big enough to show them.
       const u = this.eclipse.get(b);
       if (u && mesh.visible && px >= ECLIPSE_MIN_PX) {
@@ -352,6 +394,7 @@ export class SolarLayer {
         // Saturn's shadow on its rings (ARCHITECTURE 5.7): Saturn is the occulter, at the centre.
         const st = mesh.visible && px >= ECLIPSE_MIN_PX ? eclipseState("Saturn", jd, mesh.position, radius / BODY_TABLE.Saturn.radiusKm, this.light.intensity) : null;
         for (const r of this.rings) {
+          r.mesh.quaternion.copy(mesh.quaternion).invert().multiply(this.ringWorldQ);
           (r.mesh.material as MeshStandardMaterial).opacity = alpha * (SATURN_RINGS.find((x) => r.mesh.name.endsWith(x.name))?.opacity ?? 1);
           if (st) setEclipse(r.u, { ...st, occulters: [{ centre: { x: 0, y: 0, z: 0 }, radiusKm: BODY_TABLE.Saturn.radiusKm }] });
           else r.u.khuOccN.value = 0;

@@ -167,6 +167,24 @@ Local results on the final head: unit 2,300 passed; typecheck and lint clean; gu
 - U5-A11: the plan's "stand on Ceres: how many asteroids the eye could see" was not built in U5. Recommended for U6 or Phase 7.
 - U5-A12: the radiant Journey 8 computes from the two-body orbit is RA 46°, Dec +58°; the observed Perseid radiant is about RA 48°. That lies on the Perseus–Cassiopeia border, so the Journey says "one point, low in the north-east" and does not name a constellation.
 
+## Visual upgrade, phase V1a (surface maps on the worlds)
+
+V1 is built in two pull requests (VISUAL-PLAN V1). This first one puts V0's maps on the worlds and keeps each world's old brightness; the second (V1b) changes the light: the highlight floor of ARCHITECTURE 5.5, no ambient light, and each world's reflectance law.
+
+| What | Where | Tests |
+|---|---|---|
+| Surface maps load once a world is at least 8 px wide (the Moon 15 px, so the thin crescent tests keep their plain disc), at the largest size the tier allows (low 1k, mid 2k, high 4k) and the disc needs; a map unused for a while is dropped. The app reads a small index, `data/surfaces.json`, written by the V0 build script | `apps/web/src/render/surfaces.ts`, `data/build/textures.ts` | `surfaces.test.ts`; `textures-built.test.ts` (index agrees with the manifest) |
+| Each world turned to its real axis and prime meridian (`orientation`, IAU 2015), the Moon to its libration instead of facing the Earth | `SolarLayer.ts`, `EarthMoonLayer.ts` | existing orientation tests |
+| A map's mean brightness is divided out, so each world keeps the brightness it had before V1 (V1b sets it from albedo) | `surfaces.ts` `mapTint` | `surfaces.test.ts` |
+| Neptune tinted to the pale colour of Irwin and others 2024 (V-A5) | `surfaces.ts` `NEPTUNE_MEAN` | `surfaces.test.ts` |
+| Earth: night lights on the dark side only, sunglint on water (the water mask sets the roughness), and on the low tier, where there is no scattering shell, a thin blue haze so the oceans are not black | `EarthMoonLayer.ts` `earthShader` | eclipse and tier end-to-end tests, unchanged |
+| Honesty tag: each map on screen is an item with its class (ARCHITECTURE 6.6 surface rows); the low-tier haze is an Illustration | `world/hud.ts`, `world/pick.ts`, `Sky.tsx` | `hud.test.ts` |
+| Six new lines for the tag's list, English and Hebrew | `locales/*.json` | `docs/HEBREW-REVIEW-V1.md` |
+
+**Flags.**
+- **V1-1.** The tag's surface items are taken after the layers have drawn the frame: a map that arrives wakes one frame only, and the list from the frame before would have left the tag one step behind.
+- **V1-2.** On the mid and high tiers the scattering shell is drawn over the Earth's map as before, and from 20,000 km it tints the whole day side blue; V1b's light changes and V2's exposure work are where that balance is set.
+
 ## Visual upgrade: the owner's answers (16 December 2026, 19:52 UTC)
 
 PR 20 (V0) merged to `main` at `a2e93b5` on the owner's choice; its one red check was the phone frame-time test `e2e/ladderFar.spec.ts:40` (100 ms against < 100 ms), which failed the same way on `main` at `af5f7e8` (Phase 4b R1).

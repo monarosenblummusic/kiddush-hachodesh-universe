@@ -217,6 +217,16 @@ for (const s of SOURCES) {
   });
 }
 
+// The app's index of the maps (V1): what each body has, at which sizes, its honesty class and mean colour, so a body is
+// drawn in its mean colour and tagged before any map loads. Derived from the manifest rows; checked by textures-built.test.ts.
+const maps: Record<string, { body: string; kind: string; sizes: number[]; tag: string; why: string; mean: number[]; shown: boolean }> = {};
+for (const e of entries) {
+  if (e.kind === "rings") continue;
+  const m = (maps[e.map] ??= { body: e.body, kind: e.kind, sizes: [], tag: e.tag, why: e.why, mean: e.mean, shown: e.shown });
+  m.sizes.push(e.size);
+}
+writeFileSync(join(OUT, "..", "surfaces.json"), JSON.stringify({ format: "khu-surfaces-1", maps }) + "\n");
+
 const MANIFEST = join(OUT, "..", "manifest.json");
 const m = JSON.parse(readFileSync(MANIFEST, "utf8")) as { files: { path: string }[] };
 m.files = [...m.files.filter((f) => !f.path.startsWith("textures/")), ...entries];
