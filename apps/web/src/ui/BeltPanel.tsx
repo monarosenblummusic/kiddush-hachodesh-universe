@@ -6,7 +6,7 @@
 import { useTranslation } from "react-i18next";
 import { PLANET_FACTS, SMALL_CLASSES, resonanceAu } from "@khu/ephemeris";
 import { asteroidFile, asteroidInfo, loadAsteroids } from "../data/asteroids.ts";
-import { ASTEROIDS_PER_TIER, BeltPlaces, CLASS_COLOUR, GAPS, beltState, nearestTo } from "../world/asteroids.ts";
+import { ASTEROIDS_PER_TIER, CLASS_COLOUR, GAPS, beltState, nearestTo, sharedBeltPlaces } from "../world/asteroids.ts";
 import { shown } from "../world/pick.ts";
 import { drawnPositionsAt, tree, world } from "../world/world.ts";
 import { useInstruments, useLesson, useSettings, useTier, useUi, useWorldView } from "../state/stores.ts";
@@ -14,7 +14,6 @@ import { useEffect, useState } from "react";
 import { formatDistance } from "./format.ts";
 
 const AU_KM = 149_597_870.7;
-let places: BeltPlaces | null = null;
 
 function GapChart() {
   const { t, i18n } = useTranslation();
@@ -72,7 +71,7 @@ export function BeltPanel({ onClose }: { onClose?: () => void }) {
   const st = beltState(f, jd);
   let nearest: string | null = null;
   if (shown.current) {
-    places ??= new BeltPlaces(f);
+    const places = sharedBeltPlaces(f);
     const sun = drawnPositionsAt(jd).bodies.get("Sun")!;
     const sunEye = tree.relative(shown.current.eye, sun, jd, "SOLAR");
     const near = nearestTo(places.at(jd, n), f, n, st.classes, sunEye);

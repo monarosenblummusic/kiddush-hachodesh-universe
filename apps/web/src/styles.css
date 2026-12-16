@@ -420,4 +420,5 @@ select option { background: #111; }
 .gap-mark { stroke: #ffd36b; stroke-width: 1; stroke-dasharray: 3 2; }
 .gap-label { fill: #ffd36b; font-size: 9px; }
 .gap-axis { fill: var(--muted); font-size: 9px; }
-.belt-reopen { position: absolute; inset-inline-start: 0.9rem; inset-block-start: calc(var(--topbar-h, 3rem) + 3.6rem); z-index: 5; }
+.belt-reopen { position: absolute; inset-inline-end: 4.2rem; inset-block-end: calc(var(--bottom-h, 9rem) + 0.4rem); z-index: 5; font-size: 0.8rem; }
+.label-asteroid { font-size: 0.7rem; opacity: 0.85; }

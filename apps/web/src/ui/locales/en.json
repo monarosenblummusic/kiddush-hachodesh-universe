@@ -335,7 +335,8 @@
       "small": "small body",
       "spacecraft": "spacecraft",
       "thread": "the way back to the hilltop near Jerusalem",
-      "galaxy": "galaxy"
+      "galaxy": "galaxy",
+      "asteroid": "Asteroid"
     },
     "why": {
       "sunNoGround": "The Sun has no ground. Try Orbit.",
@@ -969,6 +970,19 @@
       "kmag": "Brightness from home in infrared (Ks magnitude)",
       "mly": "{{n}} million light-years",
       "known": "How the distance is known"
+    },
+    "asteroid": {
+      "designation": "Designation (JPL)",
+      "class": "Where it orbits",
+      "diameter": "Diameter",
+      "h": "Absolute magnitude H",
+      "a": "Orbit size (average distance from the Sun)",
+      "period": "Once round the Sun",
+      "e": "How stretched the orbit is (eccentricity)",
+      "i": "Tilt of the orbit to the planets' plane",
+      "fromYou": "From you",
+      "fromSun": "From the Sun now",
+      "years": "{{n}} years"
     }
   },
   "trail": {
@@ -1247,5 +1261,21 @@
     "gapsAxis": "Orbit size (distance from the Sun, AU)",
     "close": "Close",
     "show": "About the belt"
+  },
+  "asteroid": {
+    "Pallas": "Pallas",
+    "Hygiea": "Hygiea",
+    "Juno": "Juno",
+    "Psyche": "Psyche",
+    "Hektor": "Hektor",
+    "Patroclus": "Patroclus",
+    "Hilda": "Hilda",
+    "Eris": "Eris",
+    "Makemake": "Makemake",
+    "Haumea": "Haumea",
+    "Quaoar": "Quaoar",
+    "Gonggong": "Gonggong",
+    "Orcus": "Orcus",
+    "Sedna": "Sedna"
   }
 }

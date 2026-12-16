@@ -42,8 +42,8 @@ import { RIM_SCALE, rimMaterial } from "../materials/rim.ts";
 import { RIM_MIN_PX, RIM_WORLDS, rimFade, sunDisplay } from "../../world/air.ts";
 import type { LabelPoint } from "../labels.ts";
 import { BeltPoints } from "./belt.ts";
-import { ASTEROIDS_PER_TIER, BeltPlaces, beltState, type BeltTag } from "../../world/asteroids.ts";
-import { asteroidFile } from "../../data/asteroids.ts";
+import { ASTEROIDS_PER_TIER, LABELLED_ASTEROIDS, beltState, sharedBeltPlaces, type BeltPlaces, type BeltTag } from "../../world/asteroids.ts";
+import { asteroidFile, asteroidInfo } from "../../data/asteroids.ts";
 import type { Tier } from "../tier.ts";
 
 const V1_COLOR: Record<string, string> = {
@@ -227,7 +227,7 @@ export class SolarLayer {
     const show = o.on && !o.standing && !o.onlySun && f !== null;
     if (show && !this.belt) {
       this.belt = new BeltPoints(f);
-      this.beltPlaces = new BeltPlaces(f);
+      this.beltPlaces = sharedBeltPlaces(f);
       this.scene.add(this.belt.points);
     }
     if (!this.belt || !this.beltPlaces || !f) return void (this.beltShown = null);
@@ -238,8 +238,18 @@ export class SolarLayer {
     }
     const n = Math.min(f.count, ASTEROIDS_PER_TIER[o.tier]);
     const st = beltState(f, o.jd);
-    this.belt.update({ jd: o.jd, n, classes: st.classes, helio: this.beltPlaces.at(o.jd, n), sunRel: this.sunRel, pixelRatio: o.pixelRatio, alpha: 1 });
+    const helio = this.beltPlaces.at(o.jd, n);
+    this.belt.update({ jd: o.jd, n, classes: st.classes, helio, sunRel: this.sunRel, pixelRatio: o.pixelRatio, alpha: 1 });
     this.beltShown = st.tag;
+    // Well-known asteroids by name (their names are i18n: asteroid.<name>).
+    const info = asteroidInfo();
+    for (const name of LABELLED_ASTEROIDS) {
+      const r = info?.named.find((x) => x.name === name);
+      if (!r || r.index >= n || !st.classes.includes(r.cls)) continue;
+      const k = r.index;
+      const v = new Vector3(helio[3 * k]!, helio[3 * k + 2]!, -helio[3 * k + 1]!).add(this.sunRel);
+      this.labels.push({ id: `ast.${name}`, position: v, alpha: 0.8 });
+    }
   }
 
   /** The asteroids' heliocentric places last drawn, AU (for picking and the nearest-body reading). */

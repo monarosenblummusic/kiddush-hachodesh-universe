@@ -13,6 +13,7 @@ import { scale } from "@khu/frames";
 import { bodyCard } from "../world/instruments.ts";
 import { hasFacts } from "@khu/ephemeris";
 import { HeadFacts, PlanetCardView } from "./PlanetCard.tsx";
+import { AsteroidCard, asteroidName } from "./AsteroidCard.tsx";
 import { shown } from "../world/pick.ts";
 import { applyAction, menuFor, type ActionId, type MenuTarget } from "../world/menu.ts";
 import { observerWorld, tree, world } from "../world/world.ts";
@@ -180,8 +181,8 @@ function GalaxyCardView({ index }: { index: number }) {
   );
 }
 
-function kindOf(t: MenuTarget): "star" | "galaxy" | "planet" | "moon" | "point" | "dwarf" | "small" | "spacecraft" | "thread" {
-  if (t.kind === "point" || t.kind === "thread") return t.kind;
+function kindOf(t: MenuTarget): "star" | "galaxy" | "planet" | "moon" | "point" | "dwarf" | "small" | "spacecraft" | "thread" | "asteroid" {
+  if (t.kind === "point" || t.kind === "thread" || t.kind === "asteroid") return t.kind;
   if (t.kind === "star" || t.kind === "galaxy") return t.kind;
   return isBodyId(t.id) ? BODY_TABLE[t.id].kind : "planet";
 }
@@ -236,7 +237,7 @@ export function TapMenu() {
   const { target } = tap;
   const items = menuFor(target, mode, world.observer.controller.kind);
   const name =
-    target.kind === "point" ? t("menu.point") : target.kind === "thread" ? t("menu.thread") : target.kind === "star" ? <StarName star={target.ref} /> : target.kind === "galaxy" ? <GalaxyName index={target.index} /> : t(`body.${target.id}`);
+    target.kind === "point" ? t("menu.point") : target.kind === "thread" ? t("menu.thread") : target.kind === "star" ? <StarName star={target.ref} /> : target.kind === "galaxy" ? <GalaxyName index={target.index} /> : target.kind === "asteroid" ? <bdi>{asteroidName(target.index, t)}</bdi> : t(`body.${target.id}`);
   const lang = i18n.language;
   const au = (n: string) => t("menu.au", { n });
 
@@ -307,6 +308,7 @@ export function TapMenu() {
       {card && target.kind === "body" && hasFacts(target.id) && <PlanetCardView id={target.id} jd={world.clock.jd} />}
       {card && target.kind === "star" && <StarCardView star={target.ref} />}
       {card && target.kind === "galaxy" && <GalaxyCardView index={target.index} />}
+      {card && target.kind === "asteroid" && <AsteroidCard index={target.index} />}
       {why && (
         <p className="why" role="status">
           {t(why)}

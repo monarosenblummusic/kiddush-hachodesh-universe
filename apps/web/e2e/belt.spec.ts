@@ -36,3 +36,20 @@ test("a hundred years on, the belt is an Illustration and the Trojans are not dr
   await page.getByTestId("honesty-tag").click();
   await expect(page.getByTestId("honesty-list")).toContainText("more than 50 years from the date of their orbits");
 });
+
+test("Pallas is labelled; a tap on it opens its menu and its card", async ({ page }) => {
+  await page.goto(ABOVE.replace("dist=9e11", "dist=2.2e12"));
+  await page.getByTestId("belt-toggle").check();
+  await page.locator(".belt-panel .close").click();
+  const label = page.locator('[data-label="ast.Pallas"]');
+  await expect(label).toBeVisible({ timeout: 10_000 });
+  const t = await label.evaluate((el) => (el as HTMLElement).style.transform);
+  const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(t)!;
+  const box = (await page.locator(".labels").boundingBox())!;
+  await page.mouse.click(box.x + Number(m[1]), box.y + Number(m[2]));
+  await expect(page.getByTestId("tapmenu").getByRole("heading")).toHaveText("Pallas");
+  await page.getByTestId("action-card").click();
+  await expect(page.getByTestId("asteroid-card-designation")).toContainText("2 Pallas");
+  await expect(page.getByTestId("asteroid-card-period")).toContainText("4.6");
+  await expect(page.getByTestId("asteroid-card-fromSun")).toContainText("(Real data, approximate)");
+});

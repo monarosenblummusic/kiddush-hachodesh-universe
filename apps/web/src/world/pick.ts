@@ -10,6 +10,8 @@ import { BODY_RADIUS_KM, BODY_TABLE, earthOrientation, isBodyId, rotationSource,
 import type { MenuTarget } from "./menu.ts";
 import { drawnPositionsAt, tree } from "./world.ts";
 import { MIN_ALPHA, solarPlacements, type SolarFactors } from "./solar.ts";
+import { asteroidFile, asteroidInfo } from "../data/asteroids.ts";
+import { ASTEROIDS_PER_TIER, beltState, pickNamed, relOf, sharedBeltPlaces } from "./asteroids.ts";
 
 export const FINGER_PX = 22;
 export const MOUSE_PX = 8;
@@ -181,6 +183,8 @@ export type Shown = {
   overlays?: readonly string[];
   /** The eye is still adjusting (ARCHITECTURE 5.5): its speed is compressed, an Illustration. */
   adapting?: boolean;
+  /** U5: the tier in use, for how many asteroids are drawn. */
+  tier?: "low" | "mid" | "high";
   /** U5: the asteroids drawn, and their tag (world/asteroids.ts beltState). */
   asteroids?: "approximate" | "illustration";
 };
@@ -223,6 +227,18 @@ export function tapTarget(s: Shown, x: number, y: number, radiusPx: number): { t
       // The ray is in the ecliptic axes every frame but a turning site shares (ARCHITECTURE 4.1), as pickStar takes it.
       const g = pickGalaxy(s.galaxySky, [ray.x, ray.y, ray.z], radiusPx / pixelsPerRadian);
       if (g !== null) return { target: { kind: "galaxy", index: g }, distanceM: s.galaxySky.dist[g]! * MPC_IN_M };
+    }
+    // U5: a named asteroid, if the asteroids are drawn and one is within reach of the tap.
+    if (s.asteroids) {
+      const f = asteroidFile();
+      const info = asteroidInfo();
+      if (f && info) {
+        const sunEye = tree.relative(s.eye, pos.bodies.get("Sun")!, s.jd, "SOLAR");
+        const named = info.named.filter((x) => x.index < ASTEROIDS_PER_TIER[s.tier ?? "low"] && beltState(f, s.jd).classes.includes(x.cls));
+        const places = sharedBeltPlaces(f).at(s.jd, f.count);
+        const k = pickNamed(ray, named, places, sunEye, radiusPx / pixelsPerRadian);
+        if (k !== null) return { target: { kind: "asteroid", index: k }, distanceM: length(relOf(places, k, sunEye)) * auM };
+      }
     }
     return { target: hit, distanceM: hit.distanceM };
   }

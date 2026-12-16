@@ -13,6 +13,9 @@
 import { add, dot, normalize, vec3, type Vec3 } from "@khu/frames";
 import { EPOCH_BASE, SMALL_CLASSES, smallBodyPlaces, type SmallBodyFile, type SmallClass } from "@khu/ephemeris";
 import type { Tier } from "../render/tier.ts";
+import { asteroidFile } from "../data/asteroids.ts";
+import { drawnPositionsAt } from "./world.ts";
+import type { Position } from "@khu/frames";
 
 export const ASTEROIDS_PER_TIER: Record<Tier, number> = { low: 5_000, mid: 20_000, high: 50_000 };
 export const EPOCH_WINDOW_YEARS = 50;
@@ -47,6 +50,13 @@ export class BeltPlaces {
     }
     return this.helio;
   }
+}
+
+let shared: BeltPlaces | null = null;
+/** One cache of places for the frame loop, the tap and the panel. */
+export function sharedBeltPlaces(f: SmallBodyFile): BeltPlaces {
+  if (!shared || shared.file !== f) shared = new BeltPlaces(f);
+  return shared;
 }
 
 /** Absolute magnitude to a point's size and brightness: brighter (larger) bodies a little bigger. Illustration. */
@@ -107,3 +117,15 @@ export const CERES_MASS_KG = 9.38e20;
 
 /** The resonances with Jupiter marked on the gap chart: p laps of the asteroid for q of Jupiter's. */
 export const GAPS: readonly (readonly [number, number])[] = [[3, 1], [5, 2], [7, 3], [2, 1]];
+
+/** Where a row of the asteroid file is at `jd`, in SOLAR (the drawn Sun's place plus its heliocentric place). */
+export function asteroidPlace(k: number, jd: number): Position | null {
+  const f = asteroidFile();
+  if (!f || k >= f.count) return null;
+  const p = sharedBeltPlaces(f).at(jd, f.count);
+  const sun = drawnPositionsAt(jd).bodies.get("Sun")!;
+  return { frame: sun.frame, x: sun.x + p[3 * k]!, y: sun.y + p[3 * k + 1]!, z: sun.z + p[3 * k + 2]! };
+}
+
+/** The asteroids labelled when the belt is drawn: well-known ones of each class, by their name in the file. */
+export const LABELLED_ASTEROIDS = ["Pallas", "Hygiea", "Juno", "Psyche", "Hektor", "Patroclus", "Hilda", "Eris", "Makemake", "Haumea", "Quaoar", "Gonggong", "Orcus", "Sedna"] as const;
