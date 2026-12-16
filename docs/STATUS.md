@@ -26,7 +26,9 @@ The owner asked (16 December 2026) for a separate section that teaches Hilchot K
 
 **Re-audit (Fable): B1 and S1–S6 fixed; one remaining line, the construction's own double elongation was still output under the calendar's field name on E-B15. Now `twiceElongArcsec`; no key named `dblElong` remains outside the calendar's own blocks.**
 
-**Next:** Fable's second re-audit; the owner's review of `docs/HALACHIC-REVIEW-R0.md`; then R1, `packages/rambam-model`.
+**Second re-audit (Fable): GO**, on a finished green GitHub run on the head (`docs/audits/R0-AUDIT.md`).
+
+**Next:** the owner's GO to merge after green CI; the owner's review of `docs/HALACHIC-REVIEW-R0.md`; then R1, `packages/rambam-model`.
 
 ## Tone pass (owner's rule, 10 December 2026)
 
