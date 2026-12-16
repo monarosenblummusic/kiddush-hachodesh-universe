@@ -224,12 +224,12 @@ describe("U2's recorded replacements (owner decision U2-A9)", () => {
 
 describe("U3's recorded replacements (owner decision U3-A5)", () => {
   it("are the one Journey-list line U2 pinned on what it had not built, now in its file, giving its reason", async () => {
-    const { REPLACED_U3, REPLACED_U4_JOURNEYS, REPLACED_U5_JOURNEYS } = await import("../../tools/guard-lib.js");
+    const { REPLACED_U3, REPLACED_U4_JOURNEYS, REPLACED_U5_JOURNEYS, REPLACED_U6_JOURNEYS } = await import("../../tools/guard-lib.js");
     expect(REPLACED_U3.map((r) => r.file)).toEqual(["journeys.test.ts"]);
     for (const r of REPLACED_U3) {
       expect(r.why).toMatch(/U3-A5/);
       // The file as U3 left it: U4-A6 and U5-A7 (owner) replaced the same line again, each checked in its own describe below.
-      const src = [...REPLACED_U5_JOURNEYS, ...REPLACED_U4_JOURNEYS].reduce((t, u) => t.replace(u.to, u.from), readFileSync(new URL("../../apps/web/src/modes/learn/journeys.test.ts", import.meta.url), "utf8"));
+      const src = [...REPLACED_U6_JOURNEYS, ...REPLACED_U5_JOURNEYS, ...REPLACED_U4_JOURNEYS].reduce((t, u) => t.replace(u.to, u.from), readFileSync(new URL("../../apps/web/src/modes/learn/journeys.test.ts", import.meta.url), "utf8"));
       expect(src).toContain(r.to);
       expect(src).not.toContain(r.from);
     }
@@ -295,21 +295,21 @@ describe("U4's ladder replacements (U4-A5, owner's decision)", () => {
 
 describe("U4's Journey list replacements (U4-A6, owner's decision)", () => {
   it("are two lines, each now in its file in its new form, giving the owner's decision as the reason", async () => {
-    const { REPLACED_U4_JOURNEYS, REPLACED_U5_JOURNEYS } = await import("../../tools/guard-lib.js");
+    const { REPLACED_U4_JOURNEYS, REPLACED_U5_JOURNEYS, REPLACED_U6_JOURNEYS } = await import("../../tools/guard-lib.js");
     expect(REPLACED_U4_JOURNEYS.map((r) => r.file)).toEqual(["journeys.test.ts", "starJourneys.test.ts"]);
     for (const r of REPLACED_U4_JOURNEYS) {
       // The file as U4 left it: U5-A7 (owner) replaced the same line again, checked in its own describe below.
-      const src = REPLACED_U5_JOURNEYS.reduce((t, u) => t.replace(u.to, u.from), readFileSync(new URL(`../../apps/web/src/modes/learn/${r.file}`, import.meta.url), "utf8"));
+      const src = [...REPLACED_U6_JOURNEYS, ...REPLACED_U5_JOURNEYS].reduce((t, u) => t.replace(u.to, u.from), readFileSync(new URL(`../../apps/web/src/modes/learn/${r.file}`, import.meta.url), "utf8"));
       expect(src).toContain(r.to);
       expect(src).not.toContain(r.from);
       expect(r.why).toMatch(/U4-A6/);
     }
   });
   it("are honoured by compareSuites, and only for their tests", async () => {
-    const { REPLACED_U4_JOURNEYS, REPLACED_U5_JOURNEYS } = await import("../../tools/guard-lib.js");
+    const { REPLACED_U4_JOURNEYS, REPLACED_U5_JOURNEYS, REPLACED_U6_JOURNEYS } = await import("../../tools/guard-lib.js");
     for (const r of REPLACED_U4_JOURNEYS) {
       const path = `apps/web/src/modes/learn/${r.file}`;
-      const now = REPLACED_U5_JOURNEYS.reduce((t, u) => t.replace(u.to, u.from), readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"));
+      const now = [...REPLACED_U6_JOURNEYS, ...REPLACED_U5_JOURNEYS].reduce((t, u) => t.replace(u.to, u.from), readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"));
       const before = now.replace(r.to, r.from);
       expect(compareSuites([{ path, source: before }], [{ path, source: now }], REPLACED_U4_JOURNEYS)).toEqual([]);
       expect(compareSuites([{ path, source: before }], [{ path, source: now }], [])).toHaveLength(1);
@@ -319,22 +319,46 @@ describe("U4's Journey list replacements (U4-A6, owner's decision)", () => {
 
 describe("U5's Journey list replacements (U5-A7, owner's decision)", () => {
   it("are four lines in three files, each now in its file in its new form, giving the owner's decision as the reason", async () => {
-    const { REPLACED_U5_JOURNEYS } = await import("../../tools/guard-lib.js");
+    const { REPLACED_U5_JOURNEYS, REPLACED_U6_JOURNEYS } = await import("../../tools/guard-lib.js");
     expect(REPLACED_U5_JOURNEYS.map((r) => r.file)).toEqual(["journeys.test.ts", "starJourneys.test.ts", "galaxyJourneys.test.ts", "galaxyJourneys.test.ts"]);
     for (const r of REPLACED_U5_JOURNEYS) {
-      const src = readFileSync(new URL(`../../apps/web/src/modes/learn/${r.file}`, import.meta.url), "utf8");
+      // The file as U5 left it: U6-A7 (owner) replaced the same lines again, checked in its own describe below.
+      const src = REPLACED_U6_JOURNEYS.reduce((t, u) => t.replace(u.to, u.from), readFileSync(new URL(`../../apps/web/src/modes/learn/${r.file}`, import.meta.url), "utf8"));
       expect(src).toContain(r.to);
       expect(src).not.toContain(r.from);
       expect(r.why).toMatch(/U5-A7/);
     }
   });
   it("are honoured by compareSuites, and only for their tests", async () => {
-    const { REPLACED_U5_JOURNEYS } = await import("../../tools/guard-lib.js");
+    const { REPLACED_U5_JOURNEYS, REPLACED_U6_JOURNEYS } = await import("../../tools/guard-lib.js");
     for (const r of REPLACED_U5_JOURNEYS) {
+      const path = `apps/web/src/modes/learn/${r.file}`;
+      const now = REPLACED_U6_JOURNEYS.reduce((t, u) => t.replace(u.to, u.from), readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"));
+      const before = now.replace(r.to, r.from);
+      expect(compareSuites([{ path, source: before }], [{ path, source: now }], REPLACED_U5_JOURNEYS)).toEqual([]);
+      expect(compareSuites([{ path, source: before }], [{ path, source: now }], [])).toHaveLength(1);
+    }
+  });
+});
+
+describe("U6's Journey list replacements (U6-A7, owner's decision)", () => {
+  it("are four lines in four files, each now in its file in its new form, giving the owner's decision as the reason", async () => {
+    const { REPLACED_U6_JOURNEYS } = await import("../../tools/guard-lib.js");
+    expect(REPLACED_U6_JOURNEYS.map((r) => r.file)).toEqual(["journeys.test.ts", "starJourneys.test.ts", "galaxyJourneys.test.ts", "smallWorldJourneys.test.ts"]);
+    for (const r of REPLACED_U6_JOURNEYS) {
+      const src = readFileSync(new URL(`../../apps/web/src/modes/learn/${r.file}`, import.meta.url), "utf8");
+      expect(src).toContain(r.to);
+      expect(src).not.toContain(r.from);
+      expect(r.why).toMatch(/U6-A7/);
+    }
+  });
+  it("are honoured by compareSuites, and only for their tests", async () => {
+    const { REPLACED_U6_JOURNEYS } = await import("../../tools/guard-lib.js");
+    for (const r of REPLACED_U6_JOURNEYS) {
       const path = `apps/web/src/modes/learn/${r.file}`;
       const now = readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
       const before = now.replace(r.to, r.from);
-      expect(compareSuites([{ path, source: before }], [{ path, source: now }], REPLACED_U5_JOURNEYS)).toEqual([]);
+      expect(compareSuites([{ path, source: before }], [{ path, source: now }], REPLACED_U6_JOURNEYS)).toEqual([]);
       expect(compareSuites([{ path, source: before }], [{ path, source: now }], [])).toHaveLength(1);
     }
   });

@@ -15,6 +15,7 @@ import { tree, positionsAt } from "../../world/world.ts";
 import { STAR_CHECKS } from "./starChecks.ts";
 import { GALAXY_CHECKS } from "./galaxyChecks.ts";
 import { SMALL_BODY_CHECKS } from "./smallBodyChecks.ts";
+import { PLAY_CHECKS } from "./playChecks.ts";
 
 type Scalar = number | string | boolean;
 type Fn = (...args: Scalar[]) => unknown;
@@ -206,6 +207,7 @@ export const JOURNEY_CHECKS: Record<string, Fn> = {
   ...STAR_CHECKS,
   ...GALAXY_CHECKS,
   ...SMALL_BODY_CHECKS,
+  ...PLAY_CHECKS,
 };
 
 /** NASA NSSDC planetary fact sheets, read 8 December 2026 (journeys_numbers.py NSSDC): semi-major axis, million km. */
