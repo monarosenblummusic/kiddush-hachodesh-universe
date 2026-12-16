@@ -1,6 +1,30 @@
 # STATUS
 
-Last updated: 16 December 2026 (Rambam section: phase R0 at the gate)
+Last updated: 16 December 2026 (Rambam section: phase R1 at the gate)
+
+## Rambam section, phase R1 (packages/rambam-model)
+
+Built on `claude/project-thread-umx8jk` from `main` at `af5f7e8` (R0 merged): tests in one commit, seen to fail, then the code. No UI.
+
+| What | Where | Tests |
+|---|---|---|
+| `@khu/rambam-model`: every function and result field of SPEC-RAMBAM-MODEL 14 (`sunModel`, `moonTableModel`, `moonFullModel`, `inclinedModel`, `horizonModel`, `spheres3d`, `evening`, the six functions, the four fits, `moonGeometry`), plus `equatorial`, `settingTurn`, `altAz`, `latitudeCircleFormFit`. Imports `@khu/calendar` only. The construction's double elongation is `twiceElongArcsec` | `packages/rambam-model/src/index.ts` | `vectors.test.ts`: every number of `rambam-model-vectors.json` within 1e-6, the calendar block `toEqual` `visibilityForN(N)`, every arc value `===` the calendar's integer. All match; no vector changed |
+| The four fits against the calendar's exported tables (Sun 0.54′ ≤ 1′, latitude 0.44′ ≤ 1′, course additions 0.734° ≤ 0.75°, Moon 2.17′ ≤ 3′), and the full sweep of 10.5 (80,000 evenings, 7,059 OK; worst closures and their N equal the vectors'; 10.6 and 10.7 reports also equal). The sweep runs in about a second | | `fits.test.ts` |
+| 10.8 for the eleven evenings; no returned value named like a `VisibilityResult` field unless it is the calendar's integer (all exports, enlarged too); section 8: arcs at the Earth drawn to the enlarged body with `toScale: false`, factors outside rule 6 refused | | `drawing.test.ts` |
+| ARROWS row `"rambam-model": ["calendar"]` | `tools/eslint-plugin-khu.js` | `tests/lint/arrows-rambam.test.ts` (new) |
+| Check runner: `model.sunEquationFit`, `model.latitudeFit`, `model.courseAddFit`, `model.moonEquationFit`, `model.moonGeometry`; `model` added to `CHECK_NAMESPACES`. No lesson uses them yet | `apps/web/src/modes/learn/modelChecks.ts` | `modelChecks.test.ts` |
+
+**Checks, 16 December 2026:** lint, typecheck, 2,394 unit tests (2,227 on `main`; 167 new), guard (168 test files on `main`, 173 here; no test deleted or loosened; frozen paths unchanged), `rambam_model_ref.py --check`, build. No end-to-end run (no UI change).
+
+**Flags.**
+- **R1-1.** The U1 lint test pins the whole `ARROWS` table with `toEqual`, so the new row changes that one expect line. It is recorded in `tools/guard-lib.js` as `REPLACED_R1`, citing the amendment to ARCHITECTURE 2 that the owner approved with R1–R6, and tested in `tests/guard/guard.test.ts`. Owner to confirm the record.
+- **R1-2.** ARCHITECTURE 2 says "the row for `web` gains `rambam-model`", but `ARROWS` has no `web` row: the lint lets `apps/web` import any package. Nothing was added for it; `arrows-rambam.test.ts` proves the web app may import the package.
+- **R1-3.** `rambam-model-vectors.json` is not protected by the guard. The guard's only list is `FROZEN`, and adding the file there would freeze it, which CLAUDE.md does not say and which would block regenerating it if R0-4's sizes change after they are read in a source. Owner's call, with R0-5.
+- **R1-4.** Two points the Python reference does not exercise, done as the spec reads: in an enlarged view the arcs `sun.equation`, `sun.true`, `moon.equation`, `moon.true`, `lat.lat1` turn to the enlarged body and carry `toScale: false` (section 8 rule 3), and `spheres3d` with layer `"table"` puts an enlarged Moon at its enlarged direction.
+- **R0-4 still open:** the sizes 2;04,45, 5;15, 10;19, 49;41 are not yet read in a printed source (SPEC 13 item 1 asks for this before R1 closes).
+
+**Next:** Fable's audit of R1; the owner's GO on R1-1 and R1-3; then R2.
+
 
 ## Rambam section, phase R0 (sources, specification, amendment)
 
