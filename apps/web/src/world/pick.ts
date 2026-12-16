@@ -11,6 +11,8 @@ import type { MenuTarget } from "./menu.ts";
 import { drawnPositionsAt, tree } from "./world.ts";
 import { MIN_ALPHA, solarPlacements, type SolarFactors } from "./solar.ts";
 import { asteroidFile, asteroidInfo } from "../data/asteroids.ts";
+import { pickComet } from "./comets.ts";
+import { cometHelio, cometRow } from "@khu/ephemeris";
 import { ASTEROIDS_PER_TIER, beltState, pickNamed, relOf, sharedBeltPlaces } from "./asteroids.ts";
 
 export const FINGER_PX = 22;
@@ -187,6 +189,8 @@ export type Shown = {
   tier?: "low" | "mid" | "high";
   /** U5: the asteroids drawn, and their tag (world/asteroids.ts beltState). */
   asteroids?: "approximate" | "illustration";
+  /** U5: the comets drawn: heads (Real data, approximate), tails (Illustration), the Perseids' stream (Illustration). */
+  comets?: { heads: boolean; tails: boolean; stream: boolean };
 };
 export const shown: { current: Shown | null } = { current: null };
 
@@ -239,6 +243,12 @@ export function tapTarget(s: Shown, x: number, y: number, radiusPx: number): { t
         const k = pickNamed(ray, named, places, sunEye, radiusPx / pixelsPerRadian);
         if (k !== null) return { target: { kind: "asteroid", index: k }, distanceM: length(relOf(places, k, sunEye)) * auM };
       }
+    }
+    // U5: a comet's head, if the comets are drawn and one is within reach of the tap.
+    if (s.comets?.heads) {
+      const sunEye = tree.relative(s.eye, pos.bodies.get("Sun")!, s.jd, "SOLAR");
+      const id = pickComet(ray, s.jd, sunEye, radiusPx / pixelsPerRadian);
+      if (id) return { target: { kind: "comet", id }, distanceM: length(add(sunEye, cometHelio(cometRow(id)!, s.jd))) * auM };
     }
     return { target: hit, distanceM: hit.distanceM };
   }

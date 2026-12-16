@@ -3,7 +3,7 @@
  * U1 built Fly to (Fly here for a point), Orbit, and Look from here on the Earth. U2 item 3 adds Look from here and
  * Land here on every world with ground, and "Float at the cloud tops" on the four giants; item 6 adds the rest.
  */
-import { AU_M, PC_M, length, scale, type Vec3 } from "@khu/frames";
+import { AU_M, PC_M, length, scale, type Position, type Vec3 } from "@khu/frames";
 import { cameraOffset, clampDistance } from "./camera.ts";
 import { DEFAULT_DISTANCE, minDistance } from "./bodies.ts";
 import { DEFAULT_LOOK, atHome, flyToBody, observerPose, orbitAt, orientationOf, standAt, startFlight, type Observer, type ObserverWorld, type OrbitController } from "./observer.ts";
@@ -18,6 +18,15 @@ import { exoHostOf } from "../data/exoplanets.ts";
 import { galaxyFile } from "../data/galaxies.ts";
 import type { GalaxyFile } from "@khu/catalog";
 import { asteroidPlace } from "./asteroids.ts";
+import { cometHelio, cometRow, type CometId } from "@khu/ephemeris";
+import { drawnPositionsAt } from "./world.ts";
+
+/** Where a comet is at `jd`, in SOLAR (the drawn Sun's place plus its heliocentric place). */
+export function cometPlace(id: CometId, jd: number): Position {
+  const p = cometHelio(cometRow(id)!, jd);
+  const sun = drawnPositionsAt(jd).bodies.get("Sun")!;
+  return { frame: sun.frame, x: sun.x + p.x, y: sun.y + p.y, z: sun.z + p.z };
+}
 
 export const ACTIONS = ["flyTo", "flyHere", "orbit", "lookFrom", "floatClouds", "landHere", "takeHome", "homeTime", "rideAlong", "measure", "trail", "card", "months"] as const;
 export type ActionId = (typeof ACTIONS)[number];
@@ -32,7 +41,9 @@ export type MenuTarget =
   /** U4: a galaxy of the catalogue file, by its row. */
   | { kind: "galaxy"; index: number }
   /** U5: a named asteroid of the asteroid file, by its row. */
-  | { kind: "asteroid"; index: number };
+  | { kind: "asteroid"; index: number }
+  /** U5: a comet of the comet table (Halley is tapped as a body). */
+  | { kind: "comet"; id: CometId };
 export type MenuItem = { id: ActionId; state: "offered"; reason?: undefined } | { id: ActionId; state: "greyed"; reason: string };
 
 /** The ordered actions for a target (JOURNEYS 2.3, 2.4, 2.7). */
@@ -41,7 +52,7 @@ export function menuFor(t: MenuTarget, mode: Mode, controller: "orbit" | "stand"
   void mode;
   if (t.kind === "thread") return [{ id: "takeHome", state: "offered" }, { id: "homeTime", state: "offered" }];
   // A star (U3): fly there, and its card (JOURNEYS "Star card").
-  if (t.kind === "star" || t.kind === "galaxy" || t.kind === "asteroid") return [{ id: "flyTo", state: "offered" }, { id: "card", state: "offered" }];
+  if (t.kind === "star" || t.kind === "galaxy" || t.kind === "asteroid" || t.kind === "comet") return [{ id: "flyTo", state: "offered" }, { id: "card", state: "offered" }];
   // A point: Fly here, and Measure from here (JOURNEYS 2.5; U2-A16, approved on Fable's recommendation).
   if (t.kind === "point") return [{ id: "flyHere", state: "offered" }, { id: "measure", state: "offered" }];
   const items: MenuItem[] = [
@@ -78,8 +89,8 @@ export function applyAction(a: ActionId, t: MenuTarget, current: Observer, w: Ob
   if (t.kind === "star") return flyToStar(t.ref, current, w, jd, nowMs, reduceMotion);
   if (t.kind === "galaxy") return flyToGalaxy(t.index, current, w, jd, nowMs, reduceMotion);
   // U5: an asteroid moves; Fly to takes the eye to where it is now, as Fly here does for a point.
-  if (t.kind === "asteroid") {
-    const at = asteroidPlace(t.index, jd);
+  if (t.kind === "asteroid" || t.kind === "comet") {
+    const at = t.kind === "asteroid" ? asteroidPlace(t.index, jd) : cometPlace(t.id, jd);
     if (!at) return current;
     const rel = scale(w.tree.relative(eye, at, jd, "EARTH"), kmM);
     const d = length(rel);

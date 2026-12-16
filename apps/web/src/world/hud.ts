@@ -321,6 +321,11 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   if (deep) out.push({ id: "deepTime", tag: deep, why: "deepTime" });
   // U5: the asteroids on two-body orbits; far from their elements' epoch, an Illustration (world/asteroids.ts).
   if (s.asteroids) out.push({ id: "asteroids", tag: s.asteroids, why: s.asteroids === "approximate" ? "twoBodyBelt" : "beltFarEpoch" });
+  // U5: the comets' heads on two-body orbits (drawn only near their elements' epoch); their tails and the Perseids'
+  // stream are drawn to show the idea, an Illustration (world/comets.ts).
+  if (s.comets?.heads) out.push({ id: "comets", tag: "approximate", why: "twoBodyComets" });
+  if (s.comets?.tails) out.push({ id: "cometTails", tag: "illustration", why: "cometTails" });
+  if (s.comets?.stream) out.push({ id: "meteorStream", tag: "illustration", why: "meteorStream" });
   // Overlays that draw something other than the real sky carry their own tag.
   for (const id of s.overlays ?? []) {
     const o = OVERLAY_TAGS[id];

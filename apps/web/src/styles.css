@@ -422,3 +422,4 @@ select option { background: #111; }
 .gap-axis { fill: var(--muted); font-size: 9px; }
 .belt-reopen { position: absolute; inset-inline-end: 4.2rem; inset-block-end: calc(var(--bottom-h, 9rem) + 0.4rem); z-index: 5; font-size: 0.8rem; }
 .label-asteroid { font-size: 0.7rem; opacity: 0.85; }
+.label-comet { font-size: 0.7rem; opacity: 0.85; color: #cfe6ff; }

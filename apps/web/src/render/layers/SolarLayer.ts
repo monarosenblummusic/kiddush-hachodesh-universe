@@ -33,6 +33,7 @@ import i18n from "i18next";
 import { drawn, drawnPositionsAt, positionsAt, tree } from "../../world/world.ts";
 import { echoText, seenFrom } from "../../world/lightTime.ts";
 import { toThree } from "../toThree.ts";
+import { CometLayer } from "./comets.ts";
 import { setEclipse, withEclipse, type EclipseUniforms } from "../materials/eclipse.ts";
 import { eclipseState } from "../shade.ts";
 // Below this many pixels across, a body's eclipse factor is not worth computing; the honesty tag uses the same rule.
@@ -121,6 +122,8 @@ export class SolarLayer {
   private beltPlaces: BeltPlaces | null = null;
   private readonly sunRel = new Vector3();
   beltShown: BeltTag | null = null;
+  private comets: CometLayer | null = null;
+  cometsShown: { heads: boolean; tails: boolean; stream: boolean } | null = null;
 
   constructor() {
     const sphere = new SphereGeometry(1, 48, 24);
@@ -250,6 +253,20 @@ export class SolarLayer {
       const v = new Vector3(helio[3 * k]!, helio[3 * k + 2]!, -helio[3 * k + 1]!).add(this.sunRel);
       this.labels.push({ id: `ast.${name}`, position: v, alpha: 0.8 });
     }
+  }
+
+  /**
+   * U5: the comets (off by default, U5-A4) and the Perseids' stream (a step's `meteor-stream`). Call after update().
+   * Not drawn standing on a world or under deep time.
+   */
+  updateComets(o: { jd: number; on: boolean; stream: boolean; pixelRatio: number; standing: boolean; onlySun: boolean }): void {
+    const ok = !o.standing && !o.onlySun;
+    if ((o.on || o.stream) && ok && !this.comets) this.comets = new CometLayer(this.scene);
+    if (!this.comets) return void (this.cometsShown = null);
+    this.comets.update({ jd: o.jd, on: o.on && ok, stream: o.stream && ok, sunRel: this.sunRel, pixelRatio: o.pixelRatio });
+    this.labels.push(...this.comets.labels);
+    const s = this.comets.shown;
+    this.cometsShown = s.heads || s.tails || s.stream ? s : null;
   }
 
   /** The asteroids' heliocentric places last drawn, AU (for picking and the nearest-body reading). */

@@ -60,6 +60,18 @@ export function Instruments() {
         />{" "}
         {t("settings.belt")}
       </label>
+      <label>
+        <input
+          type="checkbox"
+          data-testid="comets-toggle"
+          checked={ins.comets}
+          onChange={(e) => {
+            ins.set({ comets: e.target.checked });
+            world.invalidate();
+          }}
+        />{" "}
+        {t("settings.comets")}
+      </label>
       {reading && (
         <p className="ruler-reading" data-testid="ruler-reading">
           {reading}{" "}

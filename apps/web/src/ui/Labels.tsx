@@ -5,6 +5,7 @@ import { useLesson, useUi } from "../state/stores.ts";
 import { findLesson } from "../modes/learn/runtime.ts";
 import { NAMED_GALAXIES } from "../render/layers/CosmicLayer.ts";
 import { LABELLED_ASTEROIDS } from "../world/asteroids.ts";
+import { COMET_IDS, COMETS_IN_BODY_TABLE } from "../world/comets.ts";
 
 const IDS = [...BODY_IDS, "Jerusalem"] as const;
 /** The echoes of light-time (JOURNEYS 4.4); their words are set by the render loop. */
@@ -45,6 +46,11 @@ export function Labels() {
       {LABELLED_ASTEROIDS.map((n) => (
         <span key={n} className="label label-asteroid" data-label={`ast.${n}`} hidden ref={(el) => registerLabel(`ast.${n}`, el)}>
           {t(`asteroid.${n}`)}
+        </span>
+      ))}
+      {COMET_IDS.filter((id) => !COMETS_IN_BODY_TABLE.includes(id)).map((id) => (
+        <span key={id} className="label label-comet" data-label={`comet.${id}`} hidden ref={(el) => registerLabel(`comet.${id}`, el)}>
+          {t(`cometName.${id}`)}
         </span>
       ))}
       {COMPASS.map((id) => (

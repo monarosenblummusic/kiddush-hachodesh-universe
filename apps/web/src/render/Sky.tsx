@@ -441,6 +441,10 @@ export function Sky() {
     if (beltOn && !asteroidFile()) void loadAsteroids(() => world.invalidate());
     layers.solar.updateBelt({ jd, on: beltOn, tier: (gl.domElement.dataset.tier ?? "low") as Tier, pixelRatio: gl.getPixelRatio(), standing: standingOn !== null, onlySun: deep !== 0 });
     if (layers.solar.beltShown) shown.current = { ...shown.current, asteroids: layers.solar.beltShown, tier: (gl.domElement.dataset.tier ?? "low") as Tier };
+    // U5: the comets (Explore switch, or a step's `comets`) and the Perseids' stream (a step's `meteor-stream`).
+    const cometsOn = (useUi.getState().mode === "explore" && useInstruments.getState().comets) || lessonShows.includes("comets");
+    layers.solar.updateComets({ jd, on: cometsOn, stream: lessonShows.includes("meteor-stream"), pixelRatio: gl.getPixelRatio(), standing: standingOn !== null, onlySun: deep !== 0 });
+    if (layers.solar.cometsShown) shown.current = { ...shown.current, comets: layers.solar.cometsShown };
     const earthItems = layers.earth.update({ jd, camera, weight: deep !== 0 ? 0 : weight, pixelsPerRadian, standingOnEarth, standingOnMoon: standingOn === "Moon", moonFactor, ...(lift ? { lift } : {}), airTint, ...(airTint ? { airScale: layers.ground.displayScale } : {}) });
 
     // Depth bands (ARCHITECTURE 4.3): each layer splits when its contents span more than 100,000 : 1.

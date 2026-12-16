@@ -93,7 +93,10 @@
     "Voyager1": "Voyager 1",
     "ground": "The ground",
     "fly": "Your flight",
-    "asteroids": "Asteroids"
+    "asteroids": "Asteroids",
+    "comets": "Comets",
+    "cometTails": "Comet tails",
+    "meteorStream": "The Perseids' stream"
   },
   "focus": {
     "label": "Fly to",
@@ -125,7 +128,8 @@
     },
     "tierReload": "Reload the page to use it.",
     "lines": "Constellation lines",
-    "belt": "Asteroids and the Kuiper belt"
+    "belt": "Asteroids and the Kuiper belt",
+    "comets": "Comets"
   },
   "help": {
     "controls": "Drag to look around. Scroll or pinch to zoom."
@@ -336,7 +340,8 @@
       "spacecraft": "spacecraft",
       "thread": "the way back to the hilltop near Jerusalem",
       "galaxy": "galaxy",
-      "asteroid": "Asteroid"
+      "asteroid": "asteroid",
+      "comet": "comet"
     },
     "why": {
       "sunNoGround": "The Sun has no ground. Try Orbit.",
@@ -418,7 +423,10 @@
       "gateRemoved": "a gate taken out: a calendar that never ran, a model",
       "orbitRibbon": "a calendar ribbon round the orbit: real dates, the coil widened to show the years, a model",
       "twoBodyBelt": "{{names}}: orbits from JPL's elements, without the pull of the planets",
-      "beltFarEpoch": "{{names}}: more than 50 years from the date of their orbits; the Trojans and Hildas are not drawn"
+      "beltFarEpoch": "{{names}}: more than 50 years from the date of their orbits; the Trojans and Hildas are not drawn",
+      "twoBodyComets": "{{names}}: orbits from JPL's elements, without the pull of the planets; drawn only within 50 years of the date of each orbit",
+      "cometTails": "{{names}}: drawn to show their direction away from the Sun; their length is not to scale",
+      "meteorStream": "{{names}}: Comet Swift–Tuttle's orbit drawn as a band of dust; the real stream's width is not measured here"
     },
     "millionMi": "{{n}} million mi",
     "speed": "Speed: {{v}} c",
@@ -983,6 +991,28 @@
       "fromYou": "From you",
       "fromSun": "From the Sun now",
       "years": "{{n}} years"
+    },
+    "comet": {
+      "designation": "Designation",
+      "kind": "Kind",
+      "kindOf": {
+        "short": "Short-period comet (returns within 200 years)",
+        "long": "Long-period comet",
+        "open": "Open orbit: on these elements it does not return"
+      },
+      "nucleus": "Nucleus",
+      "period": "One lap",
+      "q": "Closest to the Sun",
+      "aphelion": "Farthest from the Sun",
+      "lastPerihelion": "Closest to the Sun, in JPL's orbit",
+      "nextPerihelion": "Next time closest to the Sun",
+      "tooFar": "More than 50 years from the date of its orbit; not worked out",
+      "fromYou": "From you",
+      "fromSun": "From the Sun",
+      "now": "Now",
+      "notDrawn": "More than 50 years from the date of its orbit; its place is not drawn",
+      "shower": "Its dust gives",
+      "visited": "Visited by"
     }
   },
   "trail": {
@@ -1277,5 +1307,59 @@
     "Gonggong": "Gonggong",
     "Orcus": "Orcus",
     "Sedna": "Sedna"
+  },
+  "cometName": {
+    "Halley": "Halley's Comet",
+    "Encke": "Comet Encke",
+    "Tempel1": "Comet Tempel 1",
+    "PonsBrooks": "Comet Pons–Brooks",
+    "GiacobiniZinner": "Comet Giacobini–Zinner",
+    "TempelTuttle": "Comet Tempel–Tuttle",
+    "ChuryumovGerasimenko": "Comet Churyumov–Gerasimenko",
+    "Wild2": "Comet Wild 2",
+    "Hartley2": "Comet Hartley 2",
+    "SwiftTuttle": "Comet Swift–Tuttle",
+    "HaleBopp": "Comet Hale–Bopp",
+    "Hyakutake": "Comet Hyakutake",
+    "Neowise": "Comet NEOWISE",
+    "TsuchinshanAtlas": "Comet Tsuchinshan–ATLAS"
+  },
+  "shower": {
+    "Orionids": "the Orionids (October)",
+    "EtaAquariids": "the Eta Aquariids (May)",
+    "Taurids": "the Taurids (October and November)",
+    "Draconids": "the Draconids (October)",
+    "Leonids": "the Leonids (November)",
+    "Perseids": "the Perseids (August)"
+  },
+  "visit": {
+    "Giotto1986": "Giotto (ESA), 1986",
+    "Vega1986": "Vega 1 and Vega 2 (Soviet Union), 1986",
+    "DeepImpact2005": "Deep Impact (NASA), 2005",
+    "StardustNExT2011": "Stardust-NExT (NASA), 2011",
+    "ICE1985": "ICE (NASA), 1985",
+    "Rosetta2014": "Rosetta and its lander Philae (ESA), 2014 to 2016",
+    "Stardust2004": "Stardust (NASA), 2004; its dust sample reached the Earth in 2006",
+    "Epoxi2010": "EPOXI (NASA), 2010"
+  },
+  "comets": {
+    "title": "Comets",
+    "close": "Close the comet panel",
+    "show": "About comets",
+    "what": "A comet is a lump of ice, dust and rock, usually a few kilometres across. Its orbit is long and stretched, so for most of each lap it is far from the Sun, frozen and dark.",
+    "wake": "When it comes closer to the Sun than about 5 AU (about Jupiter's distance), sunlight warms it and its ices turn to gas, carrying dust out with them. The gas and dust make a cloud round the nucleus, the coma, which can be wider than the Earth, and two tails.",
+    "key": {
+      "head": "Head (nucleus and coma)",
+      "ion": "Gas tail",
+      "dust": "Dust tail",
+      "orbit": "Orbit"
+    },
+    "notToScale": "The tails are drawn to show their direction; their length is not to scale.",
+    "nearest": "Nearest the Sun now:",
+    "auUnit": "AU",
+    "tailsTitle": "Why two tails, and where meteor showers come from",
+    "tails": "The gas tail is pushed by the solar wind, the stream of charged particles from the Sun, and points straight away from the Sun. The dust tail is pushed more gently by sunlight itself; its grains keep some of the comet's motion, so it curves back along the comet's path. Both point away from the Sun, so a comet moving away from the Sun travels tail first.",
+    "showers": "The dust a comet sheds stays spread along its orbit. When the Earth crosses such a stream, the grains burn up high in the air as meteors. The Perseids each August come from Comet Swift–Tuttle; the Orionids in October and the Eta Aquariids in May come from Halley's Comet.",
+    "kinds": "Comets that return within 200 years are short-period comets; most began in the Kuiper belt beyond Neptune. Long-period comets take thousands of years or more; they are thought to come from the Oort cloud, a far shell of icy bodies that has never been seen directly."
   }
 }

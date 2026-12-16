@@ -12,7 +12,7 @@ import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, Points, Shade
 import { SMALL_CLASSES, type SmallBodyFile, type SmallClass } from "@khu/ephemeris";
 import { CLASS_COLOUR, pointSize } from "../../world/asteroids.ts";
 
-const VERT = /* glsl */ `
+export const POINT_VERT = /* glsl */ `
   attribute float size;
   attribute vec4 colour;
   uniform float uScale;
@@ -23,7 +23,7 @@ const VERT = /* glsl */ `
     gl_PointSize = size * uScale;
   }
 `;
-const FRAG = /* glsl */ `
+export const POINT_FRAG = /* glsl */ `
   varying vec4 vColour;
   void main() {
     vec2 c = gl_PointCoord - 0.5;
@@ -53,8 +53,8 @@ export class BeltPoints {
     g.setAttribute("colour", new BufferAttribute(this.col, 4));
     g.setAttribute("size", new BufferAttribute(this.size, 1));
     this.mat = new ShaderMaterial({
-      vertexShader: VERT,
-      fragmentShader: FRAG,
+      vertexShader: POINT_VERT,
+      fragmentShader: POINT_FRAG,
       uniforms: { uScale: { value: 1 } },
       transparent: true,
       depthTest: false,
