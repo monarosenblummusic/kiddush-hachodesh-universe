@@ -4,6 +4,8 @@ Version 2.0 · 8 December 2026 · Version 1.0 was written in Phase 0 (7 December
 
 **Order of authority when documents disagree:** SPEC-RAMBAM, then SPEC-SKY (for formulas and numbers of `packages/sky`), then this file, then STORYBOARDS, then JOURNEYS, then PLAN, then UNIVERSE-PLAN. Where this file changes something in PLAN, section 1.1 says so. Where it departs from UNIVERSE-PLAN, section 1.2 says so. Where it changes its own version 1, section 1.3 says so. **Every decision of version 1 that is not in the table of section 1.3 still stands.**
 
+**Amendment of 16 December 2026 (Rambam section).** Sections 1.1 (row 2), 2, 6.4, 6.6 and 8 gain the text marked "Rambam section" below. `docs/SPEC-RAMBAM-MODEL.md` is the specification of `packages/rambam-model`; in the order of authority it stands after SPEC-SKY and before this file, for the formulas and numbers of that package only. Nothing else in this file changes.
+
 **What this file was checked against.** The code on `main` at `a3021a5` (Phases 1 and 2 merged), read on 8 December 2026. Where a rule below names a file or a function, that file or function exists there today.
 
 ## 0. The design in one page
@@ -25,7 +27,7 @@ Version 2.0 · 8 December 2026 · Version 1.0 was written in Phase 0 (7 December
 | # | PLAN said | This file says | Why |
 |---|---|---|---|
 | 1 | Logarithmic depth buffer | One render pass per scale layer, depth cleared between passes | Each layer gets a sane near/far range in its own units. No shader patching, and anti-aliasing keeps working. Section 4.3. |
-| 2 | "Switch between the heliocentric view and the Rambam's geocentric calculation model" | A geocentric **view** (the same real data seen from a fixed Earth) plus the Rambam's computed positions drawn on the real sky | Chapters 11–17 give a calculation, not a mechanical model. Animating circles the text does not describe would be invention. Section 8. |
+| 2 | "Switch between the heliocentric view and the Rambam's geocentric calculation model" | A geocentric **view** (the same real data seen from a fixed Earth) plus the Rambam's computed positions drawn on the real sky | Chapters 11–17 give a calculation, not a mechanical model. Animating circles the text does not describe would be invention. Section 8. **Rambam section (16 December 2026).** In the Rambam section (`docs/RAMBAM-SECTION-PLAN.md`) the eccentric circle, the small sphere on its carrying sphere and the inclined circle, which the Rambam states in Kiddush HaChodesh 11:13–15, 14:1 and 16:1, are drawn at sizes that reproduce his tables, and so are the mechanisms that the classic commentaries and the Almagest supply. Each is tagged Model and carries a source chip that says who states it (section 6.6; SPEC-RAMBAM-MODEL section 9). Outside that section this row stands as written. |
 | 3 | `packages/physics` = N-body | `packages/physics` = a parametric toy model first, free N-body second | The what-ifs that teach the calendar (tilt, month length, year length) need parameters, not gravity. N-body is the stretch goal. Section 7.5. |
 | 4 | Four engines | Six packages: adds `frames` and `lessons` | Keeps coordinate math and lesson logic testable without a browser. |
 | 5 | Sefaria for lesson quotes | Hebrew text from a public-domain edition; English wording written fresh | The English translation on Sefaria is licensed for non-commercial use only. Section 9. |
@@ -112,6 +114,9 @@ flowchart TD
   sky --> time
   frames --> time
   cal --> time
+  rmodel["packages/rambam-model<br/>the geometry behind the Rambam's tables (SPEC-RAMBAM-MODEL)"]
+  web --> rmodel
+  rmodel --> cal
 ```
 
 Rules, enforced by lint (`tools/eslint-plugin-khu.js`, table `ARROWS`):
@@ -120,6 +125,7 @@ Rules, enforced by lint (`tools/eslint-plugin-khu.js`, table `ARROWS`):
 - No package under `packages/` imports `three`, `react` or any DOM API. `packages/catalog` decodes bytes and decides which tiles are wanted. It does not fetch. Fetching and caching live in `apps/web/src/data/`.
 - `packages/calendar` has no dependencies at all except `packages/time` types. It uses integers only (the spec forbids floating point there). **It is frozen.**
 - `@hebcal/core` may be imported only from files ending in `.test.ts`.
+- **Rambam section.** `packages/rambam-model` imports `packages/calendar` and nothing else. It may use floating point. It draws; it does not compute the Rambam's figures: no value it returns is shown as the Rambam's, and nothing it returns feeds `packages/calendar`. `packages/calendar` imports nothing from it and stays frozen. New row for `ARROWS`: `"rambam-model": ["calendar"]`; the row for `web` gains `"rambam-model"`. No other row changes. The lint tests gain cases; none is removed.
 - New rows for `ARROWS`: `sky: ["time", "frames"]`, `catalog: ["time", "frames", "sky"]`, and `ephemeris: ["time", "frames", "sky"]`. No other row changes. The lint tests gain cases; none is removed.
 
 ## 3. Time
@@ -543,8 +549,11 @@ The instruments of UNIVERSE-PLAN 2.1 are overlays too, except the telescope, whi
 | Learn (lessons and Journeys) | Real, or the toy model when a step says so | Set by each step | Set by each step, free between steps where the step allows | Only where a step allows |
 | Calculator | Real, pinned to the evening being calculated | **Locked** (section 3.1) | Free | No |
 | Sandbox | Its own copy | Free | Free | Yes |
+| Rambam | None. Its own diagrams, from `packages/calendar` and `packages/rambam-model`. No ephemeris and no modern data. | Its own whole number of days from the epoch (3 Nisan 4938). It neither reads nor moves the app clock. | Jerusalem, fixed (Kiddush HaChodesh 11:17) | No. Dragging a point chooses another evening; the figures are recomputed by `packages/calendar`. |
 
 Sandbox has a permanent banner ("Mah Im — not the real sky") and a different background tint. Real data is never written to by any mode.
+
+The Rambam mode draws in SVG and DOM under `apps/web/src/modes/rambam/`, is loaded on demand, and imports nothing from the 3D renderer except its own small scene for the spheres view. While it is open the universe's canvas is paused. Because it never touches the app clock, the Calculator's lock (section 3.1) is unaffected.
 
 ### 6.5 URL v2
 
@@ -611,6 +620,13 @@ The HUD's design is in `docs/JOURNEYS.md`. The architecture owes it these values
 | The Milky Way model; the cosmic web between catalogued galaxies | Model |
 | Flying faster than light | Illustration |
 | The Rambam's computed positions | The Rambam's calculation (shown beside the others, never merged with them) |
+| Rambam section: any figure from `packages/calendar`, and any arc drawn at exactly that figure | The Rambam's calculation; chip: chapter and halacha |
+| Rambam section: a circle or point the Rambam names (the eccentric, the govah, the small sphere, the carrying circle, the inclined circle, head and tail), at sizes that reproduce his tables | Model; chip: the halacha that states it, the source of the size, and the tolerance of the fit |
+| Rambam section: a mechanism he does not state (the moving centre and the far-side point behind the double elongation; the sphere's geometry behind chapter 17) | Model; chip: the Almagest or the commentary that states it, and "Not in the Rambam's text" |
+| Rambam section: the Moon by the full classical construction on an evening outside the Rambam's window | Model; chip: "The Rambam gives no rule for this evening (15:2)" |
+| Rambam section: any enlarged eccentricity, small sphere or tilt; shells with thickness; display radii; colours | Illustration; chip: "Drawn for clarity; not to scale" |
+
+**The source chip (Rambam section).** The tag says how far a thing can be trusted. The chip says who states it. Every drawn item in the Rambam section carries both. A chip names a sefer only when `content/sources/` holds the passage, with its edition and page. Only authors who lived more than 100 years ago are named in the app (owner's rule, 16 December 2026). The weakest item on screen still sets the tag. The fits that back each Model chip, and their tolerances, are in SPEC-RAMBAM-MODEL section 10 and are tests.
 
 ## 7. Engine interfaces
 
@@ -733,6 +749,7 @@ The Sun sits a steady half degree ahead of the modern position in both eras. The
 - The Calculator is the Observer in Calculator mode with the clock locked (section 3.1). Its numbers, its steps and its end-to-end tests are unchanged.
 - The geocentric view is now simply a body anchor on the Earth with trails on (section 6.3). "Same motion, other eyes" in UNIVERSE-PLAN is this switch, offered everywhere.
 - Light-time and deep time are off whenever the Rambam's quantities are on screen.
+- **Rambam section.** The Calculator and the Rambam section link to each other for the same evening and share no screen. The Calculator compares the Rambam's result with the measured sky; the Rambam section shows his calculation in his own frame, with no modern data. The Calculator's numbers, steps, lock and tests are unchanged.
 
 ## 9. Data and licences
 
@@ -995,7 +1012,7 @@ From version 1:
 
 1. Confirm the Yallop polynomial and band limits against the paper (section 7.3). The best-time rule is confirmed.
 2. Confirm the two NASA image sources are public domain and record their credit lines.
-3. Choose and record the public-domain Hebrew edition of the Rambam.
+3. *Closed 16 December 2026.* The edition of record is the Warsaw–Vilna printed Mishneh Torah (decision R4 of RAMBAM-SECTION-PLAN); the details are in `docs/R0-SOURCES-REPORT.md`.
 4. The molad's meridian: keep the Jerusalem mean-time convention of section 3, or follow the reviewer's ruling.
 5. Whether the public site should be closed on Shabbat and Yom Tov. This is the owner's decision, and it affects hosting.
 

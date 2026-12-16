@@ -1,6 +1,28 @@
 # STATUS
 
-Last updated: 10 December 2026 (Phase 4b audit fixes done; back to Fable for re-audit)
+Last updated: 16 December 2026 (Rambam section: phase R0 at the gate)
+
+## Rambam section, phase R0 (sources, specification, amendment)
+
+The owner asked (16 December 2026) for a separate section that teaches Hilchot Kiddush HaChodesh as the Rambam presents it, apart from the modern universe, explained through Jewish seforim older than 100 years. The plan is `docs/RAMBAM-SECTION-PLAN.md`; the owner approved its six choices on 16 December 2026, 01:28 UTC, and asked that the section be hands-on (plan 5.5). R0 is documents and data only; no app code changes.
+
+| Hand-over | State | Where |
+|---|---|---|
+| The Rambam's Hebrew, KH 1–19 and Yesodei HaTorah 3, with edition, licence and sha256 | Done; not yet proofread against the Vilna scan | `content/sources/` |
+| The commentaries (Peirush, Ralbach, Sefer HaTechunah, Yesod Olam) located | Scans only, on HebrewBooks, which refuses automated access. No passage transcribed. Needed from R3 on | `docs/R0-SOURCES-REPORT.md`, `content/sources/commentaries.json` |
+| Geometry specification with a Python reference and vectors | Done. Fits: Sun table 13:4 0.54′, latitude 16:11 0.44′, course additions 15:3 0.734° (tolerance 0.75°), Moon equation 15:6 2.17′ | `docs/SPEC-RAMBAM-MODEL.md`, `docs/reference/rambam_model_ref.py` (`--check`), `docs/reference/rambam-model-vectors.json` |
+| ARCHITECTURE amendment (1.1 row 2, 2, 6.4, 6.6, 8; 14 item 3 closed) | Applied, as SPEC-RAMBAM-MODEL Appendix A gives it | `docs/ARCHITECTURE.md` |
+| Plan corrections | Section 11 of the plan | `docs/RAMBAM-SECTION-PLAN.md` |
+| Points for the owner's halachic and textual review | 13 points | `docs/HALACHIC-REVIEW-R0.md` |
+
+**Flags.**
+- **R0-1.** Frozen SPEC-RAMBAM 4.4 and `packages/calendar` comments cite the Sun's table as 13:3 and the latitude table as 16:9; the text has 13:4 and 16:11. No value is affected; nothing frozen was edited.
+- **R0-2.** The Wikisource text has slips at 14:5 (15 for 30) and 13:9 (כ״ח for כ״ה), and 17:15 reads "אפשר שיראה" where the rule needs "cannot be seen". To check against the Vilna scan.
+- **R0-3.** The commentary passages need the scans. HebrewBooks answers automated requests with a browser check. Either the owner downloads the listed volumes, or a later session reaches them another way. Until then no chip names a commentary.
+- **R0-4.** Sizes from al-Battani and the Almagest (2;04,45; 5;15; 10;19; 49;41) are standard values not yet read in a printed source; to be recorded before R1 closes. The default Moon distance 58;36 is fitted here and says so.
+- **R0-5.** CLAUDE.md's reading list does not name SPEC-RAMBAM-MODEL; the amendment places it after SPEC-SKY in ARCHITECTURE's order of authority. CLAUDE.md is the owner's to change.
+
+**Next:** Fable's audit of the R0 pull request; the owner's review of `docs/HALACHIC-REVIEW-R0.md`; then R1, `packages/rambam-model`.
 
 ## Tone pass (owner's rule, 10 December 2026)
 

@@ -1,8 +1,8 @@
 # RAMBAM-SECTION-PLAN — Hilchot Kiddush HaChodesh as the Rambam teaches it
 
-Version 0.1 · 16 December 2026 · Research and design only. No app code is written by this plan.
+Version 0.2 · 16 December 2026 · Research and design only. No app code is written by this plan. Version 0.2: approved by the owner (16 December 2026, 01:28 UTC, all six choices of section 9); corrections found in R0 are in section 11.
 
-**Status: proposal for the owner.** Nothing here is approved. Section 9 lists the decisions the owner is asked to make. Section 10 lists what could not be verified in the session that wrote this file.
+**Status: approved by the owner on 16 December 2026 (decisions R1–R6 as recommended; section 5.5 added at the owner's ask).** Where section 11 corrects a line, section 11 wins. Section 9 lists the decisions the owner is asked to make. Section 10 lists what could not be verified in the session that wrote this file.
 
 Scope: this plan covers one new part of the app. It does not touch the asteroid belt, comets, planet cards or planet motion, which another thread is planning for the modern 3D universe.
 
@@ -405,3 +405,16 @@ R2 to R4 are the heart. If the owner wants the fixed calendar first, R5 can go b
 - [Yesodei HaTorah 3, summaries of the spheres (OU Torah)](https://outorah.org/p/25620)
 - [Mechon Mamre, about](https://mechon-mamre.org/about.htm)
 - The four fits of section 3.2 were computed in this session from the tables exported by `packages/calendar` (`SUN_EQ`, `MOON_EQ`, `LATITUDE`, `COURSE_ADD`) against Ptolemy's and al-Battani's published sizes.
+
+## 11. Corrections found in R0 (16 December 2026)
+
+Phase R0 read the Rambam's text and searched for the commentaries. Details: `docs/R0-SOURCES-REPORT.md` (sources) and `docs/SPEC-RAMBAM-MODEL.md` section 12 (halacha numbers). Where these disagree with sections 2–10 above, these win.
+
+- **2.4.** Sefaria's "Torat Emet 363" Hebrew is marked **CC BY-NC**, not public domain. It is used only as a second reading to compare against, never copied. The working text is Hebrew Wikisource (CC BY-SA 4.0, via the Sefaria export), whose own note says it follows unnamed old prints and is not proofread. Every quoted halacha is proofread against the Warsaw–Vilna scan before it ships.
+- **2.4.** That the Ralbach is printed beside the text in the Warsaw–Vilna edition is not verified. His commentary is in the Venice 1565 volume of his responsa (HebrewBooks 42573); that is its source until the Vilna page is seen.
+- **2.2.** Sefer HaTechunah: Jerusalem 1866, printer Yisrael Bak, first part only (confirmed). Yeshuah BeYisrael: Frankfurt am Main 1720; it comments on both the Peirush ("Rabbeinu Ovadiah") and the Ralbach. Ralbach: c. 1480–c. 1545, Venice 1565 confirmed; which chapters he covers is still unknown. The Peirush's 1342 date and Constantinople 1509 print remain "to confirm".
+- **2.2, 7.** No commentary passage was transcribed in R0. The Peirush, the Ralbach, Sefer HaTechunah and Yesod Olam exist online only as scans on HebrewBooks, which refuses automated access (a browser check). The passages are needed from R3 on (commentary layer) and in R6 (commentary tabs). Until a passage is in `content/sources/`, no chip names that sefer (SPEC-RAMBAM-MODEL section 9); the Almagest is named instead.
+- **3.1.** 16:1 alone holds the inclined circle, the head and tail and their backward motion; the greatest latitude is 16:9. Sun's table 13:4; latitude table 16:11.
+- **6, Unit F.** F2 = 17:5–9; F3 = 17:10–11; F4 = 17:12 (first part); F5 = 17:12 (second part); the worked example to 11°11′ is 17:13–14; 17:22 applies the limits to it.
+- **6, Unit G.** G2 = 18:5–12; 18:13–16 (seen in the Land of Israel, and elsewhere) gets its own beat. 13:11 and 1:4 join Units D and A.
+- **10.** The Rambam's own statements of 11:13–15, 12:2, 14:1, 16:1 and 17:24 are confirmed in the transcription.

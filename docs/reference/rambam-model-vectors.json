@@ -1,0 +1,5082 @@
+{
+ "meta": {
+  "spec": "docs/SPEC-RAMBAM-MODEL.md",
+  "version": "1.0",
+  "generator": "docs/reference/rambam_model_ref.py",
+  "note": "Fields marked calendar are integers copied from docs/reference/rambam_ref.py. Everything else is float64 geometry rounded to 9 decimals; compare within tolerances.vector_abs. Lengths are in parts (60 = the reference radius), directions in degrees from the start of Aries, counter-clockwise seen from the north."
+ },
+ "tolerances": {
+  "sunEquationFit_arcmin": 1.0,
+  "latitudeFit_arcmin": 1.0,
+  "courseAddFit_deg": 0.75,
+  "moonEquationFit_arcmin": 3.0,
+  "sunClosure_arcmin": 2.5,
+  "moonClosure_arcmin": 5.5,
+  "latitudeClosure_arcmin": 4.0,
+  "arcSphericalB1_arcmin": 15.0,
+  "vector_abs": 1e-06
+ },
+ "constants": {
+  "parts": 60.0,
+  "sunEccentricity": 2.079166667,
+  "moonEpicycleRadius": 5.25,
+  "moonOffset": 10.316666667,
+  "moonDeferentRadius": 49.683333333,
+  "moonTableDistance": 58.6,
+  "tiltDeg": 5.0,
+  "obliquityDeg": 23.5,
+  "latitudeDeg": 32.0,
+  "sightingTurnDeg": 5.0,
+  "enlarge": {
+   "sun": 6.0,
+   "moon": 2.0,
+   "tilt": 3.0
+  },
+  "display": {
+   "moonUnit": 60.0,
+   "sunRadius": 150.0,
+   "mazalotRadius": 240.0
+  }
+ },
+ "fits": {
+  "sunEquation": {
+   "max": 0.54264151,
+   "at": 20,
+   "residuals": [
+    0.0,
+    0.003393181,
+    -0.54264151,
+    -0.177154103,
+    -0.418166354,
+    0.248482859,
+    0.380944236,
+    -0.406164031,
+    -0.428762631,
+    0.079825877,
+    -0.018461449,
+    0.244886992,
+    -0.046164578,
+    0.313016263,
+    -0.351937531,
+    0.400030039,
+    0.113291287,
+    0.416880717,
+    0.0
+   ],
+   "unit": "arcmin",
+   "table": "SUN_EQ",
+   "tolerance": 1.0,
+   "greatestEquationOfConstruction": 119.151329473
+  },
+  "latitude": {
+   "max": 0.442325904,
+   "at": 80,
+   "residuals": [
+    0.0,
+    0.0944533,
+    -0.393957002,
+    0.0,
+    -0.163717094,
+    -0.186667064,
+    -0.192378865,
+    -0.092213764,
+    0.442325904,
+    0.0
+   ],
+   "unit": "arcmin",
+   "table": "LATITUDE",
+   "tolerance": 1.0
+  },
+  "latitudeCircleForm": {
+   "max": 0.464909073,
+   "at": 80,
+   "residuals": [
+    0.0,
+    0.223080499,
+    -0.163383158,
+    0.286123292,
+    0.123872312,
+    0.054457504,
+    -0.027562876,
+    -0.008585291,
+    0.464909073,
+    0.0
+   ],
+   "unit": "arcmin",
+   "table": "LATITUDE",
+   "tolerance": 1.0
+  },
+  "courseAdd": {
+   "max": 0.733519324,
+   "at": 5,
+   "residuals": [
+    0.0,
+    0.1467167,
+    0.293430207,
+    0.440137314,
+    0.586834781,
+    0.733519324,
+    -0.119812404,
+    0.026836175,
+    0.173461547,
+    0.320060086,
+    0.466628048,
+    0.613161547,
+    -0.240343458,
+    -0.093891178,
+    0.05251399,
+    0.198867444,
+    0.345164365,
+    0.491399698,
+    0.637568135,
+    -0.2163359,
+    -0.070318266,
+    0.075614872,
+    0.221457031,
+    0.367201391,
+    0.512840778,
+    -0.341632355,
+    -0.196225944,
+    -0.050948334,
+    0.094191704,
+    0.239184952,
+    0.384021731,
+    0.528691877,
+    -0.326815276,
+    -0.182510915,
+    -0.038406769,
+    0.105484872,
+    0.249151135,
+    0.392578548,
+    0.535753014,
+    -0.321340207,
+    -0.17871652,
+    -0.036392015,
+    0.105616508,
+    0.247291521,
+    0.388614746,
+    0.529567128,
+    -0.329871183,
+    -0.189720855,
+    -0.0500034,
+    0.089258807,
+    0.2280425,
+    0.366323504,
+    -0.495923293,
+    -0.358723961,
+    -0.222105554,
+    -0.08609613,
+    0.049275218,
+    0.183978345,
+    0.317982026,
+    0.451253933,
+    -0.416239391,
+    -0.284532551,
+    -0.153661332,
+    -0.023662716
+   ],
+   "unit": "deg",
+   "table": "COURSE_ADD",
+   "tolerance": 0.75
+  },
+  "moonEquation": {
+   "max": 2.169184354,
+   "at": 90,
+   "residuals": [
+    0.0,
+    -0.857666308,
+    -0.866894356,
+    -1.175400674,
+    -0.92160571,
+    -1.225918572,
+    -1.177020038,
+    -0.811362479,
+    -2.084197179,
+    2.169184354,
+    -0.717541864,
+    -1.183534088,
+    -1.376770114,
+    -1.090607273,
+    -0.710550797,
+    -1.183355753,
+    -1.020955277,
+    -0.348643918,
+    0.0
+   ],
+   "unit": "arcmin",
+   "table": "MOON_EQ",
+   "tolerance": 3.0,
+   "doubleElongationOfTableDistance": 27.555020024,
+   "greatestEquationOfConstruction": 308.402763704
+  }
+ },
+ "sweep": {
+  "ranges": [
+   [
+    0,
+    60000
+   ],
+   [
+    300000,
+    320000
+   ]
+  ],
+  "evenings": 80000,
+  "eveningsWithStatusOK": 7059,
+  "sunClosure": {
+   "max": 1.860302172,
+   "atN": 311843,
+   "unit": "arcmin",
+   "tolerance": 2.5
+  },
+  "moonClosure": {
+   "max": 3.61111945,
+   "atN": 39274,
+   "unit": "arcmin",
+   "tolerance": 5.5
+  },
+  "latitudeClosure": {
+   "max": 3.08581621,
+   "atN": 20611,
+   "unit": "arcmin",
+   "tolerance": 4.0
+  },
+  "fullConstructionMinusCalendar": {
+   "max": 31.57441034,
+   "atN": 10484,
+   "median": 4.423198352,
+   "unit": "arcmin",
+   "tolerance": null
+  },
+  "arcSphericalMinusCalendar": {
+   "evenings": 1142,
+   "median": 21.597500962,
+   "max": 210.619807153,
+   "unit": "arcmin",
+   "tolerance": null,
+   "note": "evenings with 9 deg < arc <= 14 deg; reported, not gated"
+  }
+ },
+ "functions": {
+  "sunEquation": [
+   [
+    0,
+    0.0
+   ],
+   [
+    19,
+    0.625869637
+   ],
+   [
+    65,
+    1.772897731
+   ],
+   [
+    90,
+    1.984663765
+   ],
+   [
+    135,
+    1.438893103
+   ],
+   [
+    180,
+    0.0
+   ]
+  ],
+  "moonEquationTableDistance": [
+   [
+    0,
+    0.0
+   ],
+   [
+    45,
+    3.409416505
+   ],
+   [
+    100,
+    5.121374302
+   ],
+   [
+    108,
+    5.008130472
+   ],
+   [
+    180,
+    0.0
+   ]
+  ],
+  "rhoFull": [
+   [
+    0,
+    60.0
+   ],
+   [
+    5,
+    59.952604944
+   ],
+   [
+    36,
+    57.658240623
+   ],
+   [
+    62,
+    53.684535843
+   ],
+   [
+    90,
+    48.600411521
+   ],
+   [
+    180,
+    39.366666667
+   ]
+  ],
+  "courseAddGeo": [
+   [
+    0,
+    0.0
+   ],
+   [
+    5,
+    0.733519324
+   ],
+   [
+    6,
+    0.880187596
+   ],
+   [
+    18,
+    2.637568135
+   ],
+   [
+    36,
+    5.249151135
+   ],
+   [
+    62,
+    8.846338668
+   ],
+   [
+    63,
+    8.976337284
+   ],
+   [
+    90,
+    11.98458032
+   ],
+   [
+    180,
+    0.0
+   ],
+   [
+    270,
+    -11.98458032
+   ]
+  ],
+  "latitudeTableForm": [
+   [
+    0,
+    0.0
+   ],
+   [
+    30,
+    2.5
+   ],
+   [
+    53,
+    3.99317755
+   ],
+   [
+    90,
+    5.0
+   ],
+   [
+    231,
+    -3.885729807
+   ]
+  ],
+  "latitudeCircleForm": [
+   [
+    0,
+    0.0
+   ],
+   [
+    30,
+    2.504768722
+   ],
+   [
+    53,
+    3.996849314
+   ],
+   [
+    90,
+    5.0
+   ],
+   [
+    231,
+    -3.889637437
+   ]
+  ],
+  "equatorial": [
+   [
+    0,
+    0,
+    [
+     0.0,
+     0.0
+    ]
+   ],
+   [
+    49,
+    0,
+    [
+     46.531929999,
+     17.514054967
+    ]
+   ],
+   [
+    90,
+    0,
+    [
+     90.0,
+     23.5
+    ]
+   ],
+   [
+    49,
+    -4.05,
+    [
+     47.674176644,
+     13.61632536
+    ]
+   ],
+   [
+    200,
+    5,
+    [
+     200.350195044,
+     -3.206466702
+    ]
+   ]
+  ],
+  "settingTurn": [
+   [
+    37.15,
+    0,
+    133.711372538
+   ],
+   [
+    47.6,
+    -4.05,
+    144.744234192
+   ],
+   [
+    180,
+    0,
+    270.0
+   ]
+  ]
+ },
+ "evenings": [
+  {
+   "id": "E-B1",
+   "note": "The Rambam's example, 15:8-9, 16:19, 17:13-14, 17:22 (SPEC-RAMBAM vector B1)",
+   "hebrewDate": [
+    4938,
+    2,
+    2
+   ],
+   "calendar": {
+    "N": 29,
+    "meanSun": 128313,
+    "apogee": 18738741,
+    "sunCourse": 66720039,
+    "sunCourseDeg": 309,
+    "sunEq": 5400,
+    "trueSun": 133713,
+    "trueSunMin": 133740,
+    "meanMoonSunset": 192099,
+    "seasonalAdj": 900,
+    "meanMoon": 192999,
+    "meanCourse": 372106,
+    "elong": 64686,
+    "dblElong": 129372,
+    "dblElongDeg": 36,
+    "courseAdd": 5,
+    "correctCourse": 390106,
+    "correctCourseDeg": 108,
+    "moonEq": -18060,
+    "trueMoon": 174939,
+    "trueMoonMin": 174960,
+    "meanNode": 656977,
+    "node": 639023,
+    "nodeMin": 639000,
+    "latCourse": 831960,
+    "latCourseDeg": 231,
+    "lat1": -13980,
+    "status": "OK",
+    "long1": 41220,
+    "moonSign": 1,
+    "long2": 37620,
+    "lat2": -14580,
+    "circuit": 3660,
+    "long3": 41280,
+    "adj4": 8280,
+    "long4": 49560,
+    "geo": -9300,
+    "arc": 40260,
+    "verdict": "VISIBLE",
+    "stage": "LIMITS",
+    "circuitFraction": {
+     "num": 1,
+     "den": 4
+    },
+    "fourthFraction": {
+     "num": 1,
+     "den": 5
+    }
+   },
+   "meanNode": 656977,
+   "sun": {
+    "eccentricity": 2.079166667,
+    "centre": [
+     0.117749465,
+     2.075829736
+    ],
+    "apogeePoint": [
+     3.515730021,
+     61.979533529
+    ],
+    "perigeePoint": [
+     -3.280231091,
+     -57.827874058
+    ],
+    "body": [
+     48.877873805,
+     37.039386111
+    ],
+    "distance": 61.326688082,
+    "geoLongitude": 37.154650402,
+    "closureArcsec": 43.74144772,
+    "missParts": 0.013005215,
+    "arcs": [
+     {
+      "id": "sun.apogee",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 86.753430556,
+      "value": 18738741,
+      "unit": "thirds",
+      "field": "apogee",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.mean",
+      "at": "sunCentre",
+      "from": 0.0,
+      "sweep": 35.6425,
+      "value": 128313,
+      "unit": "arcsec",
+      "field": "meanSun",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.course",
+      "at": "sunCentre",
+      "from": 86.753430556,
+      "sweep": 308.889069444,
+      "value": 66720039,
+      "unit": "thirds",
+      "field": "sunCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.equation",
+      "at": "earth",
+      "from": 35.6425,
+      "sweep": 1.5,
+      "value": 5400,
+      "unit": "arcsec",
+      "field": "sunEq",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.true",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 37.1425,
+      "value": 133713,
+      "unit": "arcsec",
+      "field": "trueSun",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "moonFull": {
+    "epicycleRadius": 5.25,
+    "dblElong": 129372,
+    "deferentCentre": [
+     9.829704173,
+     3.132176079
+    ],
+    "deferentFarPoint": [
+     57.167907951,
+     18.216209829
+    ],
+    "farSidePoint": [
+     -9.829704173,
+     -3.132176079
+    ],
+    "rho": 57.666072602,
+    "epicycleCentre": [
+     34.21135995,
+     46.421533578
+    ],
+    "meanFarPoint": [
+     37.698974687,
+     50.345695074
+    ],
+    "trueFarPoint": [
+     37.326010066,
+     50.647814999
+    ],
+    "courseAddGeo": 5.240059212,
+    "body": [
+     37.223236407,
+     42.121405648
+    ],
+    "distance": 56.211939501,
+    "longitude": 48.532547681,
+    "equation": -5.078285652,
+    "latitude": -3.887166006,
+    "arcs": [
+     {
+      "id": "moonFull.dblElong",
+      "at": "earth",
+      "from": 17.674166667,
+      "sweep": 35.936666667,
+      "value": 129372,
+      "unit": "arcsec",
+      "field": "dblElong",
+      "kind": "calendar"
+     },
+     {
+      "id": "moonFull.meanCourse",
+      "at": "epicycleCentre",
+      "from": 48.370774122,
+      "sweep": -103.362777778,
+      "value": 372106,
+      "unit": "arcsec",
+      "field": "meanCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moonFull.courseAdd",
+      "at": "epicycleCentre",
+      "from": 48.370774122,
+      "sweep": 5.240059212,
+      "value": null,
+      "unit": "deg",
+      "field": null,
+      "kind": "model"
+     },
+     {
+      "id": "moonFull.equation",
+      "at": "earth",
+      "from": 53.610833333,
+      "sweep": -5.078285652,
+      "value": null,
+      "unit": "deg",
+      "field": null,
+      "kind": "model"
+     }
+    ],
+    "minusCalendarArcsec": -221.828348732
+   },
+   "moonTable": {
+    "epicycleRadius": 5.25,
+    "carrierRadius": 58.6,
+    "epicycleCentre": [
+     34.765427965,
+     47.173350723
+    ],
+    "farPoint": [
+     37.880078081,
+     51.399632144
+    ],
+    "meanCourseStart": [
+     38.236570594,
+     51.112090223
+    ],
+    "body": [
+     37.795294711,
+     42.885879731
+    ],
+    "distance": 57.163650886,
+    "geoLongitude": 48.610295922,
+    "closureArcsec": 58.065318872,
+    "missParts": 0.01609206,
+    "arcs": [
+     {
+      "id": "moon.mean",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 53.610833333,
+      "value": 192999,
+      "unit": "arcsec",
+      "field": "meanMoon",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.elong",
+      "at": "earth",
+      "from": 35.6425,
+      "sweep": 17.968333333,
+      "value": 64686,
+      "unit": "arcsec",
+      "field": "elong",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.courseAdd",
+      "at": "epicycleCentre",
+      "from": 53.610833333,
+      "sweep": -5.0,
+      "value": 5,
+      "unit": "deg",
+      "field": "courseAdd",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.meanCourse",
+      "at": "epicycleCentre",
+      "from": 48.610833333,
+      "sweep": -103.362777778,
+      "value": 372106,
+      "unit": "arcsec",
+      "field": "meanCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.correctCourse",
+      "at": "epicycleCentre",
+      "from": 53.610833333,
+      "sweep": -108.362777778,
+      "value": 390106,
+      "unit": "arcsec",
+      "field": "correctCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.equation",
+      "at": "earth",
+      "from": 53.610833333,
+      "sweep": -5.016666667,
+      "value": -18060,
+      "unit": "arcsec",
+      "field": "moonEq",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.true",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 48.594166667,
+      "value": 174939,
+      "unit": "arcsec",
+      "field": "trueMoon",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "inclined": {
+    "tilt": 5.0,
+    "head": 177.506388889,
+    "tail": 357.506388889,
+    "normal": [
+     0.003791971,
+     0.087073213,
+     0.996194698
+    ],
+    "moonLongitude": 48.6,
+    "moonLatitude": -3.883333333,
+    "geoLatitude": -3.891215743,
+    "closureArcsec": -28.376673468,
+    "arcs": [
+     {
+      "id": "lat.head",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 177.506388889,
+      "value": 639023,
+      "unit": "arcsec",
+      "field": "node",
+      "kind": "calendar"
+     },
+     {
+      "id": "lat.course",
+      "at": "earth",
+      "from": 177.5,
+      "sweep": 231.1,
+      "value": 831960,
+      "unit": "arcsec",
+      "field": "latCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "lat.lat1",
+      "at": "moonFoot",
+      "from": 0.0,
+      "sweep": -3.883333333,
+      "value": -13980,
+      "unit": "arcsec",
+      "field": "lat1",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "horizon": {
+    "chart": {
+     "sun": [
+      0.0,
+      0.0
+     ],
+     "moonTrue": [
+      11.45,
+      -3.883333333
+     ],
+     "moonSeen": [
+      10.45,
+      -4.05
+     ]
+    },
+    "ladder": [
+     {
+      "id": "long1",
+      "value": 41220
+     },
+     {
+      "id": "long2",
+      "value": 37620,
+      "step": -3600
+     },
+     {
+      "id": "long3",
+      "value": 41280,
+      "step": 3660
+     },
+     {
+      "id": "long4",
+      "value": 49560,
+      "step": 8280
+     },
+     {
+      "id": "arc",
+      "value": 40260,
+      "step": -9300
+     }
+    ],
+    "sphere": {
+     "sunsetTurn": 133.711372538,
+     "turn": 138.711372538,
+     "sunAltAz": [
+      -4.036060827,
+      289.192900672
+     ],
+     "moonTrueAltAz": [
+      5.967183241,
+      282.407125225
+     ],
+     "moonSeenAltAz": [
+      4.961777855,
+      282.517864336
+     ],
+     "eclipticAltAz": [
+      [
+       -10,
+       [
+        -13.674843733,
+        291.891887744
+       ]
+      ],
+      [
+       0,
+       [
+        -4.036060827,
+        289.192900672
+       ]
+      ],
+      [
+       10,
+       [
+        5.611435531,
+        286.557839693
+       ]
+      ],
+      [
+       20,
+       [
+        15.246740626,
+        283.833354166
+       ]
+      ],
+      [
+       30,
+       [
+        24.845997943,
+        280.845128328
+       ]
+      ]
+     ],
+     "arcSpherical": 11.032861655,
+     "arcSphericalMinusCalendarArcmin": -9.028300729
+    }
+   },
+   "spheres3d": {
+    "sunCentre": [
+     0.294373663,
+     5.189574339,
+     0.0
+    ],
+    "sun": [
+     122.194684511,
+     92.598465277,
+     0.0
+    ],
+    "moon": [
+     37.720063841,
+     42.77623384,
+     -3.882471486
+    ],
+    "moonLatitudeOnCircle": -3.894443523,
+    "inclinedNormal": [
+     0.003791971,
+     0.087073213,
+     0.996194698
+    ],
+    "headDirection": [
+     -0.999053079,
+     0.043507986,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "E-T1",
+   "note": "The Rambam's Sun example, 13:9-10. Near full moon: no rule for the Moon (15:2)",
+   "hebrewDate": [
+    4938,
+    4,
+    14
+   ],
+   "calendar": {
+    "N": 100,
+    "meanSun": 380245,
+    "apogee": 18739380,
+    "sunCourse": 4075320,
+    "sunCourseDeg": 19,
+    "sunEq": -2280,
+    "trueSun": 377965,
+    "trueSunMin": 377940,
+    "meanMoonSunset": 967986,
+    "seasonalAdj": 1800,
+    "meanMoon": 969786,
+    "meanCourse": 1119515,
+    "elong": 589541,
+    "dblElong": 1179082,
+    "dblElongDeg": 328,
+    "status": "ELONGATION_TOO_LARGE",
+    "verdict": "NOT_APPLICABLE",
+    "stage": "ELONGATION_TOO_LARGE"
+   },
+   "meanNode": 670511,
+   "sun": {
+    "eccentricity": 2.079166667,
+    "centre": [
+     0.117642284,
+     2.075835813
+    ],
+    "apogeePoint": [
+     3.512529849,
+     61.979714973
+    ],
+    "perigeePoint": [
+     -3.27724528,
+     -57.828043348
+    ],
+    "body": [
+     -16.041360256,
+     59.858935737
+    ],
+    "distance": 61.971101543,
+    "geoLongitude": 105.001970758,
+    "closureArcsec": 42.094728974,
+    "missParts": 0.012647125,
+    "arcs": [
+     {
+      "id": "sun.apogee",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 86.756388889,
+      "value": 18739380,
+      "unit": "thirds",
+      "field": "apogee",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.mean",
+      "at": "sunCentre",
+      "from": 0.0,
+      "sweep": 105.623611111,
+      "value": 380245,
+      "unit": "arcsec",
+      "field": "meanSun",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.course",
+      "at": "sunCentre",
+      "from": 86.756388889,
+      "sweep": 18.867222222,
+      "value": 4075320,
+      "unit": "thirds",
+      "field": "sunCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.equation",
+      "at": "earth",
+      "from": 105.623611111,
+      "sweep": -0.633333333,
+      "value": -2280,
+      "unit": "arcsec",
+      "field": "sunEq",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.true",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 104.990277778,
+      "value": 377965,
+      "unit": "arcsec",
+      "field": "trueSun",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "moonFull": {
+    "epicycleRadius": 5.25,
+    "dblElong": 1179082,
+    "deferentCentre": [
+     5.445946043,
+     -8.762150581
+    ],
+    "deferentFarPoint": [
+     31.672707198,
+     -50.959195625
+    ],
+    "farSidePoint": [
+     -5.445946043,
+     8.762150581
+    ],
+    "rho": 58.076722155,
+    "epicycleCentre": [
+     -0.623370492,
+     -58.073376564
+    ],
+    "meanFarPoint": [
+     -0.245534498,
+     -63.309762718
+    ],
+    "trueFarPoint": [
+     -0.679721728,
+     -63.32307413
+    ],
+    "courseAddGeo": -4.742074191,
+    "body": [
+     3.577760843,
+     -61.221867552
+    ],
+    "distance": 61.326319302,
+    "longitude": 273.344519269,
+    "equation": 3.959519269,
+    "latitude": 4.930015475,
+    "arcs": [
+     {
+      "id": "moonFull.dblElong",
+      "at": "earth",
+      "from": 301.862222222,
+      "sweep": 327.522777778,
+      "value": 1179082,
+      "unit": "arcsec",
+      "field": "dblElong",
+      "kind": "calendar"
+     },
+     {
+      "id": "moonFull.meanCourse",
+      "at": "epicycleCentre",
+      "from": 274.127074191,
+      "sweep": -310.976388889,
+      "value": 1119515,
+      "unit": "arcsec",
+      "field": "meanCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moonFull.courseAdd",
+      "at": "epicycleCentre",
+      "from": 274.127074191,
+      "sweep": -4.742074191,
+      "value": null,
+      "unit": "deg",
+      "field": null,
+      "kind": "model"
+     },
+     {
+      "id": "moonFull.equation",
+      "at": "earth",
+      "from": 269.385,
+      "sweep": 3.959519269,
+      "value": null,
+      "unit": "deg",
+      "field": null,
+      "kind": "model"
+     }
+    ]
+   },
+   "moonTable": null,
+   "inclined": null,
+   "horizon": null,
+   "spheres3d": {
+    "sunCentre": [
+     0.294105711,
+     5.189589531,
+     0.0
+    ],
+    "sun": [
+     -40.103400639,
+     149.647339343,
+     0.0
+    ],
+    "moon": [
+     3.564522739,
+     -60.995339976,
+     5.270684777
+    ],
+    "moonLatitudeOnCircle": 4.930362873,
+    "inclinedNormal": [
+     0.009492994,
+     0.086637212,
+     0.996194698
+    ],
+    "headDirection": [
+     -0.994050531,
+     0.108919887,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "E-P1",
+   "note": "The epoch evening, N = 0",
+   "hebrewDate": [
+    4938,
+    1,
+    3
+   ],
+   "calendar": {
+    "N": 0,
+    "meanSun": 25412,
+    "apogee": 18738480,
+    "sunCourse": 60546240,
+    "sunCourseDeg": 280,
+    "sunEq": 7020,
+    "trueSun": 32432,
+    "trueSunMin": 32460,
+    "meanMoonSunset": 112483,
+    "seasonalAdj": 0,
+    "meanMoon": 112483,
+    "meanCourse": 304122,
+    "elong": 87071,
+    "dblElong": 174142,
+    "dblElongDeg": 48,
+    "courseAdd": 7,
+    "correctCourse": 329322,
+    "correctCourseDeg": 91,
+    "moonEq": -18300,
+    "trueMoon": 94183,
+    "trueMoonMin": 94200,
+    "meanNode": 651448,
+    "node": 644552,
+    "nodeMin": 644580,
+    "latCourse": 745620,
+    "latCourseDeg": 207,
+    "lat1": -8160,
+    "status": "OK",
+    "long1": 61740,
+    "moonSign": 0,
+    "long2": 58200,
+    "lat2": -8700,
+    "circuit": 2880,
+    "long3": 61080,
+    "adj4": 10200,
+    "long4": 71280,
+    "geo": -5460,
+    "arc": 65820,
+    "verdict": "VISIBLE",
+    "stage": "QUICK_RULE",
+    "circuitFraction": {
+     "num": 1,
+     "den": 3
+    },
+    "fourthFraction": {
+     "num": 1,
+     "den": 6
+    }
+   },
+   "meanNode": 651448,
+   "sun": {
+    "eccentricity": 2.079166667,
+    "centre": [
+     0.117793243,
+     2.075827252
+    ],
+    "apogeePoint": [
+     3.517037131,
+     61.97945937
+    ],
+    "perigeePoint": [
+     -3.281450645,
+     -57.827804867
+    ],
+    "body": [
+     59.663015412,
+     9.449192617
+    ],
+    "distance": 60.406644082,
+    "geoLongitude": 8.999530945,
+    "closureArcsec": -33.688599155,
+    "missParts": 0.009866032,
+    "arcs": [
+     {
+      "id": "sun.apogee",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 86.752222222,
+      "value": 18738480,
+      "unit": "thirds",
+      "field": "apogee",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.mean",
+      "at": "sunCentre",
+      "from": 0.0,
+      "sweep": 7.058888889,
+      "value": 25412,
+      "unit": "arcsec",
+      "field": "meanSun",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.course",
+      "at": "sunCentre",
+      "from": 86.752222222,
+      "sweep": 280.306666667,
+      "value": 60546240,
+      "unit": "thirds",
+      "field": "sunCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.equation",
+      "at": "earth",
+      "from": 7.058888889,
+      "sweep": 1.95,
+      "value": 7020,
+      "unit": "arcsec",
+      "field": "sunEq",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.true",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 9.008888889,
+      "value": 32432,
+      "unit": "arcsec",
+      "field": "trueSun",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "moonFull": {
+    "epicycleRadius": 5.25,
+    "dblElong": 174142,
+    "deferentCentre": [
+     9.859140817,
+     -3.03824842
+    ],
+    "deferentFarPoint": [
+     57.339106529,
+     -17.669942344
+    ],
+    "farSidePoint": [
+     -9.859140817,
+     3.03824842
+    ],
+    "rho": 55.934387876,
+    "epicycleCentre": [
+     47.821363566,
+     29.013323384
+    ],
+    "meanFarPoint": [
+     52.608365926,
+     31.169038672
+    ],
+    "trueFarPoint": [
+     52.309875343,
+     31.736513063
+    ],
+    "courseAddGeo": 7.001964903,
+    "body": [
+     50.427691787,
+     24.455960856
+    ],
+    "distance": 56.045036536,
+    "longitude": 25.872033373,
+    "equation": -5.373244404,
+    "latitude": -2.256709472,
+    "arcs": [
+     {
+      "id": "moonFull.dblElong",
+      "at": "earth",
+      "from": 342.8725,
+      "sweep": 48.372777778,
+      "value": 174142,
+      "unit": "arcsec",
+      "field": "dblElong",
+      "kind": "calendar"
+     },
+     {
+      "id": "moonFull.meanCourse",
+      "at": "epicycleCentre",
+      "from": 24.243312875,
+      "sweep": -84.478333333,
+      "value": 304122,
+      "unit": "arcsec",
+      "field": "meanCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moonFull.courseAdd",
+      "at": "epicycleCentre",
+      "from": 24.243312875,
+      "sweep": 7.001964903,
+      "value": null,
+      "unit": "deg",
+      "field": null,
+      "kind": "model"
+     },
+     {
+      "id": "moonFull.equation",
+      "at": "earth",
+      "from": 31.245277778,
+      "sweep": -5.373244404,
+      "value": null,
+      "unit": "deg",
+      "field": null,
+      "kind": "model"
+     }
+    ],
+    "minusCalendarArcsec": -1043.679855792
+   },
+   "moonTable": {
+    "epicycleRadius": 5.25,
+    "carrierRadius": 58.6,
+    "epicycleCentre": [
+     50.100340978,
+     30.395983845
+    ],
+    "farPoint": [
+     54.588852755,
+     33.119173524
+    ],
+    "meanCourseStart": [
+     54.887269407,
+     32.551863298
+    ],
+    "body": [
+     52.706825487,
+     25.838710702
+    ],
+    "distance": 58.699645857,
+    "geoLongitude": 26.115693167,
+    "closureArcsec": -166.504599651,
+    "missParts": 0.047384526,
+    "arcs": [
+     {
+      "id": "moon.mean",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 31.245277778,
+      "value": 112483,
+      "unit": "arcsec",
+      "field": "meanMoon",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.elong",
+      "at": "earth",
+      "from": 7.058888889,
+      "sweep": 24.186388889,
+      "value": 87071,
+      "unit": "arcsec",
+      "field": "elong",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.courseAdd",
+      "at": "epicycleCentre",
+      "from": 31.245277778,
+      "sweep": -7.0,
+      "value": 7,
+      "unit": "deg",
+      "field": "courseAdd",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.meanCourse",
+      "at": "epicycleCentre",
+      "from": 24.245277778,
+      "sweep": -84.478333333,
+      "value": 304122,
+      "unit": "arcsec",
+      "field": "meanCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.correctCourse",
+      "at": "epicycleCentre",
+      "from": 31.245277778,
+      "sweep": -91.478333333,
+      "value": 329322,
+      "unit": "arcsec",
+      "field": "correctCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.equation",
+      "at": "earth",
+      "from": 31.245277778,
+      "sweep": -5.083333333,
+      "value": -18300,
+      "unit": "arcsec",
+      "field": "moonEq",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.true",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 26.161944444,
+      "value": 94183,
+      "unit": "arcsec",
+      "field": "trueMoon",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "inclined": {
+    "tilt": 5.0,
+    "head": 179.042222222,
+    "tail": 359.042222222,
+    "normal": [
+     0.00145686,
+     0.087143566,
+     0.996194698
+    ],
+    "moonLongitude": 26.166666667,
+    "moonLatitude": -2.266666667,
+    "geoLatitude": -2.279019202,
+    "closureArcsec": -44.469126565,
+    "arcs": [
+     {
+      "id": "lat.head",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 179.042222222,
+      "value": 644552,
+      "unit": "arcsec",
+      "field": "node",
+      "kind": "calendar"
+     },
+     {
+      "id": "lat.course",
+      "at": "earth",
+      "from": 179.05,
+      "sweep": 207.116666667,
+      "value": 745620,
+      "unit": "arcsec",
+      "field": "latCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "lat.lat1",
+      "at": "moonFoot",
+      "from": 0.0,
+      "sweep": -2.266666667,
+      "value": -8160,
+      "unit": "arcsec",
+      "field": "lat1",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "horizon": {
+    "chart": {
+     "sun": [
+      0.0,
+      0.0
+     ],
+     "moonTrue": [
+      17.15,
+      -2.266666667
+     ],
+     "moonSeen": [
+      16.166666667,
+      -2.416666667
+     ]
+    },
+    "ladder": [
+     {
+      "id": "long1",
+      "value": 61740
+     },
+     {
+      "id": "long2",
+      "value": 58200,
+      "step": -3540
+     },
+     {
+      "id": "long3",
+      "value": 61080,
+      "step": 2880
+     },
+     {
+      "id": "long4",
+      "value": 71280,
+      "step": 10200
+     },
+     {
+      "id": "arc",
+      "value": 65820,
+      "step": -5460
+     }
+    ],
+    "sphere": {
+     "sunsetTurn": 100.521990007,
+     "turn": 105.521990007,
+     "sunAltAz": [
+      -4.219940888,
+      276.891900916
+     ],
+     "moonTrueAltAz": [
+      12.323991678,
+      271.821063175
+     ],
+     "moonSeenAltAz": [
+      11.330329045,
+      271.843076016
+     ],
+     "eclipticAltAz": [
+      [
+       -10,
+       [
+        -14.087149008,
+        278.53930524
+       ]
+      ],
+      [
+       0,
+       [
+        -4.219940888,
+        276.891900916
+       ]
+      ],
+      [
+       10,
+       [
+        5.650654996,
+        275.286248322
+       ]
+      ],
+      [
+       20,
+       [
+        15.516687791,
+        273.624362369
+       ]
+      ],
+      [
+       30,
+       [
+        25.369036108,
+        271.793994637
+       ]
+      ]
+     ],
+     "arcSpherical": 18.427419281,
+     "arcSphericalMinusCalendarArcmin": 8.645156839
+    }
+   },
+   "spheres3d": {
+    "sunCentre": [
+     0.294483108,
+     5.18956813,
+     0.0
+    ],
+    "sun": [
+     149.157538531,
+     23.622981543,
+     0.0
+    ],
+    "moon": [
+     52.644100194,
+     25.860690868,
+     -2.339189235
+    ],
+    "moonLatitudeOnCircle": -2.283849706,
+    "inclinedNormal": [
+     0.00145686,
+     0.087143566,
+     0.996194698
+    ],
+    "headDirection": [
+     -0.999860285,
+     0.016715597,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "E-B3",
+   "note": "SPEC-RAMBAM vector B3",
+   "hebrewDate": [
+    5780,
+    7,
+    2
+   ],
+   "calendar": {
+    "N": 307354,
+    "meanSun": 682828,
+    "apogee": 21504666,
+    "sunCourse": 19465014,
+    "sunCourseDeg": 90,
+    "sunEq": -7140,
+    "trueSun": 675688,
+    "trueSunMin": 675660,
+    "meanMoonSunset": 754693,
+    "seasonalAdj": 0,
+    "meanMoon": 754693,
+    "meanCourse": 786645,
+    "elong": 71865,
+    "dblElong": 143730,
+    "dblElongDeg": 40,
+    "courseAdd": 6,
+    "correctCourse": 808245,
+    "correctCourseDeg": 225,
+    "moonEq": 13920,
+    "trueMoon": 768613,
+    "trueMoonMin": 768600,
+    "meanNode": 922345,
+    "node": 373655,
+    "nodeMin": 373680,
+    "latCourse": 394920,
+    "latCourseDeg": 110,
+    "lat1": 16920,
+    "status": "OK",
+    "long1": 92940,
+    "moonSign": 7,
+    "long2": 90900,
+    "lat2": 14220,
+    "circuit": 4740,
+    "long3": 95640,
+    "adj4": -19140,
+    "long4": 76500,
+    "geo": 11280,
+    "arc": 87780,
+    "verdict": "VISIBLE",
+    "stage": "QUICK_RULE",
+    "circuitFraction": {
+     "num": 1,
+     "den": 3
+    },
+    "fourthFraction": {
+     "num": -1,
+     "den": 5
+    }
+   },
+   "meanNode": 922345,
+   "sun": {
+    "eccentricity": 2.079166667,
+    "centre": [
+     -0.345260023,
+     2.050299867
+    ],
+    "apogeePoint": [
+     -10.308675526,
+     61.217269973
+    ],
+    "perigeePoint": [
+     9.618155479,
+     -57.116670239
+    ],
+    "body": [
+     -59.49197135,
+     -8.032682787
+    ],
+    "distance": 60.031813632,
+    "geoLongitude": 187.689645827,
+    "closureArcsec": -5.275023307,
+    "missParts": 0.001535256,
+    "arcs": [
+     {
+      "id": "sun.apogee",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 99.558638889,
+      "value": 21504666,
+      "unit": "thirds",
+      "field": "apogee",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.mean",
+      "at": "sunCentre",
+      "from": 0.0,
+      "sweep": 189.674444444,
+      "value": 682828,
+      "unit": "arcsec",
+      "field": "meanSun",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.course",
+      "at": "sunCentre",
+      "from": 99.558638889,
+      "sweep": 90.115805556,
+      "value": 19465014,
+      "unit": "thirds",
+      "field": "sunCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.equation",
+      "at": "earth",
+      "from": 189.674444444,
+      "sweep": -1.983333333,
+      "value": -7140,
+      "unit": "arcsec",
+      "field": "sunEq",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.true",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 187.691111111,
+      "value": 675688,
+      "unit": "arcsec",
+      "field": "trueSun",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "moonFull": {
+    "epicycleRadius": 5.25,
+    "dblElong": 143730,
+    "deferentCentre": [
+     -10.150798307,
+     1.842526757
+    ],
+    "deferentFarPoint": [
+     -59.035337486,
+     10.71582605
+    ],
+    "farSidePoint": [
+     10.150798307,
+     -1.842526757
+    ],
+    "rho": 57.151875393,
+    "epicycleCentre": [
+     -49.675052962,
+     -28.261740467
+    ],
+    "meanFarPoint": [
+     -54.477616462,
+     -30.382561964
+    ],
+    "trueFarPoint": [
+     -54.238228295,
+     -30.857878151
+    ],
+    "courseAddGeo": 5.810596877,
+    "body": [
+     -44.596575427,
+     -29.59274232
+    ],
+    "distance": 53.5218174,
+    "longitude": 213.566873716,
+    "equation": 3.929929272,
+    "latitude": 4.705177301,
+    "arcs": [
+     {
+      "id": "moonFull.dblElong",
+      "at": "earth",
+      "from": 169.711944444,
+      "sweep": 39.925,
+      "value": 143730,
+      "unit": "arcsec",
+      "field": "dblElong",
+      "kind": "calendar"
+     },
+     {
+      "id": "moonFull.meanCourse",
+      "at": "epicycleCentre",
+      "from": 203.826347567,
+      "sweep": -218.5125,
+      "value": 786645,
+      "unit": "arcsec",
+      "field": "meanCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moonFull.courseAdd",
+      "at": "epicycleCentre",
+      "from": 203.826347567,
+      "sweep": 5.810596877,
+      "value": null,
+      "unit": "deg",
+      "field": null,
+      "kind": "model"
+     },
+     {
+      "id": "moonFull.equation",
+      "at": "earth",
+      "from": 209.636944444,
+      "sweep": 3.929929272,
+      "value": null,
+      "unit": "deg",
+      "field": null,
+      "kind": "model"
+     }
+    ],
+    "minusCalendarArcsec": 227.745378479
+   },
+   "moonTable": {
+    "epicycleRadius": 5.25,
+    "carrierRadius": 58.6,
+    "epicycleCentre": [
+     -50.933728483,
+     -28.977841584
+    ],
+    "farPoint": [
+     -55.496903816,
+     -31.573979268
+    ],
+    "meanCourseStart": [
+     -55.743276547,
+     -31.082775649
+    ],
+    "body": [
+     -45.859678592,
+     -30.325624098
+    ],
+    "distance": 54.979574366,
+    "geoLongitude": 213.475463325,
+    "closureArcsec": -101.332028818,
+    "missParts": 0.027009899,
+    "arcs": [
+     {
+      "id": "moon.mean",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 209.636944444,
+      "value": 754693,
+      "unit": "arcsec",
+      "field": "meanMoon",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.elong",
+      "at": "earth",
+      "from": 189.674444444,
+      "sweep": 19.9625,
+      "value": 71865,
+      "unit": "arcsec",
+      "field": "elong",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.courseAdd",
+      "at": "epicycleCentre",
+      "from": 209.636944444,
+      "sweep": -6.0,
+      "value": 6,
+      "unit": "deg",
+      "field": "courseAdd",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.meanCourse",
+      "at": "epicycleCentre",
+      "from": 203.636944444,
+      "sweep": -218.5125,
+      "value": 786645,
+      "unit": "arcsec",
+      "field": "meanCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.correctCourse",
+      "at": "epicycleCentre",
+      "from": 209.636944444,
+      "sweep": -224.5125,
+      "value": 808245,
+      "unit": "arcsec",
+      "field": "correctCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.equation",
+      "at": "earth",
+      "from": 209.636944444,
+      "sweep": 3.866666667,
+      "value": 13920,
+      "unit": "arcsec",
+      "field": "moonEq",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.true",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 213.503611111,
+      "value": 768613,
+      "unit": "arcsec",
+      "field": "trueMoon",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "inclined": {
+    "tilt": 5.0,
+    "head": 103.793055556,
+    "tail": 283.793055556,
+    "normal": [
+     0.084642449,
+     0.020779302,
+     0.996194698
+    ],
+    "moonLongitude": 213.5,
+    "moonLatitude": 4.7,
+    "geoLatitude": 4.707352724,
+    "closureArcsec": 26.469806617,
+    "arcs": [
+     {
+      "id": "lat.head",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 103.793055556,
+      "value": 373655,
+      "unit": "arcsec",
+      "field": "node",
+      "kind": "calendar"
+     },
+     {
+      "id": "lat.course",
+      "at": "earth",
+      "from": 103.8,
+      "sweep": 109.7,
+      "value": 394920,
+      "unit": "arcsec",
+      "field": "latCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "lat.lat1",
+      "at": "moonFoot",
+      "from": 0.0,
+      "sweep": 4.7,
+      "value": 16920,
+      "unit": "arcsec",
+      "field": "lat1",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "horizon": {
+    "chart": {
+     "sun": [
+      0.0,
+      0.0
+     ],
+     "moonTrue": [
+      25.816666667,
+      4.7
+     ],
+     "moonSeen": [
+      25.25,
+      3.95
+     ]
+    },
+    "ladder": [
+     {
+      "id": "long1",
+      "value": 92940
+     },
+     {
+      "id": "long2",
+      "value": 90900,
+      "step": -2040
+     },
+     {
+      "id": "long3",
+      "value": 95640,
+      "step": 4740
+     },
+     {
+      "id": "long4",
+      "value": 76500,
+      "step": -19140
+     },
+     {
+      "id": "arc",
+      "value": 87780,
+      "step": 11280
+     }
+    ],
+    "sphere": {
+     "sunsetTurn": 275.141014774,
+     "turn": 280.141014774,
+     "sunAltAz": [
+      -4.236503255,
+      269.040325567
+     ],
+     "moonTrueAltAz": [
+      14.352453894,
+      250.402879223
+     ],
+     "moonSeenAltAz": [
+      13.414548466,
+      250.450237595
+     ],
+     "eclipticAltAz": [
+      [
+       -10,
+       [
+        -9.88082451,
+        277.361795616
+       ]
+      ],
+      [
+       0,
+       [
+        -4.236503255,
+        269.040325567
+       ]
+      ],
+      [
+       10,
+       [
+        1.495409905,
+        260.840333136
+       ]
+      ],
+      [
+       20,
+       [
+        7.196600001,
+        252.597517732
+       ]
+      ],
+      [
+       30,
+       [
+        12.746946708,
+        244.147811977
+       ]
+      ]
+     ],
+     "arcSpherical": 21.384570939,
+     "arcSphericalMinusCalendarArcmin": -179.925743634
+    }
+   },
+   "spheres3d": {
+    "sunCentre": [
+     -0.863150058,
+     5.125749667,
+     0.0
+    ],
+    "sun": [
+     -148.729928376,
+     -20.081706967,
+     0.0
+    ],
+    "moon": [
+     -45.690065486,
+     -30.245736014,
+     4.512977541
+    ],
+    "moonLatitudeOnCircle": 4.708399936,
+    "inclinedNormal": [
+     0.084642449,
+     0.020779302,
+     0.996194698
+    ],
+    "headDirection": [
+     -0.238415751,
+     0.971163184,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "E-B4",
+   "note": "SPEC-RAMBAM vector B4",
+   "hebrewDate": [
+    5780,
+    7,
+    30
+   ],
+   "calendar": {
+    "N": 307382,
+    "meanSun": 782181,
+    "apogee": 21504918,
+    "sunCourse": 25425942,
+    "sunCourseDeg": 118,
+    "sunEq": -6420,
+    "trueSun": 775761,
+    "trueSunMin": 775740,
+    "meanMoonSunset": 786874,
+    "seasonalAdj": -900,
+    "meanMoon": 785974,
+    "meanCourse": 807595,
+    "elong": 3793,
+    "dblElong": 7586,
+    "dblElongDeg": 2,
+    "courseAdd": 0,
+    "correctCourse": 807595,
+    "correctCourseDeg": 224,
+    "moonEq": 13680,
+    "trueMoon": 799654,
+    "trueMoonMin": 799680,
+    "meanNode": 927683,
+    "node": 368317,
+    "nodeMin": 368340,
+    "latCourse": 431340,
+    "latCourseDeg": 120,
+    "lat1": 15600,
+    "status": "OK",
+    "long1": 23940,
+    "moonSign": 7,
+    "long2": 21900,
+    "lat2": 12900,
+    "circuit": 3240,
+    "long3": 25140,
+    "adj4": -5040,
+    "long4": 20100,
+    "geo": 10380,
+    "arc": 30480,
+    "verdict": "NOT_VISIBLE",
+    "stage": "QUICK_RULE",
+    "circuitFraction": {
+     "num": 1,
+     "den": 4
+    },
+    "fourthFraction": {
+     "num": -1,
+     "den": 5
+    }
+   },
+   "meanNode": 927683,
+   "sun": {
+    "eccentricity": 2.079166667,
+    "centre": [
+     -0.345301772,
+     2.050292836
+    ],
+    "apogeePoint": [
+     -10.30992204,
+     61.217060053
+    ],
+    "perigeePoint": [
+     9.619318497,
+     -57.116474381
+    ],
+    "body": [
+     -48.091156338,
+     -34.286099001
+    ],
+    "distance": 59.06179732,
+    "geoLongitude": 215.486582206,
+    "closureArcsec": -9.304059559,
+    "missParts": 0.002664121,
+    "arcs": [
+     {
+      "id": "sun.apogee",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 99.559805556,
+      "value": 21504918,
+      "unit": "thirds",
+      "field": "apogee",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.mean",
+      "at": "sunCentre",
+      "from": 0.0,
+      "sweep": 217.2725,
+      "value": 782181,
+      "unit": "arcsec",
+      "field": "meanSun",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.course",
+      "at": "sunCentre",
+      "from": 99.559805556,
+      "sweep": 117.712694444,
+      "value": 25425942,
+      "unit": "thirds",
+      "field": "sunCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.equation",
+      "at": "earth",
+      "from": 217.2725,
+      "sweep": -1.783333333,
+      "value": -6420,
+      "unit": "arcsec",
+      "field": "sunEq",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.true",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 215.489166667,
+      "value": 775761,
+      "unit": "arcsec",
+      "field": "trueSun",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "moonFull": {
+    "epicycleRadius": 5.25,
+    "dblElong": 7586,
+    "deferentCentre": [
+     -8.323131375,
+     -6.09582605
+    ],
+    "deferentFarPoint": [
+     -48.405933682,
+     -35.452300128
+    ],
+    "farSidePoint": [
+     8.323131375,
+     6.09582605
+    ],
+    "rho": 59.991575343,
+    "epicycleCentre": [
+     -47.063021329,
+     -37.202972133
+    ],
+    "meanFarPoint": [
+     -51.199121389,
+     -40.436418637
+    ],
+    "trueFarPoint": [
+     -51.181613991,
+     -40.458689333
+    ],
+    "courseAddGeo": 0.309160832,
+    "body": [
+     -41.844877257,
+     -37.780442862
+    ],
+    "distance": 56.376906757,
+    "longitude": 222.077901889,
+    "equation": 3.751790778,
+    "latitude": 4.340230689,
+    "arcs": [
+     {
+      "id": "moonFull.dblElong",
+      "at": "earth",
+      "from": 216.218888889,
+      "sweep": 2.107222222,
+      "value": 7586,
+      "unit": "arcsec",
+      "field": "dblElong",
+      "kind": "calendar"
+     },
+     {
+      "id": "moonFull.meanCourse",
+      "at": "epicycleCentre",
+      "from": 218.016950279,
+      "sweep": -224.331944444,
+      "value": 807595,
+      "unit": "arcsec",
+      "field": "meanCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moonFull.courseAdd",
+      "at": "epicycleCentre",
+      "from": 218.016950279,
+      "sweep": 0.309160832,
+      "value": null,
+      "unit": "deg",
+      "field": null,
+      "kind": "model"
+     },
+     {
+      "id": "moonFull.equation",
+      "at": "earth",
+      "from": 218.326111111,
+      "sweep": 3.751790778,
+      "value": null,
+      "unit": "deg",
+      "field": null,
+      "kind": "model"
+     }
+    ],
+    "minusCalendarArcsec": -173.553198896
+   },
+   "moonTable": {
+    "epicycleRadius": 5.25,
+    "carrierRadius": 58.6,
+    "epicycleCentre": [
+     -45.971339044,
+     -36.340005318
+    ],
+    "farPoint": [
+     -50.089931706,
+     -39.595722518
+    ],
+    "meanCourseStart": [
+     -50.089931706,
+     -39.595722518
+    ],
+    "body": [
+     -40.750154991,
+     -36.889311326
+    ],
+    "distance": 54.967230437,
+    "geoLongitude": 222.153149197,
+    "closureArcsec": 97.337110509,
+    "missParts": 0.025939235,
+    "arcs": [
+     {
+      "id": "moon.mean",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 218.326111111,
+      "value": 785974,
+      "unit": "arcsec",
+      "field": "meanMoon",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.elong",
+      "at": "earth",
+      "from": 217.2725,
+      "sweep": 1.053611111,
+      "value": 3793,
+      "unit": "arcsec",
+      "field": "elong",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.courseAdd",
+      "at": "epicycleCentre",
+      "from": 218.326111111,
+      "sweep": 0.0,
+      "value": 0,
+      "unit": "deg",
+      "field": "courseAdd",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.meanCourse",
+      "at": "epicycleCentre",
+      "from": 218.326111111,
+      "sweep": -224.331944444,
+      "value": 807595,
+      "unit": "arcsec",
+      "field": "meanCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.correctCourse",
+      "at": "epicycleCentre",
+      "from": 218.326111111,
+      "sweep": -224.331944444,
+      "value": 807595,
+      "unit": "arcsec",
+      "field": "correctCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.equation",
+      "at": "earth",
+      "from": 218.326111111,
+      "sweep": 3.8,
+      "value": 13680,
+      "unit": "arcsec",
+      "field": "moonEq",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.true",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 222.126111111,
+      "value": 799654,
+      "unit": "arcsec",
+      "field": "trueMoon",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "inclined": {
+    "tilt": 5.0,
+    "head": 102.310277778,
+    "tail": 282.310277778,
+    "normal": [
+     0.085151801,
+     0.018582096,
+     0.996194698
+    ],
+    "moonLongitude": 222.133333333,
+    "moonLatitude": 4.333333333,
+    "geoLatitude": 4.338104264,
+    "closureArcsec": 17.175350261,
+    "arcs": [
+     {
+      "id": "lat.head",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 102.310277778,
+      "value": 368317,
+      "unit": "arcsec",
+      "field": "node",
+      "kind": "calendar"
+     },
+     {
+      "id": "lat.course",
+      "at": "earth",
+      "from": 102.316666667,
+      "sweep": 119.816666667,
+      "value": 431340,
+      "unit": "arcsec",
+      "field": "latCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "lat.lat1",
+      "at": "moonFoot",
+      "from": 0.0,
+      "sweep": 4.333333333,
+      "value": 15600,
+      "unit": "arcsec",
+      "field": "lat1",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "horizon": {
+    "chart": {
+     "sun": [
+      0.0,
+      0.0
+     ],
+     "moonTrue": [
+      6.65,
+      4.333333333
+     ],
+     "moonSeen": [
+      6.083333333,
+      3.583333333
+     ]
+    },
+    "ladder": [
+     {
+      "id": "long1",
+      "value": 23940
+     },
+     {
+      "id": "long2",
+      "value": 21900,
+      "step": -2040
+     },
+     {
+      "id": "long3",
+      "value": 25140,
+      "step": 3240
+     },
+     {
+      "id": "long4",
+      "value": 20100,
+      "step": -5040
+     },
+     {
+      "id": "arc",
+      "value": 30480,
+      "step": 10380
+     }
+    ],
+    "sphere": {
+     "sunsetTurn": 294.624016315,
+     "turn": 299.624016315,
+     "sunAltAz": [
+      -4.104327399,
+      256.773793368
+     ],
+     "moonTrueAltAz": [
+      3.430601126,
+      254.293917739
+     ],
+     "moonSeenAltAz": [
+      2.491875803,
+      254.264364331
+     ],
+     "eclipticAltAz": [
+      [
+       -10,
+       [
+        -10.279734412,
+        264.705682844
+       ]
+      ],
+      [
+       0,
+       [
+        -4.104327399,
+        256.773793368
+       ]
+      ],
+      [
+       10,
+       [
+        2.148140913,
+        248.964502482
+       ]
+      ],
+      [
+       20,
+       [
+        8.360475602,
+        241.091170867
+       ]
+      ],
+      [
+       30,
+       [
+        14.412420838,
+        232.966057336
+       ]
+      ]
+     ],
+     "arcSpherical": 8.040987829,
+     "arcSphericalMinusCalendarArcmin": -25.540730234
+    }
+   },
+   "spheres3d": {
+    "sunCentre": [
+     -0.86325443,
+     5.12573209,
+     0.0
+    ],
+    "sun": [
+     -120.227890845,
+     -85.715247502,
+     0.0
+    ],
+    "moon": [
+     -40.650613124,
+     -36.764311833,
+     4.160462718
+    ],
+    "moonLatitudeOnCircle": 4.340861819,
+    "inclinedNormal": [
+     0.085151801,
+     0.018582096,
+     0.996194698
+    ],
+    "headDirection": [
+     -0.213205646,
+     0.977007345,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "E-B5",
+   "note": "SPEC-RAMBAM vector B5",
+   "hebrewDate": [
+    5780,
+    8,
+    1
+   ],
+   "calendar": {
+    "N": 307383,
+    "meanSun": 785729,
+    "apogee": 21504927,
+    "sunCourse": 25638813,
+    "sunCourseDeg": 119,
+    "sunEq": -6360,
+    "trueSun": 779369,
+    "trueSunMin": 779340,
+    "meanMoonSunset": 834309,
+    "seasonalAdj": -900,
+    "meanMoon": 833409,
+    "meanCourse": 854629,
+    "elong": 47680,
+    "dblElong": 95360,
+    "dblElongDeg": 26,
+    "courseAdd": 4,
+    "correctCourse": 869029,
+    "correctCourseDeg": 241,
+    "moonEq": 16920,
+    "trueMoon": 850329,
+    "trueMoonMin": 850320,
+    "meanNode": 927874,
+    "node": 368126,
+    "nodeMin": 368100,
+    "latCourse": 482220,
+    "latCourseDeg": 134,
+    "lat1": 12900,
+    "status": "OK",
+    "long1": 70980,
+    "moonSign": 7,
+    "long2": 68940,
+    "lat2": 10200,
+    "circuit": 2040,
+    "long3": 70980,
+    "adj4": -14220,
+    "long4": 56760,
+    "geo": 8580,
+    "arc": 65340,
+    "verdict": "VISIBLE",
+    "stage": "ARC",
+    "circuitFraction": {
+     "num": 1,
+     "den": 5
+    },
+    "fourthFraction": {
+     "num": -1,
+     "den": 5
+    }
+   },
+   "meanNode": 927874,
+   "sun": {
+    "eccentricity": 2.079166667,
+    "centre": [
+     -0.345303263,
+     2.050292585
+    ],
+    "apogeePoint": [
+     -10.309966559,
+     61.217052556
+    ],
+    "perigeePoint": [
+     9.619360033,
+     -57.116467385
+    ],
+    "body": [
+     -47.459096123,
+     -35.10196875
+    ],
+    "distance": 59.029772276,
+    "geoLongitude": 216.487582393,
+    "closureArcsec": -13.703385086,
+    "missParts": 0.003921695,
+    "arcs": [
+     {
+      "id": "sun.apogee",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 99.559847222,
+      "value": 21504927,
+      "unit": "thirds",
+      "field": "apogee",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.mean",
+      "at": "sunCentre",
+      "from": 0.0,
+      "sweep": 218.258055556,
+      "value": 785729,
+      "unit": "arcsec",
+      "field": "meanSun",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.course",
+      "at": "sunCentre",
+      "from": 99.559847222,
+      "sweep": 118.698208333,
+      "value": 25638813,
+      "unit": "thirds",
+      "field": "sunCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.equation",
+      "at": "earth",
+      "from": 218.258055556,
+      "sweep": -1.766666667,
+      "value": -6360,
+      "unit": "arcsec",
+      "field": "sunEq",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.true",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 216.491388889,
+      "value": 779369,
+      "unit": "arcsec",
+      "field": "trueSun",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "moonFull": {
+    "epicycleRadius": 5.25,
+    "dblElong": 95360,
+    "deferentCentre": [
+     -9.349039314,
+     -4.362232802
+    ],
+    "deferentFarPoint": [
+     -54.372441889,
+     -25.370013067
+    ],
+    "farSidePoint": [
+     9.349039314,
+     4.362232802
+    ],
+    "rho": 58.703420374,
+    "epicycleCentre": [
+     -36.541733781,
+     -45.943370097
+    ],
+    "meanFarPoint": [
+     -40.07994763,
+     -49.821970715
+    ],
+    "trueFarPoint": [
+     -39.809756344,
+     -50.052205519
+    ],
+    "courseAddGeo": 3.874815291,
+    "body": [
+     -31.367863625,
+     -46.834194218
+    ],
+    "distance": 56.368294425,
+    "longitude": 236.187242884,
+    "equation": 4.684742884,
+    "latitude": 3.600938492,
+    "arcs": [
+     {
+      "id": "moonFull.dblElong",
+      "at": "earth",
+      "from": 205.013611111,
+      "sweep": 26.488888889,
+      "value": 95360,
+      "unit": "arcsec",
+      "field": "dblElong",
+      "kind": "calendar"
+     },
+     {
+      "id": "moonFull.meanCourse",
+      "at": "epicycleCentre",
+      "from": 227.627684709,
+      "sweep": -237.396944444,
+      "value": 854629,
+      "unit": "arcsec",
+      "field": "meanCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moonFull.courseAdd",
+      "at": "epicycleCentre",
+      "from": 227.627684709,
+      "sweep": 3.874815291,
+      "value": null,
+      "unit": "deg",
+      "field": null,
+      "kind": "model"
+     },
+     {
+      "id": "moonFull.equation",
+      "at": "earth",
+      "from": 231.5025,
+      "sweep": 4.684742884,
+      "value": null,
+      "unit": "deg",
+      "field": null,
+      "kind": "model"
+     }
+    ],
+    "minusCalendarArcsec": -54.925617408
+   },
+   "moonTable": {
+    "epicycleRadius": 5.25,
+    "carrierRadius": 58.6,
+    "epicycleCentre": [
+     -36.477356616,
+     -45.86242966
+    ],
+    "farPoint": [
+     -39.745379179,
+     -49.971265082
+    ],
+    "meanCourseStart": [
+     -40.024036311,
+     -49.733290435
+    ],
+    "body": [
+     -31.305445156,
+     -46.764555958
+    ],
+    "distance": 56.275701599,
+    "geoLongitude": 236.200589202,
+    "closureArcsec": -6.878874181,
+    "missParts": 0.001876779,
+    "arcs": [
+     {
+      "id": "moon.mean",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 231.5025,
+      "value": 833409,
+      "unit": "arcsec",
+      "field": "meanMoon",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.elong",
+      "at": "earth",
+      "from": 218.258055556,
+      "sweep": 13.244444444,
+      "value": 47680,
+      "unit": "arcsec",
+      "field": "elong",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.courseAdd",
+      "at": "epicycleCentre",
+      "from": 231.5025,
+      "sweep": -4.0,
+      "value": 4,
+      "unit": "deg",
+      "field": "courseAdd",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.meanCourse",
+      "at": "epicycleCentre",
+      "from": 227.5025,
+      "sweep": -237.396944444,
+      "value": 854629,
+      "unit": "arcsec",
+      "field": "meanCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.correctCourse",
+      "at": "epicycleCentre",
+      "from": 231.5025,
+      "sweep": -241.396944444,
+      "value": 869029,
+      "unit": "arcsec",
+      "field": "correctCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.equation",
+      "at": "earth",
+      "from": 231.5025,
+      "sweep": 4.7,
+      "value": 16920,
+      "unit": "arcsec",
+      "field": "moonEq",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.true",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 236.2025,
+      "value": 850329,
+      "unit": "arcsec",
+      "field": "trueMoon",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "inclined": {
+    "tilt": 5.0,
+    "head": 102.257222222,
+    "tail": 282.257222222,
+    "normal": [
+     0.085168971,
+     0.018503238,
+     0.996194698
+    ],
+    "moonLongitude": 236.2,
+    "moonLatitude": 3.583333333,
+    "geoLatitude": 3.599728651,
+    "closureArcsec": 59.023142601,
+    "arcs": [
+     {
+      "id": "lat.head",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 102.257222222,
+      "value": 368126,
+      "unit": "arcsec",
+      "field": "node",
+      "kind": "calendar"
+     },
+     {
+      "id": "lat.course",
+      "at": "earth",
+      "from": 102.25,
+      "sweep": 133.95,
+      "value": 482220,
+      "unit": "arcsec",
+      "field": "latCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "lat.lat1",
+      "at": "moonFoot",
+      "from": 0.0,
+      "sweep": 3.583333333,
+      "value": 12900,
+      "unit": "arcsec",
+      "field": "lat1",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "horizon": {
+    "chart": {
+     "sun": [
+      0.0,
+      0.0
+     ],
+     "moonTrue": [
+      19.716666667,
+      3.583333333
+     ],
+     "moonSeen": [
+      19.15,
+      2.833333333
+     ]
+    },
+    "ladder": [
+     {
+      "id": "long1",
+      "value": 70980
+     },
+     {
+      "id": "long2",
+      "value": 68940,
+      "step": -2040
+     },
+     {
+      "id": "long3",
+      "value": 70980,
+      "step": 2040
+     },
+     {
+      "id": "long4",
+      "value": 56760,
+      "step": -14220
+     },
+     {
+      "id": "arc",
+      "value": 65340,
+      "step": 8580
+     }
+    ],
+    "sphere": {
+     "sunsetTurn": 295.372371204,
+     "turn": 300.372371204,
+     "sunAltAz": [
+      -4.096875678,
+      256.376968682
+     ],
+     "moonTrueAltAz": [
+      11.056313622,
+      243.219603516
+     ],
+     "moonSeenAltAz": [
+      10.117180827,
+      243.194063215
+     ],
+     "eclipticAltAz": [
+      [
+       -10,
+       [
+        -10.300353296,
+        264.286701989
+       ]
+      ],
+      [
+       0,
+       [
+        -4.096875678,
+        256.376968682
+       ]
+      ],
+      [
+       10,
+       [
+        2.183092584,
+        248.589818399
+       ]
+      ],
+      [
+       20,
+       [
+        8.422499165,
+        240.737475845
+       ]
+      ],
+      [
+       30,
+       [
+        14.501158611,
+        232.630961699
+       ]
+      ]
+     ],
+     "arcSpherical": 17.977708801,
+     "arcSphericalMinusCalendarArcmin": -10.337471956
+    }
+   },
+   "spheres3d": {
+    "sunCentre": [
+     -0.863258157,
+     5.125731463,
+     0.0
+    ],
+    "sun": [
+     -118.647740308,
+     -87.754921875,
+     0.0
+    ],
+    "moon": [
+     -31.241962806,
+     -46.673092131,
+     3.537912007
+    ],
+    "moonLatitudeOnCircle": 3.604418711,
+    "inclinedNormal": [
+     0.085168971,
+     0.018503238,
+     0.996194698
+    ],
+    "headDirection": [
+     -0.212300852,
+     0.977204353,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "E-B8",
+   "note": "SPEC-RAMBAM vector B8",
+   "hebrewDate": [
+    5780,
+    11,
+    30
+   ],
+   "calendar": {
+    "N": 307501,
+    "meanSun": 1204435,
+    "apogee": 21505989,
+    "sunCourse": 50760111,
+    "sunCourseDeg": 235,
+    "sunEq": 5940,
+    "trueSun": 1210375,
+    "trueSunMin": 1210380,
+    "meanMoonSunset": 1247643,
+    "seasonalAdj": -900,
+    "meanMoon": 1246743,
+    "meanCourse": 1220631,
+    "elong": 42308,
+    "dblElong": 84616,
+    "dblElongDeg": 24,
+    "courseAdd": 3,
+    "correctCourse": 1231431,
+    "correctCourseDeg": 342,
+    "moonEq": 5280,
+    "trueMoon": 1252023,
+    "trueMoonMin": 1252020,
+    "meanNode": 950364,
+    "node": 345636,
+    "nodeMin": 345660,
+    "latCourse": 906360,
+    "latCourseDeg": 252,
+    "lat1": -17100,
+    "status": "OK",
+    "long1": 41640,
+    "moonSign": 11,
+    "long2": 38160,
+    "lat2": -17820,
+    "circuit": 7140,
+    "long3": 45300,
+    "adj4": 7560,
+    "long4": 52860,
+    "geo": -11400,
+    "arc": 41460,
+    "verdict": "VISIBLE",
+    "stage": "LIMITS",
+    "circuitFraction": {
+     "num": 2,
+     "den": 5
+    },
+    "fourthFraction": {
+     "num": 1,
+     "den": 6
+    }
+   },
+   "meanNode": 950364,
+   "sun": {
+    "eccentricity": 2.079166667,
+    "centre": [
+     -0.345479201,
+     2.050262946
+    ],
+    "apogeePoint": [
+     -10.31521968,
+     61.216167611
+    ],
+    "perigeePoint": [
+     9.624261277,
+     -57.115641718
+    ],
+    "body": [
+     53.839031897,
+     -23.718686528
+    ],
+    "distance": 58.832112373,
+    "geoLongitude": 336.224197697,
+    "closureArcsec": 32.111708473,
+    "missParts": 0.009159098,
+    "arcs": [
+     {
+      "id": "sun.apogee",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 99.564763889,
+      "value": 21505989,
+      "unit": "thirds",
+      "field": "apogee",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.mean",
+      "at": "sunCentre",
+      "from": 0.0,
+      "sweep": 334.565277778,
+      "value": 1204435,
+      "unit": "arcsec",
+      "field": "meanSun",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.course",
+      "at": "sunCentre",
+      "from": 99.564763889,
+      "sweep": 235.000513889,
+      "value": 50760111,
+      "unit": "thirds",
+      "field": "sunCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.equation",
+      "at": "earth",
+      "from": 334.565277778,
+      "sweep": 1.65,
+      "value": 5940,
+      "unit": "arcsec",
+      "field": "sunEq",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.true",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 336.215277778,
+      "value": 1210375,
+      "unit": "arcsec",
+      "field": "trueSun",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "moonFull": {
+    "epicycleRadius": 5.25,
+    "dblElong": 84616,
+    "deferentCentre": [
+     8.218954721,
+     -6.235574906
+    ],
+    "deferentFarPoint": [
+     47.800059766,
+     -36.265055996
+    ],
+    "farSidePoint": [
+     -8.218954721,
+     6.235574906
+    ],
+    "rho": 58.973354478,
+    "epicycleCentre": [
+     57.299773994,
+     -13.949639373
+    ],
+    "meanFarPoint": [
+     62.317062323,
+     -15.495381209
+    ],
+    "trueFarPoint": [
+     62.400786411,
+     -15.191481682
+    ],
+    "courseAddGeo": 3.440681955,
+    "body": [
+     62.538154747,
+     -13.60054471
+    ],
+    "distance": 63.999965747,
+    "longitude": 347.730595287,
+    "equation": 1.413095287,
+    "latitude": -4.747691413,
+    "arcs": [
+     {
+      "id": "moonFull.dblElong",
+      "at": "earth",
+      "from": 322.813055556,
+      "sweep": 23.504444444,
+      "value": 84616,
+      "unit": "arcsec",
+      "field": "dblElong",
+      "kind": "calendar"
+     },
+     {
+      "id": "moonFull.meanCourse",
+      "at": "epicycleCentre",
+      "from": 342.876818045,
+      "sweep": -339.064166667,
+      "value": 1220631,
+      "unit": "arcsec",
+      "field": "meanCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moonFull.courseAdd",
+      "at": "epicycleCentre",
+      "from": 342.876818045,
+      "sweep": 3.440681955,
+      "value": null,
+      "unit": "deg",
+      "field": null,
+      "kind": "model"
+     },
+     {
+      "id": "moonFull.equation",
+      "at": "earth",
+      "from": 346.3175,
+      "sweep": 1.413095287,
+      "value": null,
+      "unit": "deg",
+      "field": null,
+      "kind": "model"
+     }
+    ],
+    "minusCalendarArcsec": -192.856965099
+   },
+   "moonTable": {
+    "epicycleRadius": 5.25,
+    "carrierRadius": 58.6,
+    "epicycleCentre": [
+     56.937014789,
+     -13.861325585
+    ],
+    "farPoint": [
+     62.038027206,
+     -15.103167894
+    ],
+    "meanCourseStart": [
+     61.966043441,
+     -15.368432355
+    ],
+    "body": [
+     62.172555616,
+     -13.471951419
+    ],
+    "distance": 63.615408094,
+    "geoLongitude": 347.773793724,
+    "closureArcsec": -37.342593589,
+    "missParts": 0.011517061,
+    "arcs": [
+     {
+      "id": "moon.mean",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 346.3175,
+      "value": 1246743,
+      "unit": "arcsec",
+      "field": "meanMoon",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.elong",
+      "at": "earth",
+      "from": 334.565277778,
+      "sweep": 11.752222222,
+      "value": 42308,
+      "unit": "arcsec",
+      "field": "elong",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.courseAdd",
+      "at": "epicycleCentre",
+      "from": 346.3175,
+      "sweep": -3.0,
+      "value": 3,
+      "unit": "deg",
+      "field": "courseAdd",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.meanCourse",
+      "at": "epicycleCentre",
+      "from": 343.3175,
+      "sweep": -339.064166667,
+      "value": 1220631,
+      "unit": "arcsec",
+      "field": "meanCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.correctCourse",
+      "at": "epicycleCentre",
+      "from": 346.3175,
+      "sweep": -342.064166667,
+      "value": 1231431,
+      "unit": "arcsec",
+      "field": "correctCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.equation",
+      "at": "earth",
+      "from": 346.3175,
+      "sweep": 1.466666667,
+      "value": 5280,
+      "unit": "arcsec",
+      "field": "moonEq",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.true",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 347.784166667,
+      "value": 1252023,
+      "unit": "arcsec",
+      "field": "trueMoon",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "inclined": {
+    "tilt": 5.0,
+    "head": 96.01,
+    "tail": 276.01,
+    "normal": [
+     0.086676703,
+     0.009125384,
+     0.996194698
+    ],
+    "moonLongitude": 347.783333333,
+    "moonLatitude": -4.75,
+    "geoLatitude": -4.748950908,
+    "closureArcsec": 3.77672977,
+    "arcs": [
+     {
+      "id": "lat.head",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 96.01,
+      "value": 345636,
+      "unit": "arcsec",
+      "field": "node",
+      "kind": "calendar"
+     },
+     {
+      "id": "lat.course",
+      "at": "earth",
+      "from": 96.016666667,
+      "sweep": 251.766666667,
+      "value": 906360,
+      "unit": "arcsec",
+      "field": "latCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "lat.lat1",
+      "at": "moonFoot",
+      "from": 0.0,
+      "sweep": -4.75,
+      "value": -17100,
+      "unit": "arcsec",
+      "field": "lat1",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "horizon": {
+    "chart": {
+     "sun": [
+      0.0,
+      0.0
+     ],
+     "moonTrue": [
+      11.566666667,
+      -4.75
+     ],
+     "moonSeen": [
+      10.6,
+      -4.95
+     ]
+    },
+    "ladder": [
+     {
+      "id": "long1",
+      "value": 41640
+     },
+     {
+      "id": "long2",
+      "value": 38160,
+      "step": -3480
+     },
+     {
+      "id": "long3",
+      "value": 45300,
+      "step": 7140
+     },
+     {
+      "id": "long4",
+      "value": 52860,
+      "step": 7560
+     },
+     {
+      "id": "arc",
+      "value": 41460,
+      "step": -11400
+     }
+    ],
+    "sphere": {
+     "sunsetTurn": 62.150435088,
+     "turn": 67.150435088,
+     "sunAltAz": [
+      -4.180316619,
+      261.694311191
+     ],
+     "moonTrueAltAz": [
+      6.350592845,
+      254.964772777
+     ],
+     "moonSeenAltAz": [
+      5.367021934,
+      254.945914222
+     ],
+     "eclipticAltAz": [
+      [
+       -10,
+       [
+        -14.022778157,
+        263.487270554
+       ]
+      ],
+      [
+       0,
+       [
+        -4.180316619,
+        261.694311191
+       ]
+      ],
+      [
+       10,
+       [
+        5.666121536,
+        259.946256224
+       ]
+      ],
+      [
+       20,
+       [
+        15.507136747,
+        258.136969355
+       ]
+      ],
+      [
+       30,
+       [
+        25.331946776,
+        256.144910791
+       ]
+      ]
+     ],
+     "arcSpherical": 11.503805115,
+     "arcSphericalMinusCalendarArcmin": -0.771693122
+    }
+   },
+   "spheres3d": {
+    "sunCentre": [
+     -0.863698003,
+     5.125657366,
+     0.0
+    ],
+    "sun": [
+     134.597579743,
+     -59.29671632,
+     0.0
+    ],
+    "moon": [
+     61.961423741,
+     -13.414458138,
+     -5.26824712
+    ],
+    "moonLatitudeOnCircle": -4.750333674,
+    "inclinedNormal": [
+     0.086676703,
+     0.009125384,
+     0.996194698
+    ],
+    "headDirection": [
+     -0.104702038,
+     0.994503637,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "E-B10",
+   "note": "SPEC-RAMBAM vector B10",
+   "hebrewDate": [
+    5781,
+    12,
+    1
+   ],
+   "calendar": {
+    "N": 307855,
+    "meanSun": 1164541,
+    "apogee": 21509175,
+    "sunCourse": 48363285,
+    "sunCourseDeg": 224,
+    "sunEq": 5100,
+    "trueSun": 1169641,
+    "trueSunMin": 1169640,
+    "meanMoonSunset": 1191643,
+    "seasonalAdj": -900,
+    "meanMoon": 1190743,
+    "meanCourse": 1022644,
+    "elong": 26202,
+    "dblElong": 52404,
+    "dblElongDeg": 15,
+    "courseAdd": 2,
+    "correctCourse": 1029844,
+    "correctCourseDeg": 286,
+    "moonEq": 17340,
+    "trueMoon": 1208083,
+    "trueMoonMin": 1208100,
+    "meanNode": 1017851,
+    "node": 278149,
+    "nodeMin": 278160,
+    "latCourse": 929940,
+    "latCourseDeg": 258,
+    "lat1": -17520,
+    "status": "OK",
+    "long1": 38460,
+    "moonSign": 11,
+    "long2": 34980,
+    "lat2": -18240,
+    "circuit": 6060,
+    "long3": 41040,
+    "adj4": 6840,
+    "long4": 47880,
+    "geo": -11700,
+    "arc": 36180,
+    "verdict": "NOT_VISIBLE",
+    "stage": "LIMITS",
+    "circuitFraction": {
+     "num": 1,
+     "den": 3
+    },
+    "fourthFraction": {
+     "num": 1,
+     "den": 6
+    }
+   },
+   "meanNode": 1017851,
+   "sun": {
+    "eccentricity": 2.079166667,
+    "centre": [
+     -0.346007001,
+     2.05017394
+    ],
+    "apogeePoint": [
+     -10.330978587,
+     61.213510073
+    ],
+    "perigeePoint": [
+     9.638964584,
+     -57.113162194
+    ],
+    "body": [
+     47.875194073,
+     -33.652987922
+    ],
+    "distance": 58.519721493,
+    "geoLongitude": 324.895403662,
+    "closureArcsec": -17.546815739,
+    "missParts": 0.004978235,
+    "arcs": [
+     {
+      "id": "sun.apogee",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 99.579513889,
+      "value": 21509175,
+      "unit": "thirds",
+      "field": "apogee",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.mean",
+      "at": "sunCentre",
+      "from": 0.0,
+      "sweep": 323.483611111,
+      "value": 1164541,
+      "unit": "arcsec",
+      "field": "meanSun",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.course",
+      "at": "sunCentre",
+      "from": 99.579513889,
+      "sweep": 223.904097222,
+      "value": 48363285,
+      "unit": "thirds",
+      "field": "sunCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.equation",
+      "at": "earth",
+      "from": 323.483611111,
+      "sweep": 1.416666667,
+      "value": 5100,
+      "unit": "arcsec",
+      "field": "sunEq",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.true",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 324.900277778,
+      "value": 1169641,
+      "unit": "arcsec",
+      "field": "trueSun",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "moonFull": {
+    "epicycleRadius": 5.25,
+    "dblElong": 52404,
+    "deferentCentre": [
+     7.446817409,
+     -7.13992448
+    ],
+    "deferentFarPoint": [
+     43.309438892,
+     -41.524601177
+    ],
+    "farSidePoint": [
+     -7.446817409,
+     7.13992448
+    ],
+    "rho": 59.601120912,
+    "epicycleCentre": [
+     52.00781002,
+     -29.111532265
+    ],
+    "meanFarPoint": [
+     56.490285681,
+     -31.84464623
+    ],
+    "trueFarPoint": [
+     56.588948738,
+     -31.675838809
+    ],
+    "courseAddGeo": 2.133990764,
+    "body": [
+     55.748508067,
+     -25.427827862
+    ],
+    "distance": 61.273734842,
+    "longitude": 335.481477045,
+    "equation": 4.719532601,
+    "latitude": -4.894655535,
+    "arcs": [
+     {
+      "id": "moonFull.dblElong",
+      "at": "earth",
+      "from": 316.205277778,
+      "sweep": 14.556666667,
+      "value": 52404,
+      "unit": "arcsec",
+      "field": "dblElong",
+      "kind": "calendar"
+     },
+     {
+      "id": "moonFull.meanCourse",
+      "at": "epicycleCentre",
+      "from": 328.627953681,
+      "sweep": -284.067777778,
+      "value": 1022644,
+      "unit": "arcsec",
+      "field": "meanCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moonFull.courseAdd",
+      "at": "epicycleCentre",
+      "from": 328.627953681,
+      "sweep": 2.133990764,
+      "value": null,
+      "unit": "deg",
+      "field": null,
+      "kind": "model"
+     },
+     {
+      "id": "moonFull.equation",
+      "at": "earth",
+      "from": 330.761944444,
+      "sweep": 4.719532601,
+      "value": null,
+      "unit": "deg",
+      "field": null,
+      "kind": "model"
+     }
+    ],
+    "minusCalendarArcsec": -349.682637372
+   },
+   "moonTable": {
+    "epicycleRadius": 5.25,
+    "carrierRadius": 58.6,
+    "epicycleCentre": [
+     51.134234064,
+     -28.622545426
+    ],
+    "farPoint": [
+     55.715372782,
+     -31.18685197
+    ],
+    "meanCourseStart": [
+     55.623089068,
+     -31.345169299
+    ],
+    "body": [
+     54.866307252,
+     -24.930103183
+    ],
+    "distance": 60.264597536,
+    "geoLongitude": 335.563945146,
+    "closureArcsec": -52.797472827,
+    "missParts": 0.015425891,
+    "arcs": [
+     {
+      "id": "moon.mean",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 330.761944444,
+      "value": 1190743,
+      "unit": "arcsec",
+      "field": "meanMoon",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.elong",
+      "at": "earth",
+      "from": 323.483611111,
+      "sweep": 7.278333333,
+      "value": 26202,
+      "unit": "arcsec",
+      "field": "elong",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.courseAdd",
+      "at": "epicycleCentre",
+      "from": 330.761944444,
+      "sweep": -2.0,
+      "value": 2,
+      "unit": "deg",
+      "field": "courseAdd",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.meanCourse",
+      "at": "epicycleCentre",
+      "from": 328.761944444,
+      "sweep": -284.067777778,
+      "value": 1022644,
+      "unit": "arcsec",
+      "field": "meanCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.correctCourse",
+      "at": "epicycleCentre",
+      "from": 330.761944444,
+      "sweep": -286.067777778,
+      "value": 1029844,
+      "unit": "arcsec",
+      "field": "correctCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.equation",
+      "at": "earth",
+      "from": 330.761944444,
+      "sweep": 4.816666667,
+      "value": 17340,
+      "unit": "arcsec",
+      "field": "moonEq",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.true",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 335.578611111,
+      "value": 1208083,
+      "unit": "arcsec",
+      "field": "trueMoon",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "inclined": {
+    "tilt": 5.0,
+    "head": 77.263611111,
+    "tail": 257.263611111,
+    "normal": [
+     0.085011251,
+     -0.019214854,
+     0.996194698
+    ],
+    "moonLongitude": 335.583333333,
+    "moonLatitude": -4.866666667,
+    "geoLatitude": -4.896408788,
+    "closureArcsec": -107.071637252,
+    "arcs": [
+     {
+      "id": "lat.head",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 77.263611111,
+      "value": 278149,
+      "unit": "arcsec",
+      "field": "node",
+      "kind": "calendar"
+     },
+     {
+      "id": "lat.course",
+      "at": "earth",
+      "from": 77.266666667,
+      "sweep": 258.316666667,
+      "value": 929940,
+      "unit": "arcsec",
+      "field": "latCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "lat.lat1",
+      "at": "moonFoot",
+      "from": 0.0,
+      "sweep": -4.866666667,
+      "value": -17520,
+      "unit": "arcsec",
+      "field": "lat1",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "horizon": {
+    "chart": {
+     "sun": [
+      0.0,
+      0.0
+     ],
+     "moonTrue": [
+      10.683333333,
+      -4.866666667
+     ],
+     "moonSeen": [
+      9.716666667,
+      -5.066666667
+     ]
+    },
+    "ladder": [
+     {
+      "id": "long1",
+      "value": 38460
+     },
+     {
+      "id": "long2",
+      "value": 34980,
+      "step": -3480
+     },
+     {
+      "id": "long3",
+      "value": 41040,
+      "step": 6060
+     },
+     {
+      "id": "long4",
+      "value": 47880,
+      "step": 6840
+     },
+     {
+      "id": "arc",
+      "value": 36180,
+      "step": -11700
+     }
+    ],
+    "sphere": {
+     "sunsetTurn": 48.733090937,
+     "turn": 53.733090937,
+     "sunAltAz": [
+      -4.107152331,
+      256.927025942
+     ],
+     "moonTrueAltAz": [
+      5.264340996,
+      249.867691062
+     ],
+     "moonSeenAltAz": [
+      4.280937881,
+      249.886666465
+     ],
+     "eclipticAltAz": [
+      [
+       -10,
+       [
+        -13.870519598,
+        259.119332072
+       ]
+      ],
+      [
+       0,
+       [
+        -4.107152331,
+        256.927025942
+       ]
+      ],
+      [
+       10,
+       [
+        5.662060491,
+        254.788237706
+       ]
+      ],
+      [
+       20,
+       [
+        15.42316364,
+        252.575211634
+       ]
+      ],
+      [
+       30,
+       [
+        25.160174801,
+        250.14201317
+       ]
+      ]
+     ],
+     "arcSpherical": 10.32874998,
+     "arcSphericalMinusCalendarArcmin": 16.724998828
+    }
+   },
+   "spheres3d": {
+    "sunCentre": [
+     -0.865017504,
+     5.125434849,
+     0.0
+    ],
+    "sun": [
+     119.687985184,
+     -84.132469804,
+     0.0
+    ],
+    "moon": [
+     54.672397835,
+     -24.825112999,
+     -5.144355713
+    ],
+    "moonLatitudeOnCircle": -4.896888489,
+    "inclinedNormal": [
+     0.085011251,
+     -0.019214854,
+     0.996194698
+    ],
+    "headDirection": [
+     0.220465728,
+     0.975394722,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "E-B12",
+   "note": "SPEC-RAMBAM vector B12",
+   "hebrewDate": [
+    5789,
+    1,
+    30
+   ],
+   "calendar": {
+    "N": 310838,
+    "meanSun": 85209,
+    "apogee": 21536022,
+    "sunCourse": 61336518,
+    "sunCourseDeg": 284,
+    "sunEq": 6900,
+    "trueSun": 92109,
+    "trueSunMin": 92100,
+    "meanMoonSunset": 130338,
+    "seasonalAdj": 900,
+    "meanMoon": 131238,
+    "meanCourse": 60856,
+    "elong": 46029,
+    "dblElong": 92058,
+    "dblElongDeg": 26,
+    "courseAdd": 4,
+    "correctCourse": 75256,
+    "correctCourseDeg": 21,
+    "moonEq": -6180,
+    "trueMoon": 125058,
+    "trueMoonMin": 125040,
+    "meanNode": 290500,
+    "node": 1005500,
+    "nodeMin": 1005480,
+    "latCourse": 415560,
+    "latCourseDeg": 115,
+    "lat1": 16260,
+    "status": "OK",
+    "long1": 32940,
+    "moonSign": 1,
+    "long2": 29340,
+    "lat2": 15660,
+    "circuit": 5220,
+    "long3": 24120,
+    "adj4": 4800,
+    "long4": 28920,
+    "geo": 10860,
+    "arc": 39780,
+    "verdict": "NOT_VISIBLE",
+    "stage": "LIMITS",
+    "circuitFraction": {
+     "num": 1,
+     "den": 3
+    },
+    "fourthFraction": {
+     "num": 1,
+     "den": 5
+    }
+   },
+   "meanNode": 290500,
+   "sun": {
+    "eccentricity": 2.079166667,
+    "centre": [
+     -0.350453624,
+     2.049418524
+    ],
+    "apogeePoint": [
+     -10.46374457,
+     61.19095508
+    ],
+    "perigeePoint": [
+     9.762837322,
+     -57.092118033
+    ],
+    "body": [
+     54.602272348,
+     26.136716177
+    ],
+    "distance": 60.53541177,
+    "geoLongitude": 25.579250283,
+    "closureArcsec": -23.698979729,
+    "missParts": 0.00695527,
+    "arcs": [
+     {
+      "id": "sun.apogee",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 99.703805556,
+      "value": 21536022,
+      "unit": "thirds",
+      "field": "apogee",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.mean",
+      "at": "sunCentre",
+      "from": 0.0,
+      "sweep": 23.669166667,
+      "value": 85209,
+      "unit": "arcsec",
+      "field": "meanSun",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.course",
+      "at": "sunCentre",
+      "from": 99.703805556,
+      "sweep": 283.965361111,
+      "value": 61336518,
+      "unit": "thirds",
+      "field": "sunCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.equation",
+      "at": "earth",
+      "from": 23.669166667,
+      "sweep": 1.916666667,
+      "value": 6900,
+      "unit": "arcsec",
+      "field": "sunEq",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.true",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 25.585833333,
+      "value": 92109,
+      "unit": "arcsec",
+      "field": "trueSun",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "moonFull": {
+    "epicycleRadius": 5.25,
+    "dblElong": 92058,
+    "deferentCentre": [
+     10.131107766,
+     1.947887716
+    ],
+    "deferentFarPoint": [
+     58.920820607,
+     11.328587687
+    ],
+    "farSidePoint": [
+     -10.131107766,
+     -1.947887716
+    ],
+    "rho": 58.789476314,
+    "epicycleCentre": [
+     47.285774128,
+     34.93219275
+    ],
+    "meanFarPoint": [
+     51.703037675,
+     37.769494771
+    ],
+    "trueFarPoint": [
+     51.508474001,
+     38.051696842
+    ],
+    "courseAddGeo": 3.741506917,
+    "body": [
+     52.337192777,
+     36.362461828
+    ],
+    "distance": 63.729195648,
+    "longitude": 34.790524689,
+    "equation": -1.664475311,
+    "latitude": 4.513490964,
+    "arcs": [
+     {
+      "id": "moonFull.dblElong",
+      "at": "earth",
+      "from": 10.883333333,
+      "sweep": 25.571666667,
+      "value": 92058,
+      "unit": "arcsec",
+      "field": "dblElong",
+      "kind": "calendar"
+     },
+     {
+      "id": "moonFull.meanCourse",
+      "at": "epicycleCentre",
+      "from": 32.713493083,
+      "sweep": -16.904444444,
+      "value": 60856,
+      "unit": "arcsec",
+      "field": "meanCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moonFull.courseAdd",
+      "at": "epicycleCentre",
+      "from": 32.713493083,
+      "sweep": 3.741506917,
+      "value": null,
+      "unit": "deg",
+      "field": null,
+      "kind": "model"
+     },
+     {
+      "id": "moonFull.equation",
+      "at": "earth",
+      "from": 36.455,
+      "sweep": -1.664475311,
+      "value": null,
+      "unit": "deg",
+      "field": null,
+      "kind": "model"
+     }
+    ],
+    "minusCalendarArcsec": 187.888879118
+   },
+   "moonTable": {
+    "epicycleRadius": 5.25,
+    "carrierRadius": 58.6,
+    "epicycleCentre": [
+     47.133373822,
+     34.819607581
+    ],
+    "farPoint": [
+     51.356073695,
+     37.939111674
+    ],
+    "meanCourseStart": [
+     51.563393016,
+     37.636952066
+    ],
+    "body": [
+     52.191193779,
+     36.227072426
+    ],
+    "distance": 63.532050845,
+    "geoLongitude": 34.76537786,
+    "closureArcsec": 97.360295565,
+    "missParts": 0.029988145,
+    "arcs": [
+     {
+      "id": "moon.mean",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 36.455,
+      "value": 131238,
+      "unit": "arcsec",
+      "field": "meanMoon",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.elong",
+      "at": "earth",
+      "from": 23.669166667,
+      "sweep": 12.785833333,
+      "value": 46029,
+      "unit": "arcsec",
+      "field": "elong",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.courseAdd",
+      "at": "epicycleCentre",
+      "from": 36.455,
+      "sweep": -4.0,
+      "value": 4,
+      "unit": "deg",
+      "field": "courseAdd",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.meanCourse",
+      "at": "epicycleCentre",
+      "from": 32.455,
+      "sweep": -16.904444444,
+      "value": 60856,
+      "unit": "arcsec",
+      "field": "meanCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.correctCourse",
+      "at": "epicycleCentre",
+      "from": 36.455,
+      "sweep": -20.904444444,
+      "value": 75256,
+      "unit": "arcsec",
+      "field": "correctCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.equation",
+      "at": "earth",
+      "from": 36.455,
+      "sweep": -1.716666667,
+      "value": -6180,
+      "unit": "arcsec",
+      "field": "moonEq",
+      "kind": "calendar"
+     },
+     {
+      "id": "moon.true",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 34.738333333,
+      "value": 125058,
+      "unit": "arcsec",
+      "field": "trueMoon",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "inclined": {
+    "tilt": 5.0,
+    "head": 279.305555556,
+    "tail": 99.305555556,
+    "normal": [
+     -0.086008777,
+     -0.014093041,
+     0.996194698
+    ],
+    "moonLongitude": 34.733333333,
+    "moonLatitude": 4.516666667,
+    "geoLatitude": 4.515427978,
+    "closureArcsec": -4.459278137,
+    "arcs": [
+     {
+      "id": "lat.head",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 279.305555556,
+      "value": 1005500,
+      "unit": "arcsec",
+      "field": "node",
+      "kind": "calendar"
+     },
+     {
+      "id": "lat.course",
+      "at": "earth",
+      "from": 279.3,
+      "sweep": 115.433333333,
+      "value": 415560,
+      "unit": "arcsec",
+      "field": "latCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "lat.lat1",
+      "at": "moonFoot",
+      "from": 0.0,
+      "sweep": 4.516666667,
+      "value": 16260,
+      "unit": "arcsec",
+      "field": "lat1",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "horizon": {
+    "chart": {
+     "sun": [
+      0.0,
+      0.0
+     ],
+     "moonTrue": [
+      9.15,
+      4.516666667
+     ],
+     "moonSeen": [
+      8.15,
+      4.35
+     ]
+    },
+    "ladder": [
+     {
+      "id": "long1",
+      "value": 32940
+     },
+     {
+      "id": "long2",
+      "value": 29340,
+      "step": -3600
+     },
+     {
+      "id": "long3",
+      "value": 24120,
+      "step": -5220
+     },
+     {
+      "id": "long4",
+      "value": 28920,
+      "step": 4800
+     },
+     {
+      "id": "arc",
+      "value": 39780,
+      "step": 10860
+     }
+    ],
+    "sphere": {
+     "sunsetTurn": 119.97481689,
+     "turn": 124.97481689,
+     "sunAltAz": [
+      -4.130330992,
+      284.400253309
+     ],
+     "moonTrueAltAz": [
+      5.748895851,
+      286.923529331
+     ],
+     "moonSeenAltAz": [
+      4.738824774,
+      286.963169612
+     ],
+     "eclipticAltAz": [
+      [
+       -10,
+       [
+        -13.903525288,
+        286.547262137
+       ]
+      ],
+      [
+       0,
+       [
+        -4.130330992,
+        284.400253309
+       ]
+      ],
+      [
+       10,
+       [
+        5.648500307,
+        282.306003114
+       ]
+      ],
+      [
+       20,
+       [
+        15.419574878,
+        280.139163086
+       ]
+      ],
+      [
+       30,
+       [
+        25.167555452,
+        277.756550662
+       ]
+      ]
+     ],
+     "arcSpherical": 10.892518211,
+     "arcSphericalMinusCalendarArcmin": -9.448907324
+    }
+   },
+   "spheres3d": {
+    "sunCentre": [
+     -0.876134059,
+     5.123546309,
+     0.0
+    ],
+    "sun": [
+     136.50568087,
+     65.341790443,
+     0.0
+    ],
+    "moon": [
+     52.046089047,
+     36.089961,
+     5.004079785
+    ],
+    "moonLatitudeOnCircle": 4.51756135,
+    "inclinedNormal": [
+     -0.086008777,
+     -0.014093041,
+     0.996194698
+    ],
+    "headDirection": [
+     0.161699509,
+     -0.986840042,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "E-B15",
+   "note": "SPEC-RAMBAM vector B15: the Moon behind the Sun",
+   "hebrewDate": [
+    5787,
+    7,
+    16
+   ],
+   "calendar": {
+    "N": 309907,
+    "meanSun": 669715,
+    "apogee": 21527643,
+    "sunCourse": 18655257,
+    "sunCourseDeg": 86,
+    "sunEq": -7080,
+    "trueSun": 662635,
+    "trueSunMin": 662640,
+    "meanMoonSunset": 32325,
+    "seasonalAdj": 0,
+    "meanMoon": 32325,
+    "meanCourse": 336267,
+    "elong": 658610,
+    "status": "MOON_BEHIND_SUN",
+    "verdict": "NOT_APPLICABLE",
+    "stage": "MOON_BEHIND_SUN"
+   },
+   "meanNode": 113022,
+   "sun": {
+    "eccentricity": 2.079166667,
+    "centre": [
+     -0.349066,
+     2.049655326
+    ],
+    "apogeePoint": [
+     -10.422313309,
+     61.198025453
+    ],
+    "perigeePoint": [
+     9.724181308,
+     -57.098714801
+    ],
+    "body": [
+     -60.016873747,
+     -4.255320383
+    ],
+    "distance": 60.167540136,
+    "geoLongitude": 184.055602288,
+    "closureArcsec": -34.831762723,
+    "missParts": 0.010160441,
+    "arcs": [
+     {
+      "id": "sun.apogee",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 99.665013889,
+      "value": 21527643,
+      "unit": "thirds",
+      "field": "apogee",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.mean",
+      "at": "sunCentre",
+      "from": 0.0,
+      "sweep": 186.031944444,
+      "value": 669715,
+      "unit": "arcsec",
+      "field": "meanSun",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.course",
+      "at": "sunCentre",
+      "from": 99.665013889,
+      "sweep": 86.366930556,
+      "value": 18655257,
+      "unit": "thirds",
+      "field": "sunCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.equation",
+      "at": "earth",
+      "from": 186.031944444,
+      "sweep": -1.966666667,
+      "value": -7080,
+      "unit": "arcsec",
+      "field": "sunEq",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.true",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 184.065277778,
+      "value": 662635,
+      "unit": "arcsec",
+      "field": "trueSun",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "moonFull": {
+    "epicycleRadius": 5.25,
+    "dblElong": 21220,
+    "deferentCentre": [
+     10.301718382,
+     0.555166179
+    ],
+    "deferentFarPoint": [
+     59.913063289,
+     3.228753224
+    ],
+    "farSidePoint": [
+     -10.301718382,
+     -0.555166179
+    ],
+    "rho": 59.934155673,
+    "epicycleCentre": [
+     59.199671973,
+     9.354242591
+    ],
+    "meanFarPoint": [
+     64.397109323,
+     10.09528577
+    ],
+    "trueFarPoint": [
+     64.385334045,
+     10.173638027
+    ],
+    "courseAddGeo": 0.864706814,
+    "body": [
+     59.630484726,
+     4.121948603
+    ],
+    "distance": 59.772779498,
+    "longitude": 3.954272288,
+    "equation": -5.024894379,
+    "latitude": 2.892796296,
+    "arcs": [
+     {
+      "id": "moonFull.dblElong",
+      "at": "earth",
+      "from": 3.084722222,
+      "sweep": 5.894444444,
+      "value": 21220,
+      "unit": "arcsec",
+      "field": "dblElong",
+      "kind": "model"
+     },
+     {
+      "id": "moonFull.meanCourse",
+      "at": "epicycleCentre",
+      "from": 8.114459852,
+      "sweep": -93.4075,
+      "value": 336267,
+      "unit": "arcsec",
+      "field": "meanCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moonFull.courseAdd",
+      "at": "epicycleCentre",
+      "from": 8.114459852,
+      "sweep": 0.864706814,
+      "value": null,
+      "unit": "deg",
+      "field": null,
+      "kind": "model"
+     },
+     {
+      "id": "moonFull.equation",
+      "at": "earth",
+      "from": 8.979166667,
+      "sweep": -5.024894379,
+      "value": null,
+      "unit": "deg",
+      "field": null,
+      "kind": "model"
+     }
+    ]
+   },
+   "moonTable": null,
+   "inclined": null,
+   "horizon": null,
+   "spheres3d": {
+    "sunCentre": [
+     -0.872665001,
+     5.124138315,
+     0.0
+    ],
+    "sun": [
+     -150.042184368,
+     -10.638300958,
+     0.0
+    ],
+    "moon": [
+     59.554241011,
+     4.116678268,
+     3.02167281
+    ],
+    "moonLatitudeOnCircle": 2.897688983,
+    "inclinedNormal": [
+     -0.045402489,
+     -0.074395816,
+     0.996194698
+    ],
+    "headDirection": [
+     0.853596261,
+     -0.520935143,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "E-B16",
+   "note": "SPEC-RAMBAM vector B16: double elongation too large",
+   "hebrewDate": [
+    5787,
+    7,
+    4
+   ],
+   "calendar": {
+    "N": 309895,
+    "meanSun": 627133,
+    "apogee": 21527535,
+    "sunCourse": 16100445,
+    "sunCourseDeg": 75,
+    "sunEq": -6840,
+    "trueSun": 620293,
+    "trueSunMin": 620280,
+    "meanMoonSunset": 759105,
+    "seasonalAdj": 0,
+    "meanMoon": 759105,
+    "meanCourse": 1067860,
+    "elong": 131972,
+    "dblElong": 263944,
+    "dblElongDeg": 73,
+    "status": "ELONGATION_TOO_LARGE",
+    "verdict": "NOT_APPLICABLE",
+    "stage": "ELONGATION_TOO_LARGE"
+   },
+   "meanNode": 110737,
+   "sun": {
+    "eccentricity": 2.079166667,
+    "centre": [
+     -0.349048114,
+     2.049658372
+    ],
+    "apogeePoint": [
+     -10.421779255,
+     61.198116402
+    ],
+    "perigeePoint": [
+     9.723683028,
+     -57.098799658
+    ],
+    "body": [
+     -60.042272674,
+     8.109274003
+    ],
+    "distance": 60.587414805,
+    "geoLongitude": 172.308209165,
+    "closureArcsec": 16.552994182,
+    "missParts": 0.004862212,
+    "arcs": [
+     {
+      "id": "sun.apogee",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 99.664513889,
+      "value": 21527535,
+      "unit": "thirds",
+      "field": "apogee",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.mean",
+      "at": "sunCentre",
+      "from": 0.0,
+      "sweep": 174.203611111,
+      "value": 627133,
+      "unit": "arcsec",
+      "field": "meanSun",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.course",
+      "at": "sunCentre",
+      "from": 99.664513889,
+      "sweep": 74.539097222,
+      "value": 16100445,
+      "unit": "thirds",
+      "field": "sunCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.equation",
+      "at": "earth",
+      "from": 174.203611111,
+      "sweep": -1.9,
+      "value": -6840,
+      "unit": "arcsec",
+      "field": "sunEq",
+      "kind": "calendar"
+     },
+     {
+      "id": "sun.true",
+      "at": "earth",
+      "from": 0.0,
+      "sweep": 172.303611111,
+      "value": 620293,
+      "unit": "arcsec",
+      "field": "trueSun",
+      "kind": "calendar"
+     }
+    ]
+   },
+   "moonFull": {
+    "epicycleRadius": 5.25,
+    "dblElong": 263944,
+    "deferentCentre": [
+     -7.611682515,
+     6.963899798
+    ],
+    "deferentFarPoint": [
+     -44.268266647,
+     40.500871201
+    ],
+    "farSidePoint": [
+     7.611682515,
+     -6.963899798
+    ],
+    "rho": 51.652097175,
+    "epicycleCentre": [
+     -44.338203286,
+     -26.496469045
+    ],
+    "meanFarPoint": [
+     -49.2523323,
+     -28.344125951
+    ],
+    "trueFarPoint": [
+     -48.844807664,
+     -29.18961163
+    ],
+    "courseAddGeo": 10.25680739,
+    "body": [
+     -44.888990251,
+     -31.717497078
+    ],
+    "distance": 54.963815976,
+    "longitude": 215.244122098,
+    "equation": 4.381622098,
+    "latitude": -4.567883446,
+    "arcs": [
+     {
+      "id": "moonFull.dblElong",
+      "at": "earth",
+      "from": 137.544722222,
+      "sweep": 73.317777778,
+      "value": 263944,
+      "unit": "arcsec",
+      "field": "dblElong",
+      "kind": "calendar"
+     },
+     {
+      "id": "moonFull.meanCourse",
+      "at": "epicycleCentre",
+      "from": 200.60569261,
+      "sweep": -296.627777778,
+      "value": 1067860,
+      "unit": "arcsec",
+      "field": "meanCourse",
+      "kind": "calendar"
+     },
+     {
+      "id": "moonFull.courseAdd",
+      "at": "epicycleCentre",
+      "from": 200.60569261,
+      "sweep": 10.25680739,
+      "value": null,
+      "unit": "deg",
+      "field": null,
+      "kind": "model"
+     },
+     {
+      "id": "moonFull.equation",
+      "at": "earth",
+      "from": 210.8625,
+      "sweep": 4.381622098,
+      "value": null,
+      "unit": "deg",
+      "field": null,
+      "kind": "model"
+     }
+    ]
+   },
+   "moonTable": null,
+   "inclined": null,
+   "horizon": null,
+   "spheres3d": {
+    "sunCentre": [
+     -0.872620285,
+     5.12414593,
+     0.0
+    ],
+    "sun": [
+     -150.105681685,
+     20.273185008,
+     0.0
+    ],
+    "moon": [
+     -44.746288714,
+     -31.616667553,
+     -4.379160401
+    ],
+    "moonLatitudeOnCircle": -4.569799605,
+    "inclinedNormal": [
+     -0.044575564,
+     -0.074894209,
+     0.996194698
+    ],
+    "headDirection": [
+     0.859314681,
+     -0.511447239,
+     0.0
+    ]
+   }
+  }
+ ],
+ "enlarged": [
+  {
+   "id": "E-B1-enlarged",
+   "N": 29,
+   "factors": {
+    "sun": 6.0,
+    "moon": 2.0,
+    "tilt": 3.0
+   },
+   "sun": {
+    "eccentricity": 12.475,
+    "centre": [
+     0.706496791,
+     12.454978414
+    ],
+    "body": [
+     49.46662113,
+     47.418534789
+    ],
+    "geoLongitude": 43.788986534
+   },
+   "moonTable": {
+    "epicycleRadius": 10.5,
+    "epicycleCentre": [
+     34.765427965,
+     47.173350723
+    ],
+    "body": [
+     40.825161456,
+     38.59840874
+    ],
+    "geoLongitude": 43.394052049
+   },
+   "inclined": {
+    "tilt": 15.0,
+    "geoLatitude": -11.673647228,
+    "normal": [
+     0.011260695,
+     0.258573964,
+     0.965925826
+    ]
+   },
+   "moonFull": {
+    "epicycleRadius": 10.5,
+    "epicycleCentre": [
+     34.21135995,
+     46.421533578
+    ],
+    "body": [
+     40.235112864,
+     37.821277719
+    ],
+    "longitude": 43.228735613
+   }
+  },
+  {
+   "id": "E-T1-enlarged",
+   "N": 100,
+   "factors": {
+    "sun": 6.0,
+    "moon": 2.0,
+    "tilt": 3.0
+   },
+   "sun": {
+    "eccentricity": 12.475,
+    "centre": [
+     0.705853706,
+     12.455014875
+    ],
+    "body": [
+     -15.453148834,
+     70.2381148
+    ],
+    "geoLongitude": 102.408012649
+   },
+   "moonFull": {
+    "epicycleRadius": 10.5,
+    "epicycleCentre": [
+     -0.623370492,
+     -58.073376564
+    ],
+    "body": [
+     7.778892179,
+     -64.370358539
+    ],
+    "longitude": 276.890545591
+   }
+  }
+ ]
+}
