@@ -34,6 +34,10 @@ export function TopBar() {
           </button>
         ))}
       </nav>
+      {/* In the Rambam section its own tags stand here (modes/rambam); the universe's are not shown. */}
+      {mode === "rambam" ? (
+        <div className="tags" id="rambam-tags" data-testid="rambam-tags" />
+      ) : (
       <div className="tags">
         <HonestyTagButton open={tagOpen} onToggle={() => setTagOpen(!tagOpen)} />
         <RambamTag />
@@ -48,6 +52,7 @@ export function TopBar() {
           </span>
         )}
       </div>
+      )}
       <button
         type="button"
         className="units"

@@ -266,5 +266,14 @@
       "url": "https://github.com/cosinekitty/astronomy",
       "credit": "Astronomy Engine by Don Cross, MIT License. Copyright (c) 2019-2023 Don Cross."
     }
+  ],
+  "texts": [
+    {
+      "name": "Mishneh Torah, Hilchot Kiddush HaChodesh (Hebrew Wikisource)",
+      "version": "Sefaria export, fetched 2026-12-16",
+      "licence": "CC BY-SA 4.0",
+      "credit": "Text: Hebrew Wikisource (he.wikisource.org), Mishneh Torah, CC BY-SA 4.0, via the Sefaria export. The Rambam's words are in the public domain. Shown in the Rambam section; not yet proofread against the Warsaw–Vilna print.",
+      "url": "https://he.wikisource.org/wiki/רמב\"ם_הלכות_קידוש_החודש_א"
+    }
   ]
 }

@@ -5,13 +5,14 @@
  */
 export type Source = { name: string; version: string; licence: string; credit: string; url?: string };
 /** `models`: published values a drawing is computed from, where no data file is shipped (U4: the Milky Way, the observable universe). */
-export type Manifest = { files: { path: string; source: Source }[]; libraries?: Source[]; models?: Source[] };
+/** `texts`: source texts the app quotes (Rambam section, R2: the Wikisource transcription, CC BY-SA). */
+export type Manifest = { files: { path: string; source: Source }[]; libraries?: Source[]; models?: Source[]; texts?: Source[] };
 export type Credit = Source;
 
 export function creditsFrom(m: Manifest): Credit[] {
   const out: Credit[] = [];
   const key = (c: Source) => `${c.name}@${c.version}`;
-  for (const c of [...m.files.map((f) => f.source), ...(m.models ?? []), ...(m.libraries ?? [])]) {
+  for (const c of [...m.files.map((f) => f.source), ...(m.models ?? []), ...(m.texts ?? []), ...(m.libraries ?? [])]) {
     if (out.some((x) => key(x) === key(c))) continue;
     out.push({ name: c.name, version: c.version, licence: c.licence, credit: c.credit, url: c.url });
   }

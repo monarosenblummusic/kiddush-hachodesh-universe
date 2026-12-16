@@ -7,7 +7,8 @@
   "types": "lessons/index.ts",
   "exports": {
     ".": "./lessons/index.ts",
-    "./journeys": "./journeys/index.ts"
+    "./journeys": "./journeys/index.ts",
+    "./sources/kiddush-hachodesh": "./sources/rambam/kiddush-hachodesh.he.json"
   },
   "scripts": {
     "typecheck": "node ../node_modules/typescript7/bin/tsc -p tsconfig.json"

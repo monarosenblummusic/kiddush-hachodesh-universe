@@ -138,7 +138,9 @@
     "label": "Mode",
     "explore": "Explore",
     "calculator": "Calculator",
-    "learn": "Learn"
+    "learn": "Learn",
+    "rambam": "Rambam",
+    "rambamLoading": "Loading the Rambam section…"
   },
   "calc": {
     "day": "Day",
@@ -309,7 +311,8 @@
       "pinned": "The sky shows this evening, 20 minutes after sunset in Jerusalem.",
       "outOfRange": "The real sky for this evening cannot be shown: it is outside the range of real data (3000 BCE to 3000 CE). The sky behind this panel is not this evening.",
       "noSunset": "No sunset was found for this evening, so the real sky cannot be shown. The sky behind this panel is not this evening."
-    }
+    },
+    "rambamFrame": "This evening in the Rambam's own frame"
   },
   "menu": {
     "title": "What to do here",

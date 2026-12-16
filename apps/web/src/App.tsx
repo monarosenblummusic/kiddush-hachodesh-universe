@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { Canvas } from "@react-three/fiber";
 import { useTranslation } from "react-i18next";
 import { Sky } from "./render/Sky.tsx";
@@ -22,6 +22,10 @@ import { CalculatorPanel } from "./modes/calculator/CalculatorPanel.tsx";
 import { LearnPanel } from "./modes/learn/LearnPanel.tsx";
 import { closeLesson, followHash } from "./modes/learn/runtime.ts";
 import { FOCI, serializeView, type FocusId, type ViewV2 } from "./url.ts";
+import { rambamLink, useRambamNav } from "./modes/rambam/nav.ts";
+
+/** The Rambam section, loaded on demand so the main bundle does not carry it (ARCHITECTURE 6.4). */
+const RambamMode = lazy(() => import("./modes/rambam/RambamMode.tsx"));
 
 /** Mirror the view to the address bar, at most twice a second. */
 /** Link fields rounded for the address bar, as jd and dist are: about 10 m on the ground, 0.01° of look. */
@@ -59,6 +63,8 @@ function useUrlMirror() {
         ...(hdate ? { hdate } : {}),
         // With the Observer: v=2 and its fields, after the version 1 fields (ARCHITECTURE 6.5 rule 4).
         ...(v.link ? roundLink(v.link) : {}),
+        // The Rambam section's own fields, last and only in that mode (ARCHITECTURE 6.5).
+        ...(ui.mode === "rambam" ? rambamLink(useRambamNav.getState()) : {}),
       });
       if (window.location.pathname !== "/") history.replaceState(null, "", `/${search}`);
       else if (search !== window.location.search) history.replaceState(null, "", search + window.location.hash);
@@ -69,10 +75,12 @@ function useUrlMirror() {
     const a = useWorldView.subscribe(schedule);
     const b = useUi.subscribe(schedule);
     const c = useCalculator.subscribe(schedule);
+    const d = useRambamNav.subscribe(schedule);
     return () => {
       a();
       b();
       c();
+      d();
       if (timer) clearTimeout(timer);
     };
   }, []);
@@ -99,38 +107,52 @@ export function App() {
   useUrlMirror();
   useLearnAddress();
   const bottom = useHeightVar<HTMLDivElement>("--bottom-h");
+  // In the Rambam section the universe is not drawn: its canvas stops and its panels are not shown (ARCHITECTURE 6.4).
+  const rambam = mode === "rambam";
   return (
     <div className={`app mode-${mode}`}>
       <Canvas
         className="sky"
-        frameloop="demand"
+        frameloop={rambam ? "never" : "demand"}
         dpr={[1, 2]}
         gl={{ antialias: true, powerPreference: "high-performance" }}
         fallback={<p className="nowebgl">{t("app.noWebgl")}</p>}
         aria-label={t("help.controls")}
+        aria-hidden={rambam ? true : undefined}
         data-testid="sky"
       >
         <Sky />
       </Canvas>
-      <Labels />
-      <TapMenu />
-      <Hud />
-      <GlobeInset />
-      <FlyStick />
-      <ThreadEnd />
-      <ScaleLadder />
-      <Instruments />
-      <CalendarPanel />
-      <BeltPanelSlot />
-      <CometPanelSlot />
+      {!rambam && (
+        <>
+          <Labels />
+          <TapMenu />
+          <Hud />
+          <GlobeInset />
+          <FlyStick />
+          <ThreadEnd />
+          <ScaleLadder />
+          <Instruments />
+          <CalendarPanel />
+          <BeltPanelSlot />
+          <CometPanelSlot />
+        </>
+      )}
       <TopBar />
       {mode === "calculator" && <CalculatorPanel />}
       {mode === "learn" && <LearnPanel />}
-      <div className="bottom" ref={bottom}>
-        <FocusBar />
-        <ClockPanel />
-        <p className="help">{t("help.controls")}</p>
-      </div>
+      {rambam && (
+        <Suspense fallback={<p className="rambam-loading">{t("mode.rambamLoading")}</p>}>
+          <RambamMode />
+        </Suspense>
+      )}
+      {!rambam && (
+        <div className="bottom" ref={bottom}>
+          <FocusBar />
+          <ClockPanel />
+          <p className="help">{t("help.controls")}</p>
+        </div>
+      )}
     </div>
   );
 }

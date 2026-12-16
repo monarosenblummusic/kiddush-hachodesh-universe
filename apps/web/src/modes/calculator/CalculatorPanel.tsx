@@ -11,7 +11,8 @@ import { useCalculator, useUi } from "../../state/stores.ts";
 import { world } from "../../world/world.ts";
 import { lockClock, unlockClock } from "../../world/clock.ts";
 import { parseDateInput } from "../../ui/dateInput.ts";
-import type { HebrewDate } from "../../url.ts";
+import { RAMBAM_MAX_N, type HebrewDate } from "../../url.ts";
+import { useRambamNav } from "../rambam/nav.ts";
 import { formatAngle, formatChalakimTime } from "./format.ts";
 import { calculatorModel, hebrewFromCivil, signOf, type CalculatorModel, type Step } from "./model.ts";
 import { pinTarget, type Pin } from "./pin.ts";
@@ -27,6 +28,12 @@ function pinClock(eday: number): Pin["kind"] {
   lockClock("calculator", p.kind === "pinned" ? p.jd : world.clock.jd);
   world.invalidate();
   return p.kind;
+}
+
+/** The Rambam section, Unit D, at this evening (RAMBAM-SECTION-PLAN 4; ARCHITECTURE 8). */
+function openRambamEvening(n: number): void {
+  useRambamNav.getState().set({ unit: "d", n, step: 0 });
+  useUi.getState().setMode("rambam");
 }
 
 function todayHebrew(): HebrewDate {
@@ -214,6 +221,13 @@ export function CalculatorPanel() {
             <p data-testid="calc-verdict" className={`verdict verdict-${v.result.verdict}`}>
               {t(`calc.verdict.${v.result.verdict}`)} — {t(`calc.stageText.${v.result.stage}`)}
             </p>
+            {v.result.N <= RAMBAM_MAX_N && (
+              <p>
+                <button type="button" className="linklike" data-testid="calc-rambam-frame" onClick={() => openRambamEvening(v.result.N)}>
+                  {t("calc.rambamFrame")}
+                </button>
+              </p>
+            )}
             <table className="steps">
               <thead>
                 <tr>

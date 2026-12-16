@@ -13,12 +13,23 @@ export const FOCI = BODIES;
 export type FocusId = (typeof FOCI)[number];
 export const LANGS = ["he", "en"] as const;
 export type Lang = (typeof LANGS)[number];
-export const MODES = ["explore", "learn", "calculator"] as const;
+export const MODES = ["explore", "learn", "calculator", "rambam"] as const;
 export type Mode = (typeof MODES)[number];
+
+/**
+ * The Rambam section's own fields (ARCHITECTURE 6.5, phase R2), read only with `mode=rambam`: `ru` the unit (a–g),
+ * `rn` the section's day number N (whole days from the evening of 3 Nisan 4938), `rs` the beat within the unit.
+ */
+export const RAMBAM_UNITS = ["a", "b", "c", "d", "e", "f", "g"] as const;
+export type RambamUnit = (typeof RAMBAM_UNITS)[number];
+/** The largest day number a link may carry: about 5,475 years after the epoch. */
+export const RAMBAM_MAX_N = 2_000_000;
+export const RAMBAM_MAX_STEP = 99;
+export type RambamLink = { ru?: RambamUnit; rn?: number; rs?: number };
 
 export type HebrewDate = { y: number; m: number; d: number };
 /** `hdate` is the Calculator's date: the Hebrew date whose evening is calculated. */
-export type View = { mode: Mode; jd: number; focus: FocusId; distanceMeters: number; lang: Lang; hdate?: HebrewDate } & ViewV2;
+export type View = { mode: Mode; jd: number; focus: FocusId; distanceMeters: number; lang: Lang; hdate?: HebrewDate } & ViewV2 & RambamLink;
 
 export const CONTROLLERS = ["orbit", "stand", "fly"] as const;
 /** The fields version 2 adds (ARCHITECTURE 6.5). All optional; the parser fills in no defaults (rule 3). */
@@ -149,6 +160,23 @@ function pick<T>(schema: z.ZodType<T>, raw: string | null, fallback: T): T {
   return r.success ? r.data : fallback;
 }
 
+const rambamFields = {
+  ru: z.enum(RAMBAM_UNITS),
+  rn: z.coerce.number().int().min(0).max(RAMBAM_MAX_N),
+  rs: z.coerce.number().int().min(0).max(RAMBAM_MAX_STEP),
+};
+/** `ru`, `rn`, `rs` with mode=rambam; each bad field falls back alone (rule 2), and nothing is filled in (rule 3). */
+function parseRambam(p: URLSearchParams): RambamLink {
+  const out: RambamLink = {};
+  for (const k of ["ru", "rn", "rs"] as const) {
+    const raw = p.get(k);
+    if (raw === null || raw.trim() === "") continue;
+    const r = (rambamFields[k] as z.ZodType).safeParse(raw);
+    if (r.success) (out as Record<string, unknown>)[k] = r.data;
+  }
+  return out;
+}
+
 const starDist = z.coerce.number().finite().min(MIN_DISTANCE_M).max(STAR_MAX_DISTANCE_M);
 
 export function parseView(search: string, defaults: View): View {
@@ -161,6 +189,8 @@ export function parseView(search: string, defaults: View): View {
     lang: pick(fields.lang, p.get("lang"), defaults.lang),
     hdate: parseHebrewDate(p.get("hd")) ?? defaults.hdate,
   };
+  // The Rambam section's fields mean nothing in any other mode.
+  if (view.mode === "rambam") Object.assign(view, parseRambam(p));
   // Rule 1: without v=2 the link is version 1, read exactly as before.
   if (p.get("v") !== "2") return view;
   const v2: Record<string, unknown> = { v: 2 };
@@ -215,5 +245,11 @@ export function serializeView(v: View): string {
   if (v.hdate) p.set("hd", `${v.hdate.y}-${v.hdate.m}-${v.hdate.d}`);
   // Rule 4: the version 1 fields first, exactly as before; then v=2 and the new fields.
   writeV2(p, v);
+  // The Rambam section's fields last, and only in that mode.
+  if (v.mode === "rambam") {
+    if (v.ru !== undefined) p.set("ru", v.ru);
+    if (v.rn !== undefined) p.set("rn", String(v.rn));
+    if (v.rs !== undefined) p.set("rs", String(v.rs));
+  }
   return `?${p.toString()}`;
 }
