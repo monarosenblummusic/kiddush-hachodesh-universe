@@ -137,3 +137,56 @@ The view shows a blue, a white, a yellow and a green dot, three rings and a mesh
 ## To reach merge
 
 B1 fixed, with its test. A finished green GitHub run on the new head. The owner's word on questions 2 and 3. S1 to S8 may follow in R4's first commits; S1, S3 and the first two points of S4 are the ones a reader would notice.
+
+## Addendum: re-check of the fixes
+
+Auditor: Claude Fable 5.2, 16 December 2026. Head `80caa0f` (tests first in `66d2f6e`, fixes in `80caa0f`). I read `git diff 8021bd2..HEAD` and repeated my own probes on the built app. This addendum changes no other file.
+
+### Verdict: GO on green CI
+
+B1 is fixed, and S1 to S8 are fixed or answered. Nothing was loosened. Two small new items (N1, N2) may follow in R4's first commits. When I looked, once, GitHub showed `check` and `guard` success, Vercel success, and `e2e` and `e2e-pictures` in progress on `80caa0f`. Merge needs those two green, and the owner's word on questions 2 and 3, as before.
+
+### What I ran
+
+| Check | Result |
+|---|---|
+| `pnpm lint` | exit 0 |
+| `pnpm typecheck` | exit 0 |
+| `pnpm test` | exit 0; 2,727 tests in 159 files (2,713 + the 14 of `r3audit.test.ts`) |
+| `pnpm -s guard` | exit 0; 202 test files on `main` (`a2e93b5`), 206 here; no test deleted or loosened; frozen paths unchanged |
+| `pnpm build` | exit 0. `index-*.js` 2,344.98 kB (gzip 728.25 kB), against 2,344.95 kB at the audit and 2,337.99 kB on `main` (measured at the audit; `main` has not moved): +6.99 kB over `main`. The section's chunk is 321.26 kB, `Spheres3D` 25.54 kB, still its own chunk |
+| `rambam.spec.ts`, `rambam-moon.spec.ts`, `rambam-moon-audit.spec.ts` | 78 of 78 (32 + 20 + 26, desktop and phone). Port 4173 was held by a preview I did not start, so I served this head's `dist` on port 4199 and pointed the repo's own Playwright config at it; no spec or config in the repo was changed |
+| My own probes, Playwright on the built app | The 66 evenings of the audit (days 0 to 60, 100, 280, 1,000, 10,000, 1,999,999) at beat e5, English and Hebrew, desktop (1280 × 800) and phone (Pixel 7); beats e1 to e8 on days 14, 29, 35 and 100; the Almagest layer on days 0, 28, 29, 30, 58, 59, 14 and 35; enlarged on days 29 and 14; the tag list; the 3D view. No page error |
+
+### The two lines of the new spec edited by the fixing commit
+
+Neither weakens what the first commit asserted about the app as it should be.
+
+- `d.querySelector('[data-testid="moon-outside"]')` became `document.querySelector(...)`. The fix moves the note out of the diagram's box, so the first form would find nothing and the check that the note covers no mazal's name would pass empty. The edit keeps the check alive. My probe confirms the note covers no name and no label in all four cases.
+- The picture test's "the Moon is bright" asked for red, green and blue all above 150. Outside his evenings the Moon is drawn in the construction's teal (`#6fc2c2`, red 111), as it was at the audit, so the first form could never pass on day 14. It now asks for all three on day 29 and for green and blue on day 14. This corrects the test to the app; it is not a concession to a fault. It would be tighter to assert the teal itself (red below 150 on day 14), so the picture also holds that a construction's Moon is not drawn white.
+
+The two edits in `r3audit.test.ts` are an import path and a type cast.
+
+### Item by item
+
+| Item | Result |
+|---|---|
+| B1 | **Fixed.** On all 60 evenings of the 66 outside his window, in all four cases, there is no "Equation" label under his name; the label reads "Equation by Ptolemy's construction" ("מנת המסלול לפי הבנייה של תלמי"). The label and the arc both open the card `fullEquation`: ▲ Model, "Ptolemy's construction, the Almagest, book V. Not in the Rambam's text." On 27 of those evenings I opened every label that carries a figure: none opened a card tagged as the Rambam's whose value differed from the label. On the six evenings he computes (0, 28, 29, 30, 58, 59) his own label and card are back. The tag list outside the window no longer says "exactly"; it says the angles for the equation and true Moon "are Ptolemy's construction's". The rule I asked for is held by the e2e test on days 14, 35, 100 and 29 in both languages. `r3-recheck-en-desktop-outside-window-day14.png`, `r3-recheck-he-phone-outside-window-day14.png`, `r3-recheck-en-desktop-equation-card-outside-window-day14.png`, `r3-recheck-he-phone-equation-card-outside-window-day14.png` |
+| S1 | **Fixed.** Outside the window the Moon's chip reads "Ptolemy, the Almagest, book V. Not in the Rambam's text; he gives no rule for this evening (15:2)." in both languages |
+| S2 | **Fixed.** With the layer on, on his evenings, the Almagest's own Moon is drawn with its line and labelled with the gap: 3′42″ on day 29 (the figure I measured at the audit), 17′24″, 3′58″, 23′14″, 4′19″ and 8′49″ on days 0, 28, 30, 58 and 59. Its card is Model and names the Almagest. Outside the window no such label appears, rightly: the Moon drawn is already the construction's. `r3-recheck-he-phone-almagest-layer-day29.png` |
+| S3 | **Fixed.** The beat, the small circle's card and the review list now say the same thing: 15:6 fixes only the proportion; 5;15 at 58;36 is fitted to it. The Almagest is named only in the optional layer. This is the recommended reading of owner question 2, which stays open |
+| S4 | **Fixed, with N1 and N2 below.** At beat e5 on all 66 evenings in all four cases: no label overlaps another at all, every label is reached by a tap at its centre, and a press at the Moon's centre lands on its grip. The taps on the equation's label on days 21 and 35 now open its card. The note stands below the drawing. The tag list leaves both tags clear on the phone; a second tap and Escape close it. `r3-recheck-he-phone-tag-list-day14.png`, `r3-recheck-en-phone-labels-day35.png` |
+| S5 | **Fixed.** A picture test exists (pixels of the Moon, the Earth and the corner, and the Moon on its small circle). Hebrew runs now cover cards, the Almagest layer, enlarged and the evening outside the window. The Hebrew run does not turn each of the other layers off and on; the English one does |
+| S6 | **Fixed.** Each typed figure is held against `CONSTANTS`, `TOLERANCES`, the tables or the Hebrew of the halacha |
+| S7 | **Fixed as far as the builder can.** STATUS names the three further pinned values, the two untrue titles carry comments, and `REPLACED_R3_MOON` is flag 7, awaiting the owner |
+| S8 | **Fixed.** The key lists seven items in both languages; its colours are the ones the scene draws with (one list). It covers neither the buttons nor the note in any of the four cases. `r3-recheck-he-phone-3d-key.png`, `r3-recheck-en-desktop-3d-key.png` |
+
+The removed block in `rambam.css` was a duplicate of the Moon's styles nested by mistake inside the phone rule; the rules remain at top level.
+
+### New items (should fix; neither blocks)
+
+**N1. On the phone in English the new label runs off the screen.** "Equation by Ptolemy's construction" is 166 px wide. On 13 of the 66 evenings (days 6, 7, 8, 15, 16, 34, 42, 43, 44, 48, 49, 280, 1,000) it is cut by the screen's edge, by up to 19 px: the first letters on the left, or the last on the right (`r3-recheck-en-phone-equation-label-cut-day7.png` shows "uation by Ptolemy's construction"; `r3-recheck-en-phone-equation-label-cut-day48.png` shows "…Ptolemy's construct" over the name Dagim). The figure and the word "Ptolemy's" stay readable and the label still opens its card, so the honesty of B1 holds. On desktop it leaves the diagram's box by up to 12 px on 8 evenings and stays on screen; in Hebrew it stays on screen. `useLabelsApart` moves labels only up and down and does not keep them inside the drawing. A shorter name ("Ptolemy's equation") or a clamp to the diagram's width would clear it. The S4 e2e sweep does not test for this.
+
+**N2. With the Almagest layer on, the new "Ptolemy's Moon" label can sit under another.** On day 30 on desktop, both languages, it is 30% under "Mean Moon" and its figure 23′14″ is half hidden (`r3-recheck-en-desktop-almagest-layer-day30.png`). On days 30, 58 and 59 it lies over the names Te'omim and Sartan. The S4 sweep runs with the layer off, so it does not see this.
+
+Remarks: labels pushed apart sometimes lie over a mazal's name (more than half of one name on 3 to 9 of the 66 evenings, by case); the names are not tappable. On day 49 on the phone the equation's label is moved 63 px from its arc.
