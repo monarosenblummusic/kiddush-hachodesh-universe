@@ -53,6 +53,9 @@ importers:
       '@khu/physics':
         specifier: workspace:*
         version: link:../../packages/physics
+      '@khu/rambam-model':
+        specifier: workspace:*
+        version: link:../../packages/rambam-model
       '@khu/sky':
         specifier: workspace:*
         version: link:../../packages/sky
@@ -156,6 +159,12 @@ importers:
       '@khu/time':
         specifier: workspace:*
         version: link:../time
+
+  packages/rambam-model:
+    dependencies:
+      '@khu/calendar':
+        specifier: workspace:*
+        version: link:../calendar
 
   packages/sky:
     dependencies:

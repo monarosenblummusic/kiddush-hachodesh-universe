@@ -356,3 +356,27 @@ describe("Phase 4's lesson list replacements (P4-A2, owner's decision)", () => {
   });
 });
 
+
+describe("R1's recorded replacement (the Rambam section's ARROWS row, ARCHITECTURE 2 as amended)", () => {
+  it("is the one line of the U1 table test, now in its file with the new row, giving the amendment as the reason", async () => {
+    const { REPLACED_R1 } = await import("../../tools/guard-lib.js");
+    expect(REPLACED_R1).toHaveLength(1);
+    const r = REPLACED_R1[0]!;
+    expect(r.file).toBe("arrows-u1.test.ts");
+    expect(r.why).toMatch(/R0 amendment/);
+    expect(r.to).toBe(r.from.replace(` });`, ` "rambam-model": ["calendar"], });`));
+    const src = readFileSync(new URL("../lint/arrows-u1.test.ts", import.meta.url), "utf8").replace(/\s+/g, " ");
+    expect(src).toContain(r.to);
+    expect(src).not.toContain(r.from);
+  });
+
+  it("is honoured by compareSuites, and only with the record", async () => {
+    const { REPLACED_R1 } = await import("../../tools/guard-lib.js");
+    const path = "tests/lint/arrows-u1.test.ts";
+    const now = readFileSync(new URL("../lint/arrows-u1.test.ts", import.meta.url), "utf8");
+    const before = now.replace(`      "rambam-model": ["calendar"],\n`, "");
+    expect(before).not.toBe(now);
+    expect(compareSuites([{ path, source: before }], [{ path, source: now }], REPLACED_R1)).toEqual([]);
+    expect(compareSuites([{ path, source: before }], [{ path, source: now }], [])).toHaveLength(1);
+  });
+});
