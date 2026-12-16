@@ -96,6 +96,7 @@ describe("Unit D's checks (CLAUDE.md: every factual claim has a check CI runs)",
     expect(showValue(UNIT_D.find((b) => b.id === "d4")!.values.eday!)).toBe("1,803,407");
   });
 
+  // R3 audit S7: the size is now 2;04,54 (owner, 16 December 2026). The title cannot be renamed under the guard.
   it("the cards' fixed claims hold: 1°59′ at most, within 1′, 2;04,45, 1½″ in ten days, six times", () => {
     expect(runCheck({ fn: "calendar.sunEquation", args: [90], equals: "1°59′" }).ok).toBe(true);
     expect(en.rambam.card.equation.text).toContain("1°59′");
@@ -140,6 +141,7 @@ describe("Unit D's halachot (content/sources)", () => {
 });
 
 describe("units A–G (plan 6)", () => {
+  // R3 audit S7: since R3 Units D and E are built. The title cannot be renamed under the guard.
   it("lists the seven units in order; R2 builds only Unit D", () => {
     expect(UNITS.map((u) => u.id)).toEqual(["a", "b", "c", "d", "e", "f", "g"]);
     expect(UNITS.filter((u) => u.beats.length > 0).map((u) => u.id)).toEqual(["d", "e"]);
