@@ -8,8 +8,13 @@ import { world } from "../world/world.ts";
 import { shown } from "../world/pick.ts";
 import { measure, rulerPosition } from "../world/instruments.ts";
 import { formatDistance } from "./format.ts";
-import { useHeightVar } from "./measure.ts";
+import { useHeightVar, useNarrow } from "./measure.ts";
 import { loadAsteroids } from "../data/asteroids.ts";
+
+/** Open or close Play the calendar; opening counts from the clock's moment. */
+export function togglePlay(open: boolean): void {
+  usePlay.getState().set({ open: !open, ...(open ? {} : { origin: world.clock.jd }) });
+}
 
 export function Instruments() {
   const { t, i18n } = useTranslation();
@@ -18,6 +23,7 @@ export function Instruments() {
   const units = useSettings((s) => s.units);
   const jd = useWorldView((s) => s.jd); // read again as the clock moves
   const playOpen = usePlay((s) => s.open);
+  const narrow = useNarrow();
   // Its height, so the belt and comet panels stop above it however many rows it wraps to (U5 audit S5).
   const row = useHeightVar<HTMLElement>("--instruments-h", mode === "explore");
   if (mode !== "explore") return null;
@@ -76,9 +82,12 @@ export function Instruments() {
         />{" "}
         {t("settings.comets")}
       </label>
-      <button type="button" className="play-open" data-testid="play-open" aria-pressed={playOpen} onClick={() => usePlay.getState().set({ open: !playOpen, ...(playOpen ? {} : { origin: world.clock.jd }) })}>
-        {t("play.open")}
-      </button>
+      {!narrow && (
+        // On a phone it sits in the HUD instead: here it would cover the Thread's end on the sky (Hud.tsx).
+        <button type="button" className="play-open" data-testid="play-open" aria-pressed={playOpen} onClick={() => togglePlay(playOpen)}>
+          {t("play.open")}
+        </button>
+      )}
       {reading && (
         <p className="ruler-reading" data-testid="ruler-reading">
           {reading}{" "}

@@ -9,7 +9,9 @@ const LY_M = 299_792_458 * 365.25 * 86400;
 import { shown } from "../world/pick.ts";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { useEye, useInstruments, useLesson, useSettings, useTap, useUi, useWorldView, type EyeSetBy } from "../state/stores.ts";
+import { useEye, useInstruments, useLesson, usePlay, useSettings, useTap, useUi, useWorldView, type EyeSetBy } from "../state/stores.ts";
+import { useNarrow } from "./measure.ts";
+import { togglePlay } from "./Instruments.tsx";
 import { hasCalendar } from "../world/calendarHere.ts";
 import type { Where } from "../world/hud.ts";
 import type { StarRef } from "../world/starSky.ts";
@@ -124,6 +126,8 @@ export function Hud() {
   const { t, i18n } = useTranslation();
   const hud = useWorldView((s) => s.hud);
   const exploring = useUi((s) => s.mode === "explore");
+  const narrow = useNarrow();
+  const playOpen = usePlay((s) => s.open);
   useSettings((s) => s.units); // read by hudDistance: draw again when it changes
   const starName = useStarName(hud?.where.star ?? null);
   if (!hud) return null;
@@ -143,6 +147,14 @@ export function Hud() {
         <p className="hud-calendar">
           <button type="button" className="hud-home-open" data-testid="hud-calendar" onClick={() => useInstruments.getState().set({ calendar: hud.where.world! })}>
             {t("cal.open")}
+          </button>
+        </p>
+      )}
+      {exploring && narrow && (
+        // On a phone, Play the calendar opens from here rather than from the switches row (U6-A8).
+        <p className="hud-play">
+          <button type="button" className="hud-home-open" data-testid="play-open" aria-pressed={playOpen} onClick={() => togglePlay(playOpen)}>
+            {t("play.open")}
           </button>
         </p>
       )}

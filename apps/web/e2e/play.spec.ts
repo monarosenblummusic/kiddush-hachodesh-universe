@@ -68,7 +68,7 @@ test("scene 5: the planets' laps; Mercury finishes first", async ({ page }) => {
   await expect(page.getByTestId("play-laps-Neptune")).toHaveText(/0/);
 });
 
-test("opens from the switches row, and in Hebrew", async ({ page }) => {
+test("opens from its button (the switches row; the HUD on a phone), and in Hebrew", async ({ page }) => {
   await page.goto("/?jd=2461406.5&lang=he");
   await page.getByTestId("play-open").click();
   await expect(page.getByTestId("play-panel")).toContainText("הלוח בתנועה");
