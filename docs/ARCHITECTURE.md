@@ -769,8 +769,8 @@ Rows from version 1 were checked on 7 December 2026 unless marked. Rows marked "
 | Exoplanet systems (new) | NASA Exoplanet Archive | To record at build | Credit. Orbits are data; every picture of such a planet is Illustration. |
 | Galaxies | Cosmicflows-4 (55,877 distances) and the 2MASS Redshift Survey (43,533 galaxies with redshifts). Counts from UNIVERSE-PLAN and version 1. | Public catalogs | Cite Tully et al. 2023 and Huchra et al. 2012 |
 | Nearby galaxies | Hand-made table of about 80, with measured distances | Ours | Cite the sources in the file |
-| Planet textures | Solar System Scope | CC BY 4.0 | Credit |
-| Earth and Moon textures | NASA Blue Marble, NASA Moon kit | Public domain (to confirm) | Credit as a courtesy |
+| Planet textures (V0, read 16 Dec 2026) | Solar System Scope: Mercury, Venus's clouds, Saturn and its rings, Uranus, Neptune, the Earth's water mask | CC BY 4.0 (stated on its texture page) | Credit, and say the files were resized and converted. Its own page marks some maps as fictional; none of those is used |
+| Earth, Moon, Mars, Jupiter textures (V0, read 16 Dec 2026) | NASA Blue Marble Next Generation (July 2004) and Black Marble 2016; NASA SVS CGI Moon Kit (ID 4720); USGS Astrogeology Viking colour mosaic of Mars; Cassini map of Jupiter (PIA07782) | Public domain: the SVS help page and the USGS record say so; NASA images are not subject to copyright in the United States | Credit as each source asks. No NASA insignia; no endorsement implied |
 | Milky Way glow on the sky | NASA SVS Deep Star Maps | Public domain (to confirm) | Credit |
 | Constellation lines | `d3-celestial` 0.7.35 data | BSD-3-Clause | Keep the notice |
 | Place names on other worlds (new) | IAU Gazetteer of Planetary Nomenclature | To record at build | Credit |
