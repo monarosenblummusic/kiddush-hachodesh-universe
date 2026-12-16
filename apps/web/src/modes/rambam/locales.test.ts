@@ -5,7 +5,7 @@ import he from "./locales/he.json";
 import mainEn from "../../ui/locales/en.json";
 import mainHe from "../../ui/locales/he.json";
 import { CARD_IDS, CARDS } from "./cards.ts";
-import { formatRef } from "./i18n.ts";
+import { formatRef, readerRef } from "./i18n.ts";
 import { DEFAULT_LAYERS, sunItems } from "./logic.ts";
 import { UNITS, UNIT_D } from "./units.ts";
 
@@ -84,5 +84,14 @@ describe("references are written for the language", () => {
     expect(formatRef("13:2–8", "he")).toBe("י\"ג, ב'–ח'");
     expect(formatRef("11:16", "he")).toBe('י"א, ט"ז');
     expect(formatRef("12:1", "he")).toBe("י\"ב, א'");
+  });
+});
+
+describe("the reader's title (R2 audit S4)", () => {
+  it("never joins halachot of different chapters", () => {
+    expect(readerRef(["kh.11.13", "kh.13.1", "kh.13.2"], "en")).toBe("11:13; 13:1–2");
+    expect(readerRef(["kh.13.2", "kh.13.4", "kh.13.7"], "en")).toBe("13:2; 13:4; 13:7");
+    expect(readerRef(["kh.12.1", "kh.12.2"], "en")).toBe("12:1–2");
+    expect(readerRef(["kh.11.13", "kh.13.1", "kh.13.2"], "he")).toBe(`${formatRef("11:13", "he")}; ${formatRef("13:1–2", "he")}`);
   });
 });

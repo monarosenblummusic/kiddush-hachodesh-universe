@@ -4,6 +4,48 @@ import { expect, test, type Page } from "@playwright/test";
 const plain = (page: Page, id: string) => page.getByTestId(id).first().evaluate((el) => (el.textContent ?? "").replace(/[⁦-⁩]/g, ""));
 const n = async (page: Page) => Number(await page.getByTestId("sun-diagram").getAttribute("data-n"));
 
+/** Press the centre of the Sun's dot and drag it a quarter of the way round its circle, counter-clockwise on screen. */
+async function dragSunQuarter(page: Page): Promise<number> {
+  const sun = (await page.getByTestId("part-sun").locator("circle").first().boundingBox())!;
+  const svg = (await page.getByTestId("sun-diagram").boundingBox())!;
+  const cx = svg.x + svg.width / 2;
+  const cy = svg.y + svg.height / 2;
+  const sx = sun.x + sun.width / 2;
+  const sy = sun.y + sun.height / 2;
+  const r = Math.hypot(sx - cx, sy - cy);
+  const a0 = Math.atan2(sy - cy, sx - cx);
+  await page.mouse.move(sx, sy);
+  await page.mouse.down();
+  for (let k = 1; k <= 10; k++) {
+    const a = a0 - (k / 10) * (Math.PI / 2); // counter-clockwise on screen: later evenings
+    await page.mouse.move(cx + r * Math.cos(a), cy + r * Math.sin(a));
+  }
+  await page.mouse.up();
+  return n(page);
+}
+
+/** The labels whose box holds the centre of the Sun's dot. */
+const labelsOverSun = (page: Page) =>
+  page.getByTestId("part-sun").locator("circle").first().evaluate((c) => {
+    const b = c.getBoundingClientRect();
+    const x = b.x + b.width / 2;
+    const y = b.y + b.height / 2;
+    return [...document.querySelectorAll("[data-testid^=label-]")]
+      .filter((l) => {
+        const r = l.getBoundingClientRect();
+        return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      })
+      .map((l) => l.getAttribute("data-testid"));
+  });
+
+/** What a press at the centre of the Sun's dot lands on. */
+const atSunCentre = (page: Page) =>
+  page.getByTestId("part-sun").locator("circle").first().evaluate((c) => {
+    const b = c.getBoundingClientRect();
+    const el = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+    return el?.closest("[data-testid]")?.getAttribute("data-testid") ?? null;
+  });
+
 function watchErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -145,23 +187,7 @@ test("R2: scrub and play the evenings; drag the mean Sun to choose another eveni
   await expect.poll(() => n(page), { timeout: 10_000 }).toBeGreaterThan(160);
   await page.getByTestId("rambam-play").click();
   await page.goto("/?mode=rambam&ru=d&rn=100&rs=7&lang=en");
-  // Drag the Sun a quarter of the way round its circle.
-  const sun = (await page.getByTestId("part-sun").locator("circle").first().boundingBox())!;
-  const svg = (await page.getByTestId("sun-diagram").boundingBox())!;
-  const cx = svg.x + svg.width / 2;
-  const cy = svg.y + svg.height / 2;
-  const sx = sun.x + sun.width / 2;
-  const sy = sun.y + sun.height / 2;
-  const r = Math.hypot(sx - cx, sy - cy);
-  const a0 = Math.atan2(sy - cy, sx - cx);
-  await page.mouse.move(sx, sy);
-  await page.mouse.down();
-  for (let k = 1; k <= 10; k++) {
-    const a = a0 - (k / 10) * (Math.PI / 2); // counter-clockwise on screen: later evenings
-    await page.mouse.move(cx + r * Math.cos(a), cy + r * Math.sin(a));
-  }
-  await page.mouse.up();
-  const after = await n(page);
+  const after = await dragSunQuarter(page);
   expect(after).toBeGreaterThan(160);
   expect(after).toBeLessThan(230);
   await expect(page).toHaveURL(new RegExp(`rn=${after}`));
@@ -257,4 +283,72 @@ test("R2: a link opens the section at its unit, evening and beat", async ({ page
   await page.getByTestId("rambam-home").click();
   await expect(page.getByTestId("rambam-unit-e")).toBeDisabled();
   await expect(page.getByTestId("rambam-header")).toContainText("ולא התכונה של ימינו");
+});
+
+// R2 audit B1 and S1: every control in Hebrew as well, on desktop and phone.
+test("R2: in Hebrew, drag the Sun from where it is drawn; a tap on it opens the Sun's card", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/?mode=rambam&ru=d&rn=100&rs=7&lang=he");
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  expect(await atSunCentre(page)).toBe("sun-grip");
+  const after = await dragSunQuarter(page);
+  expect(after).toBeGreaterThan(160);
+  expect(after).toBeLessThan(230);
+  await expect(page).toHaveURL(new RegExp(`rn=${after}`));
+  expect(await plain(page, "label-trueSun")).not.toContain("104°59′25″");
+  await page.goto("/?mode=rambam&ru=d&rn=100&rs=7&lang=he");
+  const sun = (await page.getByTestId("part-sun").locator("circle").first().boundingBox())!;
+  await page.mouse.click(sun.x + sun.width / 2, sun.y + sun.height / 2);
+  await expect(page.getByTestId("rambam-card")).toHaveAttribute("data-card", "sunBody");
+  expect(errors).toEqual([]);
+});
+
+test("R2: no label covers the Sun's centre over a year of evenings, in either language", async ({ page }) => {
+  test.setTimeout(120_000);
+  for (const lang of ["en", "he"]) {
+    await page.goto(`/?mode=rambam&ru=d&rn=100&rs=7&lang=${lang}`);
+    for (let day = 100; day < 466; day += 6) {
+      // The slider holds one year; past its end, open the evening by its link.
+      await page.getByTestId("rambam-slider").fill(String(day));
+      if ((await n(page)) !== day) await page.goto(`/?mode=rambam&ru=d&rn=${day}&rs=7&lang=${lang}`);
+      await expect.poll(() => n(page)).toBe(day);
+      expect(await atSunCentre(page), `${lang}, day ${day}`).toBe("sun-grip");
+      expect(await labelsOverSun(page), `${lang}, day ${day}`).toEqual([]);
+    }
+  }
+});
+
+test("R2: in Hebrew, tap a point, an angle or a number for its card, with the halacha and the source chip", async ({ page }) => {
+  await page.goto("/?mode=rambam&ru=d&rn=100&rs=2&lang=he");
+  await page.getByTestId("label-equation").click();
+  await expect(page.getByTestId("rambam-card")).toHaveAttribute("data-card", "equation");
+  await expect(page.getByTestId("rambam-card")).toContainText("מנת המסלול");
+  await expect(page.getByTestId("card-value")).toContainText("0°38′");
+  await expect(page.getByTestId("source-chip")).toContainText("חשבון הרמב״ם");
+  await page.getByTestId("rambam-card-close").click();
+  await page.getByTestId("label-centre").click();
+  await expect(page.getByTestId("rambam-card")).toHaveAttribute("data-card", "centre");
+  await expect(page.getByTestId("source-chip")).toContainText("מודל");
+  await page.getByTestId("card-read").click();
+  await expect(page.getByTestId("rambam-reader")).toContainText("וגלגל של כל אחד מהם");
+  await page.getByTestId("rambam-reader-close").click();
+  await page.getByTestId("rambam-card-close").click();
+  await expect(page.getByTestId("rambam-card")).toHaveCount(0);
+});
+
+test("R2: in Hebrew, scrub the evenings, step or see all, and turn layers on and off", async ({ page }) => {
+  await page.goto("/?mode=rambam&ru=d&rn=100&rs=4&lang=he");
+  await page.getByTestId("rambam-slider").fill("150");
+  await expect.poll(() => n(page)).toBe(150);
+  await page.getByTestId("rambam-next").click();
+  await expect.poll(() => n(page)).toBe(151);
+  await page.getByTestId("rambam-see-all").click();
+  await expect(page.locator("[data-testid^=rambam-all-d]")).toHaveCount(8);
+  await page.getByTestId("rambam-all-d7").click();
+  await expect(page.getByTestId("beat-d7")).toBeVisible();
+  await page.getByTestId("rambam-see-all").click();
+  await page.getByTestId("rambam-layer-labels").click();
+  await expect(page.getByTestId("label-trueSun")).toHaveCount(0);
+  await page.getByTestId("rambam-layer-labels").click();
+  await expect(page.getByTestId("label-trueSun")).toBeVisible();
 });

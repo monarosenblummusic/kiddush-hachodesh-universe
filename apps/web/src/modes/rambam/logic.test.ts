@@ -109,6 +109,14 @@ describe("the rows of 12:1–2, as the calendar holds them", () => {
     expect(trueSunTenDays(0)).toBeLessThan(sunRow(10));
     expect(trueSunTenDays(180)).toBeGreaterThan(sunRow(10));
   });
+
+  it("names one stretch for each: the course from 5° before to 5° after, by the table of 13:4 (R2 audit S2)", () => {
+    // Around the govah the equation goes from added to subtracted; around the opposite point, the other way.
+    expect(trueSunTenDays(0)).toBe(sunRow(10) - sunEquationOf(355) - sunEquationOf(5));
+    expect(trueSunTenDays(180)).toBe(sunRow(10) + sunEquationOf(175) + sunEquationOf(185));
+    expect(trueSunTenDays(0)).toBe(9 * DEG + 31 * 60 + 23);
+    expect(trueSunTenDays(180)).toBe(10 * DEG + 13 * 60 + 23);
+  });
 });
 
 describe("the Sun of 14 Tammuz 4938 (13:9–10)", () => {
@@ -162,6 +170,8 @@ describe("honesty: the tag is computed from what is on screen (SPEC-RAMBAM-MODEL
     expect(t.drawn).toBe("illustration");
     expect(t.list[0]).toEqual({ tag: "illustration", why: "enlarged" });
     expect(t.list[t.list.length - 1]!.tag).toBe("rambam");
+    // Enlarged, the list no longer says the angles are drawn at his figures (R2 audit S4).
+    expect(t.list[t.list.length - 1]!.why).toBe("figuresEnlarged");
   });
 
   it("with only his figures on screen, only the Rambam's calculation shows", () => {

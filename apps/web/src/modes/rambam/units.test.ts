@@ -41,6 +41,18 @@ describe("Unit D's checks (CLAUDE.md: every factual claim has a check CI runs)",
     expect(count).toBeGreaterThan(45);
   });
 
+  it("the govah's line types the calendar's daily thirds, in both languages (R2 audit S3)", () => {
+    const daily = RAMBAM_SECTION_CHECKS["calendar.apogeeDailyThirds"]!();
+    expect(daily).toBe(9);
+    for (const loc of [en, he]) expect(loc.rambam.line.apogee).toContain(`× ${daily}‴`);
+  });
+
+  it("each figure a beat quotes from the Rambam is in the halacha's Hebrew (R2 audit S3)", () => {
+    const quoted = UNIT_D.flatMap((b) => b.checks.filter((a) => a.fn === "calendar.halachaSays").map((a) => `${b.id} ${a.args[1]}`));
+    expect(quoted.length).toBeGreaterThanOrEqual(5);
+    expect(RAMBAM_SECTION_CHECKS["calendar.halachaSays"]!("kh.12.2", "בכל מאה שנה")).toBe(false);
+  });
+
   it("each beat that states a figure has checks, and only beats that say so are text only", () => {
     for (const b of UNIT_D) {
       const n = Object.keys(b.values).length + b.checks.length;
