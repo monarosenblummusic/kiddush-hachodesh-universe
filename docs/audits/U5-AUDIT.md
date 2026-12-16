@@ -170,3 +170,89 @@ Jupiter that the picture does not show. Each has a small fix.
   133.3 years; node 139.4° gives the crossing on 12 August 2026; 59 km/s.
 - Honesty: asteroids "approximate" within 50 years, "illustration" beyond with Trojans and Hildas hidden; comet heads
   only in their windows; tails and stream Illustration. Weakest wins in every list I read.
+
+## Re-audit at f84d308
+
+Auditor: Fable. Date: 16 December 2026. Head: `f84d308` (fixes in `dc30fdd` and `4dd92d8`; `f84d308` merges main's
+Rambam R0 documents and STATUS only). The re-audit changed no code, test, string or data file. Probes ran against a
+build of this head served on another port; scripts and pictures are in `/tmp/reaudit` (not in the repository).
+
+### Verdict: GO, once the GitHub run on `f84d308` is green.
+
+The three blockers are fixed, and I saw each one fixed on screen, not only in the tests. No fix loosened a test or
+touched a frozen path. Two small should-fixes are new (N1, N2); neither holds the merge. At the time of writing the
+run on `f84d308` shows guard, check and e2e-pictures green and e2e still in progress: the merge waits for it.
+
+### Blockers
+
+- **B1 fixed.** The asteroids and comets draw in `SolarLayer.smallScene`, one pass before the bands, planes 10⁻⁶ to
+  10⁵ AU (`render/Sky.tsx:499-511`). Seen on the high tier, 1280 × 800, belt and comets on: a dot under every
+  asteroid and comet label on screen from 40 AU (three bearings), 200 AU (in the plane and at 0.08), 1,000 AU (three
+  views) and 6,700 AU; none dark. After Fly to, Pallas's dot (peak 187) and Encke's (219) are under their labels.
+  The repository's own picture tests pass on desktop and phone (low tier).
+  The far side: in float32 the projection's z row equals its w row once the Sun is more than about 33 AU along the
+  line of sight (2 × near is below half a unit in the last place), so those points sit exactly at z = w, the edge
+  of the clip volume, which is inside. No distance can push them past it, so the far plane cannot cut. On the
+  software renderer here every such point drew. See N3 for real hardware.
+- **B2 fixed.** Thirteen dates queried again from JPL Horizons today agree with `cometReturns.data.ts` to 0.01 day:
+  9P 12 February 2028, 67P 9 April 2028, 21P 30 August 2031, 2P 10 February 2027, 55P 20 May 2031, 12P 21 April 2024,
+  1P 9 February 1986 and 28 July 2061, 81P 20 July 2067, 103P 17 March 2062 and 6 July 2074, 9P 19 January 2072.
+  `perihelia()` takes the first listed date after the clock and gives none outside 1985–2076. See N2.
+- **B3 fixed.** Desktop and phone (Hebrew and English): Jupiter at the foot, Hektor's swarm on one side and
+  Patroclus's on the other, all clear of the lesson panel. The new browser test checks the three labels and that
+  Jupiter is in the honesty list.
+
+### Should-fix items
+
+- **S1 fixed.** `full-prec=true`; files rebuilt; `journeys_numbers.py`: 195 numbers identical.
+- **S2 fixed.** Beat 1 says the streaks are not drawn here.
+- **S3 fixed, faintly.** A band of grains now runs through the Earth in beat 7. It is dim; no test looks at it.
+- **S4 fixed.** Each tail is one thin joined line in beat 6; the picture test passes on both screens.
+- **S5 fixed.** The panel ends above the switch row; the test clicks the Comets switch with the panel open.
+- **S6 fixed.** 2106: "Comets: only their orbit lines are drawn…" as an Illustration, English and Hebrew. Beside
+  Halley today: no "Comet tails" item; the tag is no longer pulled down by tails off screen.
+- **S7 fixed.** Halley's comet card carries no place rows and no "Now" row.
+- **S8 fixed.** With the clock at a month a second for six seconds: 303 requests to the worker, 303 answers, no
+  error; the last answer is for the clock's final date, and the stopped picture is the same as a fresh load of
+  that address (no pixel differs by more than 40). The buffers swap correctly: only the spare is handed over, never
+  the one being drawn or read by the panel. Labels use the same places as the dots, so they stay together while
+  the places lag a frame.
+- **S9 fixed.** `smallBodyPictures.spec.ts` forces no tier, so the main job is its right place and
+  `tests/ci/pictures.test.ts` holds. The Fly to Pallas test skips on the phone with its reason stated. The spec
+  draws the low tier only; my high-tier probe above covers what it does not.
+- **S10 open until the run ends** (see the verdict).
+
+### New
+
+- **N1 (should fix, documents). The small bodies' pass is a ninth scene pass and spans 10¹¹ : 1; ARCHITECTURE 4.3
+  and STATUS do not say so.** 4.3 sets a budget of eight scene passes and bands of at most 100,000 : 1. The pass
+  uses no depth, so the rule's purpose (depth precision) is not touched, and this is the fix I proposed. But the
+  bands can still use all eight (`MAX_PASSES`), and CLAUDE.md asks that a difference from a higher document be
+  stated in STATUS. Record the exception in ARCHITECTURE 4.3, and either count the pass in the budget or say nine.
+- **N2 (should fix, small). Swift–Tuttle's card is wrong between 1985 and December 1992.** It is a short-period
+  comet with no entry in `COMET_RETURNS`, so the card reads "Only returns from 1985 to 2076 are listed here" while
+  its next return, December 1992, lies inside that span (seen at JD 2448000.5; the same card gives December 1992 as
+  the passage in JPL's orbit). Add its 1992 return (Horizons: JD 2448968.82) or reword. The sentence also carries
+  the tag "Real data, approximate", though it states no value.
+- **N3 (remark). Points at exactly z = w.** Inside by the specification and on the software renderer; I could not
+  try a real graphics card here. Since nothing in this pass uses depth, setting `gl_Position.z = 0.0` in the point
+  shaders would take the question away. Worth one look on a phone before U6.
+- **N4 (remark).** The worker has no error handler: if it fails to load, `asked` is never cleared and the belt
+  stays at its first date without a word.
+- **N5 (remark).** `asteroidPlace` and the tap still solve all 50,000 on the main thread (a tap is rare; an open
+  asteroid card or Ride along with the clock running is not). The comets' "heads" item is still set by any head
+  anywhere, not by one on screen; its tag is the milder one.
+- **N6 (remark).** STATUS's U5 gate section still says 2,300 unit tests and 178 test files; now 2,340 and 180.
+
+### Rules
+
+- Guard on `f84d308`: "168 test files at af5f7e8 with 180 on this branch; no test deleted or loosened; frozen paths
+  unchanged". No change under `packages/calendar`, SPEC-RAMBAM, `rambam_ref.py` or either vectors file. The one
+  changed assertion in an old test (`comets.spec.ts`, "February 2027" now with "(Real data)") is stricter; the
+  removed unit line (Halley's next return null) is replaced by tests of the Horizons dates, which is what B2 asked.
+- Local: unit 2,340 passed in 139 files; typecheck exit 0; lint clean; `journeys_numbers.py` identical. The belt,
+  comets, Journey 8 and picture specs: 39 passed, 1 skipped (Pallas on the phone), desktop and phone.
+- Writing: the changed strings are plain and factual, no exclamation mark, nothing given wishes. The nine changed
+  or new Hebrew strings are listed at the end of `docs/HEBREW-REVIEW-U5.md` with the question on Halley's spelling;
+  Hebrew and English say the same thing. `beltWorker.ts` imports only `@khu/ephemeris`; nothing under `packages/`
+  imports three, react or the DOM.
