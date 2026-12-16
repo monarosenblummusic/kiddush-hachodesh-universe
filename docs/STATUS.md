@@ -1,6 +1,26 @@
 # STATUS
 
-Last updated: 16 December 2026 (U5 audit and fixes)
+Last updated: 16 December 2026 (U5 merged; U6 build plan)
+
+## U6 build plan (Play the calendar, Journey 9)
+
+U5 merged to `main` on 16 December 2026 (PR 17, `60a6e1a`, owner's "Merge it" at 15:17 UTC). U6 is built on `claude/project-thread-q9gezk` restarted from that merge, by `docs/U5-PLAN.md` section 5 (owner: "Go as recommended", U6-A1 a free panel plus Journey 9, U6-A2 its own pull request).
+
+| Step | What | Tests |
+|---|---|---|
+| 1 Events and counters | `world/playCalendar.ts`, pure: next sunset in Jerusalem, next new Moon, next molad (the Rambam's calculation, from `packages/calendar`), next equinox or solstice, next Rosh Hashanah (the sunset that begins 1 Tishrei in Jerusalem); counters of sunsets, new Moons and March equinoxes passed since a start, counted from real events, forward and back | unit: each event against astronomy-engine and the calendar's vectors; counters over a year (365 or 366 sunsets, 12 or 13 new Moons) |
+| 2 Next event in the clock | The five Next event buttons run the clock to the event and stop; refused under the Calculator's lock (joins the lock's property test) | unit (gate), e2e |
+| 3 The Play panel and scenes 1 to 3 | A "Play the calendar" button in Explore's top bar and in the Earth's tap menu; the panel: Play/Pause, the clock rates, three counters, five scene buttons, one plain line under the view saying what just happened, "Stop at each event"; scene 1 a day (above the pole, the Sun line and a star line from Jerusalem's flag, an hour a second), scene 2 a month (above the Earth and Moon, the Sun line and the star line, a day a second, a strip of real month lengths beside the molad's 29 d 12 h 793 p), scene 3 a solar year (above the inner planets, the tilted axis, the four seasons marked, a week a second). Each scene opens with one guess | unit (scene views and lines), e2e (each scene, Hebrew) |
+| 4 Scene 4 and scene 5 | Scene 4: nineteen rows, one per year of the cycle, each a ribbon of its months and its shortfall against the solar year; the jar of Lesson 7 fills and empties in years 3, 6, 8, 11, 14, 17, 19; a line for the date of 15 Nisan against the spring equinox with and without the added months (from `packages/calendar`, tagged "The Rambam's calculation"). Scene 5: the whole Solar System from above, enlarged (tagged), each planet with its lap counter | unit, e2e, picture test |
+| 5 Journey 9 "Day, month, year" | Seven beats through the five scenes, from the hilltop and back; every number in `journeys-numbers.json` by `journeys_numbers.py journey_9` | `journeyWords`, lesson tests, e2e |
+| 6 Gate | Hebrew list `docs/HEBREW-REVIEW-U6.md`, full e2e, STATUS at the gate, pull request, Fable's audit | — |
+
+**Flags (built as recommended unless the owner says otherwise)**
+
+- U6-A3: "Next Rosh Hashanah" stops at the sunset in Jerusalem that begins 1 Tishrei (the Hebrew day begins at evening), not at midnight.
+- U6-A4: "Next molad" stops at the molad as the Rambam reckons it, in Jerusalem mean time, with the meridian note of ARCHITECTURE 3, beside the real new Moon, never merged with it.
+- U6-A5: the counters count from the moment Play is pressed (a Reset button sets them to zero); "a day" is counted at each sunset in Jerusalem, "a month" at each real new Moon, "a year" at each March equinox.
+- U6-A6: scene 4 is a panel beside the sky (the nineteen rows and the jar), not a 3D scene: the point is arithmetic, and the 3D ribbon of Lesson 10 already shows the months round the orbit.
 
 ## U5 audit and fixes
 
