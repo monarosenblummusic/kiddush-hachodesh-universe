@@ -561,7 +561,7 @@ A version 2 link is a version 1 link with more fields. **No version 1 field chan
 
 | Field | Values | When absent | Since |
 |---|---|---|---|
-| `mode` | `explore`, `calculator`; later `sandbox`; `rambam` (Rambam section, 16 December 2026: its own fields are specified with the mode in R2 and do not change any field above) | `explore` | v1 |
+| `mode` | `explore`, `calculator`; later `sandbox`; `rambam` (Rambam section, 16 December 2026: its own fields `ru`, `rn`, `rs` below, specified in R2; they change no other field) | `explore` | v1 |
 | `jd` | Julian Date, inside the clock's range | Now | v1 |
 | `focus` | An object id (below). Version 1 knew ten. | `Earth` | v1 |
 | `dist` | Metres from the focus | The default distance of that focus (`DEFAULT_DISTANCE`) | v1 |
@@ -577,6 +577,9 @@ A version 2 link is a version 1 link with more fields. **No version 1 field chan
 | `lt` | `1` for "as you would see it" | Off | v2 |
 | `dy` | Deep time, years | 0 | v2 |
 | `ov` | Overlay ids, comma-separated | The mode's defaults | v2 |
+| `ru` | Rambam section only (`mode=rambam`): the unit, `a`–`g` (R2 builds `d`) | The section home | Rambam section, R2 |
+| `rn` | Rambam section only: the section's day number N, whole days from the evening that begins 3 Nisan 4938, 0 to 2,000,000 | 100 (14 Tammuz 4938, the Rambam's example for the Sun) | Rambam section, R2 |
+| `rs` | Rambam section only: the beat within the unit, 0 to 99 | 0 | Rambam section, R2 |
 
 **Object ids** are stable names, never row numbers: the ten bodies of version 1 as they are (`Earth`, `Moon`, …); other Solar System bodies by name (`Phobos`, `Titan`, `Ceres`, `Voyager1`); stars by catalogue number (`HIP:71683`, `Gaia:<source id>`); galaxies by `PGC:<number>`; a free point as `@<frame>:<x>,<y>,<z>`.
 
@@ -587,6 +590,7 @@ A version 2 link is a version 1 link with more fields. **No version 1 field chan
 3. New fields of `View` are optional. The parser does not fill in defaults, so `parseView(serializeView(v))` still equals `v` and `url.test.ts` passes unchanged.
 4. The writer always writes `mode`, `jd`, `focus`, `dist` and `lang` when the controller is Orbit, exactly as today, and adds `v=2` and the new fields after them.
 5. In Calculator mode `jd`, `lt` and `dy` in a link are ignored, as `jd` already is: the lock decides.
+6. **Rambam section (R2).** `ru`, `rn` and `rs` are read only when `mode=rambam` and written only in that mode, after every other field. Like the version 2 fields, each bad one falls back alone and none is filled in. They do not need `v=2`: they are the section's own and mean nothing to the universe. Every version 1 and version 2 test passes unchanged; `url.rambam.test.ts` adds the cases.
 
 **Test: every version 1 link opens the same view.** A table of version 1 links (each of the ten bodies, with and without `dist`, in both modes, both languages, with and without `hd`, plus the malformed cases of `url.test.ts`) is run through the old rig and through the Observer. Position and orientation must be bit-identical. Before the old rig is deleted, its answers are saved to `apps/web/src/url.v1-golden.json`. From then on the Observer is tested against that file for good.
 
