@@ -92,7 +92,11 @@
     "Halley": "Halley's Comet",
     "Voyager1": "Voyager 1",
     "ground": "The ground",
-    "fly": "Your flight"
+    "fly": "Your flight",
+    "asteroids": "Asteroids",
+    "comets": "Comets",
+    "cometTails": "Comet tails",
+    "meteorStream": "The Perseids' stream"
   },
   "focus": {
     "label": "Fly to",
@@ -123,7 +127,9 @@
       "high": "Full"
     },
     "tierReload": "Reload the page to use it.",
-    "lines": "Constellation lines"
+    "lines": "Constellation lines",
+    "belt": "Asteroids and the Kuiper belt",
+    "comets": "Comets"
   },
   "help": {
     "controls": "Drag to look around. Scroll or pinch to zoom."
@@ -333,7 +339,9 @@
       "small": "small body",
       "spacecraft": "spacecraft",
       "thread": "the way back to the hilltop near Jerusalem",
-      "galaxy": "galaxy"
+      "galaxy": "galaxy",
+      "asteroid": "asteroid",
+      "comet": "comet"
     },
     "why": {
       "sunNoGround": "The Sun has no ground. Try Orbit.",
@@ -413,7 +421,13 @@
       "threeSigns": "the three signs, drawn for the story",
       "poleCircle": "the pole's circle: the precession of SPEC-SKY 7, a model",
       "gateRemoved": "a gate taken out: a calendar that never ran, a model",
-      "orbitRibbon": "a calendar ribbon round the orbit: real dates, the coil widened to show the years, a model"
+      "orbitRibbon": "a calendar ribbon round the orbit: real dates, the coil widened to show the years, a model",
+      "twoBodyBelt": "{{names}}: orbits from JPL's elements, without the pull of the planets",
+      "beltFarEpoch": "{{names}}: more than 50 years from the date of their orbits; the Trojans and Hildas are not drawn",
+      "twoBodyComets": "{{names}}: orbits from JPL's elements, without the pull of the planets; drawn only within 50 years of the date of each orbit",
+      "staleCometOrbits": "{{names}}: only their orbit lines are drawn, from elements more than 50 years from this date; the planets' pull has changed the orbits since",
+      "cometTails": "{{names}}: drawn to show their direction away from the Sun; their length is not to scale",
+      "meteorStream": "{{names}}: Comet Swift–Tuttle's orbit drawn as a band of dust; the real stream's width is not measured here"
     },
     "millionMi": "{{n}} million mi",
     "speed": "Speed: {{v}} c",
@@ -965,6 +979,41 @@
       "kmag": "Brightness from home in infrared (Ks magnitude)",
       "mly": "{{n}} million light-years",
       "known": "How the distance is known"
+    },
+    "asteroid": {
+      "designation": "Designation (JPL)",
+      "class": "Where it orbits",
+      "diameter": "Diameter",
+      "h": "Absolute magnitude H",
+      "a": "Orbit size (average distance from the Sun)",
+      "period": "Once round the Sun",
+      "e": "How stretched the orbit is (eccentricity)",
+      "i": "Tilt of the orbit to the planets' plane",
+      "fromYou": "From you",
+      "fromSun": "From the Sun now",
+      "years": "{{n}} years"
+    },
+    "comet": {
+      "designation": "Designation",
+      "kind": "Kind",
+      "kindOf": {
+        "short": "Short-period comet (returns within 200 years)",
+        "long": "Long-period comet",
+        "open": "Open orbit: on these elements it does not return"
+      },
+      "nucleus": "Nucleus",
+      "period": "One lap",
+      "q": "Closest to the Sun",
+      "aphelion": "Farthest from the Sun",
+      "lastPerihelion": "Closest to the Sun, in JPL's orbit",
+      "nextPerihelion": "Next time closest to the Sun",
+      "tooFar": "Only returns from 1985 to 2076 are listed here; the planets' pull moves each one",
+      "fromYou": "From you",
+      "fromSun": "From the Sun",
+      "now": "Now",
+      "notDrawn": "More than 50 years from the date of its orbit; its place is not drawn",
+      "shower": "Its dust gives",
+      "visited": "Visited by"
     }
   },
   "trail": {
@@ -1131,5 +1180,187 @@
     "Triangulum": "Triangulum Galaxy",
     "LMC": "Large Magellanic Cloud",
     "SMC": "Small Magellanic Cloud"
+  },
+  "pcard": {
+    "group": {
+      "size": "Size",
+      "motion": "Motion",
+      "energy": "Energy",
+      "more": "More"
+    },
+    "line": {
+      "diameter": "Diameter",
+      "mass": "Mass",
+      "density": "Density",
+      "gravity": "Gravity at the surface",
+      "escape": "Escape speed",
+      "flattening": "Flattening at the poles",
+      "day": "Length of day (sunrise to sunrise)",
+      "rotation": "One turn against the stars",
+      "tilt": "Axial tilt",
+      "year": "Year (once round the Sun)",
+      "month": "Once round the Earth",
+      "sunNow": "From the Sun now",
+      "speedNow": "Speed round the Sun now",
+      "speedEarth": "Speed round the Earth now",
+      "nearSun": "Nearest to the Sun",
+      "farSun": "Farthest from the Sun",
+      "nearEarth": "Nearest to the Earth",
+      "farEarth": "Farthest from the Earth",
+      "moons": "Known moons",
+      "power": "Power given off",
+      "sunlight": "Sunlight on each square metre facing the Sun",
+      "intercepted": "All the sunlight it intercepts",
+      "absorbed": "Of that, absorbed",
+      "givesOff": "Heat given off ÷ sunlight absorbed",
+      "temperature": "Temperature",
+      "orbitEnergy": "Energy of its motion round the Sun",
+      "sunSeconds": "The Sun gives off as much in"
+    },
+    "note": {
+      "backwards": "turns backwards",
+      "oneBar": "at the level where the pressure is one bar; it has no solid surface",
+      "range": "from night to day",
+      "effective": "at the visible surface",
+      "givesOff": "More than 1 means heat from inside, left from its formation and slow contraction",
+      "sunlight": "From the Sun's power and the distance now",
+      "moonsDate": "IAU-recognised, as listed by JPL on 16 December 2026"
+    },
+    "unit": {
+      "km": "{{n}} km",
+      "kg": "{{n}} kg",
+      "kgm3": "{{n}} kg/m³",
+      "ms2": "{{n}} m/s²",
+      "kms": "{{n}} km/s",
+      "ratio": "{{n}}",
+      "hours": "{{n}} hours",
+      "days": "{{n}} days",
+      "deg": "{{n}}°",
+      "count": "{{n}}",
+      "wm2": "{{n}} W/m²",
+      "watts": "{{n}} W",
+      "kelvin": "{{n}} K",
+      "joules": "{{n}} J",
+      "seconds": "{{n}} s",
+      "m": "{{n}} m"
+    },
+    "dur": {
+      "hours": "{{n}} hours",
+      "days": "{{n}} days",
+      "years": "{{n}} years"
+    },
+    "times": "× Earth",
+    "timesValue": "{{n}} × Earth",
+    "showTimes": "Compare with the Earth",
+    "scale": "Drawn to scale beside the Earth",
+    "sunScale": "The Earth beside the Sun, to scale",
+    "what": {
+      "Sun": "A star: a ball of hot hydrogen and helium that gives off light from nuclear fusion at its centre.",
+      "Mercury": "The smallest planet and the nearest to the Sun: rock and a large iron core, with almost no air.",
+      "Venus": "A rocky planet nearly the Earth's size, under thick carbon dioxide cloud; the hottest surface of any planet.",
+      "Earth": "A rocky planet with liquid water on its surface and air of nitrogen and oxygen.",
+      "Moon": "The Earth's one natural moon, rock with no air; it keeps the same face toward the Earth.",
+      "Mars": "A small rocky planet with thin carbon dioxide air; its red colour is iron oxide in the dust.",
+      "Jupiter": "The largest planet: a gas giant, mostly hydrogen and helium, with no solid surface.",
+      "Saturn": "A gas giant, mostly hydrogen and helium, less dense than water, with wide rings of ice.",
+      "Uranus": "An ice giant of water, ammonia and methane under hydrogen and helium; it lies on its side.",
+      "Neptune": "The farthest planet: an ice giant like Uranus, with the strongest winds measured in the Solar System.",
+      "Pluto": "A dwarf planet of rock and ice in the Kuiper belt, beyond Neptune, with five moons."
+    },
+    "source": "Sources: NASA NSSDC fact sheets; moons from JPL; read 16 December 2026.",
+    "head": {
+      "diameter": "Diameter",
+      "mass": "Mass",
+      "day": "Day",
+      "year": "Year"
+    }
+  },
+  "belt": {
+    "title": "The asteroid belt",
+    "what": "Between Mars and Jupiter, about 1.5 million known rocky bodies go round the Sun, each on its own orbit. They are material that never formed a planet: Jupiter's pull kept stirring it. All of them together weigh about 3% of the Moon, and Ceres alone holds about two fifths of that.",
+    "drawn": "Drawn: {{n}} of the brightest, on their orbits from JPL",
+    "key": {
+      "belt": "Main belt",
+      "hilda": "Hildas (3 laps for every 2 of Jupiter's)",
+      "trojan": "Jupiter's Trojans (60° ahead of and behind Jupiter)",
+      "kuiper": "Kuiper belt (beyond Neptune)"
+    },
+    "empty": "It is mostly empty. Among the {{count}} numbered asteroids of the main belt, the median distance to the nearest neighbour is {{km}} km.",
+    "nearest": "Nearest drawn asteroid to you: {{d}}",
+    "gaps": "The gaps",
+    "gapsWhat": "How many numbered asteroids have each orbit size. Where an orbit would take an exact fraction of Jupiter's year (1/3, 2/5, 3/7, 1/2), Jupiter's pulls repeat at the same point and clear the orbit out.",
+    "gapsAxis": "Orbit size (distance from the Sun, AU)",
+    "close": "Close",
+    "show": "About the belt"
+  },
+  "asteroid": {
+    "Pallas": "Pallas",
+    "Hygiea": "Hygiea",
+    "Juno": "Juno",
+    "Psyche": "Psyche",
+    "Hektor": "Hektor",
+    "Patroclus": "Patroclus",
+    "Hilda": "Hilda",
+    "Eris": "Eris",
+    "Makemake": "Makemake",
+    "Haumea": "Haumea",
+    "Quaoar": "Quaoar",
+    "Gonggong": "Gonggong",
+    "Orcus": "Orcus",
+    "Sedna": "Sedna"
+  },
+  "cometName": {
+    "Halley": "Halley's Comet",
+    "Encke": "Comet Encke",
+    "Tempel1": "Comet Tempel 1",
+    "PonsBrooks": "Comet Pons–Brooks",
+    "GiacobiniZinner": "Comet Giacobini–Zinner",
+    "TempelTuttle": "Comet Tempel–Tuttle",
+    "ChuryumovGerasimenko": "Comet Churyumov–Gerasimenko",
+    "Wild2": "Comet Wild 2",
+    "Hartley2": "Comet Hartley 2",
+    "SwiftTuttle": "Comet Swift–Tuttle",
+    "HaleBopp": "Comet Hale–Bopp",
+    "Hyakutake": "Comet Hyakutake",
+    "Neowise": "Comet NEOWISE",
+    "TsuchinshanAtlas": "Comet Tsuchinshan–ATLAS"
+  },
+  "shower": {
+    "Orionids": "the Orionids (October)",
+    "EtaAquariids": "the Eta Aquariids (May)",
+    "Taurids": "the Taurids (October and November)",
+    "Draconids": "the Draconids (October)",
+    "Leonids": "the Leonids (November)",
+    "Perseids": "the Perseids (August)"
+  },
+  "visit": {
+    "Giotto1986": "Giotto (ESA), 1986",
+    "Vega1986": "Vega 1 and Vega 2 (Soviet Union), 1986",
+    "DeepImpact2005": "Deep Impact (NASA), 2005",
+    "StardustNExT2011": "Stardust-NExT (NASA), 2011",
+    "ICE1985": "ICE (NASA), 1985",
+    "Rosetta2014": "Rosetta and its lander Philae (ESA), 2014 to 2016",
+    "Stardust2004": "Stardust (NASA), 2004; its dust sample reached the Earth in 2006",
+    "Epoxi2010": "EPOXI (NASA), 2010"
+  },
+  "comets": {
+    "title": "Comets",
+    "close": "Close the comet panel",
+    "show": "About comets",
+    "what": "A comet is a lump of ice, dust and rock, usually a few kilometres across. Its orbit is long and stretched, so for most of each lap it is far from the Sun, frozen and dark.",
+    "wake": "When it comes closer to the Sun than about 5 AU (about Jupiter's distance), sunlight warms it and its ices turn to gas, carrying dust out with them. The gas and dust make a cloud round the nucleus, the coma, which can be wider than the Earth, and two tails.",
+    "key": {
+      "head": "Head (nucleus and coma)",
+      "ion": "Gas tail",
+      "dust": "Dust tail",
+      "orbit": "Orbit"
+    },
+    "notToScale": "The tails are drawn to show their direction; their length is not to scale.",
+    "nearest": "Nearest the Sun now:",
+    "auUnit": "AU",
+    "tailsTitle": "Why two tails, and where meteor showers come from",
+    "tails": "The gas tail is pushed by the solar wind, the stream of charged particles from the Sun, and points straight away from the Sun. The dust tail is pushed more gently by sunlight itself; its grains keep some of the comet's motion, so it curves back along the comet's path. Both point away from the Sun, so a comet moving away from the Sun travels tail first.",
+    "showers": "The dust a comet sheds stays spread along its orbit. When the Earth crosses such a stream, the grains burn up high in the air as meteors. The Perseids each August come from Comet Swift–Tuttle; the Orionids in October and the Eta Aquariids in May come from Halley's Comet.",
+    "kinds": "Comets that return within 200 years are short-period comets. Those that return within about 20 years, the Jupiter family, mostly come from the scattered disc, a thinner spread of icy bodies just beyond the Kuiper belt; those of 20 to 200 years, like Halley's, probably from the Oort cloud. Long-period comets take thousands of years or more; they are thought to come from the Oort cloud, a far shell of icy bodies that has never been seen directly."
   }
 }

@@ -317,6 +317,9 @@ select option { background: #111; }
   font-size: 0.82rem; text-shadow: 0 0 3px #000, 0 0 6px #000;
 }
 .instruments label { color: var(--muted); }
+/* U5: with the comets switch the row can wrap on a phone; the gaps between switches let taps through to the sky. */
+.instruments { pointer-events: none; }
+.instruments > * { pointer-events: auto; }
 .ruler-reading { margin: 0; padding: 0.2rem 0.5rem; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
 .ruler-reading button { min-block-size: 0; padding: 0 0.4rem; }
 .card { margin: 0.5rem 0 0; font-size: 0.85rem; }
@@ -328,7 +331,7 @@ select option { background: #111; }
 /* "Months and years here" (JOURNEYS 5.2): a panel at the start edge, under the HUD, above the bottom bar. */
 .calendar-panel {
   position: absolute; inset-inline-start: 0.9rem; inset-block-start: calc(var(--topbar-h, 3rem) + 3.6rem); z-index: 5;
-  inline-size: min(26rem, calc(100% - 4.5rem)); max-block-size: calc(100% - var(--topbar-h, 3rem) - var(--bottom-h, 9rem) - 4.4rem);
+  inline-size: min(26rem, calc(100% - 4.5rem)); max-block-size: calc(100% - var(--topbar-h, 3rem) - var(--bottom-h, 9rem) - var(--instruments-h, 2.5rem) - 4.8rem);
   overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.8rem;
   backdrop-filter: blur(6px); font-size: 0.88rem;
 }
@@ -376,3 +379,52 @@ select option { background: #111; }
 .beam-marks { margin: 0.3rem 0; padding-inline-start: 1.1rem; }
 .beam-passed { color: #e8c66a; }
 .ribbon-swatch { display: inline-block; inline-size: 0.9em; block-size: 0.5em; border-radius: 2px; vertical-align: middle; }
+
+/* U5: the planet card and the four facts at the head of the tap menu. */
+.head-facts { margin: 0.3rem 0 0; font-size: 0.8rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.15rem 0.6rem; }
+.head-facts dt { color: var(--muted); font-size: 0.72rem; }
+.head-facts dd { margin: 0; }
+.pcard { margin-top: 0.5rem; border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 0.4rem; }
+.pcard h3 { font-size: 0.8rem; margin: 0.5rem 0 0.1rem; color: var(--muted); font-weight: 600; }
+.pcard-what { font-size: 0.82rem; margin: 0 0 0.3rem; }
+.pcard-scale { margin: 0.2rem 0; }
+.pcard-scale figcaption { font-size: 0.7rem; color: var(--muted); }
+.pcard-disc { fill: #c9b48a; }
+.pcard-disc.pcard-Earth { fill: #4f8fd8; }
+.pcard-disc.pcard-Sun { fill: #ffd36b; }
+.pcard-note { color: var(--muted); font-size: 0.72rem; }
+.pcard-why { display: block; }
+.pcard-times { color: var(--muted); font-size: 0.75rem; }
+.pcard-switch { font-size: 0.78rem; display: block; margin: 0.2rem 0; }
+.pcard-more { margin-top: 0.3rem; }
+.pcard-source { font-size: 0.68rem; color: var(--muted); margin: 0.4rem 0 0; }
+.pcard .card > div { align-items: baseline; }
+.pcard .card dt { flex: 1 1 45%; }
+.pcard .card dd { flex: 1 1 55%; }
+.tapmenu:has(.pcard) { width: min(340px, calc(100vw - 16px)); }
+
+/* U5: the belt panel, in the calendar panel's place. */
+.belt-panel {
+  position: absolute; inset-inline-start: 0.9rem; inset-block-start: calc(var(--topbar-h, 3rem) + 3.6rem); z-index: 5;
+  inline-size: min(24rem, calc(100% - 4.5rem)); max-block-size: calc(100% - var(--topbar-h, 3rem) - var(--bottom-h, 9rem) - var(--instruments-h, 2.5rem) - 4.8rem);
+  overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.8rem;
+  backdrop-filter: blur(6px); font-size: 0.85rem;
+}
+/* In a lesson step: part of the lesson panel's flow, not floating over the sky. */
+.belt-panel.embedded { position: static; inline-size: auto; max-block-size: none; margin-block: 0.5rem; backdrop-filter: none; }
+.belt-panel header { position: relative; padding-inline-end: 2.6rem; }
+.belt-panel h2 { margin: 0; font-size: 1.02rem; }
+.belt-panel p { margin: 0.35rem 0; }
+.belt-panel .close { position: absolute; inset-block-start: -0.2rem; inset-inline-end: -0.2rem; min-block-size: 40px; min-inline-size: 40px; }
+.belt-key { list-style: none; padding: 0; margin: 0.3rem 0; display: grid; gap: 0.15rem; font-size: 0.8rem; }
+.belt-swatch { display: inline-block; inline-size: 0.7rem; block-size: 0.7rem; border-radius: 50%; vertical-align: middle; }
+.belt-small { color: var(--muted); font-size: 0.78rem; }
+.gap-chart { margin: 0.3rem 0 0; }
+.gap-chart figcaption { color: var(--muted); font-size: 0.72rem; text-align: center; }
+.gap-bar { fill: #b9a98f; }
+.gap-mark { stroke: #ffd36b; stroke-width: 1; stroke-dasharray: 3 2; }
+.gap-label { fill: #ffd36b; font-size: 9px; }
+.gap-axis { fill: var(--muted); font-size: 9px; }
+.belt-reopen { position: absolute; inset-inline-end: 4.2rem; inset-block-end: calc(var(--bottom-h, 9rem) + 0.4rem); z-index: 5; font-size: 0.8rem; }
+.label-asteroid { font-size: 0.7rem; opacity: 0.85; }
+.label-comet { font-size: 0.7rem; opacity: 0.85; color: #cfe6ff; }

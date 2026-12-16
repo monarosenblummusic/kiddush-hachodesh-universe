@@ -91,3 +91,29 @@ describe("S1: the Solar layer's orbit lines are not cut (audit U1-AUDIT)", () =>
     expect(at.bands.length).toBeLessThanOrEqual(MAX_PASSES);
   });
 });
+
+describe("U5 audit B1: the small bodies' own pass and Fly to", () => {
+  it("the pass reaches past every asteroid in the file and every comet orbit line, and starts nearer than any Fly to stops", async () => {
+    const { SMALL_BODY_NEAR_AU, SMALL_BODY_FAR_AU } = await import("./solar.ts");
+    const { SMALL_BODY_STOP_M } = await import("./menu.ts");
+    const { ORBIT_REACH_AU: COMET_REACH } = await import("./comets.ts");
+    const { readFileSync } = await import("node:fs");
+    const { decodeSmallBodies } = await import("@khu/ephemeris");
+    const AU_M = 1.495978707e11;
+    const buf = readFileSync(new URL("../../public/data/smallbodies/asteroids.bin", import.meta.url));
+    const F = decodeSmallBodies(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer);
+    let far = 0;
+    for (let k = 0; k < F.count; k++) far = Math.max(far, F.a[k]! * (1 + F.e[k]!));
+    expect(far).toBeGreaterThan(90);
+    // From an eye at the far edge of anything drawn, the far side of the farthest orbit is still inside.
+    expect(SMALL_BODY_FAR_AU).toBeGreaterThan(2 * Math.max(far, COMET_REACH) + 1e4);
+    expect(SMALL_BODY_NEAR_AU * AU_M).toBeLessThan(SMALL_BODY_STOP_M / 1e4);
+    expect(SMALL_BODY_FAR_AU / ORBIT_REACH_AU).toBeGreaterThan(100);
+  });
+
+  it("Fly to stops where the widest named small body (Eris, 2,326 km) spans under a thousandth of a radian", async () => {
+    const { SMALL_BODY_STOP_M } = await import("./menu.ts");
+    expect(2_326e3 / SMALL_BODY_STOP_M).toBeLessThan(1e-3);
+    expect(SMALL_BODY_STOP_M).toBeLessThan(1e10);
+  });
+});
