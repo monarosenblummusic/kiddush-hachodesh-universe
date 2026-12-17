@@ -51,7 +51,7 @@ const SSS = (what: string) => ({
   name: "Solar System Scope textures",
   version: `read ${READ}`,
   licence: "CC BY 4.0",
-  credit: `${what}: Solar System Scope (www.solarsystemscope.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Resized, converted and, for the rings, reduced to one line for this app.`,
+  credit: `${what}: Solar System Scope (www.solarsystemscope.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Resized, converted and, for the rings, reduced to one line, and for Neptune redrawn in one pale colour (after Irwin and others 2024), for this app.`,
   url: "https://www.solarsystemscope.com/textures/",
 });
 const sssSrc = SSS("Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, and the Earth's water mask");
@@ -216,6 +216,16 @@ for (const s of SOURCES) {
     source: sssSrc, download: { url: RINGS.url, sha256: RINGS.sha256 },
   });
 }
+
+// The app's index of the maps (V1): what each body has, at which sizes, its honesty class and mean colour, so a body is
+// drawn in its mean colour and tagged before any map loads. Derived from the manifest rows; checked by textures-built.test.ts.
+const maps: Record<string, { body: string; kind: string; sizes: number[]; tag: string; why: string; mean: number[]; shown: boolean }> = {};
+for (const e of entries) {
+  if (e.kind === "rings") continue;
+  const m = (maps[e.map] ??= { body: e.body, kind: e.kind, sizes: [], tag: e.tag, why: e.why, mean: e.mean, shown: e.shown });
+  m.sizes.push(e.size);
+}
+writeFileSync(join(OUT, "..", "surfaces.json"), JSON.stringify({ format: "khu-surfaces-1", maps }) + "\n");
 
 const MANIFEST = join(OUT, "..", "manifest.json");
 const m = JSON.parse(readFileSync(MANIFEST, "utf8")) as { files: { path: string }[] };

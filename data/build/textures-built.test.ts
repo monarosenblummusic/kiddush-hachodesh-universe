@@ -116,3 +116,35 @@ describe("surface maps: means and places (V0-AUDIT S2, S7)", () => {
     expect(red(at(jup, -22, -50)), "the Great Red Spot near 50° W").toBeGreaterThan(red(at(jup, -22, 130)) * 1.2);
   }, 30_000);
 });
+
+describe("surface index for the app (V1)", () => {
+  it("data/surfaces.json lists every shown or model map in the manifest, with the same tag, why, mean and sizes", () => {
+    const idx = JSON.parse(readFileSync(join(DATA, "surfaces.json"), "utf8")) as {
+      format: string;
+      maps: Record<string, { body: string; kind: string; sizes: number[]; tag: string; why: string; mean: number[]; shown: boolean }>;
+    };
+    expect(idx.format).toBe("khu-surfaces-1");
+    const rows = tex.filter((e) => e.kind !== "rings");
+    const names = [...new Set(rows.map((e) => e.map))].sort();
+    expect(Object.keys(idx.maps).sort()).toEqual(names);
+    for (const name of names) {
+      const mine = rows.filter((e) => e.map === name);
+      const m = idx.maps[name]!;
+      expect(m.sizes, name).toEqual([...new Set(mine.map((e) => e.size))].sort((a, b) => a - b));
+      expect(m.tag, name).toBe(mine[0]!.tag);
+      expect(m.why, name).toBe(mine[0]!.why);
+      expect(m.body, name).toBe(mine[0]!.body);
+      expect(m.shown, name).toBe(mine[0]!.shown);
+      expect(m.mean, name).toEqual(mine[0]!.mean);
+    }
+  });
+});
+
+describe("the longitude convention the app assumes (V1A-AUDIT S6)", () => {
+  it("every map is centred on longitude 0 with east to the right, as SphereGeometry's u = 0.5 at +X expects", () => {
+    for (const e of tex.filter((f) => f.kind !== "rings")) {
+      expect(e.centreLonE, e.path).toBe(0);
+      expect(e.eastRight, e.path).toBe(true);
+    }
+  });
+});

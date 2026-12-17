@@ -257,6 +257,8 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   const standingOn = s.standingOn ?? (s.standingOnEarth ? "Earth" : null);
   // The Earth's drawn radius, pixels, when it is on screen (-1 if not): its air is listed only where it shows (U4 audit S2).
   let earthPx = -1;
+  // The worlds that pass the on-screen test: only their surfaces count (V1A-AUDIT B1).
+  const onScreenIds = new Set<string>();
   for (const p of solarPlacements(s.eye, s.jd, { ...s.factors, pixelsPerRadian: pixelsPerRadianOf(s) })) {
     if (p.id === standingOn) continue;
     // Under deep time only the Sun is drawn of the Solar System (ARCHITECTURE 3.2).
@@ -268,6 +270,7 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
     const ground = p.id === "Moon" && (s.moonGround ?? 1) > 1;
     const drawnM = (trueScale ? radiusM(p.id) : p.radius * auM) * (ground ? s.moonGround! : 1);
     if (!onScreen(s, normalize(p.rel), Math.asin(Math.min(1, drawnM / (d * auM))))) continue;
+    onScreenIds.add(p.id);
     // Larger than life only where it shows: a disc under half a pixel is drawn as a point of light, whatever its
     // factor (U4: an Orbit about a point thousands of light-years out keeps the Solar System in view, far below a pixel).
     const enlarged = drawnM > radiusM(p.id) * 1.05 && (drawnM / (d * auM)) * pixelsPerRadianOf(s) >= ENLARGED_MIN_PX;
@@ -305,6 +308,10 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   // On the mid and high tiers the Earth's air is `scattering`, a Model (5.6): from the ground, and from space.
   if (s.skyScattering) out.push({ id: "sky", tag: "model", why: "scattering" });
   if (s.earthAir && earthPx >= RIM_MIN_PX) out.push({ id: "Earth", tag: "model", why: "scattering" });
+  // V1: a world's surface map, once loaded and wide enough to show (ARCHITECTURE 6.6, the surface rows).
+  // The layers report the maps they drew; a world off screen, behind the eye or hidden by deep time does not count.
+  for (const m of s.surfaces ?? []) if (onScreenIds.has(m.id)) out.push({ id: m.id, tag: m.tag, why: m.why });
+  if (s.earthHaze && onScreenIds.has("Earth")) out.push({ id: "Earth", tag: "illustration", why: "airHaze" });
   // U3: from the tiles of HYG and Gaia, from wherever you are; a star's place within 100,000 years is Real data.
   if (s.starsShown) out.push({ id: "stars", tag: "real", why: s.starTiles ? "starTiles" : "catalogue" });
   if (s.starDisc) out.push({ id: "stars", tag: s.starDisc, why: "starRadius" });
