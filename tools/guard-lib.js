@@ -347,6 +347,8 @@ export const REPLACED_U6_JOURNEYS = [
  * @param {{ path: string, source: string }[]} mainFiles
  * @param {{ path: string, source: string }[]} branchFiles
  */
+// Not an expect line, so not in any REPLACED list: e2e/ladderFar.spec.ts's frame-time bound gained one display step
+// (2 × the Solar System median + 16.7 ms) on the owner's choice of 17 Dec 2026, STATUS flag V1b-9.
 export function compareSuites(mainFiles, branchFiles, replaced = REPLACED) {
   const violations = [];
   const main = mainFiles.map((f) => ({ path: f.path, ...extractTests(f.path, f.source) }));

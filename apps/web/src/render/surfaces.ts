@@ -8,7 +8,7 @@ import type { BodyId } from "@khu/ephemeris";
 import type { Tier } from "./tier.ts";
 
 export type SurfaceTag = "real" | "model" | "illustration";
-export type SurfaceMap = { body: string; kind: "colour" | "night" | "water"; sizes: number[]; tag: "Real data" | "Model" | "Illustration"; why: string; mean: [number, number, number]; shown: boolean };
+export type SurfaceMap = { body: string; kind: "colour" | "night" | "water"; sizes: number[]; tag: "Real data" | "Model" | "Illustration"; why: string; mean: [number, number, number]; p99?: number; shown: boolean };
 export type SurfaceIndex = { format: "khu-surfaces-1"; maps: Record<string, SurfaceMap> };
 
 /** The colour map of each body that has one (data/build/textures.ts). */

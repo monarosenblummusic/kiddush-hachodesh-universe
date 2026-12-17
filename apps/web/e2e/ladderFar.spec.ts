@@ -73,7 +73,10 @@ test("held at the top from the hilltop the climb reaches the galaxies, held at t
   await expect(page.getByTestId("hud-where")).toContainText("Jerusalem", { timeout: 10_000 });
   const solar = median([...up.solar, ...down.solar]);
   // requestAnimationFrame's intervals come in steps of the display's 16.7 ms, with a little jitter: 33.4 ms is 30 fps.
-  const bound = solar <= TARGET_MS + 1 ? TARGET_MS + 1 : 2 * solar;
+  // The owner's choice of 17 Dec 2026 (docs/STATUS.md, flag V1b-9): twice the Solar System part allows one display
+  // step more, as the target's bound allows 1 ms of jitter. Medians come in whole steps, so "far 166.7 ms against a
+  // bound of 166.6 ms" was the same number of steps on both sides, and GitHub's phone run failed on it by chance.
+  const bound = solar <= TARGET_MS + 1 ? TARGET_MS + 1 : 2 * solar + 1000 / 60;
   const upFar = median(up.far);
   const downFar = median(down.far);
   const note = `Solar System ${solar.toFixed(1)} ms over ${up.solar.length + down.solar.length}; far up ${upFar.toFixed(1)} ms over ${up.far.length}; far down ${downFar.toFixed(1)} ms over ${down.far.length}; bound ${bound.toFixed(1)} ms`;

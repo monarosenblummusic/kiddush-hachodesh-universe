@@ -4,7 +4,6 @@
  */
 import {
   AdditiveBlending,
-  AmbientLight,
   NormalBlending,
   BufferAttribute,
   BufferGeometry,
@@ -27,13 +26,20 @@ import { BODY_RADIUS_KM, moonGeocentric, orientation } from "@khu/ephemeris";
 import type { LayerItem } from "../../world/camera.ts";
 import { drawnPositionsAt, tree } from "../../world/world.ts";
 import { quatToThree, toThree } from "../toThree.ts";
-import { setEclipse, withEclipse, type EclipseUniforms } from "../materials/eclipse.ts";
-import { eclipseState } from "../shade.ts";
+import { setEclipse } from "../materials/eclipse.ts";
+import { withBody, type BodyUniforms } from "../materials/body.ts";
+import { eclipseState, shineWhiteOf } from "../shade.ts";
 import type { LabelPoint } from "../labels.ts";
 import { setShellInside, shellMaterial, type AirLuts } from "../materials/atmosphere.ts";
 import { EARTH_SHELL_KM, RIM_MIN_PX, moonDisplay, spaceDisplayScale } from "../../world/air.ts";
 import { MAP_MIN_PX, MOON_MAP_MIN_PX, surfaceIndex, surfaceTexture, wantedSize, WATER_MAX } from "../surfaces.ts";
 import type { SurfaceCtx } from "./SolarLayer.ts";
+import { AU_KM } from "@khu/sky";
+import type { LitDisc } from "../exposure.ts";
+import { EARTH_HAZE_V1B, EARTH_MAP_SCALE, EARTH_SPEC, bodyE, lawL, lawOf, phaseAngleDeg, reflectanceScale, sunLuxAt } from "../../world/bodyLight.ts";
+
+/** V1b: the Moon's reflectance in space, its geometric albedo under the lunar law (world/bodyLight.ts). */
+const MOON_A = reflectanceScale("Moon");
 
 /** The Earth's surface luminance in linear light, as its plain colour had before V1 (V1A-AUDIT N3); V1b sets it from albedo. */
 export const EARTH_SURFACE_LUM = 0.075;
@@ -46,6 +52,13 @@ export const EARTH_PLAIN = 0x1d4e89;
 export const EARTH_HAZE: readonly [number, number, number] = [0.03, 0.05, 0.1];
 /** The city lights' brightness on the night side, as a colour (a drawing decision until V1b's exposure). */
 const NIGHT_LIGHTS: readonly [number, number, number] = [1.0, 0.82, 0.55];
+const lumOf = (c: readonly number[]) => 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+/**
+ * V1b step 7: the luminance of the night map's white, a bright city core, cd/m². Order of magnitude from the VIIRS
+ * day/night band: city cores read some 100 to 1,000 nW cm⁻² sr⁻¹ (1 to 10 mW m⁻² sr⁻¹), about 1 to 3 cd/m² at the
+ * luminous efficacy of street lighting within the band. Uncertain by a factor of 3 (docs/V1B-DESIGN.md F2).
+ */
+export const NIGHT_PEAK_CD_M2 = 3;
 
 /** Points along the lit edge (R3). */
 const LIMB_POINTS = 49;
@@ -71,6 +84,8 @@ export type EarthMoonCtx = {
   lift?: (v: Vec3) => Vec3;
   /** V1: the surface maps; without it the Earth and Moon keep their plain colours. */
   surfaces?: SurfaceCtx;
+  /** V1b: the worlds' exposure; in space the Earth and Moon are then lit by their sunlight on it (SolarCtx). */
+  bodyExposure?: number;
 };
 
 export class EarthMoonLayer {
@@ -79,8 +94,8 @@ export class EarthMoonLayer {
   private readonly earth: Mesh;
   private readonly moon: Mesh;
   private readonly sun = new DirectionalLight(0xffffff, 2.4);
-  private readonly earthEclipse: EclipseUniforms;
-  private readonly moonEclipse: EclipseUniforms;
+  private readonly earthEclipse: BodyUniforms;
+  private readonly moonEclipse: BodyUniforms;
   private readonly orbit: LineLoop;
   private readonly jerusalem: Points;
   /** Markers for the Earth and Moon when they are smaller than 3 pixels (ARCHITECTURE 4.5). */
@@ -96,8 +111,6 @@ export class EarthMoonLayer {
   private readonly limb: Line;
   /** Whether the lit edge is drawn this frame (tests read it). */
   limbShown = false;
-  /** A little light on the night sides in space; none from the ground, where the dark side must not outshine the sky (PHASE3-AUDIT S4). */
-  private readonly ambient = new AmbientLight(0xffffff, 0.05);
   private orbitJd = Number.NaN;
   private orbitRefreshMs = 0;
   labels: LabelPoint[] = [];
@@ -110,6 +123,10 @@ export class EarthMoonLayer {
   /** V1: the surface maps drawn this frame (the honesty tag reads them), and whether the low tier's haze is drawn. */
   surfacesShown: { id: "Earth" | "Moon"; map: string }[] = [];
   hazeShown = false;
+  /** Whether the city lights are drawn this frame (their own light counts in the highlight floor). */
+  private nightShown = false;
+  /** V1b: the Earth and the Moon as discs for the highlight floor; rel and angR from the eye, km; weight its fade. */
+  litDiscs: (Omit<LitDisc, "inView"> & { rel: Vec3; angR: number; weight: number; sunDir: Vec3 })[] = [];
   /** The Earth's own shader additions: the Sun's direction (layer axes), the haze, and whether night lights are on. */
   private readonly earthExtra = { khuSunDirW: { value: new Vector3(1, 0, 0) }, khuHaze: { value: new Vector3() }, khuNight: { value: 0 } };
 
@@ -131,8 +148,8 @@ export class EarthMoonLayer {
     this.moon = new Mesh(new SphereGeometry(BODY_RADIUS_KM.Moon, 96, 48), new MeshStandardMaterial({ color: 0xbdbdbd, roughness: 1, metalness: 0 }));
     this.moon.name = "Moon";
     // Eclipse shadows (ARCHITECTURE 5.7): the Moon's on the Earth, the Earth's on the Moon; earthshine is planetshine.
-    this.earthEclipse = withEclipse(this.earth.material as MeshStandardMaterial);
-    this.moonEclipse = withEclipse(this.moon.material as MeshStandardMaterial);
+    this.earthEclipse = withBody(this.earth.material as MeshStandardMaterial);
+    this.moonEclipse = withBody(this.moon.material as MeshStandardMaterial);
     this.earthShader(this.earth.material as MeshStandardMaterial);
     const og = new BufferGeometry();
     og.setAttribute("position", new BufferAttribute(new Float32Array(MOON_ORBIT_SAMPLES * 3), 3));
@@ -164,7 +181,7 @@ export class EarthMoonLayer {
     this.limb.visible = false;
     this.scene.add(this.limb);
     this.scene.add(this.glow);
-    this.scene.add(this.earth, this.moon, this.orbit, this.jerusalem, this.markers, this.sun, this.sun.target, this.ambient);
+    this.scene.add(this.earth, this.moon, this.orbit, this.jerusalem, this.markers, this.sun, this.sun.target);
   }
 
   /**
@@ -197,13 +214,15 @@ export class EarthMoonLayer {
   }`,
         );
     };
-    mat.customProgramCacheKey = () => "khu-eclipse-earth";
+    const key = mat.customProgramCacheKey.bind(mat);
+    mat.customProgramCacheKey = () => `${key()}-earth`;
     mat.needsUpdate = true;
   }
 
   /** V1: the Earth's and the Moon's maps (render/surfaces.ts), as SolarLayer.dressSurface does for the planets. */
   private dress(ctx: EarthMoonCtx, earthPx: number, moonPx: number, moonColour: { r: number; g: number; b: number }): void {
     this.surfacesShown = [];
+    this.nightShown = false;
     const s = ctx.surfaces;
     const idx = s ? surfaceIndex(s.invalidate) : null;
     const get = (map: string, px: number, min = MAP_MIN_PX) => {
@@ -226,11 +245,16 @@ export class EarthMoonLayer {
     set(em, "emissiveMap", dayTex ? get("earth-night", earthPx) : null);
     set(em, "roughnessMap", dayTex ? get("earth-water", earthPx) : null);
     if (day && dayTex) {
-      const k = EARTH_SURFACE_LUM / Math.max(lum(day.mean), 1e-6);
+      // V1b on the exposure: the map's white (snow) is albedo EARTH_MAP_SCALE; before, the old plain colour's luminance.
+      const k = ctx.bodyExposure !== undefined && !ctx.standingOnEarth ? EARTH_MAP_SCALE : EARTH_SURFACE_LUM / Math.max(lum(day.mean), 1e-6);
       em.color.setRGB(k, k, k);
       this.surfacesShown.push({ id: "Earth", map: "earth-day" });
       if (em.emissiveMap) {
-        em.emissive.setRGB(...NIGHT_LIGHTS);
+        // V1b step 7: on the worlds' exposure the lights have their real luminance (NIGHT_PEAK_CD_M2 for the map's
+        // white), so they show only where little sunlit ground is in view, as in a photograph; before, a fixed colour.
+        const k = ctx.bodyExposure !== undefined && !ctx.standingOnEarth ? (NIGHT_PEAK_CD_M2 * ctx.bodyExposure) / lumOf(NIGHT_LIGHTS) : 1;
+        em.emissive.setRGB(NIGHT_LIGHTS[0] * k, NIGHT_LIGHTS[1] * k, NIGHT_LIGHTS[2] * k);
+        this.nightShown = true;
         this.earthExtra.khuNight.value = 1;
         this.surfacesShown.push({ id: "Earth", map: "earth-night" });
       } else this.earthExtra.khuNight.value = 0;
@@ -243,7 +267,8 @@ export class EarthMoonLayer {
     // The haze stands in for the air only where the scattering shell is not drawn, and only on the surface's colours.
     // Only on the map: a plain blue Earth whose map is missing gets none (V1A re-audit R3).
     this.hazeShown = !this.shellShown && !!(day && dayTex && earthPx >= MAP_MIN_PX);
-    this.earthExtra.khuHaze.value.set(...(this.hazeShown ? EARTH_HAZE : ([0, 0, 0] as const)));
+    const haze = ctx.bodyExposure !== undefined ? EARTH_HAZE_V1B : EARTH_HAZE;
+    this.earthExtra.khuHaze.value.set(...(this.hazeShown ? haze : ([0, 0, 0] as const)));
     // The Moon: its map at the brightness its colour was given (ground view or space), from a larger disc only.
     const mm = this.moon.material as MeshStandardMaterial;
     const moon = idx?.maps["moon"];
@@ -280,6 +305,9 @@ export class EarthMoonLayer {
       // Nothing of the Earth or the Moon is drawn, so no surface or haze is on screen (V1A-AUDIT B1).
       this.surfacesShown = [];
       this.hazeShown = false;
+      // Nor any disc for the highlight floor: a stale Earth here kept the far planets black after "Fly to" (V1B-AUDIT B1).
+      this.litDiscs = [];
+      this.nightShown = false;
       return [];
     }
     const pos = drawnPositionsAt(jd);
@@ -299,7 +327,10 @@ export class EarthMoonLayer {
     this.orbit.visible = !onEarth && ctx.standingOnMoon !== true; // the real sky has no orbit lines
     // From the ground the Moon's light adds to the sky's: its night side hides nothing but a little earthshine.
     const moonMat = this.moon.material as MeshStandardMaterial;
-    moonMat.color.set(0xbdbdbd);
+    const physical = ctx.bodyExposure !== undefined && !onEarth;
+    // V1b: in space the Moon's colour is its reflectance, its albedo (world/bodyLight.ts); from the ground, the sky's scale.
+    if (physical) moonMat.color.setRGB(MOON_A, MOON_A, MOON_A);
+    else moonMat.color.set(0xbdbdbd);
     /** The lit surface facing the Sun, as drawn from the ground (the colour the lit edge takes). */
     let lit: readonly [number, number, number] = [0.74, 0.74, 0.74];
     if (ctx.airTint) {
@@ -328,8 +359,10 @@ export class EarthMoonLayer {
     this.moon.visible = ctx.standingOnMoon !== true;
     this.glow.visible = onEarth && moonFactor > 1;
     // A young crescent is lit almost edge-on; from the ground the sunlight is turned up so its sliver shows (Illustration).
-    this.sun.intensity = onEarth ? this.groundSun : 2.4;
-    this.ambient.intensity = onEarth ? 0 : 0.05;
+    // V1b: in space, the sunlight at the Earth on the worlds' exposure (the glint's light object follows it).
+    const sunAu = length(tree.relative(pos.bodies.get("Earth")!, pos.bodies.get("Sun")!, jd, "EARTH")) / AU_KM;
+    this.sun.intensity = onEarth ? this.groundSun : physical ? bodyE(ctx.bodyExposure!, sunAu) : 2.4;
+    // No ambient light (V1b step 3): a night side is lit only by planetshine, and by city lights on the Earth.
     // The Moon turned as it really turns (IAU), so its near side faces the Earth and its map's longitudes are right (V1).
     quatToThree(orientation("Moon", jd), this.moon.quaternion);
     this.orbit.position.copy(e);
@@ -385,9 +418,36 @@ export class EarthMoonLayer {
       mat.opacity = weight;
     }
 
-    const earthShade = eclipseState("Earth", jd, this.earth.position, 1, this.sun.intensity);
+    // The body shader's sunlight (materials/body.ts): the directional light's intensity, as it lit them before V1b.
+    for (const u of [this.earthEclipse, this.moonEclipse]) {
+      u.khuE.value = this.sun.intensity;
+      u.khuSunDir.value.copy(this.sun.position).normalize();
+      u.khuClamp.value = physical ? 1 : 1e4;
+    }
+    this.earthEclipse.khuSpec.value = physical ? EARTH_SPEC : 1;
+    this.moonEclipse.khuSpec.value = physical ? 0 : 1;
+    // V1b: the discs for the highlight floor (render/exposure.ts). The ground's Moon keeps the sky's scale (D2).
+    this.litDiscs = [];
+    this.moonEclipse.khuLaw.value.set(0, 1);
+    if (physical) {
+      const sunWhite = sunLuxAt(sunAu) / Math.PI;
+      // Step 6: the earthshine on the Moon, so a dark Moon with no sunlit ground in view shows what lights it.
+      const moonShine = shineWhiteOf("Moon", jd);
+      const toSunV = [this.sun.position.x, this.sun.position.y, this.sun.position.z].map((c) => c / Math.max(this.sun.position.length(), 1e-30));
+      const disc = (id: "Earth" | "Moon", rel: Vec3, rKm: number) => {
+        const d = length(rel);
+        const toEye = toThree(normalize({ x: -rel.x, y: -rel.y, z: -rel.z }), new Vector3());
+        const a = phaseAngleDeg(toSunV, [toEye.x, toEye.y, toEye.z]);
+        // V1b step 5: the Moon's lunar-Lambert law in space (the ground keeps Lambert, on the sky's tested scale).
+        if (id === "Moon") this.moonEclipse.khuLaw.value.set(lawL(lawOf("Moon"), a), 1);
+        this.litDiscs.push({ id, sizePx: 2 * (rKm / Math.max(d, 1e-9)) * ctx.pixelsPerRadian, rel, sunDir: { x: toSunV[0]!, y: -toSunV[2]!, z: toSunV[1]! }, angR: Math.asin(Math.min(1, rKm / Math.max(d, 1e-9))), sunWhite, litShare: (1 + Math.cos((a * Math.PI) / 180)) / 2, weight, ...(id === "Moon" && moonShine !== undefined ? { shineWhite: moonShine } : {}), ...(id === "Earth" && this.nightShown ? { glow: NIGHT_PEAK_CD_M2 } : {}) });
+      };
+      disc("Earth", earthRel, BODY_RADIUS_KM.Earth);
+      if (this.moon.visible) disc("Moon", moonRel, BODY_RADIUS_KM.Moon * moonFactor);
+    }
+    const earthShade = eclipseState("Earth", jd, this.earth.position, 1, this.sun.intensity, physical ? ctx.bodyExposure : undefined);
     if (earthShade) setEclipse(this.earthEclipse, earthShade);
-    const moonShade = eclipseState("Moon", jd, this.moon.position, moonFactor, this.sun.intensity);
+    const moonShade = eclipseState("Moon", jd, this.moon.position, moonFactor, this.sun.intensity, physical ? ctx.bodyExposure : undefined);
     if (moonShade) setEclipse(this.moonEclipse, moonShade);
 
     for (const mesh of [this.earth, this.moon]) {
@@ -412,12 +472,17 @@ export class EarthMoonLayer {
         u.uSun!.value.copy(this.sun.position).normalize().applyQuaternion(this.earth.quaternion.clone().invert());
         u.uGroundUnits!.value = BODY_RADIUS_KM.Earth;
         u.uKmPerUnit!.value = 1;
-        u.uScale!.value = spaceDisplayScale * weight;
+        // V1b: the shell's radiances are per lux of sunlight, so on the exposure its scale is the sunlight itself.
+        u.uScale!.value = (physical ? this.sun.intensity : spaceDisplayScale) * weight;
         setShellInside(mat, eye.length() < BODY_RADIUS_KM.Earth + EARTH_SHELL_KM);
         this.shellShown = true;
       }
     }
+    const nightBefore = this.nightShown;
     this.dress(ctx, onEarth ? 0 : px(BODY_RADIUS_KM.Earth, length(earthRel)), this.moon.visible ? px(BODY_RADIUS_KM.Moon * moonFactor, length(moonRel)) : 0, moonMat.color.clone());
+    // The Earth's disc above took the night flag from the frame before: when the lights come or go, ask for one more
+    // frame so the floor sees them (V1B-AUDIT re-check RS4).
+    if (this.nightShown !== nightBefore) ctx.surfaces?.invalidate();
     this.earthExtra.khuSunDirW.value.copy(this.sun.position).normalize();
     this.markerPos.set([e.x, e.y, e.z, m.x, m.y, m.z]);
     this.markerCol[3] = px(BODY_RADIUS_KM.Earth, length(earthRel)) < 3 ? weight : 0;

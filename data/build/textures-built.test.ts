@@ -7,7 +7,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import sharp from "sharp";
-import { TEXTURE_SIZES, meanLinear, toLinear, type TextureEntry } from "./textures-lib.ts";
+import { TEXTURE_SIZES, lumQuantileLinear, meanLinear, toLinear, type TextureEntry } from "./textures-lib.ts";
 
 const DATA = join(import.meta.dirname, "..", "..", "apps", "web", "public", "data");
 type Entry = TextureEntry & { path: string; bytes: number; sha256: string };
@@ -147,4 +147,15 @@ describe("the longitude convention the app assumes (V1A-AUDIT S6)", () => {
       expect(e.eastRight, e.path).toBe(true);
     }
   });
+});
+
+describe("each map's 99th-percentile luminance (V1B-AUDIT B2)", () => {
+  it("data/surfaces.json's p99 is the largest built size's own, as the mean is", async () => {
+    const idx = JSON.parse(readFileSync(join(DATA, "surfaces.json"), "utf8")) as { maps: Record<string, { sizes: number[]; p99: number }> };
+    for (const [name, m] of Object.entries(idx.maps)) {
+      const big = Math.max(...m.sizes);
+      const r = await sharp(join(DATA, "textures", `${name}-${big / 1024}k.webp`)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      expect(m.p99, name).toBe(lumQuantileLinear(r.data, r.info.width, r.info.height, r.info.channels, 0.99));
+    }
+  }, 120_000);
 });

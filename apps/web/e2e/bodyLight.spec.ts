@@ -1,0 +1,252 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// V1b (docs/V1B-DESIGN.md section 3): the worlds on the one exposure, on the low tier CI's software renderer picks.
+// Jupiter is exposed, not written white; the full Moon is flat to its limb; a night side is black; Neptune shows.
+const JD = "jd=2461390.5";
+
+async function ready(page: Page) {
+  await page.waitForFunction(() => document.querySelector("canvas")?.dataset.textures === "ready", null, { timeout: 60_000 });
+  await page.addStyleTag({ content: ".topbar, .bottom, .labels, [data-label], .hud, .ladder, .globe-inset, .instruments { visibility: hidden !important; }" });
+  // The eye settles in real seconds (ARCHITECTURE 5.5).
+  await page.waitForTimeout(2500);
+}
+
+/** Grey values (mean of r, g, b) of the canvas, as rows of a width × height array. */
+async function grey(page: Page): Promise<{ w: number; h: number; v: number[] }> {
+  const png = await page.locator("canvas").first().screenshot();
+  return page.evaluate(async (b64) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${b64}`;
+    await img.decode();
+    const c = document.createElement("canvas");
+    c.width = img.width;
+    c.height = img.height;
+    const g = c.getContext("2d")!;
+    g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, img.width, img.height).data;
+    const v: number[] = [];
+    for (let i = 0; i < d.length; i += 4) v.push((d[i]! + d[i + 1]! + d[i + 2]!) / 3);
+    return { w: img.width, h: img.height, v };
+  }, png.toString("base64"));
+}
+
+const at = (g: { w: number; v: number[] }, x: number, y: number) => g.v[Math.round(y) * g.w + Math.round(x)]!;
+
+test.describe("the worlds' light on the low tier (V1b)", () => {
+  test.beforeEach(async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "one viewport is enough for the pictures");
+    await page.addInitScript(() => localStorage.setItem("khu.tier", "low"));
+  });
+
+  test("Jupiter close up is exposed, not written white, and the worlds' exposure is published", async ({ page }) => {
+    await page.goto(`/?${JD}&v=2&focus=Jupiter&dist=2.6e8&lang=en`);
+    await ready(page);
+    const g = await grey(page);
+    let sum = 0;
+    let n = 0;
+    let white = 0;
+    for (let y = g.h * 0.42; y < g.h * 0.58; y++)
+      for (let x = g.w * 0.45; x < g.w * 0.55; x++) {
+        const v = at(g, x, y);
+        sum += v;
+        n++;
+        if (v >= 254) white++;
+      }
+    expect(sum / n).toBeGreaterThan(110);
+    expect(sum / n).toBeLessThan(242);
+    expect(white / n).toBeLessThan(0.01);
+    const cd = Number(await page.locator("canvas").first().getAttribute("data-body-cd"));
+    expect(cd).toBeGreaterThan(0);
+  });
+
+  test("the full Moon is flat to its limb (lunar-Lambert), not darkened as a ball", async ({ page }) => {
+    // ECL-01's day-before view: from the Earth's side, 20,000 km from the nearly full Moon.
+    await page.goto(`/?jd=${2460748.7908 - 0.3}&v=2&focus=Moon&dist=2e7&az=-0.1113&el=-0.0055&lang=en`);
+    await ready(page);
+    const g = await grey(page);
+    const cx = g.w / 2;
+    const cy = g.h / 2;
+    // The disc's radius along the horizontal, from the centre out to where it ends.
+    let r = 0;
+    while (r < g.w / 2 - 1 && at(g, cx + r, cy) > 20) r++;
+    expect(r).toBeGreaterThan(40);
+    const ring = (f0: number, f1: number) => {
+      let s = 0;
+      let n = 0;
+      for (let k = 0; k < 360; k += 3)
+        for (let f = f0; f <= f1; f += 0.02) {
+          s += at(g, cx + Math.cos((k * Math.PI) / 180) * f * r, cy + Math.sin((k * Math.PI) / 180) * f * r);
+          n++;
+        }
+      return s / n;
+    };
+    const centre = ring(0, 0.3);
+    expect(centre).toBeGreaterThan(40);
+    expect(ring(0.75, 0.85) / centre).toBeGreaterThan(0.8);
+  });
+
+  test("a night side is black: Mercury as a thick crescent, its disc spanning the middle of the view", async ({ page }) => {
+    await page.goto(`/?${JD}&v=2&focus=Mercury&dist=1e7&lang=en`);
+    await ready(page);
+    const g = await grey(page);
+    let dark = 0;
+    let lit = 0;
+    let n = 0;
+    // The disc (about 230 px in radius) covers x from 0.35 to 0.68 of the width; its lit edge is on the right.
+    for (let x = g.w * 0.36; x < g.w * 0.69; x++) {
+      const v = at(g, x, g.h * 0.5);
+      n++;
+      if (v < 4) dark++;
+      if (v > 40) lit++;
+    }
+    expect(dark / n).toBeGreaterThan(0.5);
+    expect(lit / n).toBeGreaterThan(0.03);
+  });
+
+  test("Neptune close up is exposed", async ({ page }) => {
+    await page.goto(`/?${JD}&v=2&focus=Neptune&dist=1.2e8&lang=en`);
+    await ready(page);
+    const g = await grey(page);
+    let s = 0;
+    let n = 0;
+    for (let i = 0; i < g.v.length; i++)
+      if (g.v[i]! > 30) {
+        s += g.v[i]!;
+        n++;
+      }
+    expect(n).toBeGreaterThan(2000);
+    expect(s / n).toBeGreaterThan(90);
+    expect(s / n).toBeLessThan(242);
+  });
+
+  // ---- Fable's audit of V1b (docs/audits/V1B-AUDIT.md), added in its fix pass ----
+
+  test("B2: Jupiter's bright zones keep their detail; under 2 % of its disc has its smallest channel over 225", async ({ page }) => {
+    await page.goto(`/?${JD}&v=2&focus=Jupiter&dist=2.6e8&lang=en`);
+    await ready(page);
+    const png = await page.locator("canvas").first().screenshot();
+    const share = await page.evaluate(async (b64) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = img.width;
+      c.height = img.height;
+      const g = c.getContext("2d")!;
+      g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, img.width, img.height).data;
+      // The disc: the centre and size of everything brighter than 20 (the view is framed a little above the middle).
+      let sx = 0;
+      let sy = 0;
+      let m = 0;
+      for (let y = 0; y < img.height; y++)
+        for (let x = 0; x < img.width; x++) {
+          const i = (y * img.width + x) * 4;
+          if ((d[i]! + d[i + 1]! + d[i + 2]!) / 3 > 20) [sx, sy, m] = [sx + x, sy + y, m + 1];
+        }
+      const cx = sx / Math.max(m, 1);
+      const cy = sy / Math.max(m, 1);
+      const r = Math.sqrt(m / Math.PI);
+      let n = 0;
+      let hot = 0;
+      for (let y = Math.ceil(cy - 0.9 * r); y < cy + 0.9 * r; y++)
+        for (let x = Math.ceil(cx - 0.9 * r); x < cx + 0.9 * r; x++) {
+          if ((x - cx) ** 2 + (y - cy) ** 2 > (0.9 * r) ** 2) continue;
+          const i = (y * img.width + x) * 4;
+          n++;
+          if (Math.min(d[i]!, d[i + 1]!, d[i + 2]!) > 225) hot++;
+        }
+      return { r, share: hot / Math.max(n, 1) };
+    }, png.toString("base64"));
+    expect(share.r).toBeGreaterThan(100);
+    expect(share.share).toBeLessThan(0.02);
+  });
+
+  test("S4: a Lambert giant darkens to its limb and the full Moon does not: their outer rings (0.85 to 0.95 of the radius) against their centres", async ({ page }) => {
+    const rings = async (centred: boolean) => {
+      const g = await grey(page);
+      // The Moon's view is centred on it; Jupiter's is framed a little above the middle, so its disc is found as the
+      // centre and size of everything brighter than 20.
+      let sx = 0;
+      let sy = 0;
+      let m = 0;
+      for (let i = 0; i < g.v.length; i++) if (g.v[i]! > 20) [sx, sy, m] = [sx + (i % g.w), sy + Math.floor(i / g.w), m + 1];
+      const cx = centred ? g.w / 2 : sx / Math.max(m, 1);
+      const cy = centred ? g.h / 2 : sy / Math.max(m, 1);
+      let r = 0;
+      while (r < g.w / 2 - 1 && at(g, cx + r, cy) > 20) r++;
+      const ring = (f0: number, f1: number) => {
+        let s = 0;
+        let n = 0;
+        for (let k = 0; k < 360; k += 3)
+          for (let f = f0; f <= f1; f += 0.02) {
+            s += at(g, cx + Math.cos((k * Math.PI) / 180) * f * r, cy + Math.sin((k * Math.PI) / 180) * f * r);
+            n++;
+          }
+        return s / n;
+      };
+      return { r, outer: ring(0.85, 0.95) / ring(0, 0.3) };
+    };
+    await page.goto(`/?jd=${2460748.7908 - 0.3}&v=2&focus=Moon&dist=2e7&az=-0.1113&el=-0.0055&lang=en`);
+    await ready(page);
+    const moon = await rings(true);
+    expect(moon.r).toBeGreaterThan(40);
+    expect(moon.outer).toBeGreaterThan(0.8);
+    await page.goto(`/?${JD}&v=2&focus=Jupiter&dist=2.6e8&lang=en`);
+    await ready(page);
+    const jupiter = await rings(false);
+    expect(jupiter.r).toBeGreaterThan(100);
+    // Through the tone curve and sRGB a Lambert limb at 0.9 R (μ ≈ 0.44) draws at about three quarters of the centre's
+    // grey; the Moon's at its full. 0.6 (the audit's guess) is below what the tone curve allows.
+    expect(jupiter.outer).toBeLessThan(0.85);
+    expect(jupiter.outer).toBeLessThan(moon.outer - 0.15);
+  });
+
+  test("B1: after Fly to from the Earth to Saturn, the worlds' exposure is the one a fresh load of Saturn gives", async ({ page }) => {
+    test.setTimeout(180_000);
+    const bodyCd = async () => Number(await page.locator("canvas").first().getAttribute("data-body-cd"));
+    await page.goto(`/?${JD}&v=2&focus=Saturn&dist=6e8&az=0&el=0.35&lang=en`);
+    await ready(page);
+    const fresh = await bodyCd();
+    expect(fresh).toBeGreaterThan(0);
+    await page.goto(`/?${JD}&v=2&focus=Earth&dist=2.5e7&az=0&lang=en`);
+    await page.waitForFunction(() => document.querySelector("canvas")?.dataset.textures === "ready", null, { timeout: 60_000 });
+    await page.waitForTimeout(2500);
+    await page.getByRole("button", { name: "Saturn", exact: true }).first().click();
+    await expect.poll(() => page.url(), { timeout: 90_000 }).toContain("focus=Saturn");
+    await expect.poll(async () => Math.abs((await bodyCd()) / fresh - 1), { timeout: 60_000 }).toBeLessThan(0.05);
+  });
+
+  test("S1: ticking True scale in the Solar System view moves the worlds' exposure without any other input", async ({ page }) => {
+    const bodyCd = async () => Number(await page.locator("canvas").first().getAttribute("data-body-cd"));
+    await page.goto(`/?${JD}&focus=Sun&lang=en`);
+    await page.waitForTimeout(4000);
+    const before = await bodyCd();
+    expect(before).toBeGreaterThan(0);
+    await page.getByLabel("True scale").check();
+    await expect.poll(bodyCd, { timeout: 5_000 }).toBeLessThan(before / 10);
+  });
+
+  test("S5: Saturn's rings seen from their unlit side are dim but drawn", async ({ page }) => {
+    await page.goto(`/?${JD}&v=2&focus=Saturn&dist=4e8&az=2.2&el=0.3&lang=en`);
+    await ready(page);
+    const g = await grey(page);
+    const v: number[] = [];
+    for (let y = Math.round(g.h * 0.34); y < g.h * 0.4; y++) for (let x = Math.round(g.w * 0.655); x < g.w * 0.69; x++) v.push(at(g, x, y));
+    v.sort((a, b) => a - b);
+    expect(v[Math.floor(v.length / 2)]!).toBeGreaterThan(10);
+  });
+
+  test("S2: from far off the Earth, the worlds' exposure does not swing with the Moon's enlarged orbit", async ({ page }) => {
+    const bodyCd = async () => Number(await page.locator("canvas").first().getAttribute("data-body-cd"));
+    const at8e10 = async (jd: number) => {
+      await page.goto(`/?jd=${jd}&v=2&focus=Earth&dist=8e10&lang=en`);
+      await page.waitForTimeout(4000);
+      return bodyCd();
+    };
+    const a = await at8e10(2461390.5);
+    const b = await at8e10(2461397.5);
+    expect(a).toBeGreaterThan(0);
+    expect(Math.abs(b / a - 1)).toBeLessThan(0.02);
+  });
+});

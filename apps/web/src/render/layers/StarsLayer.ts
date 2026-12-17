@@ -131,6 +131,7 @@ export class StarsLayer {
   }
 
   private capacity = 0;
+  private pixelRatio = typeof window === "undefined" ? 1 : Math.min(window.devicePixelRatio || 1, 2);
   /** Whether the tile sky (true) or the home file (false) was drawn last. */
   fromTiles = false;
 
@@ -145,10 +146,22 @@ export class StarsLayer {
     g.setAttribute("aColor", new BufferAttribute(new Float32Array(n * 3), 3));
     g.setAttribute("aSize", new BufferAttribute(new Float32Array(n), 1));
     g.setAttribute("aAlpha", new BufferAttribute(new Float32Array(n), 1));
-    const p = new Points(g, starMaterial(typeof window === "undefined" ? 1 : Math.min(window.devicePixelRatio || 1, 2)));
+    const p = new Points(g, starMaterial(this.pixelRatio));
     p.frustumCulled = false;
     this.scene.add(p);
     return p;
+  }
+
+  /**
+   * The stars' points sized for the canvas's own pixel ratio, as the Galaxy's and the galaxies' are (pixelRatio.test.ts):
+   * on a phone the low tier draws at 1.25, and sized for the device's 2 every star covered 2.6 times its pixels.
+   */
+  setPixelRatio(r: number): void {
+    this.pixelRatio = r;
+    this.scene.traverse((o) => {
+      const m = (o as { material?: unknown }).material as { uniforms?: Record<string, { value: unknown }> } | undefined;
+      if (m?.uniforms?.uPixelRatio) m.uniforms.uPixelRatio.value = r;
+    });
   }
 
   update(ctx: StarsCtx): void {
