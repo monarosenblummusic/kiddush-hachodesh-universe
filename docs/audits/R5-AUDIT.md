@@ -207,3 +207,62 @@ Labels and tags, i18n and tone: the eight new and three changed Hebrew strings a
 - With the true-Sun card open, moving the ring to a year outside 4884–4978 leaves the card open while the point disappears. The card carries no figure and says "in the Rambam's time", so nothing false shows. Closing it, or the line below the ring, would be tidier.
 - `calItems(layers, unit, year = TRUE_TEKUFAH_YEARS.from)`: a caller that leaves out the year gets the true-Sun item as if in his time. Only `RambamMode` calls it, with the year. A required parameter would be safer, but that means editing an existing test call, which ARCHITECTURE 12.3 leaves to the owner.
 - The audit's remarks (7:7's reason in b7, the `moladStep` outline, tGap in two forms, "It seems to him" in c6) are still open, as STATUS says.
+
+## Final check (independent Opus reviewer)
+
+Reviewer: Claude Opus 5.5, independent of the auditor, the re-checker and the builder, 17 December 2026. Branch `claude/project-thread-umx8jk` at `8f1bb96` (tests `dcc56bb`, fixes `ea021bf`). I recomputed every figure below with `docs/reference/rambam_ref.py` and read the code against `packages/calendar`. This addendum is the only file I change.
+
+### Verdict: NO-GO, because CI is red. `pnpm typecheck` fails at `8f1bb96`, locally and on GitHub (run 50131126106: `check` failed at "Typecheck (TypeScript 7)", so e2e was skipped). STATUS says "typecheck 0"; it is not. N1–N4 themselves are fixed and their figures are right. GO once typecheck passes and GitHub's run is green.
+
+### What I ran
+
+| Check | Result |
+|---|---|
+| `pnpm lint` | exit 0 |
+| `pnpm typecheck` | **exit 1**: three errors in `apps/web` (F1 below) |
+| `pnpm test` | exit 0; 2,891 tests in 171 files |
+| `pnpm -s guard` | exit 0; 219 test files at `e434336`, 225 here; no test deleted or loosened; frozen paths unchanged |
+| `pnpm build` | exit 0; `index-*.js` 2,373.46 kB, `RambamMode-*.js` 464.63 kB (Vite does not type-check) |
+| e2e (`rambam*`, `app`, `lesson*`; desktop and phone) | 284 passed, 12 skipped (the same phone skips), none failed |
+| GitHub CI at `8f1bb96` | `guard` passed, `check` failed (typecheck), `e2e` skipped |
+| Frozen paths | `git diff e434336..8f1bb96` touches nothing under `packages/`, `content/`, `docs/SPEC-RAMBAM.md` or `docs/reference/` |
+
+A first e2e run hit my own 10-minute limit and left Playwright's preview server running; I stopped it by its pids and ran the suite again to the end. No server of mine is left.
+
+### The re-check's items
+
+| Item | Verified | How |
+|---|---|---|
+| N1 | Yes | `Gates` reads `view.tishrei = weekPoint(molad(year, 0))` (`CalendarDiagrams.tsx:222`); `view.molad` no longer appears in it. `rambam_ref.py`: Tishrei of year 1 is 2-5-204 (b3 now shows it under "Rosh Hashanah of the year 1"); Tishrei 5787 is 7-2-1063, Cheshvan 5787 is 1-15-776, and the panel shows 7-2-1063 after Next month. e2e N1 passes in both languages |
+| N2 | Yes | `calName` (`cards.ts:211-212`) names the example "His example (6:7), molad of Iyar" and "… the molad before it, of Nisan", with no year. Year 1's Iyar is 5-22-355 and Nisan 4-9-642, so "year 1" would have been false; the example's 1-17-107 → 3-5-900 is right. e2e N2 passes in both languages |
+| N3 | Yes, see F2 | `stepExample` adds `dk` × 1-12-793 mod the week: 3-5-900 → 4-18-613 (`rambam_ref.py`: 17h 107p + 2 months = 4-18-613), and back to 1-17-107; Previous from Nisan gives 7-4-394 (Adar). Unit test over 30 steps and e2e N3 pass |
+| N4 | Yes | HALACHIC-REVIEW-R5 point 6 and STATUS R5 flag 7 name 4884–4978 (= `257·19+1` to `262·19`, cycles 258–262) as the app's reading of "בזמנים אלו" and put it to the owner |
+| Sweep, tekufah year | Yes | `rambam_ref.py` says `tekufa_shmuel(y, q)` is the quarter "of Hebrew year y" (0 Tishrei, 1 Tevet, 2 Nisan, 3 Tammuz). The ring from Nisan y holds (y, Nisan), (y, Tammuz), (y+1, Tishrei), (y+1, Tevet); `TekHand.years` is `y + dy` from `QUARTERS`, the same pairs. Recounted independently: cards whose date falls in another Hebrew year than the quarter's own, over years 1–9997, both hands: 4,129 of 79,976, exactly the figure in STATUS. All are tekufot of Tishrei falling in Elul |
+| Sweep, molad cards | Yes | For 18 years, every month: the molad card's figure is `molad(year, k)` of the month and year it names, and the previous molad's is `molad` of `stepMonth(-1)`, with Adar I / Adar II right in leap years |
+| `calItems` | Not loosened | `year` is now required (`calLogic.ts:250`). `unitBC.test.ts` is new in this PR (not on `main`, so the guard compares nothing), and the two edited calls pass `TRUE_TEKUFAH_YEARS.from`, the value the old default gave, so they assert exactly what they did. The only app call passes the ring's year (`RambamMode.tsx:390`) |
+| True-Sun card closes outside 4884–4978 | Yes | `RambamMode.tsx:402-404`; e2e passes |
+| Hebrew | Yes | Two new and one changed string, in `HEBREW-REVIEW-R5.md`; `<html dir="rtl">` in Hebrew (e2e); figures in `iso`/`bdi`. No exclamation marks, praise or feelings |
+
+### What the sweep covers, and what it does not
+
+Covered by the sweep or by the N-tests: the molad card (every month of 18 years), the previous-molad card, both tekufah cards in all four quarters (264 years), the gap card's year, the gates panel's molad (every month of 18 years), and his example's two cards (at b3 and after stepping).
+
+Not in the sweep, checked here by reading: the week ring's label "Molad of {month}" takes `view.month`/`view.leap`, the same fields the swept card names, so it agrees; "Shmuel, Nisan" / "Rav Ada, Nisan" show `signs[0]`, Nisan of the ring's year; the month names on the year ring use `isLeap(m.y)` of each month's own year; "Cycle c, year n" is `cycleOf(year)`; the gates title and the Rosh Hashanah line read `roshHashanah(view.year)`, `yearLength` and `yearType` of the same year. I found no figure under a wrong name, apart from F2 and F3, which are names of spans, not of single figures.
+
+### New items
+
+**F1 (blocker). `pnpm typecheck` fails; CI is red.**
+- `apps/web/src/modes/rambam/calLogic.ts:144`: `order.indexOf(month)`, where `month` is a `number` and `order` is `Month[]` (TS2345).
+- `apps/web/src/modes/rambam/r5recheck.test.ts:67`: `L.rambam.cal as Record<string, string>`; `rambam.cal.type` is an object (TS2352).
+- `apps/web/src/modes/rambam/r5recheck.test.ts:123`: `monthOrder(n.year).indexOf(n.month)` (TS2345).
+- Vitest and Vite strip types, so tests and build pass; only `tsc` catches it. STATUS ("typecheck 0") is wrong for `8f1bb96`.
+- Fix: type `CalExample.month` and `CalName`'s `month` as `Month` (or cast at the `indexOf`), and cast through `unknown` in the test (or read the two keys without the cast). No assertion needs to change.
+
+**F2 (should fix). After Next month, a figure his example does not give is named as his example.**
+- `RambamMode.tsx:826` with `en.json:843` / `he.json:843`: after one Next month from b3 the card reads "His example (6:7), molad of Sivan: 4-18-613". 6:7 gives only 1-17-107 → 3-5-900. The figure is right and is his method, but the name attributes it to 6:7.
+- Fix: name the stepped molad "From his example (6:7), molad of Sivan" (and the Hebrew to match), or use the "His example" name only when the example is the one the beat opened with.
+
+**F3 (remark). The year ring's title names one year, its Tishrei and Tevet cards the next.**
+- `RambamMode.tsx:452` / `en.json:797`: "The tekufot of the year 5787" above a ring whose Tishrei and Tevet cards now say "year 5788" (correctly, since the ring runs from Nisan 5787). Each figure is named right; the title reads as if all four were 5787's. "The tekufot from Nisan of the year 5787" would agree with the cards.
+
+**Remark.** With his example on the ring, Play in Unit B steps the example forever: `CalendarDiagrams.tsx:378` never reaches `CAL_MAX_YEAR`, so Play stops only by a tap. Nothing false shows.
