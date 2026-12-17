@@ -70,15 +70,40 @@ export function reflectanceScale(id: BodyId): number {
   return Math.min(1, geometricAlbedo(id) / fullDiscMean(lawL(law, 0), law.k));
 }
 
-/** The material colour that multiplies a map with linear mean `mean` so the surface's mean luminance is A. */
-export function albedoTint(mean: readonly number[], A: number): [number, number, number] {
-  const k = A / Math.max(lum(mean), 1e-6);
+/**
+ * The law's exponent at phase angle `phaseDeg`. Minnaert's k below 1 runs without bound toward the limb at high phase:
+ * crescent Mars drew a bright edge line at 7.9 times the centre (V1B-AUDIT S6). k rises to 1 (Lambert) by 90°.
+ */
+export function lawK(law: Law, phaseDeg: number): number {
+  if (law.lunar || law.k >= 1) return law.k;
+  return law.k + (1 - law.k) * Math.min(1, Math.max(0, phaseDeg / 90));
+}
+
+/**
+ * Where a map's 99th percentile is put, as a share of white: a little under it, so the zones just below that
+ * percentile at the centre of the disc are not drawn at the tone curve's top either (low tier: 2.2 % of Jupiter's
+ * disc over 225 at 1.0, against the audit's 2 %).
+ */
+export const MAP_HEADROOM = 0.85;
+
+/**
+ * The material colour that multiplies a map with linear mean `mean` so the surface's mean luminance is A. With the
+ * map's 99th-percentile luminance `p99` (data/surfaces.json), the gain stops where the brightest 1 % of the map reach
+ * MAP_HEADROOM of white: a processed map has more contrast than the planet, and past that its bright zones were written flat white
+ * with no detail (V1B-AUDIT B2). The body is then drawn darker than its albedo rather than without its clouds.
+ */
+export function albedoTint(mean: readonly number[], A: number, p99?: number): [number, number, number] {
+  const k = Math.min(A / Math.max(lum(mean), 1e-6), p99 ? MAP_HEADROOM / Math.max(p99, 1e-6) : Infinity);
   return [k, k, k];
 }
 
-/** For a map drawn by its brightness alone (Neptune): the tint of render/surfaces.ts lumaTint, at mean luminance A. */
-export function albedoLumaTint(mean: readonly number[], target: readonly number[], A: number): [number, number, number] {
-  const k = A / Math.max(lum(target), 1e-6) / Math.max(lum(mean), 1e-6);
+/** The mean luminance a map is drawn at under albedoTint: A, or less where p99 caps the gain. */
+export const mapLuminance = (mean: readonly number[], A: number, p99?: number): number => albedoTint(mean, A, p99)[0] * lum(mean);
+
+/** For a map drawn by its brightness alone (Neptune): the tint of render/surfaces.ts lumaTint, at mean luminance A, capped as albedoTint is (no channel past 1 at p99). */
+export function albedoLumaTint(mean: readonly number[], target: readonly number[], A: number, p99?: number): [number, number, number] {
+  let k = A / Math.max(lum(target), 1e-6) / Math.max(lum(mean), 1e-6);
+  if (p99) k = Math.min(k, MAP_HEADROOM / Math.max(p99 * Math.max(target[0]!, target[1]!, target[2]!), 1e-6));
   return [target[0]! * k, target[1]! * k, target[2]! * k];
 }
 

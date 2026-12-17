@@ -19,6 +19,11 @@ export type BodyUniforms = EclipseUniforms & {
   khuSpec: { value: number };
   /** No surface reflects more than it receives: the reflectance is clamped here (a large value turns it off). */
   khuClamp: { value: number };
+  /**
+   * A ring's unlit face: 0 for a world; for a ring, the share of sunlight its face turned from the Sun passes on
+   * (light through the ring), so the face is dim but drawn (V1B-DESIGN D5, RING_BACK; V1B-AUDIT S5).
+   */
+  khuRing: { value: number };
 };
 
 const BODY_GLSL = /* glsl */ `
@@ -27,6 +32,13 @@ uniform vec3 khuSunDir;
 uniform vec2 khuLaw;
 uniform float khuSpec;
 uniform float khuClamp;
+uniform float khuRing;
+// No channel of a surface reflects more than khuClamp; past it the colour is scaled down whole, so its hue stays
+// (a per-channel cut turned Venus grey and Neptune's limb white-cyan, V1B-AUDIT B2).
+vec3 khuCap(vec3 c, float cap) {
+  float m = max(c.r, max(c.g, c.b));
+  return m > cap ? c * (cap / m) : c;
+}
 float khuLawOf(float mu0, float mu) {
   if (mu0 <= 0.0) return 0.0;
   float m = max(mu, 1e-3);
@@ -43,6 +55,7 @@ export function withBody(mat: MeshStandardMaterial): BodyUniforms {
     khuLaw: { value: new Vector2(0, 1) },
     khuSpec: { value: 1 },
     khuClamp: { value: 1e4 },
+    khuRing: { value: 0 },
   });
   const before = mat.onBeforeCompile.bind(mat);
   const key = mat.customProgramCacheKey.bind(mat);
@@ -51,8 +64,10 @@ export function withBody(mat: MeshStandardMaterial): BodyUniforms {
     Object.assign(shader.uniforms, u);
     const direct = `{
     vec3 khuS = normalize((viewMatrix * vec4(khuSunDir, 0.0)).xyz);
-    float khuF = khuLawOf(max(dot(normal, khuS), 0.0), max(dot(normal, geometryViewDir), 0.0));
-    reflectedLight.directDiffuse = khuE * khuSeen * khuF * RECIPROCAL_PI * min(diffuseColor.rgb, vec3(khuClamp));
+    float khuNS = dot(normal, khuS);
+    float khuMu0 = khuRing > 0.0 ? abs(khuNS) * (khuNS > 0.0 ? 1.0 : khuRing) : max(khuNS, 0.0);
+    float khuF = khuLawOf(khuMu0, max(dot(normal, geometryViewDir), 0.0));
+    reflectedLight.directDiffuse = khuE * khuSeen * khuF * RECIPROCAL_PI * khuCap(diffuseColor.rgb, khuClamp);
   }`;
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <common>", `#include <common>\n${BODY_GLSL}`)

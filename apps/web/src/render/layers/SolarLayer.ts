@@ -37,7 +37,7 @@ import { CometLayer, type View } from "./comets.ts";
 import { setEclipse } from "../materials/eclipse.ts";
 import { withBody, type BodyUniforms } from "../materials/body.ts";
 import { WHITE, type LitDisc } from "../exposure.ts";
-import { EARTH_MAP_SCALE, lawL, lawOf, albedoColour, albedoLumaTint, albedoTint, bodyE, phaseAngleDeg, reflectanceScale, sunLuxAt } from "../../world/bodyLight.ts";
+import { EARTH_MAP_SCALE, lawK, lawL, lawOf, albedoColour, albedoLumaTint, albedoTint, bodyE, mapLuminance, phaseAngleDeg, reflectanceScale, sunLuxAt } from "../../world/bodyLight.ts";
 import { EARTH_PLAIN } from "./EarthMoonLayer.ts";
 import { eclipseState, shineWhiteOf } from "../shade.ts";
 
@@ -74,6 +74,8 @@ const V1_COLOR: Record<string, string> = {
 export const SOLAR_SUN_E = 2.6;
 /** The rings' colours, scaled so at the floor's sunlight (WHITE × π) they draw as under SOLAR_SUN_E. */
 export const RING_GAIN = SOLAR_SUN_E / (WHITE * Math.PI);
+/** The share of sunlight a ring's face turned from the Sun shows, by light passing through it (V1B-DESIGN D5). */
+export const RING_BACK = 0.3;
 
 /** Colours are drawing decisions (Illustration until U2's physical light, step 8). Bodies without one are grey. */
 const U2_COLOR: Record<string, string> = {
@@ -139,7 +141,7 @@ export class SolarLayer {
   /** V1: the surface maps drawn this frame, by body (the honesty tag reads them). */
   surfacesShown: { id: BodyId; map: string }[] = [];
   /** V1b: the discs drawn this frame, for the highlight floor (render/exposure.ts); rel and angR from the eye, AU. */
-  litDiscs: (Omit<LitDisc, "inView"> & { rel: Vec3; angR: number })[] = [];
+  litDiscs: (Omit<LitDisc, "inView"> & { rel: Vec3; angR: number; sunDir: Vec3 })[] = [];
   /** Worlds whose map is drawn by its brightness alone, in one colour (Neptune, V-A5). */
   private readonly lumaTint = new Map<BodyId, { khuTint: { value: Color } }>();
   /** `rim` air glows (ARCHITECTURE 5.6), children of their world's mesh. */
@@ -196,7 +198,9 @@ export class SolarLayer {
       this.ringWorldQ.setFromUnitVectors(new Vector3(0, 0, 1), pole);
       ring.quaternion.copy(this.ringWorldQ);
       saturn.add(ring);
-      this.rings.push({ mesh: ring, u: withBody(mat) });
+      const ru = withBody(mat);
+      ru.khuRing.value = RING_BACK;
+      this.rings.push({ mesh: ring, u: ru });
     }
     for (const [id, colour] of Object.entries(RIM_WORLDS)) {
       const body = this.meshes.get(id as BodyId);
@@ -350,15 +354,16 @@ export class SolarLayer {
       const A = reflectanceScale(b);
       if (tex && entry && tint) {
         mat.color.setRGB(1, 1, 1);
-        tint.khuTint.value.set(...albedoLumaTint(entry.mean, NEPTUNE_MEAN, A));
+        tint.khuTint.value.set(...albedoLumaTint(entry.mean, NEPTUNE_MEAN, A, entry.p99));
         this.surfacesShown.push({ id: b, map: mapId! });
       } else if (tex && entry) {
         // The Earth's map has no cloud; its white (snow) is albedo EARTH_MAP_SCALE (docs/V1B-DESIGN.md D5).
         if (b === "Earth") mat.color.setRGB(EARTH_MAP_SCALE, EARTH_MAP_SCALE, EARTH_MAP_SCALE);
-        else mat.color.setRGB(...albedoTint(entry.mean, A));
+        else mat.color.setRGB(...albedoTint(entry.mean, A, entry.p99));
         this.surfacesShown.push({ id: b, map: mapId! });
       } else if (b === "Earth") mat.color.set(EARTH_PLAIN);
-      else if (entry) mat.color.setRGB(...albedoColour(entry.mean, A));
+      // Before the map arrives, its mean at the luminance the map will be drawn at, so nothing jumps when it does.
+      else if (entry) mat.color.setRGB(...albedoColour(entry.mean, mapLuminance(entry.mean, A, entry.p99)));
       else mat.color.setRGB(...albedoColour(plainLin, A));
       return;
     }
@@ -399,6 +404,7 @@ export class SolarLayer {
     this.surfacesShown = [];
     this.litDiscs = [];
     const sunTrue = placed.find((p) => p.id === "Sun")?.rel ?? { x: 0, y: 0, z: 0 };
+    const placedRel = new Map(placed.map((p) => [p.id as string, p.rel]));
     this.markerCol.fill(0);
     this.ghostCol.fill(0);
     const seen = drawn.seenFrom ? seenFrom(drawn.seenFrom, jd) : null;
@@ -433,7 +439,11 @@ export class SolarLayer {
       // Shadows only matter where the disc is big enough to show them.
       const u = this.eclipse.get(b);
       // V1b: this body's sunlight on the worlds' exposure, at its own distance from the Sun.
-      const rAu = Math.max(1e-6, vlen(sub(trueRel, sunTrue)));
+      // A moon's orbit is drawn enlarged (up to 60 times), so its own drawn place is not where its sunlight is: it
+      // takes its planet's distance from the Sun, within half a per cent of its own (V1B-AUDIT S2).
+      const parent = BODY_TABLE[b].parent;
+      const lightAt = parent && parent !== "Sun" ? (placedRel.get(parent) ?? trueRel) : trueRel;
+      const rAu = Math.max(1e-6, vlen(sub(lightAt, sunTrue)));
       const e = ctx.bodyExposure !== undefined ? bodyE(ctx.bodyExposure, rAu) : SOLAR_SUN_E;
       this.sunE = e;
       const toSun = vnorm(sub(sunTrue, trueRel));
@@ -446,15 +456,15 @@ export class SolarLayer {
         u.khuSpec.value = 0;
         // V1b step 5: the body's reflectance law (world/bodyLight.ts): a flat full Moon, limb-darkened giants.
         const law = lawOf(b);
-        if (ctx.bodyExposure !== undefined) u.khuLaw.value.set(lawL(law, phase), law.k);
+        if (ctx.bodyExposure !== undefined) u.khuLaw.value.set(lawL(law, phase), lawK(law, phase));
         else u.khuLaw.value.set(0, 1);
       }
       if (b !== "Sun" && mesh.visible && ctx.bodyExposure !== undefined) {
         const d = vlen(trueRel);
-        this.litDiscs.push({ id: b, sizePx: 2 * px, rel: trueRel, angR: Math.asin(Math.min(1, radius / Math.max(d, 1e-30))), sunWhite: sunLuxAt(rAu) / Math.PI, litShare: (1 + Math.cos((phase * Math.PI) / 180)) / 2, ...shineOf(b, jd) });
+        this.litDiscs.push({ id: b, sizePx: 2 * px, rel: trueRel, sunDir: toSun, angR: Math.asin(Math.min(1, radius / Math.max(d, 1e-30))), sunWhite: sunLuxAt(rAu) / Math.PI, litShare: (1 + Math.cos((phase * Math.PI) / 180)) / 2, ...shineOf(b, jd) });
       }
       if (u && mesh.visible && px >= ECLIPSE_MIN_PX) {
-        const st = eclipseState(b, jd, mesh.position, radius / BODY_TABLE[b].radiusKm, this.sunE);
+        const st = eclipseState(b, jd, mesh.position, radius / BODY_TABLE[b].radiusKm, this.sunE, ctx.bodyExposure);
         if (st) setEclipse(u, st);
         else u.khuOccN.value = 0;
       } else if (u) u.khuOccN.value = 0;
@@ -470,7 +480,7 @@ export class SolarLayer {
       }
       if (b === "Saturn") {
         // Saturn's shadow on its rings (ARCHITECTURE 5.7): Saturn is the occulter, at the centre.
-        const st = mesh.visible && px >= ECLIPSE_MIN_PX ? eclipseState("Saturn", jd, mesh.position, radius / BODY_TABLE.Saturn.radiusKm, this.sunE) : null;
+        const st = mesh.visible && px >= ECLIPSE_MIN_PX ? eclipseState("Saturn", jd, mesh.position, radius / BODY_TABLE.Saturn.radiusKm, this.sunE, ctx.bodyExposure) : null;
         for (const r of this.rings) {
           r.mesh.quaternion.copy(mesh.quaternion).invert().multiply(this.ringWorldQ);
           (r.mesh.material as MeshStandardMaterial).opacity = alpha * (SATURN_RINGS.find((x) => r.mesh.name.endsWith(x.name))?.opacity ?? 1);

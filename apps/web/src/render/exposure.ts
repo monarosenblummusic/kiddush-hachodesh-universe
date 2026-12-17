@@ -158,7 +158,15 @@ export type LitDisc = {
   shineWhite?: number;
   /** Its own light, cd/m² (city lights, when drawn). */
   glow?: number;
+  /**
+   * The share of the disc's pixels that are both sunlit and in view, 0..1, where the caller knows it. Without it the
+   * whole disc's lit part counts, in view or not, and a large disc with a sliver lit off screen set the floor in full.
+   */
+  litInView?: number;
 };
+
+/** The share of a disc's pixels, sunlit and in view, at which its sunlit part counts in full (V1B-AUDIT S3a). */
+export const LIT_SHARE_FULL = 0.02;
 
 /**
  * The adaptation luminance below which the worlds' exposure never goes (cd/m²; 0 when no disc counts): KEY ÷ WHITE of
@@ -174,7 +182,7 @@ export function highlightFloor(discs: readonly LitDisc[]): number {
     const wSize = discness(d.sizePx);
     const wView = Math.min(1, Math.max(0, 4 * d.inView));
     const litPx2 = Math.max(0, d.litShare) * Math.PI * (d.sizePx / 2) ** 2;
-    const wLit = Math.min(1, litPx2 / LIT_PX2);
+    const wLit = Math.min(1, litPx2 / LIT_PX2, d.litInView === undefined ? 1 : d.litInView / LIT_SHARE_FULL);
     const ref = Math.max(d.sunWhite * wLit, d.shineWhite ?? 0, d.glow ?? 0);
     best = Math.max(best, wSize * wView * ref);
   }

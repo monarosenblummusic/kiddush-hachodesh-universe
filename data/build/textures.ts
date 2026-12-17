@@ -18,7 +18,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { TEXTURE_SIZES, meanLinear, sizesFor, type TextureEntry } from "./textures-lib.ts";
+import { TEXTURE_SIZES, lumQuantileLinear, meanLinear, sizesFor, type TextureEntry } from "./textures-lib.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, "..", "..", "apps", "web", "public", "data", "textures");
@@ -170,6 +170,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) await build();
 async function build(): Promise<void> {
 mkdirSync(OUT, { recursive: true });
 const entries: (TextureEntry & { path: string; bytes: number; sha256: string; description: string; builtBy: string })[] = [];
+/** Per map, the 99th percentile of luminance by area (V1B-AUDIT B2), from the largest size, as the mean is. */
+const p99s = new Map<string, number>();
 for (const s of SOURCES) {
   const raw = await fetchPinned(s.url, s.sha256);
   const meta = await sharp(raw, { limitInputPixels: false }).metadata();
@@ -185,6 +187,7 @@ for (const s of SOURCES) {
   const big = built[built.length - 1]!.out;
   const px = await sharp(big).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const mean = meanLinear(px.data, px.info.width, px.info.height, px.info.channels);
+  p99s.set(s.map, lumQuantileLinear(px.data, px.info.width, px.info.height, px.info.channels, 0.99));
   for (const { size, out } of built) {
     const name = `${s.map}-${size / 1024}k.webp`;
     writeFileSync(join(OUT, name), out);
@@ -219,10 +222,10 @@ for (const s of SOURCES) {
 
 // The app's index of the maps (V1): what each body has, at which sizes, its honesty class and mean colour, so a body is
 // drawn in its mean colour and tagged before any map loads. Derived from the manifest rows; checked by textures-built.test.ts.
-const maps: Record<string, { body: string; kind: string; sizes: number[]; tag: string; why: string; mean: number[]; shown: boolean }> = {};
+const maps: Record<string, { body: string; kind: string; sizes: number[]; tag: string; why: string; mean: number[]; p99: number; shown: boolean }> = {};
 for (const e of entries) {
   if (e.kind === "rings") continue;
-  const m = (maps[e.map] ??= { body: e.body, kind: e.kind, sizes: [], tag: e.tag, why: e.why, mean: e.mean, shown: e.shown });
+  const m = (maps[e.map] ??= { body: e.body, kind: e.kind, sizes: [], tag: e.tag, why: e.why, mean: e.mean, p99: p99s.get(e.map)!, shown: e.shown });
   m.sizes.push(e.size);
 }
 writeFileSync(join(OUT, "..", "surfaces.json"), JSON.stringify({ format: "khu-surfaces-1", maps }) + "\n");

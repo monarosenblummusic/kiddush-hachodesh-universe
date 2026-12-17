@@ -127,7 +127,7 @@ export class EarthMoonLayer {
   /** Whether the city lights are drawn this frame (their own light counts in the highlight floor). */
   private nightShown = false;
   /** V1b: the Earth and the Moon as discs for the highlight floor; rel and angR from the eye, km; weight its fade. */
-  litDiscs: (Omit<LitDisc, "inView"> & { rel: Vec3; angR: number; weight: number })[] = [];
+  litDiscs: (Omit<LitDisc, "inView"> & { rel: Vec3; angR: number; weight: number; sunDir: Vec3 })[] = [];
   /** The Earth's own shader additions: the Sun's direction (layer axes), the haze, and whether night lights are on. */
   private readonly earthExtra = { khuSunDirW: { value: new Vector3(1, 0, 0) }, khuHaze: { value: new Vector3() }, khuNight: { value: 0 } };
 
@@ -306,6 +306,9 @@ export class EarthMoonLayer {
       // Nothing of the Earth or the Moon is drawn, so no surface or haze is on screen (V1A-AUDIT B1).
       this.surfacesShown = [];
       this.hazeShown = false;
+      // Nor any disc for the highlight floor: a stale Earth here kept the far planets black after "Fly to" (V1B-AUDIT B1).
+      this.litDiscs = [];
+      this.nightShown = false;
       return [];
     }
     const pos = drawnPositionsAt(jd);
@@ -438,14 +441,14 @@ export class EarthMoonLayer {
         const a = phaseAngleDeg(toSunV, [toEye.x, toEye.y, toEye.z]);
         // V1b step 5: the Moon's lunar-Lambert law in space (the ground keeps Lambert, on the sky's tested scale).
         if (id === "Moon") this.moonEclipse.khuLaw.value.set(lawL(lawOf("Moon"), a), 1);
-        this.litDiscs.push({ id, sizePx: 2 * (rKm / Math.max(d, 1e-9)) * ctx.pixelsPerRadian, rel, angR: Math.asin(Math.min(1, rKm / Math.max(d, 1e-9))), sunWhite, litShare: (1 + Math.cos((a * Math.PI) / 180)) / 2, weight, ...(id === "Moon" && moonShine !== undefined ? { shineWhite: moonShine } : {}), ...(id === "Earth" && this.nightShown ? { glow: NIGHT_PEAK_CD_M2 } : {}) });
+        this.litDiscs.push({ id, sizePx: 2 * (rKm / Math.max(d, 1e-9)) * ctx.pixelsPerRadian, rel, sunDir: { x: toSunV[0]!, y: -toSunV[2]!, z: toSunV[1]! }, angR: Math.asin(Math.min(1, rKm / Math.max(d, 1e-9))), sunWhite, litShare: (1 + Math.cos((a * Math.PI) / 180)) / 2, weight, ...(id === "Moon" && moonShine !== undefined ? { shineWhite: moonShine } : {}), ...(id === "Earth" && this.nightShown ? { glow: NIGHT_PEAK_CD_M2 } : {}) });
       };
       disc("Earth", earthRel, BODY_RADIUS_KM.Earth);
       if (this.moon.visible) disc("Moon", moonRel, BODY_RADIUS_KM.Moon * moonFactor);
     }
-    const earthShade = eclipseState("Earth", jd, this.earth.position, 1, this.sun.intensity);
+    const earthShade = eclipseState("Earth", jd, this.earth.position, 1, this.sun.intensity, physical ? ctx.bodyExposure : undefined);
     if (earthShade) setEclipse(this.earthEclipse, earthShade);
-    const moonShade = eclipseState("Moon", jd, this.moon.position, moonFactor, this.sun.intensity);
+    const moonShade = eclipseState("Moon", jd, this.moon.position, moonFactor, this.sun.intensity, physical ? ctx.bodyExposure : undefined);
     if (moonShade) setEclipse(this.moonEclipse, moonShade);
 
     for (const mesh of [this.earth, this.moon]) {

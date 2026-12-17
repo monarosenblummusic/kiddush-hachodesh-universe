@@ -10,6 +10,7 @@ import { drawnPositionsAt, tree } from "../world/world.ts";
 import { occultersFor } from "../world/shadows.ts";
 import { luxAt } from "./eye.ts";
 import { toThree } from "./toThree.ts";
+import { E_MAX } from "./exposure.ts";
 import type { EclipseState } from "./materials/eclipse.ts";
 
 const t3 = (v: Vec3) => toThree(v, new Vector3());
@@ -18,7 +19,7 @@ const t3 = (v: Vec3) => toThree(v, new Vector3());
  * `centre`: the mesh's centre in the layer; `drawScale`: layer units per true km; `sunIntensity`: the light's
  * irradiance, so planetshine is in the same units (lux at the moon from its planet ÷ lux from the Sun).
  */
-export function eclipseState(id: BodyId, jd: number, centre: Vector3, drawScale: number, sunIntensity: number): EclipseState | null {
+export function eclipseState(id: BodyId, jd: number, centre: Vector3, drawScale: number, sunIntensity: number, exposure?: number): EclipseState | null {
   const pos = drawnPositionsAt(jd).bodies;
   const o = occultersFor(id, jd, (b) => pos.get(b));
   if (!o) return null;
@@ -38,7 +39,9 @@ export function eclipseState(id: BodyId, jd: number, centre: Vector3, drawScale:
     const sunLux = magnitudeToLux(sunMagnitude(length(o.sun) / AU_KM));
     if (lux !== null) {
       s.shineDir = t3(toPlanet);
-      s.shine = (sunIntensity * lux) / sunLux;
+      // On the worlds' exposure (V1b) the planetshine is exposure × lux, capped as sunlight is: taken from the capped
+      // sunlight it could never pass E_MAX × 10⁻⁴, and earthshine never showed (V1B-AUDIT S3b).
+      s.shine = exposure !== undefined ? Math.min(E_MAX, exposure * lux) : (sunIntensity * lux) / sunLux;
     }
   }
   return s;

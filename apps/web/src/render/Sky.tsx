@@ -5,11 +5,11 @@
  */
 import { useEffect, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { PerspectiveCamera, type Scene } from "three";
+import { PerspectiveCamera, Vector3, type Scene } from "three";
 import { add, dot, length, normalize, quatConjugate, quatRotate, scale, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
 import { beamAt } from "../modes/learn/beam.ts";
 import { BODY_TABLE, isBodyId, type BodyId } from "@khu/ephemeris";
-import { toThree } from "./toThree.ts";
+import { fromThree, toThree } from "./toThree.ts";
 import { MAX_PASSES, alongSight, coverSpan, depthBands, earthMoonWeight, enlargement, sunEnlargement } from "../world/camera.ts";
 import { advance, writeClock } from "../world/clock.ts";
 import { cameraDistanceTo, drawn, drawnPositionsAt, frameManager, observerWorld, tree, world } from "../world/world.ts";
@@ -41,6 +41,7 @@ import { useLesson, usePlay, useUi } from "../state/stores.ts";
 import { SCENE_TABLE } from "../world/playScenes.ts";
 import { findLesson, tapped } from "../modes/learn/runtime.ts";
 import { liftEcliptic, moonGroundFactor, starLimitMag } from "../world/sky.ts";
+import { discInView, litInView } from "./discView.ts";
 import { ADAPT_MAX_DT_S, L_DARK, adaptation, exposure, highlightFloor, settled, starLimit, stepAdaptation, type LitDisc } from "./exposure.ts";
 import { eyeScene } from "./eye.ts";
 import { Hdr, canHalfFloat } from "./hdr.ts";
@@ -156,19 +157,6 @@ function surfaceItems(shown: readonly { id: string; map: string }[], haze: boole
 /** `luminance`: what the eye adapts to; `starLuminance`: the same eye with Phase 3's sky, which sets which stars show (P4b-A4). */
 const eye = { luminance: 0, starLuminance: 0, adapting: false, limitMag: 6.5, by: { kind: "dark" } as EyeSetBy, bodyLuminance: 0, bodyAdapting: false };
 
-/**
- * V1b: how much of a disc is in view, 0..1, easing in over a degree beyond the view's corners (as render/eye.ts does).
- * `dir` and `look` in the same (ecliptic) axes; `angR` the disc's angular radius.
- */
-function discInView(dir: Vec3, angR: number, look: Vec3, fovDeg: number, aspect: number): number {
-  const n = Math.hypot(dir.x, dir.y, dir.z);
-  if (!(n > 0)) return 0;
-  const c = (dir.x * look.x + dir.y * look.y + dir.z * look.z) / n;
-  const theta = Math.acos(Math.max(-1, Math.min(1, c)));
-  const half = Math.atan(Math.tan(((fovDeg / 2) * Math.PI) / 180) * Math.hypot(1, aspect));
-  const edge = Math.PI / 180;
-  return Math.min(1, Math.max(0, (half + angR + edge - theta) / edge));
-}
 /** What the HUD shows of the eye; the store changes only when something it shows changes. */
 function publishEye() {
   const e = useEye.getState();
@@ -336,13 +324,33 @@ export function Sky() {
     // The eye (ARCHITECTURE 5.5): adaptation computed from what is in view, followed in real seconds. The Calculator
     // keeps Phase 3's twilight limit exactly (its sky is locked, ARCHITECTURE 3.1). The telescope adds 5·log10(N).
     // V1b: the discs the layers drew last frame, for the highlight floor (the eye moves over a few frames anyway).
-    const worldsFloor = (lookV: Vec3, fovDeg: number, aspect: number): number =>
-      highlightFloor([
-        ...layers.solar.litDiscs.map((d): LitDisc => ({ ...d, inView: discInView(d.rel, d.angR, lookV, fovDeg, aspect) })),
-        ...layers.earth.litDiscs.map((d): LitDisc => ({ ...d, inView: d.weight * discInView(d.rel, d.angR, lookV, fovDeg, aspect) })),
-      ]);
+    const worldsFloor = (lookV: Vec3, fovDeg: number, aspect: number): number => {
+      // The view's own axes, from the camera as aimed this frame (three's axes back to the ecliptic).
+      const axis = (x: number, y: number, z: number) => fromThree(new Vector3(x, y, z).applyQuaternion(aim.quaternion));
+      const basis = { fwd: axis(0, 0, -1), right: axis(1, 0, 0), up: axis(0, 1, 0) };
+      const lit = (d: { rel: Vec3; angR: number; sizePx: number; sunDir: Vec3 }) => {
+        const share = litInView(d.rel, d.angR, d.sizePx, d.sunDir, lookV, fovDeg, aspect, basis);
+        return share === undefined ? {} : { litInView: share };
+      };
+      const discs = [
+        ...layers.solar.litDiscs.map((d): LitDisc => ({ ...d, inView: discInView(d.rel, d.angR, lookV, fovDeg, aspect), ...lit(d) })),
+        ...layers.earth.litDiscs.map((d): LitDisc => ({ ...d, inView: d.weight * discInView(d.rel, d.angR, lookV, fovDeg, aspect), ...lit(d) })),
+      ];
+      // For the tests: which disc sets the floor, and what of it is lit and in view.
+      let by = "";
+      let byF = 0;
+      for (const d of discs) {
+        const f = highlightFloor([d]);
+        if (f > byF) [by, byF] = [`${d.id}:${d.litInView === undefined ? "-" : d.litInView.toFixed(3)}`, f];
+      }
+      gl.domElement.dataset.floorBy = by;
+      return highlightFloor(discs);
+    };
     let limitMag: number;
     const uiMode = useUi.getState().mode;
+    // What the worlds' exposure follows apart from the floor (V1B-AUDIT S1: checked again after the layers update).
+    let bodyBase = L_DARK;
+    const hadDiscs = layers.solar.litDiscs.length + layers.earth.litDiscs.length > 0;
     if (uiMode === "calculator") {
       limitMag = starLimitMag(sunAltDeg) + telescopeGain(fov);
       eye.luminance = 0;
@@ -367,6 +375,7 @@ export function Sky() {
       // V1b: the worlds' own exposure, never darker than the brightest lit disc needs (ARCHITECTURE 5.5, the highlight
       // floor). The stars keep the eye above; the floor only keeps a surface from being written white (V1B-DESIGN D3).
       const floor = worldsFloor(look, fov, width / height);
+      bodyBase = target.luminance;
       const bodyTarget = Math.max(target.luminance, floor);
       eye.bodyLuminance = stepAdaptation(eye.bodyLuminance, bodyTarget, step);
       eye.bodyAdapting = !settled(eye.bodyLuminance, bodyTarget);
@@ -508,6 +517,21 @@ export function Sky() {
     shown.current = { ...shown.current, ...surfaceItems([...layers.solar.surfacesShown, ...(weight > 0.5 ? layers.earth.surfacesShown : [])], layers.earth.hazeShown && weight > 0.5) };
     // For the picture tests (V1): whether every surface map asked for has arrived.
     gl.domElement.dataset.textures = surfacesSettled() ? "ready" : "loading";
+
+    // V1B-AUDIT S1: the floor above was read from last frame's discs. Read again from this frame's, a change the eye
+    // has not caught up with asks for the next frame (ticking "True scale" moved no clock and drew nothing more), and
+    // discs that were not there last frame (a load, the first frame after a jump) set the exposure at once: a white
+    // first look at Jupiter while the eye climbed was the alternative.
+    {
+      const fresh = worldsFloor(look, fov, width / height);
+      const bodyTarget = Math.max(bodyBase, fresh);
+      if (!hadDiscs && fresh > 0 && !settled(eye.bodyLuminance, bodyTarget)) {
+        eye.bodyLuminance = bodyTarget;
+        world.invalidate();
+      }
+      if (!settled(eye.bodyLuminance, bodyTarget)) eye.bodyAdapting = true;
+      gl.domElement.dataset.bodyCd = eye.bodyLuminance.toPrecision(3);
+    }
 
     // Depth bands (ARCHITECTURE 4.3): each layer splits when its contents span more than 100,000 : 1.
     // Layers far to near, each layer's bands far to near, the depth buffer cleared between passes.
