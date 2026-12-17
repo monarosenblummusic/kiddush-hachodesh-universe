@@ -173,6 +173,8 @@ test("R5: the tekufot of 4930, Shmuel's and Rav Ada's, on the year ring", async 
   // Vectors S2 and R2: Shmuel's Nisan 5-6-0 on 8 Nisan; Rav Ada's 3-14-86 (and 4 moments), 28 Adar.
   expect(await attr(page, "tek-diagram", "data-shmuel")).toBe("5-6-0");
   expect(await attr(page, "tek-diagram", "data-ada")).toBe("3-14-86");
+  // c3 asks for a guess first; its cards show the moment only after it (R5 audit S2).
+  await page.getByTestId("predict-thu").click();
   await page.getByTestId("part-tShmuel").first().click();
   await expect(page.getByTestId("rambam-card")).toHaveAttribute("data-card", "tShmuel");
   expect(await plain(page, "card-value")).toContain("5-6-0");
@@ -210,6 +212,7 @@ test("R5: in Hebrew the rings open their cards and the figures stay left to righ
   const errors = watchErrors(page);
   await page.goto("/?mode=rambam&ru=c&rs=2&lang=he");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await page.getByTestId("predict-thu").click();
   await page.getByTestId("part-tAda").first().click();
   await expect(page.getByTestId("rambam-card")).toHaveAttribute("data-card", "tAda");
   expect(await plain(page, "card-value")).toContain("3-14-86");
