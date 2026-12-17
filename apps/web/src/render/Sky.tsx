@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { PerspectiveCamera, Vector3, type Scene } from "three";
+import { ACESFilmicToneMapping, AgXToneMapping, PerspectiveCamera, Vector3, type Scene } from "three";
 import { add, dot, length, normalize, quatConjugate, quatRotate, scale, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
 import { beamAt } from "../modes/learn/beam.ts";
 import { BODY_TABLE, isBodyId, type BodyId } from "@khu/ephemeris";
@@ -44,7 +44,7 @@ import { liftEcliptic, moonGroundFactor, starLimitMag } from "../world/sky.ts";
 import { discInRect, litInView } from "./discView.ts";
 import { ADAPT_MAX_DT_S, LIT_SHARE_FULL, L_DARK, adaptation, exposure, highlightFloorBy, settled, worldsTarget, starLimit, stepAdaptation, type EyeScene, type LitDisc } from "./exposure.ts";
 import { eyeScene } from "./eye.ts";
-import { Hdr, canHalfFloat } from "./hdr.ts";
+import { Hdr, TONE_CURVE, canHalfFloat } from "./hdr.ts";
 import { TIERS, chooseTier, isSoftwareRenderer, type Tier } from "./tier.ts";
 import { asteroidFile, loadAsteroids } from "../data/asteroids.ts";
 import { liveBeltPlaces } from "../world/asteroids.ts";
@@ -185,6 +185,8 @@ export function Sky() {
     });
     useTier.getState().setInUse(tier);
     gl.domElement.dataset.tier = tier;
+    // V2-DESIGN D10: the low tier's materials apply the same curve as the mid and high tiers' last pass.
+    gl.toneMapping = TONE_CURVE === "agx" ? AgXToneMapping : ACESFilmicToneMapping;
     return tier === "low" ? null : new Hdr(gl, tier);
   }, [gl]);
   useEffect(() => {
