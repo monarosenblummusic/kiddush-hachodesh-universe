@@ -42,7 +42,8 @@ Each halacha has `id`, `chapter`, `halacha`, `text`, `source` (a key into the fi
 ## Processing
 
 HTML tags stripped (none were present), entities decoded, runs of white space
-collapsed. Nothing else was changed: no spelling, punctuation or numbers.
+collapsed. Nothing else was changed: no spelling, punctuation or numbers, except the
+one number at 14:5 checked against print (below).
 
 ## Known points for the proofreader
 
@@ -53,4 +54,7 @@ collapsed. Nothing else was changed: no spelling, punctuation or numbers.
   shows the printed word and the corrected number side by side (plan 2.4).
 - 17:15 reads "תשע מעלות או פחות אז אפשר שיראה". Check this word against the scan;
   the sense of the rule requires that the Moon cannot be seen at 9° or less.
+- 14:5, Te'omim to Aryeh: the transcription had ט"ו (15). The owner checked a printed
+  edition on 17 December 2026: it reads ל' (30). The text here now carries ל'; this is
+  the one number changed from the export.
 - Typing slips exist, e.g. 16:9 "מעט עמט". Fix only against the scan.

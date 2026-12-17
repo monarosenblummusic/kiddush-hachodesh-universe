@@ -275,7 +275,7 @@ export const UNIT_E: Beat[] = [
       sighting: ex("meanMoon", "53°36′39″"),
     },
     checks: [eq("calendar.seasonalAdj", [180], "0′"), eq("calendar.seasonalAdj", [350], "0′")],
-    quotes: [["kh.14.5", "מתחלת מזל תאומים עד תחלת מזל אריה. תוסיף על אמצע הירח ט\"ו חלקים"]],
+    quotes: [["kh.14.5", "מתחלת מזל תאומים עד תחלת מזל אריה. תוסיף על אמצע הירח ל' חלקים"]],
   },
   {
     id: "e4",
