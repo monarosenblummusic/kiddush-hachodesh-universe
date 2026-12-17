@@ -144,7 +144,7 @@ describe("units A–G (plan 6)", () => {
   // R3 audit S7: since R3 Units D and E are built. The title cannot be renamed under the guard.
   it("lists the seven units in order; R2 builds only Unit D", () => {
     expect(UNITS.map((u) => u.id)).toEqual(["a", "b", "c", "d", "e", "f", "g"]);
-    expect(UNITS.filter((u) => u.beats.length > 0).map((u) => u.id)).toEqual(["d", "e", "f"]);
+    expect(UNITS.filter((u) => u.beats.length > 0).map((u) => u.id)).toEqual(["b", "c", "d", "e", "f"]);
     expect(UNIT_D.length).toBeGreaterThanOrEqual(5);
     expect(UNIT_D.length).toBeLessThanOrEqual(8);
     expect(UNIT_D.filter((b) => b.predict)).toHaveLength(1);

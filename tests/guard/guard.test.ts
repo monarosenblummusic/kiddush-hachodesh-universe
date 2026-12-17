@@ -470,3 +470,18 @@ describe("R4: Unit F, the sighting, is built", () => {
     expect(REPLACED_R4[1]!.to).toContain("toBeDisabled");
   });
 });
+
+describe("R5: Units B and C, the fixed calendar and the tekufot, are built", () => {
+  it("replaces exactly the one line that held Units B and C as coming", async () => {
+    const { REPLACED_R4, REPLACED_R5 } = await import("../../tools/guard-lib.js");
+    expect(REPLACED_R5).toHaveLength(1);
+    for (const r of REPLACED_R5) {
+      expect(r.why).toContain("Unit B");
+      expect(r.why).toContain("Unit C");
+      expect(r.from).not.toBe(r.to);
+    }
+    // It replaces the line R4 left on main, not an older one.
+    expect(REPLACED_R5[0]!.from).toBe(REPLACED_R4[0]!.to);
+    expect(REPLACED_R5[0]!.to).toContain(`["b", "c", "d", "e", "f"]`);
+  });
+});
