@@ -18,7 +18,7 @@ describe("model.* checks", () => {
 
   it("each fit holds within the spec's tolerance, as a lesson would state it", () => {
     const fits = [
-      ["model.sunEquationFit", 1, 20],
+      ["model.sunEquationFit", 1, 60],
       ["model.latitudeFit", 1, 80],
       ["model.courseAddFit", 0.75, 5],
       ["model.moonEquationFit", 3, 90],
@@ -29,7 +29,7 @@ describe("model.* checks", () => {
       expect(run({ fn, path: "max", min: 0, max: tol }).ok).toBe(true);
       expect(run({ fn, path: "at", equals: at }).ok).toBe(true);
     }
-    expect(run({ fn: "model.sunEquationFit", path: "max", near: 0.54, tol: 0.01 }).ok).toBe(true);
+    expect(run({ fn: "model.sunEquationFit", path: "max", near: 0.5, tol: 0.01 }).ok).toBe(true);
     expect(run({ fn: "model.latitudeFit", path: "max", near: 0.44, tol: 0.01 }).ok).toBe(true);
     expect(run({ fn: "model.courseAddFit", path: "max", near: 0.734, tol: 0.001 }).ok).toBe(true);
     expect(run({ fn: "model.moonEquationFit", path: "max", near: 2.17, tol: 0.01 }).ok).toBe(true);

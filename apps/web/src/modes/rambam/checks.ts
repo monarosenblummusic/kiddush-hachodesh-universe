@@ -3,9 +3,9 @@
  * from packages/calendar. The beats draw their numbers from the same functions (logic.ts), so a beat cannot say
  * what a check does not hold. CI runs every check of every beat (units.test.ts).
  */
-import { DEG, EPOCH_EDAY, FULL, apogeeThirds, daysFromEpoch, hebrewToEday, meanPositions, mod, visibilityForN } from "@khu/calendar";
+import { DEG, EPOCH_EDAY, FULL, MOON_EQ, apogeeThirds, daysFromEpoch, hebrewToEday, meanPositions, mod, visibilityForN } from "@khu/calendar";
 import { formatAngle, formatThirds } from "../calculator/format.ts";
-import { apogeeRow, mazalOf, sunEquationOf, sunRow, trueSunTenDays } from "./logic.ts";
+import { MOON_FIELDS, apogeeRow, courseAddOf, latitudeOf, mazalOf, moonEquationOf, moonRow, seasonalOf, sunEquationOf, sunRow, trueSunTenDays, type MoonRow } from "./logic.ts";
 
 type Scalar = number | string | boolean;
 type Fn = (...args: Scalar[]) => unknown;
@@ -31,6 +31,58 @@ export function sunExample(n: number) {
     trueSun: formatAngle(v.trueSun),
     sign: m.sign,
     within: formatAngle(m.within),
+  };
+}
+
+const row = (x: Scalar): MoonRow => {
+  if (x !== "moon" && x !== "course" && x !== "node") throw new Error(`${String(x)} is not moon, course or node`);
+  return x;
+};
+const minutes = (a: number) => formatAngle(a, { seconds: false });
+/** Signed whole minutes as the beat writes them: "+15′", "−30′", "0′". */
+const signedMinutes = (m: number) => `${m > 0 ? "+" : m < 0 ? "−" : ""}${Math.abs(m)}′`;
+const dir = (a: number) => (a > 0 ? "north" : a < 0 ? "south" : "none");
+
+/** The Rambam's Moon of 15:8–9 and 16:4–5, 16:19 for evening N, as text. Only the figures he computes that evening. */
+export function moonExample(n: number) {
+  const v = visibilityForN(n);
+  const m0 = mazalOf(v.meanMoon);
+  const base = {
+    status: v.status,
+    meanSun: formatAngle(v.meanSun),
+    meanMoonSunset: formatAngle(v.meanMoonSunset),
+    seasonal: signedMinutes(v.seasonalAdj / 60),
+    meanMoon: formatAngle(v.meanMoon),
+    meanMoonSign: m0.sign,
+    meanCourse: formatAngle(v.meanCourse),
+    elong: formatAngle(v.elong),
+  };
+  if (v.status !== "OK") return { ...base, dblElong: v.dblElong === undefined ? null : formatAngle(v.dblElong), dblElongDeg: v.dblElongDeg ?? null };
+  const t = mazalOf(v.trueMoonMin!);
+  const h = mazalOf(v.nodeMin!);
+  const tail = mazalOf(v.nodeMin! + 180 * DEG);
+  return {
+    ...base,
+    dblElong: formatAngle(v.dblElong!),
+    dblElongDeg: v.dblElongDeg!,
+    courseAdd: v.courseAdd!,
+    correctCourse: formatAngle(v.correctCourse!),
+    correctCourseDeg: v.correctCourseDeg!,
+    equation: minutes(Math.abs(v.moonEq!)),
+    equationSign: v.moonEq! < 0 ? "subtract" : v.moonEq! > 0 ? "add" : "none",
+    trueMoon: formatAngle(v.trueMoon!),
+    sign: t.sign,
+    within: minutes(t.within),
+    meanNode: formatAngle(v.meanNode!),
+    head: formatAngle(v.node!),
+    headSign: h.sign,
+    headWithin: minutes(h.within),
+    tailSign: tail.sign,
+    tailWithin: minutes(tail.within),
+    latCourse: minutes(v.latCourse!),
+    latCourseDeg: v.latCourseDeg!,
+    latitude: minutes(Math.abs(v.lat1!)),
+    latitudeDir: dir(v.lat1!),
   };
 }
 
@@ -78,4 +130,26 @@ export const RAMBAM_SECTION_CHECKS: Record<string, Fn> = {
   "calendar.sunExample": (n) => sunExample(num(n, "N")),
   /** The true Sun's motion over ten evenings around a course: slowest near the govah (0°), fastest opposite (180°). */
   "calendar.trueSunTenDays": (c) => formatAngle(trueSunTenDays(num(c, "course"))),
+  /** 14:1–3, 16:2: the mean Moon's, the mean course's and the head's rows ("moon", "course", "node") for N days. */
+  "calendar.moonRow": (which, days) => formatAngle(moonRow(row(which), num(days, "days"))),
+  /** 14:4, 16:2: where each stood at the epoch. */
+  "calendar.moonEpoch": (which) => formatAngle(meanPositions(0)[MOON_FIELDS[row(which)]]),
+  /** 14:5: the minutes added to the mean Moon (negative: subtracted) for a mean Sun at `deg` degrees. */
+  "calendar.seasonalAdj": (deg) => signedMinutes(seasonalOf(num(deg, "deg"))),
+  /** 15:3: the degrees added to the mean course for a double elongation of whole degrees; "none" past 63°. */
+  "calendar.courseAdd": (d) => courseAddOf(num(d, "dblElongDeg")) ?? "none",
+  /** 15:6–7: the Moon's equation for a correct course in whole degrees: "5°01′". */
+  "calendar.moonEquation": (c) => minutes(moonEquationOf(num(c, "course"))),
+  /** 15:6: the course at which the table's equation is greatest, and that equation. */
+  "calendar.moonEquationGreatest": () => {
+    const i = MOON_EQ.indexOf(Math.max(...MOON_EQ) as (typeof MOON_EQ)[number]);
+    return { at: 10 * i, value: minutes(MOON_EQ[i]! * 60) };
+  },
+  /** 16:10–18: the latitude for a latitude course in whole degrees: { value: "3°53′", dir: "south" }. */
+  "calendar.latitudeOf": (c) => {
+    const a = latitudeOf(num(c, "course"));
+    return { value: minutes(Math.abs(a)), dir: dir(a) };
+  },
+  /** 15:8–9, 16:4–5, 16:19: the Moon's figures for evening N. */
+  "calendar.moonExample": (n) => moonExample(num(n, "N")),
 };

@@ -41,7 +41,8 @@
         "4": "Thursday",
         "5": "Friday",
         "6": "Shabbat"
-      }
+      },
+      "exampleMoon": "The Rambam's example for the Moon: 2 Iyar 4938"
     },
     "play": {
       "slider": "Evening within this year",
@@ -59,12 +60,14 @@
       "mazalot": "Circle of the mazalot",
       "circles": "The Rambam's circles",
       "arcs": "His figures as angles",
-      "labels": "Labels"
+      "labels": "Labels",
+      "full": "The full construction (Almagest)"
     },
     "scale": {
       "true": "True proportions",
       "enlarged": "Enlarged",
-      "enlargedNote": "The Sun's circle is drawn six times further off-centre than the size that fits the Rambam's table. Angles at the Earth are drawn to the enlarged Sun; their labels still give his figures."
+      "enlargedNote": "The Sun's circle is drawn six times further off-centre than the size that fits the Rambam's table. Angles at the Earth are drawn to the enlarged Sun; their labels still give his figures.",
+      "enlargedNoteMoon": "The Moon's small circle is drawn twice its size and the tilt of its circle three times. Angles at the Earth are drawn to the enlarged Moon; their labels still give his figures."
     },
     "player": {
       "next": "Next",
@@ -72,7 +75,7 @@
       "step": "Beat {{i}} of {{n}}",
       "seeAll": "See all beats",
       "stepByStep": "One beat at a time",
-      "done": "End of the unit. The next units, the Moon and the sighting, come in later phases.",
+      "done": "End of the unit. The sighting itself, chapters 17 to 19, comes in a later phase.",
       "again": "Start the unit again",
       "toHome": "Back to the section home",
       "halacha": "The Rambam's words",
@@ -81,7 +84,8 @@
       "thisEvening": "This evening, by the Rambam's figures",
       "dragHint": "Drag the Sun round its circle to choose another evening. Tap any circle, point, angle or number for its card.",
       "attribution": "Hebrew text: Hebrew Wikisource transcription of the Mishneh Torah (CC BY-SA 4.0), via the Sefaria export; edition of record the Warsaw–Vilna print.",
-      "read": "Read {{ref}}"
+      "read": "Read {{ref}}",
+      "dragHintMoon": "Drag the Moon round the Earth to choose another evening. Tap any circle, point, angle or number for its card."
     },
     "predict": {
       "question": "Seen from the Earth, where on its circle does the Sun move fastest along the mazalot?",
@@ -105,7 +109,7 @@
       },
       "d3": {
         "title": "Even motion on a circle the Earth is not at the centre of",
-        "say": "Each body moves evenly on its own sphere, but the Earth is not at that sphere's centre. Measured against the circle of the mazalot, whose centre is the Earth, the same even motion is sometimes more and sometimes less from day to day. The even motion is the mean place; the place in the mazalot is the true place. The Rambam gives no size for the offset. An offset of 2;04,45 parts of 60, al-Battani's, reproduces his table of 13:4 to within {{fit}} of a minute, and its greatest equation is {{greatest}} against his {{table}}."
+        "say": "Each body moves evenly on its own sphere, but the Earth is not at that sphere's centre. Measured against the circle of the mazalot, whose centre is the Earth, the same even motion is sometimes more and sometimes less from day to day. The even motion is the mean place; the place in the mazalot is the true place. The Rambam gives no size for the offset, but his table of 13:4 fixes it: an offset of 2;04,54 parts of 60 reproduces every entry of the table to within {{fit}} of a minute. By its worst entry no other size comes closer, though sizes a few seconds either side fit the table almost as well. Its greatest equation is {{greatest}} against his {{table}}."
       },
       "d4": {
         "title": "The epoch and the place",
@@ -137,7 +141,21 @@
       "epochPart": "epoch {{epoch}}",
       "apogee": "Govah: {{epoch}} + {{n}} × 9‴ = {{apogee}}",
       "course": "Course: {{mean}} − {{apogee}} = {{course}} → {{courseDeg}} → equation {{eq}}",
-      "true": "True Sun: {{mean}} {{op}} {{eq}} = {{true}}"
+      "true": "True Sun: {{mean}} {{op}} {{eq}} = {{true}}",
+      "moonRows": "Mean Moon at sunset: {{epoch}} + the rows for {{n}} days {{row}} = {{mean}}",
+      "moonMean": "Mean Moon at sighting: {{sunset}} {{op}} {{adj}} = {{mean}}",
+      "elong": "Elongation: {{moon}} − {{sun}} = {{elong}}; doubled {{dbl}} → {{dblDeg}}",
+      "elongBehind": "Elongation: {{moon}} − {{sun}} = {{elong}}, more than half the circle",
+      "moonCourse": "Correct course: {{mean}} + {{add}} = {{correct}} → {{deg}} → equation {{eq}}",
+      "moonTrue": "True Moon: {{mean}} {{op}} {{eq}} = {{true}} = {{sign}}, {{within}} into it",
+      "head": "Head: 360° − {{mean}} = {{head}} = {{sign}}, {{within}} into it; tail {{tailSign}}, {{tailWithin}}",
+      "latitude": "Latitude course: {{moon}} − {{head}} = {{course}} → {{deg}} → latitude {{lat}} {{dir}}",
+      "notComputed": "{{line}}: the Rambam does not compute it on this evening; his calculation is for evenings near the start of a month (15:2).",
+      "name": {
+        "moonCourse": "Correct course",
+        "moonTrue": "True Moon",
+        "latitude": "Latitude"
+      }
     },
     "mazal": {
       "0": "Taleh",
@@ -161,7 +179,29 @@
       "meanSun": "Mean Sun",
       "trueSun": "True Sun",
       "course": "Course",
-      "equation": "Equation"
+      "equation": "Equation",
+      "meanSunDir": "Mean Sun",
+      "meanMoon": "Mean Moon",
+      "trueMoon": "True Moon",
+      "moonModel": "Moon (construction)",
+      "elong": "Elongation",
+      "dblElong": "Double elongation",
+      "carrier": "Large circle",
+      "epicycle": "Small circle",
+      "correctCourse": "Correct course",
+      "fullDeferent": "Full construction",
+      "fullFarSide": "Opposite point",
+      "fullEquation": "Equation by Ptolemy's construction",
+      "fullMoon": "Ptolemy's Moon, gap to his",
+      "head": "Head",
+      "tail": "Tail",
+      "latitude": "Latitude",
+      "north": "north",
+      "south": "south",
+      "none": "none",
+      "inclined": "Moon's circle",
+      "latitudeDir": "Latitude, {{dir}}",
+      "latitudeModelDir": "Latitude by the construction, {{dir}}"
     },
     "card": {
       "close": "Close",
@@ -185,13 +225,13 @@
         "name": "The Sun's sphere",
         "text": "The Sun moves evenly on this circle. It surrounds the world, but the Earth is not at its centre.",
         "who": "The Rambam, 11:13–15",
-        "sizes": "Offset 2;04,45 parts of 60, from al-Battani; it reproduces the table of 13:4 to within 1′."
+        "sizes": "Offset 2;04,54 parts of 60, taken from the Rambam's table of 13:4, which it reproduces to within 1′."
       },
       "centre": {
         "name": "The centre of the Sun's sphere",
         "text": "The point about which the Sun's motion is even. The mean Sun is the direction from here. The Rambam says only that it is not the Earth.",
         "who": "That it is off the Earth: the Rambam, 11:13",
-        "sizes": "Its distance from the Earth, 2;04,45 parts of 60: al-Battani. The direction toward it is the govah's."
+        "sizes": "Its distance from the Earth, 2;04,54 parts of 60, is taken from the table of 13:4. The direction toward it is the govah's."
       },
       "govah": {
         "name": "The govah",
@@ -226,6 +266,109 @@
         "text": "The angle at the Earth between the mean and the true Sun, read from the table of 13:4. It is never more than 1°59′.",
         "textEnlarged": "Drawn to the enlarged Sun, so the angle drawn is larger than his. Its label is still his figure.",
         "who": "The calendar's figure, 13:2–8"
+      },
+      "notComputed": "not computed by the Rambam on this evening",
+      "meanSunDir": {
+        "name": "The mean Sun",
+        "text": "The direction of the mean Sun this evening. The elongation is measured from it (15:1).",
+        "who": "The Rambam, 12:1–2 and 15:1"
+      },
+      "meanMoon": {
+        "name": "The mean Moon",
+        "text": "The place of the small circle's centre, carried evenly round the world on the large circle (14:1). For the time of sighting, about a third of an hour after sunset, it is adjusted by the table of 14:5.",
+        "who": "The Rambam, 14:1–6"
+      },
+      "elong": {
+        "name": "The elongation",
+        "text": "The mean Moon at sighting less the mean Sun (15:1).",
+        "who": "The Rambam, 15:1"
+      },
+      "dblElong": {
+        "name": "The double elongation",
+        "text": "The elongation doubled (15:1). On an evening of sighting it lies between 5° and 62° (15:2); it sets how many degrees are added to the mean course (15:3).",
+        "who": "The Rambam, 15:1–3"
+      },
+      "carrier": {
+        "name": "The large circle",
+        "text": "The circle that surrounds the world and carries the small circle round it (14:1).",
+        "who": "The Rambam, 14:1",
+        "sizes": "The Rambam gives no size. Drawn at 58;36 parts of 60, the one distance at which a small circle of 5;15 reproduces his table of 15:6."
+      },
+      "epicycle": {
+        "name": "The small circle",
+        "text": "The circle that does not surround the world. The Moon moves on it by the mean course (14:1).",
+        "who": "The Rambam, 14:1",
+        "sizes": "His table of 15:6 fixes only the proportion of the small circle to its distance from the Earth. Drawn with radius 5;15 parts at the distance 58;36, fitted to that table, which it reproduces to within 3′."
+      },
+      "moonBody": {
+        "name": "The Moon on its small circle",
+        "text": "Drawn where the construction puts it, at the sizes that fit the table. Tonight it stands {{closure}} from the line of his true Moon.",
+        "textEnlarged": "Drawn on the enlarged small circle, so it stands away from the line of his true Moon on purpose.",
+        "textOutside": "Tonight the Rambam computes no true Moon. The Moon is drawn where the full construction of the Almagest puts it: a Model, not his figure.",
+        "who": "The Rambam, 14:1 and 15:4",
+        "whoOutside": "Ptolemy, the Almagest, book V. Not in the Rambam's text; he gives no rule for this evening (15:2)."
+      },
+      "courseAdd": {
+        "name": "Degrees added to the course",
+        "text": "Added to the mean course by the double elongation, from the table of 15:3. The result is the correct course.",
+        "who": "The Rambam, 15:3"
+      },
+      "correctCourse": {
+        "name": "The correct course",
+        "text": "The mean course with the added degrees (15:3), measured on the small circle from its far point. Rounded to a whole degree, it gives the equation (15:4).",
+        "who": "The Rambam, 15:3–4"
+      },
+      "moonEquation": {
+        "name": "The Moon's equation",
+        "text": "The angle at the Earth between the mean and the true Moon. Below a correct course of 180° it is subtracted, above it added; at 0° and 180° there is none (15:4–5). The table's greatest entry is 5°08′, at 100° (15:6).",
+        "who": "The Rambam, 15:4–7"
+      },
+      "trueMoon": {
+        "name": "The true Moon",
+        "text": "The mean Moon at sighting with the equation subtracted or added: where the Moon is along the mazalot (15:4).",
+        "who": "The Rambam, 15:4 and 15:9"
+      },
+      "fullDeferent": {
+        "name": "The full construction",
+        "text": "The centre of the large circle turns round the Earth, set off at twice the elongation behind the mean Moon, and the small circle's far point is set from the point opposite that centre. With it the Moon can be placed on any evening, not only near the start of a month.",
+        "who": "Ptolemy, the Almagest, book V. Not in the Rambam's text.",
+        "sizes": "Offset 10;19 parts, large circle 49;41, small circle 5;15 (the Almagest, book V)."
+      },
+      "fullFarSide": {
+        "name": "The opposite point",
+        "text": "The point opposite the large circle's centre, as far from the Earth. The small circle's far point is set on the line from it.",
+        "who": "Ptolemy, the Almagest, book V. Not in the Rambam's text."
+      },
+      "fullEquation": {
+        "name": "Equation by Ptolemy's construction",
+        "text": "Tonight the Rambam gives no equation: his rule covers only evenings near the start of a month (15:2). This angle at the Earth, between the mean Moon and the Moon of Ptolemy's construction, belongs to that construction. It is a Model, not his figure.",
+        "who": "Ptolemy's construction, the Almagest, book V. Not in the Rambam's text."
+      },
+      "fullMoon": {
+        "name": "Ptolemy's Moon",
+        "text": "Where the full construction of the Almagest puts the Moon tonight. On an evening the Rambam computes, it stands a little away from his true Moon; the figure is that distance along the mazalot.",
+        "who": "Ptolemy, the Almagest, book V. Not in the Rambam's text."
+      },
+      "inclined": {
+        "name": "The Moon's inclined circle",
+        "text": "The circle the Moon always moves on is tilted from the Sun's circle: half to the north, half to the south (16:1). The two cross at the head and the tail.",
+        "who": "The Rambam, 16:1 and 16:9",
+        "sizes": "Tilt 5°, the Rambam's greatest latitude (16:9). A circle tilted 5° reproduces his table of 16:11 to within 1′."
+      },
+      "head": {
+        "name": "The head",
+        "text": "The point from which the Moon begins to turn north of the Sun (16:1). It moves backward through the mazalot, 3′11″ a day (16:2); its place is 360° less the mean head (16:3).",
+        "who": "The Rambam, 16:1–5"
+      },
+      "tail": {
+        "name": "The tail",
+        "text": "The point opposite the head, from which the Moon begins to turn south (16:1). It is always half the circle from the head, in the seventh mazal from it (16:6).",
+        "who": "The Rambam, 16:3 and 16:6"
+      },
+      "latitude": {
+        "name": "The Moon's latitude",
+        "text": "How far the Moon is north or south of the Sun's circle. The latitude course is the true Moon less the head: north from 1° to 180°, south beyond (16:10); the latitude is read in the table of 16:11.",
+        "who": "The Rambam, 16:8–19"
       }
     },
     "tag": {
@@ -238,10 +381,92 @@
       "figuresEnlarged": "the Rambam's figures, from the calendar; enlarged, the equation and the true Sun are drawn to the moved Sun, so those angles are larger than his",
       "figures": "the Rambam's figures, from the calendar, and the angles drawn at exactly those figures",
       "mazalot": "the circle of the mazalot, drawn at a size of the app's choice",
-      "eccentric": "the Sun's sphere off the Earth (the Rambam, 11:13), its offset from al-Battani",
+      "eccentric": "the Sun's sphere off the Earth (the Rambam, 11:13), its offset from his table of 13:4",
       "govah": "the govah as a point of that sphere (the Rambam, 12:2)",
       "sunBody": "the Sun drawn on its circle by the construction",
-      "enlarged": "the Sun's circle drawn six times off-centre: drawn for clarity, not to scale"
+      "enlarged": "the Sun's circle drawn six times off-centre: drawn for clarity, not to scale",
+      "moonFigures": "the Rambam's figures for the Moon, from the calendar, and the angles drawn at exactly those figures",
+      "moonFiguresOutside": "the Rambam's figures for the Moon, from the calendar; tonight he gives no equation and no true Moon, so the angles drawn for those are Ptolemy's construction's",
+      "moonFiguresEnlarged": "the Rambam's figures, from the calendar; enlarged, the equation and the true Moon are drawn to the moved Moon, so those angles differ from his",
+      "moonOutside": "tonight the Rambam computes no true Moon, so the Moon is placed by the full construction",
+      "moonCircles": "the small circle on the large circle (the Rambam, 14:1), at sizes fitted to his table of 15:6",
+      "moonFull": "the full construction of the Almagest, book V, which is not in the Rambam's text",
+      "inclined": "the Moon's circle tilted 5° from the Sun's (the Rambam, 16:1 and 16:9)",
+      "moonEnlarged": "the Moon's small circle drawn twice its size and the tilt three times: drawn for clarity, not to scale",
+      "circles3d": "the circles of the 3D view, placed for this evening",
+      "shells": "the shells of the 3D view, at sizes of the app's choice"
+    },
+    "moon": {
+      "behind": "The Rambam computes the true Moon only for evenings near the start of a month (15:2). Tonight the mean Moon is more than half a circle past the mean Sun, so the Moon is placed by the full construction, a Model.",
+      "tooFar": "The Rambam computes the true Moon only for evenings near the start of a month (15:2). Tonight the double elongation is past his table of 15:3, so the Moon is placed by the full construction, a Model."
+    },
+    "inclined": {
+      "title": "The Moon's inclined circle (16:1)",
+      "note": "North of the Sun's circle is drawn outside it, south inside. A degree of latitude is drawn as long as a degree along the circle."
+    },
+    "spheres3d": {
+      "open": "Show the spheres in 3D",
+      "close": "Hide the 3D view",
+      "loading": "Loading the 3D view.",
+      "left": "Turn left",
+      "right": "Turn right",
+      "in": "Zoom in",
+      "out": "Zoom out",
+      "circles": "the circles, placed for this evening.",
+      "shells": "the shells round them, at sizes of the app's choice.",
+      "keyTitle": "Key",
+      "key": {
+        "earth": "Earth",
+        "sun": "Sun",
+        "moon": "Moon",
+        "head": "The head",
+        "sunCircle": "The Sun's circle",
+        "moonCircle": "The Moon's inclined circle",
+        "mazalot": "The circle of the mazalot"
+      }
+    },
+    "predictMoon": {
+      "question": "In the table of 15:6, at what correct course is the Moon's equation greatest?",
+      "choice": {
+        "c90": "At 90°, a quarter of the circle",
+        "c100": "At 100°",
+        "c180": "At 180°, opposite the far point"
+      },
+      "reveal": "At {{maxAt}}°, where the table gives {{max}}. Seen from the Earth, a small circle shows its greatest equation where the line from the Earth touches it, a little past a quarter of the circle from the far point; with the drawing's sizes that equation is {{greatest}}."
+    },
+    "e": {
+      "e1": {
+        "title": "Two mean motions",
+        "say": "The Moon has two mean motions (14:1). It moves on a small circle that does not surround the world; its motion there is the mean course, {{course}} a day. The small circle is carried on a large circle that surrounds the world; that motion is the mean Moon, {{moon}} a day. The Rambam gives no sizes. His table of 15:6 fixes only the proportion of the small circle to its distance from the Earth; the drawing uses a small circle of {{radius}} parts at {{distance}} parts, fitted to that table."
+      },
+      "e2": {
+        "title": "The rows and the epoch",
+        "say": "As for the Sun, the motions are given in rows. The mean Moon moves {{moon10}} in ten days, {{moon100}} in 100 and {{moon29}} in 29; the mean course moves {{course10}} in ten days and {{course29}} in 29. At the epoch the mean Moon stood at {{epochMoon}}, which is {{epochWithin}} into Shor, and the mean course at {{epochCourse}}. Add the rows for the days to these places."
+      },
+      "e3": {
+        "title": "The time of sighting",
+        "say": "The rows give the mean Moon at sunset. For the time of sighting, about a third of an hour later, adjust it by where the Sun is (14:5–6): nothing ({{s0}}) from the middle of Dagim to the middle of Taleh, {{s1}} from there to the start of Te'omim, {{s2}} to the start of Aryeh, {{s3}} to the middle of Betulah, none to the middle of Moznayim, {{s5}} to the start of Keshet, {{s6}} to the start of Deli and {{s7}} to the middle of Dagim. The transcription prints 15 minutes from Te'omim to Aryeh; the additions rise to 30 there and fall back, as the subtractions do, so the calendar reads 30. In his example the mean Sun is {{meanSun}}, so the mean Moon at sunset, {{sunset}}, takes {{add}} and becomes {{sighting}}."
+      },
+      "e4": {
+        "title": "The double elongation",
+        "say": "Subtract the mean Sun from the mean Moon at sighting: this is the elongation, and twice it is the double elongation (15:1). On an evening the Moon can be seen it lies between 5° and 62° (15:2). By the table of 15:3 add degrees to the mean course: {{add5}} up to 5°, {{add6}} from 6°, and so on up to {{add63}} at 63°. In his example the elongation is {{elong}} and the double elongation {{dbl}}, so {{add36}} degrees are added. The full construction of the Almagest gives a correction that differs from this table by at most {{fit}}° (the tolerance is {{tol}}°): a Model's reading, not his words."
+      },
+      "e5": {
+        "title": "The Moon's equation",
+        "say": "Round the correct course to a whole degree and read its equation in the table of 15:6: {{eq10}} at 10°, and between rows by a share of the difference, as for the Sun (15:7). Below 180° subtract it from the mean Moon; above 180° add it, reading the table at 360° less the course: 200° gives {{eq200}} (15:4). Three entries of the transcription do not fit their neighbours: 4°20′ at 120°, 3°48′ at 150° and 1°59′ at 170°. Read as {{c120}}, {{c150}} and {{c170}} they fall smoothly, and the calendar uses those. A small circle at the drawing's distance gives the whole table to within {{fit}}′ (the tolerance is {{tol}}′)."
+      },
+      "e6": {
+        "title": "His example: 2 Iyar 4938",
+        "say": "For the night that begins Friday, 2 Iyar 4938, which the Rambam calls the eve of Shabbat, day {{n}}: the mean Sun is {{meanSun}}, the mean Moon at sighting {{meanMoon}} and the mean course {{meanCourse}}. The elongation is {{elong}}, doubled {{dbl}}, so {{add}} degrees are added and the correct course is {{courseDeg}}°. Its equation is {{equation}}, subtracted because the course is under 180°, and the true Moon is {{trueMoon}}: in Shor, {{within}} into it. The transcription has two slips here: 15:8 prints the correct course as 180 where 15:9 has 108, and 15:9 prints 48°33′39″ where the subtraction gives 48°35′39″. His place in Shor follows from the second."
+      },
+      "e7": {
+        "title": "The head and the tail",
+        "say": "The Moon's circle is tilted from the Sun's. They cross at the head, where the Moon turns north, and at the tail opposite it (16:1). The head moves backward through the mazalot, evenly: {{day}} a day, {{hundred}} in 100 days and {{month}} in 29. At the epoch the mean head stood at {{epoch}}. The place of the head is 360° less the mean head (16:3). In his example the mean head is {{meanNode}} and the head {{head}}, which is {{headWithin}} into Betulah; the tail is opposite, {{tailWithin}} into Dagim (16:5–6)."
+      },
+      "e8": {
+        "title": "The latitude",
+        "say": "Subtract the head from the true Moon: this is the latitude course (16:10). From 1° to 180° the latitude is north, beyond 180° south, and at 180° or 360° there is none. Read it in the table of 16:11, which rises to {{greatest}} at 90°: {{lat10}} at 10°. Between rows, take a share of the difference: 53° gives {{lat53}} (16:12). Past 90°, subtract the course from 180°; past 180°, subtract 180° from it; past 270°, subtract it from 360°: 150° gives {{lat150}}, 200° gives {{lat200}} and 300° gives {{lat300}} (16:13–18). In his example the latitude course is {{latCourse}}, read as {{latCourseDeg}}°, and the latitude is {{latitude}}, south (16:19). A circle tilted 5° gives the table to within {{fit}}′."
+      }
     }
   }
 }

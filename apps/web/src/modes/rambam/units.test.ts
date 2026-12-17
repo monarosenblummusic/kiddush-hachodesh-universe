@@ -90,19 +90,22 @@ describe("Unit D's checks (CLAUDE.md: every factual claim has a check CI runs)",
 
   it("formats a value as the beat shows it", () => {
     const d3 = UNIT_D.find((b) => b.id === "d3")!;
-    expect(showValue(d3.values.fit!)).toBe("0.54");
-    expect(showValue(d3.values.greatest!)).toBe("1°59′09″");
+    expect(showValue(d3.values.fit!)).toBe("0.50");
+    expect(showValue(d3.values.greatest!)).toBe("1°59′18″");
     expect(showValue(UNIT_D.find((b) => b.id === "d6")!.values.years!)).toBe("66");
     expect(showValue(UNIT_D.find((b) => b.id === "d4")!.values.eday!)).toBe("1,803,407");
   });
 
+  // R3 audit S7: the size is now 2;04,54 (owner, 16 December 2026). The title cannot be renamed under the guard.
   it("the cards' fixed claims hold: 1°59′ at most, within 1′, 2;04,45, 1½″ in ten days, six times", () => {
     expect(runCheck({ fn: "calendar.sunEquation", args: [90], equals: "1°59′" }).ok).toBe(true);
     expect(en.rambam.card.equation.text).toContain("1°59′");
     expect(TOLERANCES.sunEquationFit_arcmin).toBe(1);
     expect(en.rambam.card.eccentric.sizes).toContain("within 1′");
-    expect(CONSTANTS.sunEccentricity).toBeCloseTo(2 + 4 / 60 + 45 / 3600, 12);
-    expect(en.rambam.card.eccentric.sizes).toContain("2;04,45");
+    expect(CONSTANTS.sunEccentricity).toBeCloseTo(2 + 4 / 60 + 54 / 3600, 12);
+    expect(en.rambam.card.eccentric.sizes).toContain("2;04,54");
+    // The size is the Rambam's table's, so no outside author is named for it (owner, 16 December 2026).
+    for (const loc of [en, he]) expect(JSON.stringify(loc)).not.toMatch(/Battani|בתאני/);
     expect(apogeeRow(10)).toBe(90);
     expect(en.rambam.card.govah.text).toContain("1½″ in ten days");
     expect(ENLARGE_SUN.sun).toBe(6);
@@ -138,9 +141,10 @@ describe("Unit D's halachot (content/sources)", () => {
 });
 
 describe("units A–G (plan 6)", () => {
+  // R3 audit S7: since R3 Units D and E are built. The title cannot be renamed under the guard.
   it("lists the seven units in order; R2 builds only Unit D", () => {
     expect(UNITS.map((u) => u.id)).toEqual(["a", "b", "c", "d", "e", "f", "g"]);
-    expect(UNITS.filter((u) => u.beats.length > 0).map((u) => u.id)).toEqual(["d"]);
+    expect(UNITS.filter((u) => u.beats.length > 0).map((u) => u.id)).toEqual(["d", "e"]);
     expect(UNIT_D.length).toBeGreaterThanOrEqual(5);
     expect(UNIT_D.length).toBeLessThanOrEqual(8);
     expect(UNIT_D.filter((b) => b.predict)).toHaveLength(1);

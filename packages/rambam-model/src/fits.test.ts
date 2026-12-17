@@ -17,6 +17,9 @@ import {
   rhoFull,
   sunEquationFit,
   sunModel,
+  sunEccentricityFromTable,
+  CONSTANTS,
+  sunEquation,
 } from "./index.ts";
 
 type Fit = { max: number; at: number; residuals: number[]; tolerance: number; unit: string; table: string; [k: string]: unknown };
@@ -24,9 +27,21 @@ const V = vectors as unknown as { tolerances: { vector_abs: number }; fits: Reco
 const TOL = V.tolerances.vector_abs;
 const near = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThanOrEqual(TOL);
 
+describe("the Sun's eccentricity comes from the Rambam's own table (owner, 16 December 2026)", () => {
+  it("is 2;04,54: of all sizes to a second of a part, the one whose worst difference from table 13:4 is least", () => {
+    const e = sunEccentricityFromTable();
+    expect(Math.round((e - 2) * 3600)).toBe(4 * 60 + 54);
+    expect(CONSTANTS.sunEccentricity).toBe(e);
+    for (const s of [-1, 1]) {
+      const worse = Math.max(...SUN_EQ.map((t, i) => Math.abs(sunEquation(10 * i, e + s / 3600) * 60 - t)));
+      expect(worse).toBeGreaterThan(sunEquationFit().max);
+    }
+  });
+});
+
 describe("the four fits against the calendar's tables (SPEC 10.1–10.4)", () => {
   const cases = [
-    { name: "sunEquation", fn: sunEquationFit, tolerance: 1, at: 20, table: SUN_EQ.length, measured: 0.54 },
+    { name: "sunEquation", fn: sunEquationFit, tolerance: 1, at: 60, table: SUN_EQ.length, measured: 0.50 },
     { name: "latitude", fn: latitudeFit, tolerance: 1, at: 80, table: LATITUDE.length, measured: 0.44 },
     { name: "courseAdd", fn: courseAddFit, tolerance: 0.75, at: 5, table: COURSE_ADD[COURSE_ADD.length - 1]![0] + 1, measured: 0.734 },
     { name: "moonEquation", fn: moonEquationFit, tolerance: 3, at: 90, table: MOON_EQ.length, measured: 2.17 },

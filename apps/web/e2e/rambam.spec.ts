@@ -219,9 +219,10 @@ test("R2: tap any circle, point, angle or number for its card, with the halacha 
   await page.getByTestId("line-meanTrue").click();
   await expect(page.getByTestId("rambam-card")).toHaveAttribute("data-card", "equation");
   await page.getByTestId("rambam-card-close").click();
-  // The Sun's sphere: the Rambam states it; its size is al-Battani's.
+  // The Sun's sphere: the Rambam states it; its size is taken from his table of 13:4 (owner, 16 December 2026).
   await page.getByTestId("label-centre").click();
-  await expect(page.getByTestId("source-chip")).toContainText("al-Battani");
+  await expect(page.getByTestId("source-chip")).toContainText("table of 13:4");
+  await expect(page.getByTestId("source-chip")).not.toContainText("Battani");
   await expect(page.getByTestId("source-chip")).toContainText("Model");
   await page.getByTestId("card-read").click();
   await expect(page.getByTestId("rambam-reader")).toContainText("וגלגל של כל אחד מהם");
@@ -281,7 +282,7 @@ test("R2: a link opens the section at its unit, evening and beat", async ({ page
   await expect(page.getByTestId("mode-rambam")).toHaveAttribute("aria-pressed", "true");
   // Units not yet built show as coming.
   await page.getByTestId("rambam-home").click();
-  await expect(page.getByTestId("rambam-unit-e")).toBeDisabled();
+  await expect(page.getByTestId("rambam-unit-f")).toBeDisabled();
   await expect(page.getByTestId("rambam-header")).toContainText("ולא התכונה של ימינו");
 });
 

@@ -7,7 +7,11 @@
 import {
   DEG,
   EPOCH_EDAY,
+  COURSE_ADD,
   FULL,
+  LATITUDE,
+  MOON_EQ,
+  SEASONAL,
   SUN_EQ,
   apogeeThirds,
   edayToHebrew,
@@ -18,7 +22,17 @@ import {
   visibilityForN,
   type VisibilityResult,
 } from "@khu/calendar";
-import { sunModel, type Enlarge, type SunModel } from "@khu/rambam-model";
+import {
+  inclinedModel,
+  moonFullModel,
+  moonTableModel,
+  sunModel,
+  type Enlarge,
+  type InclinedModel,
+  type MoonFullModel,
+  type MoonTableModel,
+  type SunModel,
+} from "@khu/rambam-model";
 import { RAMBAM_MAX_N } from "../../url.ts";
 
 /** The calendar's periods for the mean motions, largest first (SPEC-RAMBAM decision D1): the Rambam's rows. */
@@ -169,4 +183,112 @@ export function sectionTag(items: readonly TagItem[]): { rambam: boolean; drawn:
   const list = [...items].sort((a, b) => ORDER.indexOf(b.tag) - ORDER.indexOf(a.tag));
   const drawn = items.some((i) => i.tag === "illustration") ? "illustration" : items.some((i) => i.tag === "model") ? "model" : null;
   return { rambam: items.some((i) => i.tag === "rambam"), drawn, list };
+}
+
+/* ---------- the Moon (chapters 14–16; SPEC-RAMBAM-MODEL 4, 5, 8) ---------- */
+
+/** The enlarged view of the Moon (SPEC-RAMBAM-MODEL 8): the small circle twice its size, the tilt three times. */
+export const ENLARGE_MOON: Enlarge = { sun: 1, moon: 2, tilt: 3 };
+
+/** The three mean motions of chapters 14 and 16, as the calendar holds them. */
+export const MOON_FIELDS = { moon: "meanMoon", course: "meanCourse", node: "meanNode" } as const;
+export type MoonRow = keyof typeof MOON_FIELDS;
+
+/** A mean motion of the Moon in `days` days, arcseconds, with whole circles removed (14:1–3, 16:2). */
+export function moonRow(which: MoonRow, days: number): number {
+  const f = MOON_FIELDS[which];
+  return mod(meanPositions(days)[f] - meanPositions(0)[f], FULL);
+}
+
+/** The adjustment of 14:5 for a mean Sun of `sunDeg` degrees, minutes (the calendar's SEASONAL rows). */
+export const seasonalOf = (sunDeg: number): number => SEASONAL.find(([hi]) => sunDeg < hi)![1];
+
+/** The degrees added to the mean course for a double elongation of `dblDeg` whole degrees (15:3), or null past 63°. */
+export const courseAddOf = (dblDeg: number): number | null => COURSE_ADD.find(([hi]) => dblDeg <= hi)?.[1] ?? null;
+
+/** The Moon's equation for a correct course in whole degrees (15:4–7), arcseconds, as the calendar reads the table. */
+export const moonEquationOf = (courseDeg: number) => equation(MOON_EQ, courseDeg <= 180 ? courseDeg : 360 - courseDeg) * 60;
+
+/** The Moon's latitude for a latitude course in whole degrees (16:10–18), arcseconds, signed north positive. */
+export function latitudeOf(courseDeg: number): number {
+  const c = mod(courseDeg, 360);
+  const [r, dir] = c <= 90 ? [c, 1] : c <= 180 ? [180 - c, 1] : c <= 270 ? [c - 180, -1] : [360 - c, -1];
+  return dir * equation(LATITUDE, r) * 60;
+}
+
+export type MoonView = {
+  n: number;
+  v: VisibilityResult;
+  enlarged: boolean;
+  /** The Rambam carries the calculation through to the true Moon on this evening (status OK). */
+  ok: boolean;
+  table: MoonTableModel | null;
+  full: MoonFullModel;
+  inclined: InclinedModel | null;
+  meanNode: number;
+  /** The head, degrees: the calendar's figure (360° less the mean node, 16:3). */
+  headDeg: number;
+  /** Where the Moon is drawn, degrees: his true Moon when he computes it, the full construction's otherwise. */
+  moonLon: number;
+  /** Its latitude, degrees, north positive: his, or the tilted circle's outside his window. */
+  moonLat: number;
+};
+
+export function moonView(n: number, enlarged: boolean): MoonView {
+  const v = visibilityForN(n);
+  const e = enlarged ? ENLARGE_MOON : TRUE_SCALE;
+  const meanNode = meanPositions(n).meanNode;
+  const table = moonTableModel(v, e);
+  const full = moonFullModel(v, meanNode, e);
+  const inclined = inclinedModel(v, e);
+  const headDeg = mod(FULL - meanNode, FULL) / DEG;
+  const ok = v.status === "OK";
+  return {
+    n,
+    v,
+    enlarged,
+    ok,
+    table,
+    full,
+    inclined,
+    meanNode,
+    headDeg,
+    moonLon: ok ? v.trueMoon! / DEG : full.longitude,
+    moonLat: ok ? v.lat1! / DEG : full.latitude / (enlarged ? ENLARGE_MOON.tilt : 1),
+  };
+}
+
+/** The mean Moon's daily motion, degrees (14:1: 13°10′35″). */
+export const DAILY_MOON_DEG = moonRow("moon", 1) / DEG;
+
+/**
+ * Dragging the Moon round the Earth chooses another evening, as the Sun's drag does: the evening near N whose mean
+ * Moon at the time of sighting is closest to the dragged direction `deg`. Every figure is then the calendar's again.
+ */
+export function nForMeanMoon(deg: number, n: number): number {
+  const at = (k: number) => visibilityForN(k).meanMoon / DEG;
+  const k = n + Math.round(wrap180(deg - at(n)) / DAILY_MOON_DEG);
+  let best = clampN(k);
+  for (const c of [k - 1, k + 1].map(clampN)) if (Math.abs(wrap180(at(c) - deg)) < Math.abs(wrap180(at(best) - deg))) best = c;
+  return best;
+}
+
+export type MoonLayers = Layers & { full: boolean };
+/** The full construction is off by default (RAMBAM-SECTION-PLAN 5.1): it is not in the Rambam's text. */
+export const DEFAULT_MOON_LAYERS: MoonLayers = { ...DEFAULT_LAYERS, full: false };
+
+/** What Unit E has on screen, with each item's tag (SPEC-RAMBAM-MODEL 9; ARCHITECTURE 6.6). */
+export function moonItems(layers: MoonLayers, view: { ok: boolean; enlarged: boolean }, figures: boolean, spheres3d: boolean): TagItem[] {
+  const items: TagItem[] = [];
+  // Outside his evenings he gives no equation or true Moon, so no angle is drawn at his figure (R3 audit B1).
+  if (figures || layers.arcs) items.push({ tag: "rambam", why: !view.ok ? "moonFiguresOutside" : view.enlarged && layers.arcs ? "moonFiguresEnlarged" : "moonFigures" });
+  // Outside the evenings he computes, the Moon is placed by the full construction (SPEC-RAMBAM-MODEL 4.3).
+  if (!view.ok) items.push({ tag: "model", why: "moonOutside" });
+  if (layers.mazalot) items.push({ tag: "model", why: "mazalot" });
+  if (layers.circles) items.push({ tag: "model", why: "moonCircles" });
+  if (layers.full) items.push({ tag: "model", why: "moonFull" });
+  items.push({ tag: "model", why: "inclined" });
+  if (view.enlarged) items.push({ tag: "illustration", why: "moonEnlarged" });
+  if (spheres3d) items.push({ tag: "model", why: "circles3d" }, { tag: "illustration", why: "shells" });
+  return items;
 }

@@ -19,6 +19,8 @@ export function addRambamStrings(): void {
 /** A chapter-and-halacha reference for the language: "13:2–8" in English, יג, ב–ח in Hebrew letters. */
 export function formatRef(ref: string, lang: string): string {
   if (lang !== "he") return ref;
+  // A list of references, "14:1; 15:4": each on its own (R3).
+  if (ref.includes(";")) return ref.split(/;\s*/).map((r) => formatRef(r, lang)).join("; ");
   const [ch, rest] = ref.split(":");
   if (!rest) return ref;
   const n = (x: string) => formatHebrewNumber(Number(x));

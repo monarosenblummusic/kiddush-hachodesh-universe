@@ -204,3 +204,21 @@ describe("the section stands apart from the universe (ARCHITECTURE 6.4)", () => 
     expect(app).not.toMatch(/from "\.\/modes\/rambam\/RambamMode/);
   });
 });
+
+describe("the spheres view is the section's own small scene (ARCHITECTURE 6.4, Rambam row)", () => {
+  const dir = new URL("./spheres/", import.meta.url);
+  it("only the spheres folder imports three, and it imports nothing of the universe", () => {
+    const files = readdirSync(dir).filter((f) => /\.tsx?$/.test(f));
+    expect(files).toEqual(["Spheres3D.tsx"]);
+    const src = readFileSync(new URL("Spheres3D.tsx", dir), "utf8");
+    const imports = [...src.matchAll(/from\s+"([^"]+)"/g)].map((m) => m[1]!);
+    expect(imports).toContain("@react-three/fiber");
+    for (const i of imports) expect(i, i).not.toMatch(/world\/|render\/|@khu\/ephemeris|@khu\/sky|\.\.\/\.\.\//);
+  });
+
+  it("is reached only through a dynamic import, so it stays out of the section's first load", () => {
+    const mode = readFileSync(new URL("./RambamMode.tsx", import.meta.url), "utf8");
+    expect(mode).toMatch(/lazy\(\(\) => import\("\.\/spheres\/Spheres3D\.tsx"\)\)/);
+    expect(mode).not.toMatch(/from "\.\/spheres\//);
+  });
+});

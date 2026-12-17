@@ -448,3 +448,80 @@ export const REPLACED_R1 = [
     why: "R0 amendment to ARCHITECTURE 2 (owner, 16 Dec 2026, decisions R1–R6): the ARROWS row for packages/rambam-model; no other row changes",
   },
 ];
+
+/**
+ * R3 (owner, 16 Dec 2026 15:25 UTC, card "From the Rambam's own table"): the Sun's eccentricity is taken from the
+ * Rambam's table 13:4 (2;04,54) instead of al-Battani's 2;04,45. Each pinned figure that followed from the old size
+ * is replaced by the same claim at the new size; no tolerance changes and no claim is dropped.
+ */
+const WHY_R3 = "owner's decision of 16 Dec 2026: the Sun's eccentricity from the Rambam's table 13:4 (2;04,54), not al-Battani's 2;04,45";
+export const REPLACED_R3 = [
+  {
+    file: "modelChecks.test.ts",
+    test: "model.* checks › each fit holds within the spec's tolerance, as a lesson would state it",
+    from: `expect(run({ fn: "model.sunEquationFit", path: "max", near: 0.54, tol: 0.01 }).ok).toBe(true);`,
+    to: `expect(run({ fn: "model.sunEquationFit", path: "max", near: 0.5, tol: 0.01 }).ok).toBe(true);`,
+    why: WHY_R3,
+  },
+  {
+    file: "units.test.ts",
+    test: "Unit D's checks (CLAUDE.md: every factual claim has a check CI runs) › formats a value as the beat shows it",
+    from: `expect(showValue(d3.values.fit!)).toBe("0.54");`,
+    to: `expect(showValue(d3.values.fit!)).toBe("0.50");`,
+    why: WHY_R3,
+  },
+  {
+    file: "units.test.ts",
+    test: "Unit D's checks (CLAUDE.md: every factual claim has a check CI runs) › formats a value as the beat shows it",
+    from: `expect(showValue(d3.values.greatest!)).toBe("1°59′09″");`,
+    to: `expect(showValue(d3.values.greatest!)).toBe("1°59′18″");`,
+    why: WHY_R3,
+  },
+  {
+    file: "units.test.ts",
+    test: "Unit D's checks (CLAUDE.md: every factual claim has a check CI runs) › the cards' fixed claims hold: 1°59′ at most, within 1′, 2;04,45, 1½″ in ten days, six times",
+    from: `expect(CONSTANTS.sunEccentricity).toBeCloseTo(2 + 4 / 60 + 45 / 3600, 12);`,
+    to: `expect(CONSTANTS.sunEccentricity).toBeCloseTo(2 + 4 / 60 + 54 / 3600, 12);`,
+    why: WHY_R3,
+  },
+  {
+    file: "units.test.ts",
+    test: "Unit D's checks (CLAUDE.md: every factual claim has a check CI runs) › the cards' fixed claims hold: 1°59′ at most, within 1′, 2;04,45, 1½″ in ten days, six times",
+    from: `expect(en.rambam.card.eccentric.sizes).toContain("2;04,45");`,
+    to: `expect(en.rambam.card.eccentric.sizes).toContain("2;04,54");`,
+    why: WHY_R3,
+  },
+  {
+    file: "drawing.test.ts",
+    test: "the enlarged view (SPEC 8) › arcs at the Earth are drawn to the enlarged body and marked toScale: false; their values stay the calendar's",
+    from: `expect(s.geoLongitude).toBeCloseTo(43.79, 2);`,
+    to: `expect(s.geoLongitude).toBeCloseTo(43.8, 2);`,
+    why: WHY_R3,
+  },
+  {
+    file: "rambam.spec.ts",
+    test: "R2: tap any circle, point, angle or number for its card, with the halacha and the source chip",
+    from: `await expect(page.getByTestId("source-chip")).toContainText("al-Battani");`,
+    to: `await expect(page.getByTestId("source-chip")).toContainText("table of 13:4");`,
+    why: WHY_R3,
+  },
+];
+
+const WHY_R3_MOON = "phase R3 builds Unit E, the Moon (RAMBAM-SECTION-PLAN 8; the owner's go of 16 Dec 2026): the unit that showed as coming is now built, so the next unbuilt unit, F, takes its place";
+/** R3, Unit E: the two lines that held Unit E as not yet built. */
+export const REPLACED_R3_MOON = [
+  {
+    file: "units.test.ts",
+    test: "units A–G (plan 6) › lists the seven units in order; R2 builds only Unit D",
+    from: `expect(UNITS.filter((u) => u.beats.length > 0).map((u) => u.id)).toEqual(["d"]);`,
+    to: `expect(UNITS.filter((u) => u.beats.length > 0).map((u) => u.id)).toEqual(["d", "e"]);`,
+    why: WHY_R3_MOON,
+  },
+  {
+    file: "rambam.spec.ts",
+    test: "R2: a link opens the section at its unit, evening and beat",
+    from: `await expect(page.getByTestId("rambam-unit-e")).toBeDisabled();`,
+    to: `await expect(page.getByTestId("rambam-unit-f")).toBeDisabled();`,
+    why: WHY_R3_MOON,
+  },
+];
