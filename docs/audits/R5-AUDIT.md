@@ -134,3 +134,76 @@ Things I could not do or did not do:
 - I did not see GitHub's run on `d4d7711`.
 - I did not rebuild `main` to measure the bundle difference.
 - I started one preview server (port 4190) for the screenshots and stopped it by its pid. Playwright ran and stopped its own.
+
+## Re-check (independent Opus reviewer)
+
+Reviewer: Claude Opus 5.5, independent of the auditor and the builder, 17 December 2026. Branch `claude/project-thread-umx8jk` at `368d489` (fix tests `d085416`, fixes `cc114a8`). I read the code, tests and strings, recomputed the figures with `docs/reference/rambam_ref.py` and against the Hebrew in `content/sources/rambam/kiddush-hachodesh.he.json`, and ran the new tests at `4aaf6b6`. This addendum is the only file I change.
+
+### Verdict: NO-GO, on two new items (N1, N2) that put false figures on screen in Unit B, tagged as the Rambam's. Every audit item B1, B2 and S1–S9 is fixed. GO once N1 and N2 are fixed and GitHub's run is green.
+
+N1 is older than the fixes (it was in `d4d7711` and the audit missed it); N2 comes from the S9 fix. Both meet the audit's own test for a blocker: something on screen is false while every check passes. Each is a few lines to fix.
+
+### What I ran
+
+| Check | Result |
+|---|---|
+| `pnpm lint` | exit 0 |
+| `pnpm typecheck` | exit 0 |
+| `pnpm test` | exit 0; 2,876 tests in 170 files |
+| `pnpm -s guard` | exit 0; 219 test files at `e434336`, 223 here; no test deleted or loosened; frozen paths unchanged |
+| `pnpm build` | exit 0; `index-*.js` 2,373.18 kB, `RambamMode-*.js` 463.44 kB |
+| e2e (`rambam*`, `app`, `lesson*`; desktop and phone) | 270 passed, 12 skipped (the same phone skips as before), none failed |
+| New tests at `4aaf6b6` (worktree in `/tmp`, since removed) | `r5audit.test.ts`: 14 of 20 fail, the 6 that pass hold figures that were already right (b3's night of Tuesday, b4, b7's question, c2, c3's reveal, c5). `rambam-calendar-audit.spec.ts`: 18 of 20 runs fail; the two that pass are the Hebrew year-ring S7 runs. `rambam-calendar.spec.ts` with the two added clicks passes there too, so the clicks loosen nothing |
+| Frozen paths | `git diff 4aaf6b6 368d489` touches nothing under `packages/`, `content/`, `docs/SPEC-RAMBAM.md` or `docs/reference/` |
+| `sources.ts` | Imported only by `RambamMode.tsx` (and tests); not by `checks.ts`, `calChecks.ts` or `calLogic.ts` |
+| `calLogic.ts` imports | `@khu/calendar` and a type from `logic.ts` only |
+
+To probe what is on screen I started one preview server (port 4191) and stopped it by its pid. Playwright ran and stopped its own.
+
+### The audit's items
+
+| Item | Verified | How |
+|---|---|---|
+| B1 | Yes | `en.json:726` and `he.json:726` now say "on Sunday, five hours into the day" / "ביום ראשון, חמש שעות ביום", and explain that his sign counts the hours from the morning. 6:7 reads "באחד בשבת בחמש שעות ביום … אהק"ז", so 1-17-107 in the calendar's count; hour 17 is 11 in the morning. 1-17-107 + 1-12-793 = 3-5-900, the night of Tuesday ("ג"ה תת"ק"). The test reads the weekday and the part of the day from `splitChalakim` and fails at `4aaf6b6` |
+| B2 | Yes | `tekufahView` gives `trueAngle: null` outside `TRUE_TEKUFAH_YEARS` (4884–4978 = cycles 258–262; 4930 is year 9 of cycle 260, as 9:7 says). The ring draws nothing there, `calItems` drops the item from the tag list, and the line "for his own time only" shows in both languages. Seen on screen in 5787. The default `year` of `calItems` keeps the old `unitBC.test.ts:326` call unedited; only `RambamMode.tsx:390` calls it, and with the ring's year |
+| S1 | Yes | Independent sweep with `rambam_ref.py`: counting from Adar II only in cycle years 3, 8, 11 and 19 and from Nisan otherwise, every year of 4800–5100 lands on Shmuel's tekufah's day, with 0/1/2/3 days added in 18/97/127/59 years, never 4. The rule as coded ("thirties cast out ≤ leap years before this one in the cycle") picks exactly 3, 8, 11 and 19 and gives the same result as that reading in every year 1–6000. The plain reading (Adar II in every leap year) misses 48 years and needs four days in 18, as the audit said. 4930: 5 remain, counted from 1 Nisan (Thursday) to Monday, 3 days added, 8 Nisan (9:7). HALACHIC point 4 and STATUS flag 4 now put this reading to the owner. Further from his time the rule drifts (over 1–6000 it misses most years), which "בזמנים אלו" in 9:6 allows |
+| S2 | Yes | During c3's guess, Shmuel's and Rav Ada's cards show "?" for every quarter, from ticks and labels, in both languages; the gap card shows only 8.66 days, which does not give the weekday away. The two `predict-thu` clicks in `rambam-calendar.spec.ts` are additions before the same assertions (5-6-0, 3-14-86); nothing was removed or weakened |
+| S3 | Yes | Calendar cards use `rambam.cal.cardValue` and name their figure; no "evening" |
+| S4 | Yes | Each quarter's tick and label opens its own quarter's figure (Tevet 4931 = 6-4-540, Tammuz = 5-13-540, as S5 and S3 of the spec); "Previous molad" opens 2-5-204 in year 1, Cheshvan |
+| S5 | Yes | "The transcription" / "ההעתקה" in both languages |
+| S6 | Yes | `kh.10.2` renders "91-[7]-519-31" and says the transcription's sign leaves out the seven; the Hebrew reads "צ"א ת"ק י"ט ל"א" |
+| S7 | Yes | Both rings use `useLabelsApart`; the e2e sweep (48 months, 10 years with every layer on, both languages and screens) passes, and fails at `4aaf6b6` |
+| S8 | Yes | Tests for b3, b4, b7's question, c2, c3's reveal, c5's seven days (exactly 7 × 24 hours, no moments), and b8's alternation over years 1–6000. b8's new words on Adar I (30) and Adar II (29) are 8:5's "ובשנה המעוברת אדר ראשון מלא ואדר שני חסר", held by `calendar.fixedMonths` |
+| S9 | Yes, but see N2 and N3 | b3 opens the week ring on 1-17-107 → 3-5-900 |
+
+Labels and tags, i18n and tone: the eight new and three changed Hebrew strings are in `HEBREW-REVIEW-R5.md`. No exclamation mark, praise or feelings in the new strings. Figures stay left to right (`iso`, `bdi`).
+
+### New items
+
+**N1 (blocker). The gates panel calls the current month's molad "Molad of Tishrei".**
+- Where: `apps/web/src/modes/rambam/CalendarDiagrams.tsx:220` (`const w = view.molad`), shown with `rambam.cal.tishreiMolad` at line 224. `view.molad` is the molad of the ring's month, not Tishrei's.
+- What is on screen: b3 opens with "Molad of Tishrei: Tuesday, 5 hours from the evening and 900 parts" under "Rosh Hashanah of the year 1" (his example's Iyar; Tishrei of year 1 is BaHaRaD, 2-5-204). b6 opens on year 1, Nisan, and shows Nisan's molad, 4-9-642, as Tishrei's. Any "Next month" does the same: 5787, Cheshvan shows 1-15-776 as the molad of Tishrei (it is 7-2-1063). The gates and Rosh Hashanah below it are the year's own, so the panel contradicts itself.
+- It was already in `d4d7711` (b3 then opened on Cheshvan and showed 3-17-997 as Tishrei's). The fix for S9 made it show the example's figure.
+- Fix: take the panel's molad from Tishrei of `view.year` (`weekPoint(molad(view.year, 0))`, or a `tishrei` field in `CalView`), never from the ring's month or example.
+- Test: e2e that the panel's molad is the year's molad of Tishrei at b3, b6 and after Next month; a unit test on the value the panel reads.
+
+**N2 (blocker). b3's molad card names his example as year 1's molad of Iyar.**
+- Where: `RambamMode.tsx:815-818` (`calWhat`, case `molad`) with `exampleView` (`calLogic.ts`), which keeps the base view's `year`.
+- What is on screen: "Molad of Iyar, year 1: 3-5-900" (Hebrew "מולד אייר, שנת 1: 3-5-900"). Year 1's molad of Iyar is 5-22-355. The previous-molad card says "(the ring is at year 1): 1-17-107", which also suggests year 1. The 6:7 example is a supposed molad, not a year's.
+- Fix: when the ring shows an example, name it as his example of 6:7 ("His example (6:7), molad of Iyar: 3-5-900"; "His example, molad of Nisan: 1-17-107") and drop the year. Carry `example` into `CalState` or `CalView` so the card can tell.
+- Test: e2e at b3 that both cards name the example and not "year 1".
+
+**N3 (should fix). "Next month then steps it the same way" (b3) does not.**
+- Where: `en.json:726`, `he.json:726`; `useCalPos.set` (`CalendarDiagrams.tsx:31`) clears the example.
+- What happens: from 1-17-107 → 3-5-900, Next month goes to year 1's Iyar → Sivan, 5-22-355 → 7-11-68, not to 3-5-900 + 1-12-793 = 4-18-613.
+- Fix: step from the example (previous = 3-5-900), or say the ring returns to year 1.
+
+**N4 (should fix). The years of the true Sun's tekufah are the app's choice and are not put to the owner.**
+- `TRUE_TEKUFAH_YEARS` (4884–4978) is a reasonable reading of "בזמנים אלו", but it is the app's, and the item is still tagged as the Rambam's calculation. `HALACHIC-REVIEW-R5.md` point 6 still says only "the ring marks exactly two days before the earlier of the two"; STATUS has no flag for it.
+- Fix: add the range to point 6 and to the STATUS flags.
+
+### Remarks
+
+- With the true-Sun card open, moving the ring to a year outside 4884–4978 leaves the card open while the point disappears. The card carries no figure and says "in the Rambam's time", so nothing false shows. Closing it, or the line below the ring, would be tidier.
+- `calItems(layers, unit, year = TRUE_TEKUFAH_YEARS.from)`: a caller that leaves out the year gets the true-Sun item as if in his time. Only `RambamMode` calls it, with the year. A required parameter would be safer, but that means editing an existing test call, which ARCHITECTURE 12.3 leaves to the owner.
+- The audit's remarks (7:7's reason in b7, the `moladStep` outline, tGap in two forms, "It seems to him" in c6) are still open, as STATUS says.
