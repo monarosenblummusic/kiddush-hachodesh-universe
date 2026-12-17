@@ -249,4 +249,56 @@ test.describe("the worlds' light on the low tier (V1b)", () => {
     expect(a).toBeGreaterThan(0);
     expect(Math.abs(b / a - 1)).toBeLessThan(0.02);
   });
+
+  // V2-DESIGN step 2 (D8, RS4; closes V1b-11): with no sunlit ground in view the worlds' exposure follows the floor.
+  const canvasData = async (page: Page) => page.locator("canvas").first().evaluate((c) => ({ cd: Number((c as HTMLCanvasElement).dataset.bodyCd), by: (c as HTMLCanvasElement).dataset.floorBy ?? "" }));
+
+  test("V2 D8: the Earth's night side shows its city lights", async ({ page }) => {
+    await page.goto(`/?${JD}&v=2&focus=Earth&dist=3e4&az=1.57&lang=en`);
+    await ready(page);
+    const d = await canvasData(page);
+    expect(d.by).toBe("Earth:0.000");
+    expect(d.cd).toBeGreaterThan(0.3);
+    expect(d.cd).toBeLessThan(1);
+    // Warm lit pixels: the lights' sodium colour, red over blue, well above black.
+    const png = await page.locator("canvas").first().screenshot();
+    const warm = await page.evaluate(async (b64) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = img.width;
+      c.height = img.height;
+      const g = c.getContext("2d")!;
+      g.drawImage(img, 0, 0);
+      const px = g.getImageData(0, 0, img.width, img.height).data;
+      let n = 0;
+      for (let i = 0; i < px.length; i += 4) if (px[i]! > 60 && px[i]! > px[i + 2]! + 8) n++;
+      return n;
+    }, png.toString("base64"));
+    expect(warm).toBeGreaterThan(200);
+  });
+
+  test("V2 D8: by day the Earth keeps the daylight exposure", async ({ page }) => {
+    await page.goto(`/?${JD}&v=2&focus=Earth&dist=2.5e7&az=4.71&lang=en`);
+    await ready(page);
+    const d = await canvasData(page);
+    expect(d.by.startsWith("Earth:")).toBe(true);
+    expect(Number(d.by.split(":")[1])).toBeGreaterThan(0.5);
+    expect(d.cd).toBeGreaterThan(1000);
+  });
+
+  test("V2 D8: the new Moon's dark face shows the earthshine", async ({ page }) => {
+    await page.goto(`/?jd=2461088&v=2&focus=Moon&dist=2.6e6&az=3.14&lang=en`);
+    await ready(page);
+    const d = await canvasData(page);
+    expect(d.by).toBe("Moon:0.000");
+    expect(d.cd).toBeGreaterThan(0.3);
+    expect(d.cd).toBeLessThan(2);
+    const g = await grey(page);
+    const v: number[] = [];
+    for (let y = Math.round(g.h * 0.2); y < g.h * 0.5; y += 2) for (let x = Math.round(g.w * 0.3); x < g.w * 0.7; x += 2) v.push(at(g, x, y));
+    v.sort((a, b) => a - b);
+    expect(v[Math.floor(v.length / 2)]!).toBeGreaterThan(30);
+  });
 });

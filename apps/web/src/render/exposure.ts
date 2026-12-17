@@ -175,6 +175,31 @@ export const LIT_SHARE_FULL = 0.02;
  * a disc enters it smoothly with its size and as it comes into view. The eclipse factor is not in it: a shadow does
  * not raise the exposure.
  */
+/** V2-DESIGN D8: the floor and the disc that sets it (null when none counts). */
+export function highlightFloorBy(discs: readonly LitDisc[]): { floor: number; by: LitDisc | null } {
+  let floor = 0;
+  let by: LitDisc | null = null;
+  for (const d of discs) {
+    const f = highlightFloor([d]);
+    if (f > floor) [floor, by] = [f, d];
+  }
+  return { floor, by };
+}
+
+/**
+ * V2-DESIGN D8 (V1b-11, RS1): what the worlds' exposure follows apart from the floor. The eye counts a disc's whole
+ * light even when none of its sunlit part is on screen; for the worlds that one disc is left out in step with how much
+ * of it is lit and in view (w = litInView ÷ LIT_SHARE_FULL, clamped), a geometric blend so nothing steps.
+ */
+export function worldsBase(withIt: number, without: number, by: LitDisc | null): number {
+  if (!by || by.litInView === undefined) return withIt;
+  const w = Math.min(1, Math.max(0, by.litInView / LIT_SHARE_FULL));
+  if (w >= 1) return withIt;
+  const a = Math.max(withIt, 1e-9);
+  const b = Math.max(without, 1e-9);
+  return Math.exp(w * Math.log(a) + (1 - w) * Math.log(b));
+}
+
 export function highlightFloor(discs: readonly LitDisc[]): number {
   let best = 0;
   for (const d of discs) {

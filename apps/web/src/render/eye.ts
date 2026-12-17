@@ -4,7 +4,7 @@
  */
 import { add, cross, dot, length, normalize, quatConjugate, quatRotate, scale, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
 import { BODY_TABLE, type BodyId } from "@khu/ephemeris";
-import { AU_KM, bodyMagnitude, magnitudeToLux, moonMagnitude, planetMagnitude, starRadius, sunMagnitude, type PlanetName } from "@khu/sky";
+import { AU_KM, bodyMagnitude, discOverlap, magnitudeToLux, moonMagnitude, planetMagnitude, starRadius, sunMagnitude, type PlanetName } from "@khu/sky";
 import { PC_M } from "@khu/frames";
 import { starPositionPc, type NearStar } from "../world/nearStars.ts";
 import { occultersFor, sunVisible } from "../world/shadows.ts";
@@ -59,6 +59,39 @@ export function luxAt(id: BodyId, toBody: Vec3, toSun: Vec3): number | null {
   const albedo = BODY_TABLE[id].albedo;
   if (albedo === null) return null;
   return magnitudeToLux(bodyMagnitude(albedo, BODY_TABLE[id].radiusKm, rAu, dKm / AU_KM, alphaDeg));
+}
+
+/**
+ * V2-DESIGN D7: the share of the Sun's disc not covered by any world nearer than it, seen from the eye (true sizes).
+ * The product over the worlds of 1 − their overlap's obscuration (@khu/sky discOverlap).
+ */
+export function sunSeen(sunDir: Vec3, sunAngR: number, sunDist: number, worlds: readonly { dir: Vec3; angR: number; dist: number }[]): number {
+  let seen = 1;
+  for (const w of worlds) {
+    if (!(w.dist < sunDist)) continue;
+    const sep = Math.acos(Math.max(-1, Math.min(1, dot(sunDir, w.dir))));
+    seen *= 1 - discOverlap(sunAngR, w.angR, sep).obscuration;
+    if (seen <= 0) return 0;
+  }
+  return seen;
+}
+
+function sunSeenFrom(v: EyeView, bodies: ReturnType<typeof drawnPositionsAt>["bodies"], toSun: Vec3, sunRho: number): number {
+  const worlds: { dir: Vec3; angR: number; dist: number }[] = [];
+  const sunDir = normalize(toSun);
+  const sunDist = length(toSun);
+  for (const [id, at] of bodies) {
+    if (id === "Sun" || id === "Voyager1") continue;
+    const to = tree.relative(v.eye, at, v.jd, "EARTH");
+    const d = length(to);
+    const R = BODY_TABLE[id].radiusKm;
+    if (!(d > R) || d >= sunDist) continue;
+    const angR = Math.asin(R / d);
+    // Only a world within the Sun's reach on the sky can cover it.
+    if (dot(normalize(to), sunDir) < Math.cos(angR + sunRho)) continue;
+    worlds.push({ dir: normalize(to), angR, dist: d });
+  }
+  return worlds.length ? sunSeen(sunDir, sunRho, sunDist, worlds) : 1;
 }
 
 /** The scene the eye adapts to. */
@@ -141,6 +174,9 @@ export function eyeScene(v: EyeView): EyeScene & { sunAltDeg: number | null; sky
     // A body in another's shadow sends only the sunlight that reaches it (U2-AUDIT S2): the same factor the shader
     // draws, taken at the middle of the disc you see.
     if (id !== "Sun") lux *= eclipseFactor(id, dir, v.jd, bodies);
+    // V2 (V2-DESIGN D7, RN5): in space, a Sun covered by a nearer world sends only what of it shows. From a world's
+    // ground the air and the horizon already govern the Sun, and the tested ground views keep their eye.
+    else if (v.standingOn === null) lux *= sunSeenFrom(v, bodies, to, rho);
     if (!(lux > 0)) continue;
     const discSr = 2 * Math.PI * (1 - Math.cos(rho));
     sources.push({ id, lux, sizePx: 2 * rho * pxPerRad, share: Math.min(1, discSr / viewSr), inView });
