@@ -69,7 +69,7 @@ export function lumQuantileLinear(px: Uint8Array, w: number, h: number, channels
 export type TextureEntry = {
   map: string;
   body: string;
-  kind: "colour" | "night" | "water" | "rings";
+  kind: "colour" | "night" | "water" | "rings" | "clouds";
   size: number;
   /** The honesty class this map earns when it shows (ARCHITECTURE 6.6, the surface row of VISUAL-PLAN). */
   tag: "Real data" | "Model" | "Illustration";

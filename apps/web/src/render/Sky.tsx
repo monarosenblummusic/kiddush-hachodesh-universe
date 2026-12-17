@@ -532,7 +532,7 @@ export function Sky() {
     const cometsOn = (useUi.getState().mode === "explore" && useInstruments.getState().comets) || lessonShows.includes("comets");
     layers.solar.updateComets({ jd, on: cometsOn, stream: lessonShows.includes("meteor-stream"), pixelRatio: gl.getPixelRatio(), standing: standingOn !== null, onlySun: deep !== 0, view: { q: aim.quaternion, fovDeg: fov, aspect: width / height } });
     if (layers.solar.cometsShown) shown.current = { ...shown.current, comets: layers.solar.cometsShown };
-    const earthItems = layers.earth.update({ pixelRatio: gl.getPixelRatio(), points: uiMode !== "calculator", jd, camera, weight: deep !== 0 ? 0 : weight, pixelsPerRadian, standingOnEarth, standingOnMoon: standingOn === "Moon", moonFactor, ...(lift ? { lift } : {}), airTint, ...(airTint ? { airScale: layers.ground.displayScale } : {}), surfaces, bodyExposure });
+    const earthItems = layers.earth.update({ pixelRatio: gl.getPixelRatio(), points: uiMode !== "calculator", jd, camera, weight: deep !== 0 ? 0 : weight, pixelsPerRadian, standingOnEarth, standingOnMoon: standingOn === "Moon", moonFactor, ...(lift ? { lift } : {}), airTint, ...(airTint ? { airScale: layers.ground.displayScale } : {}), surfaces, bodyExposure, clouds: useUi.getState().mode === "explore" && useInstruments.getState().clouds });
     // V2-DESIGN D11: the bodies drawn on an extrapolated brightness, from both layers (the honesty tag filters to the screen).
     const extrapolated = [...new Set([...layers.solar.brightnessExtrapolated, ...layers.earth.brightnessExtrapolated])];
     if (extrapolated.length > 0 || shown.current.brightnessExtrapolated) shown.current = { ...shown.current, brightnessExtrapolated: extrapolated };

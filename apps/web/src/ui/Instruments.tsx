@@ -82,6 +82,18 @@ export function Instruments() {
         />{" "}
         {t("settings.comets")}
       </label>
+      <label>
+        <input
+          type="checkbox"
+          data-testid="clouds-toggle"
+          checked={ins.clouds}
+          onChange={(e) => {
+            ins.set({ clouds: e.target.checked });
+            world.invalidate();
+          }}
+        />{" "}
+        {t("settings.clouds")}
+      </label>
       {!narrow && (
         // On a phone it sits in the HUD instead: here it would cover the Thread's end on the sky (Hud.tsx).
         <button type="button" className="play-open" data-testid="play-open" aria-pressed={playOpen} onClick={() => togglePlay(playOpen)}>
