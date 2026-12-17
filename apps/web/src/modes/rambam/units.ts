@@ -526,6 +526,7 @@ export const UNIT_F: Beat[] = [
     values: {
       taleh: v("calendar.fourthFraction", [0], "+1/6"),
       shor: v("calendar.fourthFraction", [1], "+1/5"),
+      teomim: v("calendar.fourthFraction", [2], "+1/6"),
       sartan: v("calendar.fourthFraction", [3], "0"),
       betulah: v("calendar.fourthFraction", [5], "−1/3"),
       aryeh: v("calendar.fourthFraction", [4], "−1/5"),
@@ -592,6 +593,9 @@ export const UNIT_F: Beat[] = [
       eq("calendar.visibilityExample", [VIS_LIMITS_N], "LIMITS", "stage"),
       eq("calendar.visibilityExample", [VIS_LIMITS_N], "NOT_VISIBLE", "verdict"),
       eq("calendar.daysFromEpoch", [5781, 12, 1], VIS_LIMITS_N),
+      // The comparison the words state: the arc is in the second limit's band, and the first longitude misses it (R4 audit B1).
+      eq("calendar.limitBand", [VIS_LIMITS_N], 1, "k"),
+      eq("calendar.limitBand", [VIS_LIMITS_N], false, "meets"),
     ],
     quotes: [
       ["kh.17.15", "תשע מעלות או פחות אז אפשר שיראה"],
@@ -610,9 +614,16 @@ export const UNIT_F: Beat[] = [
       arc: fx("arc", "11°11′"),
       long1: fx("long1", "11°27′"),
       l2arc: v("calendar.limit", [2], 11, "arcAbove"),
-      l3: v("calendar.limit", [3], 10, "long1AtLeast"),
+      l2: v("calendar.limit", [2], 11, "long1AtLeast"),
+      l3arc: v("calendar.limit", [3], 12, "arcAbove"),
     },
-    checks: [eq("calendar.visibilityExample", [VIS_EXAMPLE_N], "LIMITS", "stage"), eq("calendar.visibilityExample", [VIS_EXAMPLE_N], "VISIBLE", "verdict")],
+    // The "ten" of 17:22 is the transcription's word, held by the quote; the limit in play is the third (R4 audit S1).
+    checks: [
+      eq("calendar.visibilityExample", [VIS_EXAMPLE_N], "LIMITS", "stage"),
+      eq("calendar.visibilityExample", [VIS_EXAMPLE_N], "VISIBLE", "verdict"),
+      eq("calendar.limitBand", [VIS_EXAMPLE_N], 2, "k"),
+      eq("calendar.limitBand", [VIS_EXAMPLE_N], true, "meets"),
+    ],
     quotes: [
       ["kh.17.22", "י\"א מעלות וי\"א חלקים"],
       ["kh.17.22", "י\"א מעלות וכ\"ז חלקים"],

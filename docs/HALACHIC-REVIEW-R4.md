@@ -32,6 +32,11 @@ The worked example, from the calendar (SPEC-RAMBAM 8.7, vector B1): first longit
 | 7 | 17:22 | The Rambam writes "between ten and fourteen" (בין עשר עד ארבע עשרה) and "the first longitude more than ten". Beat f7 follows his words. By the limits as he lists them, an arc above 11° needs a first longitude of 11° or more (the third limit, 17:19); 11°27′ meets it. The predict-first reveal names the third limit. | |
 | 8 | 17:23–24 | Rendered in full. 17:24 speaks of the sages of Greece and of the books of the tribe of Issachar; the beat restates it and names no person. | |
 | 9 | Diagram 4 | The western horizon is a sketch (honesty tag "illustration"): the slope of the Sun's road and the Sun's depth are the app's choice, not the Rambam's. The figures on it and the limits chart are his, from the calendar (tag "rambam"). | |
+| 10 | 17:2 | Added after the R4 audit (owner flag 2). The transcription reads "תדע מקום הירח כמה הוא"; the rendering says "the Moon's latitude" with no bracket. The sense requires latitude. To check "מקום" against a printed edition; if it stands, a bracket as in 17:5 would keep the practice. | |
+| 11 | 17:15 | Added after the R4 audit (owner flag 2). "אז אפשר שיראה" (point 3) is to be checked against a printed edition, with 17:5 and 17:8. | |
+| 12 | 17:22 | Added after the R4 audit (owner flag 2). "בין עשר עד ארבע עשרה" and "יתר על עשרה" are to be checked against a printed edition. Beat f7 now quotes them as the transcription's words and names the limit that applies: an arc above 11° and not above 12° needs a first longitude of 11° or more (17:19); 11°27′ meets it. | |
+| 13 | 17:12 | Added after the R4 audit. Beat f4 now lists all six pairs, with Te'omim or Gedi (a sixth, added). | |
+| 14 | 17:5–6 | Changed after the R4 audit (S3). Beat f2 and the card for the change of sight no longer say that the Moon is seen lower than its true place: that is the commentators' explanation, not the Rambam's words. They say only what 17:6 says: the true place is not where it is seen, with a difference in longitude and in latitude. | |
 
 ## 3. Renderings
 

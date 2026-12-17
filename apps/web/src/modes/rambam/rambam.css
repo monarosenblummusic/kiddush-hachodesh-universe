@@ -141,6 +141,10 @@
 .rambam-diagram .tick-mark.arcmark { stroke: #ff9d2e; stroke-width: 1.4; }
 .rambam-diagram .pt.moon.seen { fill: #7fe0a8; }
 .rambam-diagram .moon-handle { cursor: grab; }
+.vis-diagram .hit { stroke-width: 3; }
+.vis-diagram .geo { stroke: #ff9d2e; stroke-width: 0.9; stroke-dasharray: 2 1; }
+.vis-diagram .leader { stroke: #8794a8; stroke-width: 0.35; pointer-events: none; }
+.vis-diagram .leader.dim { opacity: 0.35; }
 .rambam-chart { aspect-ratio: 4 / 3; }
 .rambam-chart .region { fill: rgba(127, 224, 168, 0.22); stroke: none; }
 .rambam-chart .axis { stroke: #5d6878; stroke-width: 0.3; }

@@ -161,7 +161,7 @@
         "latitude": "Latitude"
       },
       "long1": "First longitude: true Moon {{moon}} − true Sun {{sun}} = {{long1}}; first latitude {{lat1}} {{dir}}; the Moon in {{sign}}, {{half}}",
-      "parallax": "Second longitude: {{long1}} − {{lp}} = {{long2}}; second latitude: {{lat1}} {{op}} {{latp}} = {{lat2}} {{dir}}",
+      "parallax": "Second longitude: {{long1}} − {{lp}} = {{long2}}; second latitude: {{lat1}} {{dir1}} {{op}} {{latp}} = {{lat2}} {{dir}}",
       "circuit": "Circuit: {{fraction}} of {{lat2}} = {{circuit}}; third longitude: {{long2}} {{op}} {{circuit}} = {{long3}}",
       "long4": "Fourth longitude: {{long3}} {{op}} {{fraction}} of it ({{adj}}) = {{long4}}",
       "arc": "Share of the land's latitude: two thirds of {{lat1}} = {{geo}}; arc of vision: {{long4}} {{op}} {{geo}} = {{arc}}",
@@ -174,7 +174,8 @@
         "long4": "Fourth longitude",
         "arc": "Arc of vision",
         "verdict": "Verdict"
-      }
+      },
+      "long4None": "Fourth longitude: in {{sign}} the third longitude is left as it is: {{long4}}"
     },
     "mazal": {
       "0": "Taleh",
@@ -410,7 +411,7 @@
         "name": "The western horizon",
         "text": "A sketch of the western sky after sunset at Jerusalem: the horizon, the Sun below it and the Sun's road rising from it. The Rambam draws no figure; the sketch only places his quantities.",
         "who": "The app's sketch; the quantities are the Rambam's (17:1–14)",
-        "sizes": "The slope of the Sun's road and the Sun's depth below the horizon are chosen for clarity. Distances along the road and across it are drawn at one scale."
+        "sizes": "The slope of the Sun's road and the Sun's depth below the horizon are chosen for clarity. Distances along the road and across it are drawn at one scale. The third and fourth longitudes and the arc of vision are numbers in the Rambam, not places; the app marks them along the road only so that their lengths can be compared."
       },
       "visSun": {
         "name": "The true Sun",
@@ -429,7 +430,7 @@
       },
       "parallax": {
         "name": "The change of sight in longitude",
-        "text": "Seen from the Earth the Moon stands lower than its true place. The longitude's part of the difference, by the Moon's mazal, is subtracted from the first longitude, giving the second longitude (17:5–6). In Sartan the transcription prints 43 minutes; the corrected reading is 52.",
+        "text": "The place where the Moon is seen differs from its true place (17:6). The longitude's part of the difference, by the Moon's mazal, is subtracted from the first longitude, giving the second longitude (17:5–6). In Sartan the transcription prints 43 minutes; the corrected reading is 52.",
         "who": "The Rambam, 17:5–6; the reading for Sartan corrected as in SPEC-RAMBAM section 7"
       },
       "lat2": {
@@ -502,7 +503,7 @@
       "moonEnlarged": "the Moon's small circle drawn twice its size and the tilt three times: drawn for clarity, not to scale",
       "circles3d": "the circles of the 3D view, placed for this evening",
       "shells": "the shells of the 3D view, at sizes of the app's choice",
-      "visFigures": "the Rambam's figures for the sighting, from the calendar, each placed at its figure",
+      "visFigures": "the Rambam's figures for the sighting, from the calendar; the third and fourth longitudes and the arc of vision are marked along the Sun's road by the app, to compare their lengths",
       "visOutside": "the Rambam's figures; tonight his calculation does not reach the Moon's place",
       "limitsChart": "the region of the limits chart, drawn from the quick rules and limits of 17:3–4 and 17:15–21",
       "horizonSketch": "the western horizon, the slope of the Sun's road and the Sun's depth are a sketch, not a picture of the sky"
@@ -586,7 +587,7 @@
       },
       "f2": {
         "title": "The change of sight",
-        "say": "The Moon is not seen where its true place is: seen from the Earth it stands lower, and this difference is the change of sight (17:6). Its part in longitude is always subtracted from the first longitude, by the Moon's mazal: {{taleh}} in Taleh, {{shor}} in Shor, {{sartan}} in Sartan, and so on (17:5); the result is the second longitude. Its part in latitude is subtracted from a north latitude and added to a south one (17:7): {{shorLat}} in Shor, {{deliLat}} in Deli (17:8); the result is the second latitude. Two figures of the transcription differ from the reading the calculation uses: in Sartan it prints {{sartanPrinted}} for the longitude, where the corrected reading is {{sartan}}, and in Deli {{deliPrinted}} for the latitude, where the corrected reading is {{deliLat}}. In his example the Moon is in Shor and its latitude is south: the second longitude is {{long2}} and the second latitude {{lat2}}."
+        "say": "The Moon is not seen at its true place; the difference is the change of sight, which has a part in longitude and a part in latitude (17:6). Its part in longitude is always subtracted from the first longitude, by the Moon's mazal: {{taleh}} in Taleh, {{shor}} in Shor, {{sartan}} in Sartan, and so on (17:5); the result is the second longitude. Its part in latitude is subtracted from a north latitude and added to a south one (17:7): {{shorLat}} in Shor, {{deliLat}} in Deli (17:8); the result is the second latitude. Two figures of the transcription differ from the reading the calculation uses: in Sartan it prints {{sartanPrinted}} for the longitude, where the corrected reading is {{sartan}}, and in Deli {{deliPrinted}} for the latitude, where the corrected reading is {{deliLat}}. In his example the Moon is in Shor and its latitude is south: the second longitude is {{long2}} and the second latitude {{lat2}}."
       },
       "f3": {
         "title": "The Moon's circuit and the third longitude",
@@ -594,7 +595,7 @@
       },
       "f4": {
         "title": "The fourth longitude and the share of the land's latitude",
-        "say": "The third longitude is changed by a share of itself, by the mazal (17:12): {{taleh}} in Taleh or Dagim, {{shor}} in Shor or Deli, {{sartan}} in Sartan or Keshet, {{aryeh}} in Aryeh or Akrav, {{betulah}} in Betulah or Moznayim. The result is the fourth longitude. Two thirds of the first latitude, always, is the share of the land's latitude: added to the fourth longitude when the latitude is north, subtracted when it is south. The result is the arc of vision. The halacha names the mazal of the third longitude; the calculation here reads the mazal of the Moon, as the worked example does (SPEC-RAMBAM decision D6)."
+        "say": "The third longitude is changed by a share of itself, by the mazal (17:12): {{taleh}} in Taleh or Dagim, {{shor}} in Shor or Deli, {{teomim}} in Te'omim or Gedi, {{sartan}} in Sartan or Keshet, {{aryeh}} in Aryeh or Akrav, {{betulah}} in Betulah or Moznayim. The result is the fourth longitude. Two thirds of the first latitude, always, is the share of the land's latitude: added to the fourth longitude when the latitude is north, subtracted when it is south. The result is the arc of vision. The halacha names the mazal of the third longitude; the calculation here reads the mazal of the Moon, as the worked example does (SPEC-RAMBAM decision D6)."
       },
       "f5": {
         "title": "His example: 2 Iyar 4938",
@@ -602,11 +603,11 @@
       },
       "f6": {
         "title": "The limits of sighting",
-        "say": "An arc of vision of {{never}}° or less is not seen, and one above {{always}}° is seen (17:15). Between them the arc is compared with the first longitude (17:16): above {{l0arc}}° it needs a first longitude of {{l0}}° or more, above {{l1arc}}° {{l1}}°, above {{l2arc}}° {{l2}}°, above {{l3arc}}° {{l3}}°, and above {{l4arc}}° {{l4}}° (17:17–21). On 1 Adar 5781 the arc is {{b10arc}} and the first longitude {{b10long1}}: the arc is above {{l0arc}}° but below {{l1arc}}°, the longitude short of {{l0}}°, so the Moon is not seen. In 17:15 the transcription reads \"it is possible that it will be seen\" for an arc of {{never}}° or less; the rule, and the calculation, count it as not seen."
+        "say": "An arc of vision of {{never}}° or less is not seen, and one above {{always}}° is seen (17:15). Between them the arc is compared with the first longitude (17:16): above {{l0arc}}° it needs a first longitude of {{l0}}° or more, above {{l1arc}}° {{l1}}°, above {{l2arc}}° {{l2}}°, above {{l3arc}}° {{l3}}°, and above {{l4arc}}° {{l4}}° (17:17–21). On 1 Adar 5781 the arc is {{b10arc}} and the first longitude {{b10long1}}: the arc is above {{l1arc}}° but not above {{l2arc}}°, so by the second limit (17:18) the first longitude must be {{l1}}° or more; it is short of that, so the Moon is not seen. In 17:15 the transcription reads \"it is possible that it will be seen\" for an arc of {{never}}° or less; the rule, and the calculation, count it as not seen."
       },
       "f7": {
         "title": "His example completed",
-        "say": "His arc of vision is {{arc}}, between ten and fourteen, so it is compared with the first longitude, {{long1}}. The arc is above {{l2arc}}° and the first longitude above {{l3}}°, so by the limits the Moon will certainly be seen on this night (17:22). The chart shows the point among the limits."
+        "say": "His arc of vision is {{arc}}. The transcription of 17:22 says it lies \"between ten and fourteen\" and that the first longitude is \"more than ten\". By the limits of 17:17–21 the arc is above {{l2arc}}° but not above {{l3arc}}°, so the third limit applies (17:19): a first longitude of {{l2}}° or more. His first longitude is {{long1}}, so the Moon will certainly be seen on this night (17:22). The chart shows the point among the limits."
       },
       "f8": {
         "title": "Whose science this is",
@@ -638,6 +639,10 @@
       "half": {
         "north": "the Moon from Gedi to Te'omim: bounds {{lo}}° and {{hi}}°",
         "south": "the Moon from Sartan to Keshet: bounds {{lo}}° and {{hi}}°"
+      },
+      "chartHalf": {
+        "north": "Quick rules drawn for the Moon from Gedi to Te'omim: {{lo}}° and {{hi}}° (17:3)",
+        "south": "Quick rules drawn for the Moon from Sartan to Keshet: {{lo}}° and {{hi}}° (17:4)"
       }
     }
   }

@@ -143,7 +143,7 @@ export const VIS_CARDS: Record<VisCardId, VisCardDef> = {
   visSun: { ref: "17:1", halachot: ["kh.17.1"], tag: "rambam", value: (m) => formatAngle(m.v.trueSunMin, { seconds: false }) },
   long1: { ref: "17:1", halachot: ["kh.17.1"], tag: "rambam", value: (m) => ok(m, (v) => visMin(v.long1)) },
   lat1: { ref: "17:2", halachot: ["kh.17.2"], tag: "rambam", value: (m) => ok(m, (v) => visMin(v.lat1 === undefined ? undefined : Math.abs(v.lat1))) },
-  parallax: { ref: "17:5–6", halachot: ["kh.17.5", "kh.17.6"], tag: "rambam", value: (m) => ok(m, (v) => visMin(v.long2)) },
+  parallax: { ref: "17:5–6", halachot: ["kh.17.5", "kh.17.6"], tag: "rambam", value: (m) => ok(m, (v) => `${visMin(v.long1! - v.long2!)} → ${visMin(v.long2)}`) },
   lat2: { ref: "17:7–9", halachot: ["kh.17.7", "kh.17.8", "kh.17.9"], tag: "rambam", value: (m) => ok(m, (v) => visMin(v.lat2 === undefined ? undefined : Math.abs(v.lat2))) },
   circuit: { ref: "17:10", halachot: ["kh.17.10"], tag: "rambam", value: (m) => ok(m, (v) => `${fractionText(v.circuitFraction!)} → ${visMin(v.circuit)}`) },
   long3: { ref: "17:11", halachot: ["kh.17.11"], tag: "rambam", value: (m) => ok(m, (v) => visMin(v.long3)) },

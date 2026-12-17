@@ -10,7 +10,9 @@ import {
   COURSE_ADD,
   FULL,
   LATITUDE,
+  LATITUDE_PARALLAX,
   LIMITS,
+  MIN,
   MOON_EQ,
   SEASONAL,
   SUN_EQ,
@@ -320,14 +322,17 @@ export function verdictAt(long1Min: number, arcMin: number, north: boolean): Vis
   return { stage: "LIMITS", verdict: seen ? "VISIBLE" : "NOT_VISIBLE" };
 }
 
-/** The limits chart's extent, degrees: first longitude across, arc of vision up. */
-export const CHART = { xMax: 30, yMax: 20 } as const;
+/**
+ * The limits chart's extent, degrees: first longitude across, arc of vision up. It holds the point of about 96 of
+ * every 100 evenings the Rambam computes (r4audit.test.ts); the rest are drawn at its edge, and the note says so.
+ */
+export const CHART = { xMin: -5, xMax: 40, yMin: -10, yMax: 35 } as const;
 export type Rect = { x0: number; x1: number; y0: number; y1: number };
 
 /** The region "will be seen" of the limits chart, as rectangles in degrees (first longitude x, arc y). */
 export function limitsRegions(north: boolean): Rect[] {
   const { lo, hi } = quickRuleOf(north);
-  const rects: Rect[] = [{ x0: hi, x1: CHART.xMax, y0: 0, y1: CHART.yMax }];
+  const rects: Rect[] = [{ x0: hi, x1: CHART.xMax, y0: CHART.yMin, y1: CHART.yMax }];
   rects.push({ x0: lo, x1: hi, y0: ARC_RULE.always, y1: CHART.yMax });
   for (const l of LIMITS) {
     const x0 = Math.max(lo, l.long1AtLeast);
@@ -366,6 +371,19 @@ export function nForLong1(deg: number, n: number): number {
     if (gap < bestGap - 1e-9) [best, bestGap] = [c, gap];
   }
   return best;
+}
+
+export type Direction = "north" | "south" | "none";
+const dirOf = (a: number): Direction => (a > 0 ? "north" : a < 0 ? "south" : "none");
+
+/**
+ * The second latitude as 17:7–8 work it: the change of sight is the table's figure for the Moon's mazal, subtracted
+ * from a north latitude and added to a south one. A small north latitude may come out south (SPEC-RAMBAM decision
+ * D5). Sizes in seconds, with their directions; the calendar's own lat1 and lat2 are the signed forms.
+ */
+export function latitudeStep(v: VisibilityResult): { lat1: number; lat1Dir: Direction; op: "−" | "+"; latp: number; lat2: number; lat2Dir: Direction } {
+  const latp = LATITUDE_PARALLAX[v.moonSign!]! * MIN;
+  return { lat1: Math.abs(v.lat1!), lat1Dir: dirOf(v.lat1!), op: v.lat1! < 0 ? "+" : "−", latp, lat2: Math.abs(v.lat2!), lat2Dir: dirOf(v.lat2!) };
 }
 
 export type VisLayers = { steps: boolean; region: boolean; labels: boolean };

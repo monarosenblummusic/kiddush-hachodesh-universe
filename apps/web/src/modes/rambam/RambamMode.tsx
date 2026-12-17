@@ -25,6 +25,7 @@ import {
   DEFAULT_VIS_LAYERS,
   clampN,
   eveningOfN,
+  latitudeStep,
   mazalOf,
   meanSunSum,
   moonItems,
@@ -611,20 +612,24 @@ function visLine(id: VisLine, v: VisibilityResult, t: TFunction): { text: string
       }),
       card,
     };
-  if (id === "parallax")
+  if (id === "parallax") {
+    // 17:7–8: the table's figure for the Moon's mazal, with both directions (R4 audit B2).
+    const s = latitudeStep(v);
     return {
       text: t("rambam.line.parallax", {
         long1: m(v.long1!),
         lp: m(v.long1! - v.long2!),
         long2: m(v.long2!),
-        lat1: m(Math.abs(v.lat1!)),
-        op: op(Math.abs(v.lat2!) >= Math.abs(v.lat1!)),
-        latp: m(Math.abs(Math.abs(v.lat2!) - Math.abs(v.lat1!))),
-        lat2: m(Math.abs(v.lat2!)),
-        dir: dirOf(v.lat2!),
+        lat1: m(s.lat1),
+        dir1: t(`rambam.label.${s.lat1Dir}`),
+        op: s.op,
+        latp: m(s.latp),
+        lat2: m(s.lat2),
+        dir: t(`rambam.label.${s.lat2Dir}`),
       }),
       card,
     };
+  }
   if (id === "circuit")
     return {
       text: t("rambam.line.circuit", {
@@ -637,6 +642,8 @@ function visLine(id: VisLine, v: VisibilityResult, t: TFunction): { text: string
       }),
       card,
     };
+  if (id === "long4" && v.fourthFraction!.num === 0)
+    return { text: t("rambam.line.long4None", { sign: t(`rambam.mazal.${sign}`), long4: m(v.long4!) }), card };
   if (id === "long4")
     return {
       text: t("rambam.line.long4", { long3: m(v.long3!), op: op(v.adj4! >= 0), fraction: iso(fractionText({ num: Math.abs(v.fourthFraction!.num), den: v.fourthFraction!.den })), adj: m(Math.abs(v.adj4!)), long4: m(v.long4!) }),

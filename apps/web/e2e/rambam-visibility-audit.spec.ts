@@ -67,8 +67,21 @@ for (const labels of [true, false]) {
     }
     const opened = new Set<string>();
     for (const [part, card] of PARTS) {
-      const target = part === "part-region" ? page.getByTestId(part).locator("rect").first() : page.getByTestId(part).first();
-      await target.click({ timeout: 3000 });
+      // The region and the horizon are tapped on their shaded areas, which the middle of the whole group may miss.
+      if (part === "part-horizon") {
+        // The ground, near its lower corner, away from the Sun and the marks.
+        const ground = page.getByTestId(part).locator("rect").first();
+        const box = (await ground.boundingBox())!;
+        await ground.click({ position: { x: 6, y: box.height - 6 }, timeout: 3000 });
+      } else if (part === "part-quick") {
+        // Its upper line, near the top, which the evening's point does not cover.
+        const rules = page.getByTestId(part);
+        const box = (await rules.boundingBox())!;
+        await rules.click({ position: { x: box.width - 0.5, y: box.height * 0.15 }, timeout: 3000 });
+      } else {
+        const target = part === "part-region" ? page.getByTestId(part).locator("rect").first() : page.getByTestId(part).first();
+        await target.click({ timeout: 3000 });
+      }
       await expect(page.getByTestId("rambam-card"), part).toHaveAttribute("data-card", card);
       await page.getByTestId("rambam-card-close").click();
       opened.add(card);
@@ -144,8 +157,10 @@ function unreachable(page: Page) {
             pts.push([q.x, q.y]);
           }
         } else {
+          // A dot: its centre and four points halfway to its edge.
           const b = s.getBoundingClientRect();
-          pts.push([b.x + b.width / 2, b.y + b.height / 2]);
+          const [cx, cy, h] = [b.x + b.width / 2, b.y + b.height / 2, b.width / 4];
+          pts.push([cx, cy], [cx + h, cy], [cx - h, cy], [cx, cy + h], [cx, cy - h]);
         }
       }
       const reached = pts.some(([x, y]) => document.elementFromPoint(x, y)?.closest("[data-testid^=part-]") === g);

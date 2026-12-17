@@ -229,4 +229,15 @@ export const RAMBAM_SECTION_CHECKS: Record<string, Fn> = {
     if (!l) throw new Error(`no limit ${String(k)}`);
     return { arcAbove: l.arcAbove, long1AtLeast: l.long1AtLeast };
   },
+  /**
+   * 17:17–21 for evening N: the limit whose band holds the arc (above `arcAbove`°, not above `notAbove`°), the first
+   * longitude it asks, and whether the evening's first longitude meets it. Only for an evening the limits decide.
+   */
+  "calendar.limitBand": (n) => {
+    const v = visibilityForN(num(n, "N"));
+    if (v.stage !== "LIMITS") throw new Error(`evening ${String(n)} is not decided by the limits (${v.stage})`);
+    const k = LIMITS.findIndex((l) => v.arc! > l.arcAbove * DEG && v.arc! <= (l.arcAbove + 1) * DEG);
+    const l = LIMITS[k]!;
+    return { k, arcAbove: l.arcAbove, notAbove: l.arcAbove + 1, long1AtLeast: l.long1AtLeast, meets: v.long1! >= l.long1AtLeast * DEG };
+  },
 };
