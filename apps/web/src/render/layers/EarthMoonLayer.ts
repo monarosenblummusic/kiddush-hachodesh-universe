@@ -36,7 +36,7 @@ import { MAP_MIN_PX, MOON_MAP_MIN_PX, surfaceIndex, surfaceTexture, wantedSize, 
 import type { SurfaceCtx } from "./SolarLayer.ts";
 import { AU_KM } from "@khu/sky";
 import type { LitDisc } from "../exposure.ts";
-import { EARTH_HAZE_V1B, EARTH_MAP_SCALE, EARTH_SPEC, bodyE, phaseAngleDeg, reflectanceScale, sunLuxAt } from "../../world/bodyLight.ts";
+import { EARTH_HAZE_V1B, EARTH_MAP_SCALE, EARTH_SPEC, bodyE, lawL, lawOf, phaseAngleDeg, reflectanceScale, sunLuxAt } from "../../world/bodyLight.ts";
 
 /** V1b: the Moon's reflectance in space, its geometric albedo under the lunar law (world/bodyLight.ts). */
 const MOON_A = reflectanceScale("Moon");
@@ -412,6 +412,7 @@ export class EarthMoonLayer {
     this.moonEclipse.khuSpec.value = physical ? 0 : 1;
     // V1b: the discs for the highlight floor (render/exposure.ts). The ground's Moon keeps the sky's scale (D2).
     this.litDiscs = [];
+    this.moonEclipse.khuLaw.value.set(0, 1);
     if (physical) {
       const sunWhite = sunLuxAt(sunAu) / Math.PI;
       const toSunV = [this.sun.position.x, this.sun.position.y, this.sun.position.z].map((c) => c / Math.max(this.sun.position.length(), 1e-30));
@@ -419,6 +420,8 @@ export class EarthMoonLayer {
         const d = length(rel);
         const toEye = toThree(normalize({ x: -rel.x, y: -rel.y, z: -rel.z }), new Vector3());
         const a = phaseAngleDeg(toSunV, [toEye.x, toEye.y, toEye.z]);
+        // V1b step 5: the Moon's lunar-Lambert law in space (the ground keeps Lambert, on the sky's tested scale).
+        if (id === "Moon") this.moonEclipse.khuLaw.value.set(lawL(lawOf("Moon"), a), 1);
         this.litDiscs.push({ id, sizePx: 2 * (rKm / Math.max(d, 1e-9)) * ctx.pixelsPerRadian, rel, angR: Math.asin(Math.min(1, rKm / Math.max(d, 1e-9))), sunWhite, litShare: (1 + Math.cos((a * Math.PI) / 180)) / 2, weight });
       };
       disc("Earth", earthRel, BODY_RADIUS_KM.Earth);

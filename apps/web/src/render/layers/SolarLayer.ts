@@ -37,7 +37,7 @@ import { CometLayer, type View } from "./comets.ts";
 import { setEclipse } from "../materials/eclipse.ts";
 import { withBody, type BodyUniforms } from "../materials/body.ts";
 import { WHITE, type LitDisc } from "../exposure.ts";
-import { EARTH_MAP_SCALE, albedoColour, albedoLumaTint, albedoTint, bodyE, phaseAngleDeg, reflectanceScale, sunLuxAt } from "../../world/bodyLight.ts";
+import { EARTH_MAP_SCALE, lawL, lawOf, albedoColour, albedoLumaTint, albedoTint, bodyE, phaseAngleDeg, reflectanceScale, sunLuxAt } from "../../world/bodyLight.ts";
 import { EARTH_PLAIN } from "./EarthMoonLayer.ts";
 import { eclipseState } from "../shade.ts";
 // Below this many pixels across, a body's eclipse factor is not worth computing; the honesty tag uses the same rule.
@@ -430,17 +430,22 @@ export class SolarLayer {
       const rAu = Math.max(1e-6, vlen(sub(trueRel, sunTrue)));
       const e = ctx.bodyExposure !== undefined ? bodyE(ctx.bodyExposure, rAu) : SOLAR_SUN_E;
       this.sunE = e;
+      const toSun = vnorm(sub(sunTrue, trueRel));
+      const toEye = vnorm({ x: -trueRel.x, y: -trueRel.y, z: -trueRel.z });
+      const phase = phaseAngleDeg([toSun.x, toSun.y, toSun.z], [toEye.x, toEye.y, toEye.z]);
       if (u) {
         u.khuE.value = e;
         u.khuSunDir.value.copy(sunRel).sub(mesh.position).normalize();
         u.khuClamp.value = ctx.bodyExposure !== undefined ? 1 : 1e4;
         u.khuSpec.value = 0;
+        // V1b step 5: the body's reflectance law (world/bodyLight.ts): a flat full Moon, limb-darkened giants.
+        const law = lawOf(b);
+        if (ctx.bodyExposure !== undefined) u.khuLaw.value.set(lawL(law, phase), law.k);
+        else u.khuLaw.value.set(0, 1);
       }
       if (b !== "Sun" && mesh.visible && ctx.bodyExposure !== undefined) {
-        const toSun = vnorm(sub(sunTrue, trueRel));
-        const toEye = vnorm({ x: -trueRel.x, y: -trueRel.y, z: -trueRel.z });
         const d = vlen(trueRel);
-        this.litDiscs.push({ id: b, sizePx: 2 * px, rel: trueRel, angR: Math.asin(Math.min(1, radius / Math.max(d, 1e-30))), sunWhite: sunLuxAt(rAu) / Math.PI, litShare: (1 + Math.cos((phaseAngleDeg([toSun.x, toSun.y, toSun.z], [toEye.x, toEye.y, toEye.z]) * Math.PI) / 180)) / 2 });
+        this.litDiscs.push({ id: b, sizePx: 2 * px, rel: trueRel, angR: Math.asin(Math.min(1, radius / Math.max(d, 1e-30))), sunWhite: sunLuxAt(rAu) / Math.PI, litShare: (1 + Math.cos((phase * Math.PI) / 180)) / 2 });
       }
       if (u && mesh.visible && px >= ECLIPSE_MIN_PX) {
         const st = eclipseState(b, jd, mesh.position, radius / BODY_TABLE[b].radiusKm, this.sunE);
