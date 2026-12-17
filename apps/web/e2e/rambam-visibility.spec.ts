@@ -45,9 +45,13 @@ function labelClashes(page: Page, host: string) {
     const inter = (a: DOMRect, b: DOMRect) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
     const labels = [...d.querySelectorAll<HTMLElement>(".rambam-label")];
     for (let i = 0; i < labels.length; i++) {
+      labels[i]!.scrollIntoView({ block: "center", inline: "center" });
       const a = box(labels[i]!);
       const hit = document.elementFromPoint(a.x + a.width / 2, a.y + a.height / 2)?.closest(".rambam-label");
       if (hit !== labels[i]) out.push(`${labels[i]!.dataset.testid} is covered at its centre by ${(hit as HTMLElement | null)?.dataset.testid ?? "something else"}`);
+    }
+    for (let i = 0; i < labels.length; i++) {
+      const a = box(labels[i]!);
       for (let j = i + 1; j < labels.length; j++) {
         const o = inter(a, box(labels[j]!)) / Math.min(area(a), area(box(labels[j]!)));
         if (o > 0.2) out.push(`${labels[i]!.dataset.testid} and ${labels[j]!.dataset.testid} overlap ${Math.round(o * 100)}%`);
@@ -199,7 +203,8 @@ test("R4: the Calculator and Unit F link to the same evening, both ways", async 
   await page.getByTestId("calc-rambam-visibility").click();
   await expect(page.getByTestId("rambam-unit")).toBeVisible();
   expect(await n(page)).toBe(29);
-  await expect(page).toHaveURL(/mode=rambam.*ru=f&rn=29/);
+  await expect(page).toHaveURL(/mode=rambam.*ru=f&rn=29&rs=4/);
+  await expect(page.getByTestId("beat-f5")).toBeVisible();
   expect(await plain(page, "line-arc")).toContain("11°11′");
   await page.getByTestId("rambam-compare").click();
   await expect(page.getByTestId("calculator")).toBeVisible();

@@ -51,7 +51,9 @@ const overlaps = (a: DOMRect, b: DOMRect, m: number) => a.left < b.right + m && 
 
 /**
  * Moves the labels apart after layout (R3 audit S4): each in turn, in the order drawn, is moved up or down out of
- * any label already placed and out of the Moon's grip. Only the drawing's names move; no figure changes.
+ * any label already placed, out of the Moon's grip and out of the mazalot's names. Only the drawing's names move; no
+ * figure changes. A label that would run past the drawing's side is first moved back inside it, so a long name
+ * is never cut by the edge of a phone's screen (R3 re-check N1).
  */
 export function useLabelsApart(host: RefObject<HTMLDivElement | null>, grip = ".moon-grip") {
   useLayoutEffect(() => {
@@ -63,15 +65,22 @@ export function useLabelsApart(host: RefObject<HTMLDivElement | null>, grip = ".
       const placed: DOMRect[] = [];
       const g = el.querySelector(grip);
       if (g) placed.push(g.getBoundingClientRect());
+      // The mazalot's names do not move; the labels keep clear of them (R3 re-check N2).
+      for (const s of el.querySelectorAll<HTMLElement>(".rambam-sign")) placed.push(s.getBoundingClientRect());
+      const box = el.getBoundingClientRect();
+      const left = Math.max(box.left, 0);
+      const right = Math.min(box.right, document.documentElement.clientWidth || box.right);
       for (const l of ls) {
-        const r0 = l.getBoundingClientRect();
+        const raw = l.getBoundingClientRect();
+        const dx = raw.width >= right - left ? left - raw.left : raw.left < left ? left - raw.left : raw.right > right ? right - raw.right : 0;
+        const r0 = new DOMRect(raw.x + dx, raw.y, raw.width, raw.height);
         // The nearest clear place straight up or down, in small steps, alternating.
         let r = r0;
-        for (let k = 1; k <= 80 && placed.some((p) => overlaps(p, r, 1)); k++) {
+        for (let k = 1; k <= 120 && placed.some((p) => overlaps(p, r, 1)); k++) {
           const dy = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 3;
           r = new DOMRect(r0.x, r0.y + dy, r0.width, r0.height);
         }
-        if (r.y !== r0.y) l.style.translate = `0 ${(r.y - r0.y).toFixed(1)}px`;
+        if (r.y !== r0.y || dx !== 0) l.style.translate = `${dx.toFixed(1)}px ${(r.y - r0.y).toFixed(1)}px`;
         placed.push(r);
       }
     };

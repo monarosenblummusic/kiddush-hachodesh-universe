@@ -146,6 +146,7 @@ describe("the worked example of 2 Iyar 4938 (SPEC-RAMBAM 8.7, B1; 17:13–14, 17
       lat1: "3°53′",
       latDir: "south",
       moonSign: 1,
+      moonWithin: "18°36′",
       half: "north",
       longParallax: "1°00′",
       latParallax: "0°10′",

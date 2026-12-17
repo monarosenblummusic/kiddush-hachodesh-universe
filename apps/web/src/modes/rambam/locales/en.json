@@ -42,7 +42,8 @@
         "5": "Friday",
         "6": "Shabbat"
       },
-      "exampleMoon": "The Rambam's example for the Moon: 2 Iyar 4938"
+      "exampleMoon": "The Rambam's example for the Moon: 2 Iyar 4938",
+      "exampleVis": "The Rambam's example for the sighting: 2 Iyar 4938"
     },
     "play": {
       "slider": "Evening within this year",
@@ -61,7 +62,9 @@
       "circles": "The Rambam's circles",
       "arcs": "His figures as angles",
       "labels": "Labels",
-      "full": "The full construction (Almagest)"
+      "full": "The full construction (Almagest)",
+      "steps": "Each step in turn",
+      "region": "The region where it is seen"
     },
     "scale": {
       "true": "True proportions",
@@ -75,7 +78,7 @@
       "step": "Beat {{i}} of {{n}}",
       "seeAll": "See all beats",
       "stepByStep": "One beat at a time",
-      "done": "End of the unit. The sighting itself, chapters 17 to 19, comes in a later phase.",
+      "done": "End of the unit.",
       "again": "Start the unit again",
       "toHome": "Back to the section home",
       "halacha": "The Rambam's words",
@@ -85,7 +88,8 @@
       "dragHint": "Drag the Sun round its circle to choose another evening. Tap any circle, point, angle or number for its card.",
       "attribution": "Hebrew text: Hebrew Wikisource transcription of the Mishneh Torah (CC BY-SA 4.0), via the Sefaria export; edition of record the Warsaw–Vilna print.",
       "read": "Read {{ref}}",
-      "dragHintMoon": "Drag the Moon round the Earth to choose another evening. Tap any circle, point, angle or number for its card."
+      "dragHintMoon": "Drag the Moon round the Earth to choose another evening. Tap any circle, point, angle or number for its card.",
+      "dragHintVis": "Drag the Moon along the Sun's road to choose another evening a few days away. Tap any point, mark or region for its card."
     },
     "predict": {
       "question": "Seen from the Earth, where on its circle does the Sun move fastest along the mazalot?",
@@ -155,6 +159,21 @@
         "moonCourse": "Correct course",
         "moonTrue": "True Moon",
         "latitude": "Latitude"
+      },
+      "long1": "First longitude: true Moon {{moon}} − true Sun {{sun}} = {{long1}}; first latitude {{lat1}} {{dir}}; the Moon in {{sign}}, {{half}}",
+      "parallax": "Second longitude: {{long1}} − {{lp}} = {{long2}}; second latitude: {{lat1}} {{op}} {{latp}} = {{lat2}} {{dir}}",
+      "circuit": "Circuit: {{fraction}} of {{lat2}} = {{circuit}}; third longitude: {{long2}} {{op}} {{circuit}} = {{long3}}",
+      "long4": "Fourth longitude: {{long3}} {{op}} {{fraction}} of it ({{adj}}) = {{long4}}",
+      "arc": "Share of the land's latitude: two thirds of {{lat1}} = {{geo}}; arc of vision: {{long4}} {{op}} {{geo}} = {{arc}}",
+      "verdict": "Verdict: {{verdict}}, {{stage}}",
+      "notComputedVis": "{{line}}: the Rambam does not reach this step on this evening; his calculation is for evenings near the start of a month (15:2).",
+      "nameVis": {
+        "long1": "First longitude",
+        "parallax": "Second longitude",
+        "circuit": "Circuit",
+        "long4": "Fourth longitude",
+        "arc": "Arc of vision",
+        "verdict": "Verdict"
       }
     },
     "mazal": {
@@ -201,7 +220,24 @@
       "none": "none",
       "inclined": "Moon's circle",
       "latitudeDir": "Latitude, {{dir}}",
-      "latitudeModelDir": "Latitude by the construction, {{dir}}"
+      "latitudeModelDir": "Latitude by the construction, {{dir}}",
+      "horizon": "Horizon",
+      "visSun": "Sun",
+      "moonTrue": "Moon, true place",
+      "moonSeen": "Moon, as seen",
+      "long1": "First longitude",
+      "long2": "Second",
+      "long3": "Third",
+      "long4": "Fourth",
+      "arc": "Arc of vision",
+      "lat1": "First latitude",
+      "lat2": "Second latitude",
+      "chartX": "First longitude",
+      "chartY": "Arc of vision",
+      "seen": "Seen",
+      "notSeen": "Not seen",
+      "tonight": "Tonight",
+      "road": "The Sun's road"
     },
     "card": {
       "close": "Close",
@@ -369,6 +405,77 @@
         "name": "The Moon's latitude",
         "text": "How far the Moon is north or south of the Sun's circle. The latitude course is the true Moon less the head: north from 1° to 180°, south beyond (16:10); the latitude is read in the table of 16:11.",
         "who": "The Rambam, 16:8–19"
+      },
+      "horizon": {
+        "name": "The western horizon",
+        "text": "A sketch of the western sky after sunset at Jerusalem: the horizon, the Sun below it and the Sun's road rising from it. The Rambam draws no figure; the sketch only places his quantities.",
+        "who": "The app's sketch; the quantities are the Rambam's (17:1–14)",
+        "sizes": "The slope of the Sun's road and the Sun's depth below the horizon are chosen for clarity. Distances along the road and across it are drawn at one scale."
+      },
+      "visSun": {
+        "name": "The true Sun",
+        "text": "The true place of the Sun at the time of sighting, to whole minutes (17:1).",
+        "who": "The Rambam, 13:2 and 17:1"
+      },
+      "long1": {
+        "name": "The first longitude",
+        "text": "The true Moon less the true Sun: how far the Moon stands from the Sun along the Sun's road (17:1).",
+        "who": "The Rambam, 17:1"
+      },
+      "lat1": {
+        "name": "The first latitude",
+        "text": "The Moon's latitude, north or south of the Sun's road, from chapter 16 (17:2).",
+        "who": "The Rambam, 16:19 and 17:2"
+      },
+      "parallax": {
+        "name": "The change of sight in longitude",
+        "text": "Seen from the Earth the Moon stands lower than its true place. The longitude's part of the difference, by the Moon's mazal, is subtracted from the first longitude, giving the second longitude (17:5–6). In Sartan the transcription prints 43 minutes; the corrected reading is 52.",
+        "who": "The Rambam, 17:5–6; the reading for Sartan corrected as in SPEC-RAMBAM section 7"
+      },
+      "lat2": {
+        "name": "The second latitude",
+        "text": "The first latitude with the latitude's change of sight subtracted when it is north and added when it is south (17:7–9). In Deli the transcription prints 24 minutes; the corrected reading is 27.",
+        "who": "The Rambam, 17:7–9; the reading for Deli corrected as in SPEC-RAMBAM section 7"
+      },
+      "circuit": {
+        "name": "The Moon's circuit",
+        "text": "A share of the second latitude, by where the Moon is, because its circle is inclined (17:10). It is added to the second longitude or subtracted from it, giving the third longitude (17:11).",
+        "who": "The Rambam, 17:10–11"
+      },
+      "long3": {
+        "name": "The third longitude",
+        "text": "The second longitude with the circuit added or subtracted (17:11).",
+        "who": "The Rambam, 17:11"
+      },
+      "long4": {
+        "name": "The fourth longitude",
+        "text": "The third longitude with a share of itself added or subtracted, by the mazal (17:12).",
+        "who": "The Rambam, 17:12; the mazal read as in his example (SPEC-RAMBAM decision D6)"
+      },
+      "geo": {
+        "name": "The share of the land's latitude",
+        "text": "Two thirds of the first latitude, always: added to the fourth longitude for a north latitude and subtracted for a south one (17:12).",
+        "who": "The Rambam, 17:12"
+      },
+      "arc": {
+        "name": "The arc of vision",
+        "text": "The fourth longitude with the share of the land's latitude added or subtracted (17:12). On 2 Iyar 4938 it is 11°11′ (17:14).",
+        "who": "The Rambam, 17:12 and 17:14"
+      },
+      "quickRules": {
+        "name": "The quick rules",
+        "text": "Before the full calculation: with the Moon from Gedi to Te'omim a first longitude of 9° or less is never seen and one above 15° always; from Sartan to Keshet the bounds are 10° and 24° (17:3–4).",
+        "who": "The Rambam, 17:3–4"
+      },
+      "limits": {
+        "name": "The limits of sighting",
+        "text": "An arc of 9° or less is not seen and one above 14° is seen; between, each degree of arc needs a first longitude of at least 13°, 12°, 11°, 10° or 9° (17:15–21). The chart shades where the Moon is seen.",
+        "who": "The Rambam, 17:15–21"
+      },
+      "verdict": {
+        "name": "Will it be seen",
+        "text": "The Rambam's verdict for this evening, by the quick rules, the arc alone or the limits (17:22).",
+        "who": "The Rambam, 17:22"
       }
     },
     "tag": {
@@ -394,7 +501,11 @@
       "inclined": "the Moon's circle tilted 5° from the Sun's (the Rambam, 16:1 and 16:9)",
       "moonEnlarged": "the Moon's small circle drawn twice its size and the tilt three times: drawn for clarity, not to scale",
       "circles3d": "the circles of the 3D view, placed for this evening",
-      "shells": "the shells of the 3D view, at sizes of the app's choice"
+      "shells": "the shells of the 3D view, at sizes of the app's choice",
+      "visFigures": "the Rambam's figures for the sighting, from the calendar, each placed at its figure",
+      "visOutside": "the Rambam's figures; tonight his calculation does not reach the Moon's place",
+      "limitsChart": "the region of the limits chart, drawn from the quick rules and limits of 17:3–4 and 17:15–21",
+      "horizonSketch": "the western horizon, the slope of the Sun's road and the Sun's depth are a sketch, not a picture of the sky"
     },
     "moon": {
       "behind": "The Rambam computes the true Moon only for evenings near the start of a month (15:2). Tonight the mean Moon is more than half a circle past the mean Sun, so the Moon is placed by the full construction, a Model.",
@@ -466,6 +577,67 @@
       "e8": {
         "title": "The latitude",
         "say": "Subtract the head from the true Moon: this is the latitude course (16:10). From 1° to 180° the latitude is north, beyond 180° south, and at 180° or 360° there is none. Read it in the table of 16:11, which rises to {{greatest}} at 90°: {{lat10}} at 10°. Between rows, take a share of the difference: 53° gives {{lat53}} (16:12). Past 90°, subtract the course from 180°; past 180°, subtract 180° from it; past 270°, subtract it from 360°: 150° gives {{lat150}}, 200° gives {{lat200}} and 300° gives {{lat300}} (16:13–18). In his example the latitude course is {{latCourse}}, read as {{latCourseDeg}}°, and the latitude is {{latitude}}, south (16:19). A circle tilted 5° gives the table to within {{fit}}′."
+      }
+    },
+    "f": {
+      "f1": {
+        "title": "The first longitude, the first latitude and the quick rules",
+        "say": "Subtract the true Sun from the true Moon: what remains is the first longitude (17:1). The Moon's latitude, found in chapter 16, is the first latitude (17:2). Two quick rules come first. With the Moon from the start of Gedi to the end of Te'omim, a first longitude of {{north9}}° or less is never seen, and one above {{north15}}° is always seen (17:3). With the Moon from the start of Sartan to the end of Keshet the bounds are {{south10}}° and {{south24}}° (17:4). Only between the bounds is the rest of the calculation needed. On 2 Iyar 4938 the true Sun is {{sun}} and the true Moon {{moon}}, so the first longitude is {{long1}} and the first latitude {{lat1}} south. The Moon is in Shor, so the bounds are {{north9}}° and {{north15}}°, and the calculation goes on."
+      },
+      "f2": {
+        "title": "The change of sight",
+        "say": "The Moon is not seen where its true place is: seen from the Earth it stands lower, and this difference is the change of sight (17:6). Its part in longitude is always subtracted from the first longitude, by the Moon's mazal: {{taleh}} in Taleh, {{shor}} in Shor, {{sartan}} in Sartan, and so on (17:5); the result is the second longitude. Its part in latitude is subtracted from a north latitude and added to a south one (17:7): {{shorLat}} in Shor, {{deliLat}} in Deli (17:8); the result is the second latitude. Two figures of the transcription differ from the reading the calculation uses: in Sartan it prints {{sartanPrinted}} for the longitude, where the corrected reading is {{sartan}}, and in Deli {{deliPrinted}} for the latitude, where the corrected reading is {{deliLat}}. In his example the Moon is in Shor and its latitude is south: the second longitude is {{long2}} and the second latitude {{lat2}}."
+      },
+      "f3": {
+        "title": "The Moon's circuit and the third longitude",
+        "say": "Because the Moon's circle is inclined, a part of the second latitude is taken, by where the Moon is (17:10): {{fr10}} near the start of Taleh or Moznayim, {{fr48}} from 10° to 20° of Shor or Akrav, {{fr90}} near the start of Sartan or Gedi, where the circle has no inclination. This part is the Moon's circuit. It is subtracted from the second longitude or added to it, by the latitude's direction and the Moon's half of the mazalot (17:11); the result is the third longitude. In his example the Moon is {{moonIn}} into Shor, so the share is {{fraction}}: the circuit is {{circuit}}, added because the latitude is south and the Moon between the head of Gedi and the head of Sartan, and the third longitude is {{long3}}."
+      },
+      "f4": {
+        "title": "The fourth longitude and the share of the land's latitude",
+        "say": "The third longitude is changed by a share of itself, by the mazal (17:12): {{taleh}} in Taleh or Dagim, {{shor}} in Shor or Deli, {{sartan}} in Sartan or Keshet, {{aryeh}} in Aryeh or Akrav, {{betulah}} in Betulah or Moznayim. The result is the fourth longitude. Two thirds of the first latitude, always, is the share of the land's latitude: added to the fourth longitude when the latitude is north, subtracted when it is south. The result is the arc of vision. The halacha names the mazal of the third longitude; the calculation here reads the mazal of the Moon, as the worked example does (SPEC-RAMBAM decision D6)."
+      },
+      "f5": {
+        "title": "His example: 2 Iyar 4938",
+        "say": "On the night that begins Friday, 2 Iyar 4938, the first longitude is {{long1}}. The change of sight in Shor gives a second longitude of {{long2}} and a second latitude of {{lat2}} south. A quarter of that is the circuit, {{circuit}}, added: the third longitude is {{long3}}. A fifth of it, {{adj4}}, is added: the fourth longitude is {{long4}}. Two thirds of the first latitude is {{geo}}, subtracted because the latitude is south. The arc of vision on this night is {{arc}}. The Rambam does not count seconds here (17:13)."
+      },
+      "f6": {
+        "title": "The limits of sighting",
+        "say": "An arc of vision of {{never}}° or less is not seen, and one above {{always}}° is seen (17:15). Between them the arc is compared with the first longitude (17:16): above {{l0arc}}° it needs a first longitude of {{l0}}° or more, above {{l1arc}}° {{l1}}°, above {{l2arc}}° {{l2}}°, above {{l3arc}}° {{l3}}°, and above {{l4arc}}° {{l4}}° (17:17–21). On 1 Adar 5781 the arc is {{b10arc}} and the first longitude {{b10long1}}: the arc is above {{l0arc}}° but below {{l1arc}}°, the longitude short of {{l0}}°, so the Moon is not seen. In 17:15 the transcription reads \"it is possible that it will be seen\" for an arc of {{never}}° or less; the rule, and the calculation, count it as not seen."
+      },
+      "f7": {
+        "title": "His example completed",
+        "say": "His arc of vision is {{arc}}, between ten and fourteen, so it is compared with the first longitude, {{long1}}. The arc is above {{l2arc}}° and the first longitude above {{l3}}°, so by the limits the Moon will certainly be seen on this night (17:22). The chart shows the point among the limits."
+      },
+      "f8": {
+        "title": "Whose science this is",
+        "say": "The Rambam closes the calculation with two remarks. The Moon's path has great windings, so the rules add here and subtract there, and the arc of vision is sometimes long and sometimes short (17:23). The reasons for these rules belong to the science of astronomy and geometry, written down by the sages of Greece; the books of the sages of Issachar have not come down. Since the proofs are clear, he relies on them, whoever wrote them (17:24)."
+      }
+    },
+    "predictVis": {
+      "question": "On 2 Iyar 4938 his arc of vision is {{arc}} and his first longitude {{long1}}. Will the Moon be seen?",
+      "choice": {
+        "seen": "It will be seen",
+        "notSeen": "It will not be seen"
+      },
+      "reveal": "It will be seen. The arc is above {{l2arc}}° and the first longitude is {{l2}}° or more, so the third limit is met (17:19)."
+    },
+    "vis": {
+      "title": "The limits of sighting",
+      "horizonTitle": "The western horizon at Jerusalem, as a sketch",
+      "outside": "The Rambam calculates the sighting only for evenings near the start of a month (15:2). He does not reach the Moon's place tonight, so there is nothing to draw.",
+      "beyond": "Tonight's point lies beyond the chart.",
+      "verdict": {
+        "VISIBLE": "will be seen",
+        "NOT_VISIBLE": "will not be seen"
+      },
+      "stage": {
+        "QUICK_RULE": "by the quick rules (17:3–4)",
+        "ARC": "by the arc of vision alone (17:15)",
+        "LIMITS": "by the limits (17:17–21)"
+      },
+      "half": {
+        "north": "the Moon from Gedi to Te'omim: bounds {{lo}}° and {{hi}}°",
+        "south": "the Moon from Sartan to Keshet: bounds {{lo}}° and {{hi}}°"
       }
     }
   }

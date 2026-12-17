@@ -129,6 +129,30 @@
 .rambam-label.dim { opacity: 0.35; }
 .rambam-label .rl-value { font-variant-numeric: tabular-nums; color: var(--accent); }
 
+/* Diagram 4, will it be seen (phase R4). */
+.rambam-diagram .ground { fill: #0d1118; }
+.rambam-diagram .horizon { stroke: #8794a8; stroke-width: 0.6; }
+.rambam-diagram .road { stroke: #ffd76a; stroke-dasharray: 1.5 1.5; stroke-width: 0.5; }
+.rambam-diagram .long1 { stroke: #9ec5ff; stroke-width: 0.9; }
+.rambam-diagram .lat { stroke: #e7a8ff; stroke-dasharray: 1 1; stroke-width: 0.6; }
+.rambam-diagram .lat.seen { stroke: #7fe0a8; }
+.rambam-diagram .tick-mark { stroke-width: 0.8; }
+.rambam-diagram .tick-mark.step { stroke: #7fe0a8; }
+.rambam-diagram .tick-mark.arcmark { stroke: #ff9d2e; stroke-width: 1.4; }
+.rambam-diagram .pt.moon.seen { fill: #7fe0a8; }
+.rambam-diagram .moon-handle { cursor: grab; }
+.rambam-chart { aspect-ratio: 4 / 3; }
+.rambam-chart .region { fill: rgba(127, 224, 168, 0.22); stroke: none; }
+.rambam-chart .axis { stroke: #5d6878; stroke-width: 0.3; }
+.rambam-chart .axis-num { fill: #7d8898; font-size: 2.4px; }
+.rambam-chart .quick { stroke: #b48cff; stroke-dasharray: 1 1; stroke-width: 0.3; }
+.rambam-chart .arcrule { stroke: #ff9d2e; stroke-dasharray: 1 1; stroke-width: 0.3; }
+.rambam-chart .hit { stroke-width: 3; }
+.rambam-chart .pt.tonight { stroke: #fff; stroke-width: 0.3; }
+.rambam-chart .pt.tonight.seen { fill: #7fe0a8; }
+.rambam-chart .pt.tonight.unseen { fill: #ff8a80; }
+.chart-grip { position: absolute; inline-size: 1rem; block-size: 1rem; transform: translate(-50%, -50%); pointer-events: none; }
+
 .rambam-card {
   position: fixed; z-index: 20; inset-block-start: calc(var(--topbar-h, 3rem) + 1rem); inset-inline-end: 1rem;
   inline-size: min(26rem, calc(100% - 2rem)); max-block-size: calc(100% - var(--topbar-h, 3rem) - 2rem); overflow-y: auto;

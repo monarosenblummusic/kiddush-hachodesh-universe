@@ -315,7 +315,8 @@
       "outOfRange": "The real sky for this evening cannot be shown: it is outside the range of real data (3000 BCE to 3000 CE). The sky behind this panel is not this evening.",
       "noSunset": "No sunset was found for this evening, so the real sky cannot be shown. The sky behind this panel is not this evening."
     },
-    "rambamFrame": "This evening in the Rambam's own frame"
+    "rambamFrame": "This evening in the Rambam's own frame",
+    "rambamVisibility": "The sighting step by step in the Rambam section"
   },
   "menu": {
     "title": "What to do here",

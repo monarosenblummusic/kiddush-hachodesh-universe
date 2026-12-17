@@ -10,6 +10,7 @@ import {
   COURSE_ADD,
   FULL,
   LATITUDE,
+  LIMITS,
   MOON_EQ,
   SEASONAL,
   SUN_EQ,
@@ -290,5 +291,91 @@ export function moonItems(layers: MoonLayers, view: { ok: boolean; enlarged: boo
   items.push({ tag: "model", why: "inclined" });
   if (view.enlarged) items.push({ tag: "illustration", why: "moonEnlarged" });
   if (spheres3d) items.push({ tag: "model", why: "circles3d" }, { tag: "illustration", why: "shells" });
+  return items;
+}
+
+/* ---------- will it be seen (chapter 17) ---------- */
+
+/** The Moon is in the half from Capricorn to Gemini, where the quick rules are 9° and 15° (17:3–4). */
+const inNorthHalf = (sign: number) => sign >= 9 || sign <= 2;
+
+/** The quick rules of 17:3–4 in whole degrees: at `lo` or less never seen, above `hi` always seen. */
+export const quickRuleOf = (north: boolean) => (north ? { lo: 9, hi: 15 } : { lo: 10, hi: 24 });
+/** 17:15: an arc of vision of `never`° or less is not seen; above `always`° it is seen; between, the limits decide. */
+export const ARC_RULE = { never: 9, always: 14 } as const;
+
+export type VisVerdict = { stage: "QUICK_RULE" | "ARC" | "LIMITS"; verdict: "VISIBLE" | "NOT_VISIBLE" };
+
+/**
+ * The verdict of 17:3–4 and 17:15–21 for a first longitude and an arc of vision in whole minutes, as the calendar
+ * gives it (unitF.test.ts holds the two together over thousands of evenings). The limits chart is drawn from this.
+ */
+export function verdictAt(long1Min: number, arcMin: number, north: boolean): VisVerdict {
+  const { lo, hi } = quickRuleOf(north);
+  if (long1Min <= lo * 60) return { stage: "QUICK_RULE", verdict: "NOT_VISIBLE" };
+  if (long1Min > hi * 60) return { stage: "QUICK_RULE", verdict: "VISIBLE" };
+  if (arcMin <= ARC_RULE.never * 60) return { stage: "ARC", verdict: "NOT_VISIBLE" };
+  if (arcMin > ARC_RULE.always * 60) return { stage: "ARC", verdict: "VISIBLE" };
+  const seen = LIMITS.some((l) => arcMin > l.arcAbove * 60 && long1Min >= l.long1AtLeast * 60);
+  return { stage: "LIMITS", verdict: seen ? "VISIBLE" : "NOT_VISIBLE" };
+}
+
+/** The limits chart's extent, degrees: first longitude across, arc of vision up. */
+export const CHART = { xMax: 30, yMax: 20 } as const;
+export type Rect = { x0: number; x1: number; y0: number; y1: number };
+
+/** The region "will be seen" of the limits chart, as rectangles in degrees (first longitude x, arc y). */
+export function limitsRegions(north: boolean): Rect[] {
+  const { lo, hi } = quickRuleOf(north);
+  const rects: Rect[] = [{ x0: hi, x1: CHART.xMax, y0: 0, y1: CHART.yMax }];
+  rects.push({ x0: lo, x1: hi, y0: ARC_RULE.always, y1: CHART.yMax });
+  for (const l of LIMITS) {
+    const x0 = Math.max(lo, l.long1AtLeast);
+    if (x0 < hi) rects.push({ x0, x1: hi, y0: l.arcAbove, y1: ARC_RULE.always });
+  }
+  return rects;
+}
+
+export type VisView = {
+  n: number;
+  v: VisibilityResult;
+  /** The Rambam carries the calculation through chapter 17 on this evening (status OK). */
+  ok: boolean;
+  /** The Moon in Capricorn … Gemini (quick rules 9° and 15°); null when he does not reach the Moon's place. */
+  north: boolean | null;
+};
+
+export function visView(n: number): VisView {
+  const v = visibilityForN(n);
+  const ok = v.status === "OK";
+  return { n, v, ok, north: ok ? inNorthHalf(v.moonSign!) : null };
+}
+
+/**
+ * Dragging the Moon along the Sun's road chooses another evening: among the evenings a few days either side of N
+ * that the Rambam computes, the one whose first longitude is nearest `deg`. Every figure is then the calendar's.
+ */
+export function nForLong1(deg: number, n: number): number {
+  let best = n;
+  let bestGap = Infinity;
+  for (let k = -3; k <= 3; k++) {
+    const c = clampN(n + k);
+    const v = visibilityForN(c);
+    if (v.status !== "OK") continue;
+    const gap = Math.abs(v.long1! / DEG - deg);
+    if (gap < bestGap - 1e-9) [best, bestGap] = [c, gap];
+  }
+  return best;
+}
+
+export type VisLayers = { steps: boolean; region: boolean; labels: boolean };
+export const DEFAULT_VIS_LAYERS: VisLayers = { steps: true, region: true, labels: true };
+
+/** What Unit F has on screen, with each item's tag (SPEC-RAMBAM-MODEL 9; ARCHITECTURE 6.6). */
+export function visItems(layers: VisLayers, view: { ok: boolean }): TagItem[] {
+  const items: TagItem[] = [{ tag: "rambam", why: view.ok ? "visFigures" : "visOutside" }];
+  if (layers.region) items.push({ tag: "rambam", why: "limitsChart" });
+  // The western horizon is a sketch: the slope of the Sun's road and the Sun's depth are the app's choice.
+  items.push({ tag: "illustration", why: "horizonSketch" });
   return items;
 }
