@@ -1443,8 +1443,8 @@
     },
     {
       "path": "textures/saturn-rings-tau.png",
-      "bytes": 2632,
-      "sha256": "3b8ef9566d4a89d14247fa496028bf8b1138164f6e143c7acd0616e78b90be1e",
+      "bytes": 2627,
+      "sha256": "7b391f78e920dfddd873a9aee41d6f791addab813b6a9278390d67915560f2d5",
       "builtBy": "data/build/rings.ts",
       "body": "Saturn",
       "kind": "rings",

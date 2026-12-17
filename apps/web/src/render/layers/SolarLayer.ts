@@ -213,6 +213,8 @@ export class SolarLayer {
   private ringShadowU: RingShadowUniforms | null = null;
   private readonly ringStandIn: RingProfile = standInProfile();
   private ringProfileLoaded = false;
+  /** For the tests (V3A-AUDIT S2): the measured profile, not the stand-in, is on the ring face. */
+  ringProfileShown = false;
   /** The rings' turn in the layer's axes (their plane is Saturn's equator); kept as Saturn's globe turns under them. */
   private readonly ringWorldQ = new Quaternion();
   /** V1: the surface maps drawn this frame, by body (the honesty tag reads them). */
@@ -286,6 +288,7 @@ export class SolarLayer {
       ring.quaternion.copy(this.ringWorldQ);
       saturn.add(ring);
       const ru = withBody(mat);
+      // Kept for v1bAudit.test.ts, which reads the uniform; since V3 the ring face replaces the line that used it.
       ru.khuRing.value = RING_BACK;
       const face = withRingFace(mat, this.ringStandIn, RING_PROFILE_IN_KM / rS, RING_PROFILE_OUT_KM / rS, RING_PROFILE_GAIN);
       this.rings.push({ mesh: ring, u: ru, face });
@@ -666,6 +669,7 @@ export class SolarLayer {
         const files = !this.ringProfileLoaded && ctx.surfaces && px * RING_REACH(BODY_TABLE.Saturn.radiusKm) >= MAP_MIN_PX ? ringProfileFiles(ctx.surfaces.invalidate) : null;
         if (files) {
           this.ringProfileLoaded = true;
+          this.ringProfileShown = true;
           for (const r of this.rings) {
             r.face.khuTau.value = files.tau;
             r.face.khuRingCol.value = files.colour;

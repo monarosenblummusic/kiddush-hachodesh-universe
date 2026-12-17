@@ -4,7 +4,7 @@
  * (ringCover, ringLit, ringUnlit, ringShadow), which the tests check.
  */
 import { Color, DataTexture, LinearFilter, NoColorSpace, RGBAFormat, SRGBColorSpace, UnsignedByteType, Vector3, type MeshStandardMaterial, type Texture } from "three";
-import { RING_PARTICLE_ALBEDO, RING_PROFILE_IN_KM, RING_PROFILE_OUT_KM, RING_TAU_MAX, SATURN_RINGS } from "../rings.ts";
+import { RING_OLD_B_LUM, RING_PARTICLE_ALBEDO, RING_PROFILE_IN_KM, RING_STRIP_B_LUM, RING_PROFILE_OUT_KM, RING_TAU_MAX, SATURN_RINGS } from "../rings.ts";
 
 /** The line of the body shader that the rings change (materials/body.ts writes it; a change there fails here). */
 export const BODY_DIRECT = "reflectedLight.directDiffuse = khuE * khuSeen * khuF * RECIPROCAL_PI * khuCap(diffuseColor.rgb, khuClamp);";
@@ -19,13 +19,22 @@ float khuTauAt(float rKm) {
   float v = texture2D(khuTau, vec2(s, 0.5)).r;
   return ${RING_TAU_MAX.toFixed(1)} * v * v;
 }
+// The globe's shadow reads the profile at its finest level: its coordinate is computed, so the implicit level would
+// pick coarse mipmaps near the band's edges and lighten the shadow there (V3A-AUDIT N4).
+float khuTauAtFine(float rKm) {
+  float s = (rKm - khuRingIn) / (khuRingOut - khuRingIn);
+  if (s < 0.0 || s > 1.0) return 0.0;
+  float v = textureLod(khuTau, vec2(s, 0.5), 0.0).r;
+  return ${RING_TAU_MAX.toFixed(1)} * v * v;
+}
 `;
 
 export type RingProfile = { tau: Texture; colour: Texture };
 
 /**
- * Before the profile's files arrive, the rings as they were drawn before V3 (render/rings.ts SATURN_RINGS: three
- * rings of one colour and transparency each, the Cassini Division clear), so nothing changes until they do.
+ * Before the profile's files arrive, a stand-in from render/rings.ts SATURN_RINGS (three rings of one colour and
+ * transparency each, the Cassini Division clear), its colour scaled to the profile's B ring luminance so the rings do
+ * not change brightness when the files arrive (V3A-AUDIT S3).
  */
 export function standInProfile(n = 512): RingProfile {
   const tau = new Uint8Array(n * 4);
@@ -35,7 +44,7 @@ export function standInProfile(n = 512): RingProfile {
     const ring = SATURN_RINGS.find((g) => r >= g.innerKm && r < g.outerKm);
     const t = ring ? -Math.log(1 - ring.opacity) : 0;
     tau[i * 4] = Math.round(255 * Math.sqrt(Math.min(t, RING_TAU_MAX) / RING_TAU_MAX));
-    const c = new Color(ring?.colour ?? "#c4b597");
+    const c = new Color(ring?.colour ?? "#c4b597").multiplyScalar(RING_STRIP_B_LUM / RING_OLD_B_LUM);
     // Back to sRGB bytes: the texture is read as sRGB like the profile's own colour file.
     const s = c.clone().convertLinearToSRGB();
     col.set([Math.round(s.r * 255), Math.round(s.g * 255), Math.round(s.b * 255), 255], i * 4);
@@ -98,7 +107,7 @@ export function withRingFace(mat: MeshStandardMaterial, profile: RingProfile, in
       float khuW = ${RING_PARTICLE_ALBEDO.toFixed(3)};
       float khuK = 2.0 * sqrt(1.0 - khuW);
       float khuH = 0.5 * khuTauHere;
-      khuL += (1.0 - exp(-khuTauHere / khuMu0)) * khuW * max(0.0, 2.0 * khuK / ((khuK + 2.0 - khuW) * exp(khuK * khuH) + (khuK - 2.0 + khuW) * exp(-khuK * khuH)) - exp(-khuTauHere));
+      khuL += 4.0 * khuMu0 * (1.0 - exp(-khuTauHere / khuMu0)) * max(0.0, 2.0 * khuK / ((khuK + 2.0 - khuW) * exp(khuK * khuH) + (khuK - 2.0 + khuW) * exp(-khuK * khuH)) - exp(-khuTauHere));
     }
     // What is written is blended by its cover, so the light per unit cover is the layer's light over the cover.
     reflectedLight.directDiffuse = khuE * khuSeen * khuL * RECIPROCAL_PI * khuCap(diffuseColor.rgb, khuClamp) / max(khuCover, 1e-4);
@@ -144,7 +153,7 @@ float khuRingPass(vec3 p, vec3 s) {
   if (abs(sn) < 1e-5) return 1.0;
   float t = -dot(p, khuRingN) / sn;
   if (t <= 0.0) return 1.0;
-  return exp(-khuTauAt(length(p + t * s)) / abs(sn));
+  return exp(-khuTauAtFine(length(p + t * s)) / abs(sn));
 }
 `;
     if (!shader.fragmentShader.includes(BODY_DIRECT)) throw new Error("rings: the body shader's direct line moved");

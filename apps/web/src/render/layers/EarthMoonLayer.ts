@@ -308,6 +308,8 @@ export class EarthMoonLayer {
     if (cloudTex) {
       const c = this.cloudShell();
       const cm = c.material as MeshStandardMaterial;
+      // The map is sRGB, so the GPU decodes its alpha to linear: thin cloud hides less ground than its code value says, and
+      // over black space the clouds show the map's encoded brightness (V3A-AUDIT N8).
       set(cm, "alphaMap", cloudTex);
       cm.color.copy(em.color);
       c.visible = true;

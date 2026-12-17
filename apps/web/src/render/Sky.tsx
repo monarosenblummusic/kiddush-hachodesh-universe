@@ -541,6 +541,8 @@ export function Sky() {
     shown.current = { ...shown.current, ...surfaceItems([...layers.solar.surfacesShown, ...(weight > 0.5 ? layers.earth.surfacesShown : [])], layers.earth.hazeShown && weight > 0.5) };
     // For the picture tests (V1): whether every surface map asked for has arrived.
     gl.domElement.dataset.textures = surfacesSettled() ? "ready" : "loading";
+    // V3A-AUDIT S2: whether the rings' measured profile, not the stand-in, is on their face.
+    gl.domElement.dataset.ringProfile = layers.solar.ringProfileShown ? "1" : "0";
 
     // V1B-AUDIT S1: the floor above was read from last frame's discs. Read again from this frame's, a change the eye
     // has not caught up with asks for the next frame (ticking "True scale" moved no clock and drew nothing more), and

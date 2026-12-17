@@ -55,7 +55,8 @@ export const stripIndex = (rKm: number): number => 2753 + (rKm - 117_580) / STRI
 export const profileRadiusKm = (i: number): number => PROFILE_IN_KM + ((i + 0.5) / PROFILE_SAMPLES) * (PROFILE_OUT_KM - PROFILE_IN_KM);
 
 export const regionAt = (rKm: number): RingRegion | undefined => RING_REGIONS.find((g) => rKm >= g.innerKm && rKm < g.outerKm);
-export const inGap = (rKm: number): boolean => RING_GAPS.some((g) => Math.abs(rKm - g.centreKm) <= g.widthKm / 2);
+/** A gap empties only the region its centre lies in: the Huygens Gap's quoted width would reach 70 km into the B ring (V3A-AUDIT N3). */
+export const inGap = (rKm: number): boolean => RING_GAPS.some((g) => Math.abs(rKm - g.centreKm) <= g.widthKm / 2 && regionAt(rKm) === regionAt(g.centreKm));
 
 /** The strip's transparency read as a face-on optical depth: α = 1 − e^(−τ). */
 export const tauFromAlpha = (a: number): number => (a > 0 ? -Math.log(1 - Math.min(a, 0.995)) : 0);

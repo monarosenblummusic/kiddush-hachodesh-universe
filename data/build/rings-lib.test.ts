@@ -115,4 +115,10 @@ describe("the app reads the profile with the same numbers (apps/web/src/render/r
     expect(num("RING_STRIP_B_LUM")).toBeCloseTo(s / n, 4);
     expect(num("RING_OLD_B_LUM")).toBeCloseTo(lum([0xd9, 0xc9, 0xa8]), 4);
   });
+  it("V3A-AUDIT N3: a gap empties only its own region (the Huygens Gap stops at the B ring's edge)", async () => {
+    const { inGap } = await import("./rings-lib.ts");
+    expect(inGap(117_550)).toBe(false);
+    expect(inGap(117_600)).toBe(true);
+    expect(inGap(133_589)).toBe(true);
+  });
 });

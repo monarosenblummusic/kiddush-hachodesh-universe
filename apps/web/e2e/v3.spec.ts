@@ -45,6 +45,8 @@ test.describe("V3a: rings and clouds on the low tier", () => {
     await page.goto(SATURN_LIT);
     await page.getByLabel("Constellation lines").uncheck();
     await ready(page);
+    // V3A-AUDIT S2: the measured profile, not the stand-in (which also leaves the Cassini Division clear), is drawn.
+    await expect(page.locator("canvas").first()).toHaveAttribute("data-ring-profile", "1");
     await hideOverlays(page);
     await page.waitForTimeout(500);
     const g = await grey(page);
@@ -77,6 +79,7 @@ test.describe("V3a: rings and clouds on the low tier", () => {
     await page.goto(SATURN_LIT);
     await page.getByLabel("Constellation lines").uncheck();
     await ready(page);
+    await expect(page.locator("canvas").first()).toHaveAttribute("data-ring-profile", "1");
     await hideOverlays(page);
     await page.waitForTimeout(500);
     const g = await grey(page);
@@ -132,6 +135,8 @@ test.describe("V3a: rings and clouds on the low tier", () => {
     await page.addStyleTag({ content: ".topbar { visibility: visible !important; }" });
     await expect(tag).toContainText("Illustration");
     await tag.click();
-    await expect(page.getByTestId("honesty-list")).toContainText("the clouds are one moment's, frozen");
+    // V3A-AUDIT S1: the low tier's Earth is already an Illustration by its air haze, so the clouds' item itself must be
+    // listed under Illustration.
+    await expect(page.getByTestId("honesty-list").locator("li", { hasText: "the clouds are one moment's, frozen" })).toContainText("Illustration");
   });
 });

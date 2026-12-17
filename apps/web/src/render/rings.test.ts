@@ -108,4 +108,12 @@ describe("V3 D1: light scattered more than once reaches the unlit face (a Model)
     expect(unlitB).toBeGreaterThan(0.05 * ringLit(2.5, 0.06, 0.3));
     expect(unlitB).toBeLessThan(0.5 * ringLit(2.5, 0.06, 0.3));
   });
+  it("V3A-AUDIT B1: it carries the Sun's slant μ₀, so with the Sun in the ring plane neither face glows and the unlit face never outshines the lit one", async () => {
+    const { ringDiffuse, ringUnlit, ringLit } = await import("./rings.ts");
+    // Bounded per unit μ₀ as μ₀ → 0.
+    for (const tau of [0.1, 0.6, 2.5, 5]) for (const m0 of [0.02, 0.005, 0.001, 0.0002]) expect(ringDiffuse(tau, m0) / m0).toBeLessThan(4);
+    for (const tau of [1, 2.5, 5])
+      for (const m0 of [0.02, 0.01, 0.003, 0.001])
+        for (const mu of [0.1, 0.3, 0.8]) expect(ringUnlit(tau, m0, mu) + ringDiffuse(tau, m0)).toBeLessThanOrEqual(ringLit(tau, m0, mu));
+  });
 });

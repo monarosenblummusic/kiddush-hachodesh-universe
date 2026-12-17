@@ -61,6 +61,8 @@ How each fact was obtained is marked. **Read at source**: fetched and read on 17
 - **Titan stays a haze-coloured ball.** Its surface maps are infrared and radar; to the eye Titan is its orange haze.
 - **Uranus's moons, Proteus, Nereid, Hyperion, Phoebe and the small moons** stay plain: no global map exists.
 
+> D1 as built (4,096 samples, Chandrasekhar's single-scattering layer and a two-stream term) is in `docs/STATUS.md`, phase V3a, which supersedes the D1 text above.
+
 ### D5. V2-9 leftovers
 
 Taken as they fall in the files above, each with a test: a point keeps the eclipse factor (a Moon in the Earth's shadow drawn as a point dims); the low tier's glare goes through the sRGB step; a moon's point behind its planet's disc is hidden. The rectangle view test for very large discs seen edge-on stays as it is (a note).
