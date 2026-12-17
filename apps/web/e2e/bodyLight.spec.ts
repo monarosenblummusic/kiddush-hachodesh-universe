@@ -236,5 +236,17 @@ test.describe("the worlds' light on the low tier (V1b)", () => {
     v.sort((a, b) => a - b);
     expect(v[Math.floor(v.length / 2)]!).toBeGreaterThan(10);
   });
-});
 
+  test("S2: from far off the Earth, the worlds' exposure does not swing with the Moon's enlarged orbit", async ({ page }) => {
+    const bodyCd = async () => Number(await page.locator("canvas").first().getAttribute("data-body-cd"));
+    const at8e10 = async (jd: number) => {
+      await page.goto(`/?jd=${jd}&v=2&focus=Earth&dist=8e10&lang=en`);
+      await page.waitForTimeout(4000);
+      return bodyCd();
+    };
+    const a = await at8e10(2461390.5);
+    const b = await at8e10(2461397.5);
+    expect(a).toBeGreaterThan(0);
+    expect(Math.abs(b / a - 1)).toBeLessThan(0.02);
+  });
+});

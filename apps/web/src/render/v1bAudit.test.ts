@@ -26,11 +26,11 @@ describe("B2: a map's bright end stays under white, and a clamp keeps the hue", 
     // Without p99 the old rule: the mean at A.
     expect(albedoTint(j.mean, A)[0] * lum(j.mean)).toBeCloseTo(A, 6);
   });
-  it("Neptune's one-hue tint puts no channel past 1 at its 99th percentile", () => {
+  it("Neptune's one-hue tint puts no channel past MAP_HEADROOM at its 99th percentile", () => {
     const n = surfaces.maps.neptune!;
     const target = [0.33, 0.58, 0.72];
     const t = albedoLumaTint(n.mean, target, reflectanceScale("Neptune"), n.p99);
-    expect(Math.max(...t) * n.p99!).toBeLessThanOrEqual(1 + 1e-9);
+    expect(Math.max(...t) * n.p99!).toBeLessThanOrEqual(MAP_HEADROOM + 1e-9);
   });
   it("the shader scales a colour past the clamp down whole, not channel by channel", () => {
     const m = new MeshStandardMaterial();

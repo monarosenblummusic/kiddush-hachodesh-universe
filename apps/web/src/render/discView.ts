@@ -21,9 +21,10 @@ export function discInView(dir: Vec3, angR: number, look: Vec3, fovDeg: number, 
 /**
  * V1B-AUDIT S3a: the share of a disc's pixels that are sunlit and in view, sampled on a grid over the visible face.
  * `rel` the disc's centre from the eye, `sunDir` the unit direction from it to the Sun, both in the axes of `look`.
+ * A 32 × 32 grid, so the share steps finely (RS2); points beyond the horizon seen from close up are skipped.
  * Discs under 6 px are left to the floor's pixel rule (undefined).
  */
-const LIT_GRID = 10;
+const LIT_GRID = 32;
 /** The view's axes (unit, in the axes of the discs): forward, right and up, for a point's place on the screen. */
 export type ViewBasis = { fwd: Vec3; right: Vec3; up: Vec3 };
 
@@ -56,11 +57,13 @@ export function litInView(rel: Vec3, angR: number, sizePx: number, sunDir: Vec3,
       const y = ((j + 0.5) / LIT_GRID) * 2 - 1;
       const r2 = x * x + y * y;
       if (r2 > 1) continue;
-      all++;
       const z = Math.sqrt(1 - r2);
       const n = { x: x * u.x + y * v.x + z * w.x, y: x * u.y + y * v.y + z * w.y, z: x * u.z + y * v.z + z * w.z };
-      if (n.x * sunDir.x + n.y * sunDir.y + n.z * sunDir.z <= 0) continue;
       const p = { x: rel.x + R * n.x, y: rel.y + R * n.y, z: rel.z + R * n.z };
+      // Close up the eye sees less than a hemisphere: ground beyond the horizon is not on screen (re-check RS2).
+      if (n.x * p.x + n.y * p.y + n.z * p.z >= 0) continue;
+      all++;
+      if (n.x * sunDir.x + n.y * sunDir.y + n.z * sunDir.z <= 0) continue;
       if (basis ? pointInRect(p, basis, fovDeg, aspect) : discInView(p, 0, look, fovDeg, aspect) >= 0.5) hit++;
     }
   }

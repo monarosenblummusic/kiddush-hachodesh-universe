@@ -73,3 +73,80 @@ Fix: let k rise to 1 with phase, `k = 0.7 + 0.3 × clamp(α ÷ 90°, 0, 1)`, set
 - **N7.** Housekeeping: the comment at `EarthMoonLayer.ts:114` describes the removed ambient light and now sits over `orbitJd`; ARCHITECTURE 5.8's "body" line was not updated (design step 8); `KHU_OUTPUT` (`materials/output.ts`) is unused, as designed.
 - **N8.** Flag V1b-4 stands: the half Moon carries about twice its real share of the full Moon's light. The full Moon at 91 to 108 of 255 (146 to 165 on `main`) is what Q3 asks the owner to confirm.
 - **N9.** The opening view logs one 404 on both commits; not from this pull request.
+
+---
+
+# Re-check of the fix pass (516ea35)
+
+17 December 2026. Fable. Re-checked: `claude/project-thread-jcgpi2` at `516ea35` (`git diff 0009df4..516ea35`: c49d9d3 the fixes, 516ea35 STATUS, and the two separate commits 68112b7 and 2dd5dd6) against `main` at `f5c9e8f`. Nothing was committed, pushed or commented; the only tracked file changed is this one. The build pictured is a copy of `apps/web/dist` (built 02:31 UTC), whose source map I compared with the working tree: all 189 project sources identical to the head. It was served on port 4195 and `main`'s old build on 4196; both servers are stopped. Pictures: 37 views on each of low, mid and high, headless Chromium with software WebGL, 1280 × 800. Working files: `/tmp/v1b-recheck`. Sheets: `/mnt/project-files/audits/visual/v1b-recheck-{low,mid,high}.png`, `v1b-recheck-saturn-rings.png`, `v1b-recheck-earth-night-high.png`.
+
+Not run by me: Playwright's own suite (the full run held port 4173), the phone viewport, a real GPU.
+
+**The sheets `v1b-fixed-{low,mid,high}.png` are not pictures of the head.** `/tmp/lf/dist-v1b` (built 02:07) has the gain at 1 ÷ p99, without `MAP_HEADROOM`; its source map differs from the head in `world/bodyLight.ts`. The pictures behind those sheets (shot 02:33 to 02:39) measure as that build (Jupiter 2.3 to 2.6% of the crop over 225, against 0.5 to 0.6% on the head). Use the `v1b-recheck-*` sheets, or re-shoot.
+
+## R1. Verdict
+
+**GO.** B1 and B2 are fixed on all three tiers, S1, S2, S5 and S6 are fixed, S4 is answered, and nothing that was right before is changed: unit tests 2,774 pass (165 files), typecheck and lint are clean, `guard` reports no test deleted or loosened and frozen paths unchanged, the honesty tag equals `main`'s in all 32 earlier views on low and high (and the earlier branch's on mid), no frame is drawn in 4 s after settling in eight views, and the ground view at sunset, the telescope view, the night Moon, Lesson 3, the Calculator and the Solar System view are `main`'s pictures (largest difference 7 of 255 off the Calculator's one-pixel star edges). No blocker remains.
+
+One thing should go in before the merge because it is a sentence the owner will read as fact: RS1 (docs only). RS2 to RS4 are small and can follow.
+
+## R2. The findings, one by one
+
+| Finding | Result | Measured on the head |
+|---|---|---|
+| B1 stale Earth disc after Fly to | Fixed | `data-body-cd` on arrival: Earth az 0 → Saturn 68.1 (was 6,230), az 0 → Neptune 6.76 (was 146), az 3 → Uranus 16.0 (was 159), az 2 and az 4 → Neptune 6.76. Each equals the fresh load. |
+| B2 zones written white, hue lost | Fixed | Share of Jupiter's disc with its smallest channel over 225, by the new test's own measure: 0.17% low, 0.24% high (`main` 0.0%; my first audit 14%). Venus's chroma 63 to 66 (`main` 67 to 69, was 43). Neptune's lit limb is blue (mean 83, 108, 121). No bloom past Venus's or Jupiter's limb on mid or high. |
+| S1 floor a frame late | Fixed | "True scale" ticked and unticked four times with no other input: 212 → 0.148 → 212 → 0.148 → 212, and no frame in the 4 s after each. On load Jupiter's first published value is 212 (was 39.8 for 600 ms). |
+| S2 moon's light from its enlarged orbit | Fixed | `focus=Earth&dist=8e10`: 6,230 and 6,240 a week apart (was 8,270). Callisto 212 on three dates four days apart (was ±30%). |
+| S3 planetshine and city lights | The rule is fixed; the lights and the earthshine are still not seen | See RS1. |
+| S4 tests that passed on the old picture | Answered | See R3 (2). |
+| S5 rings black from the unlit side | Fixed | `focus=Saturn&dist=4e8&az=2.2&el=0.3`: the rings are drawn, dim, a little brighter than `main`'s (`v1b-recheck-saturn-rings.png`). The lit side is unchanged. |
+| S6 Mars's limb line | Fixed | `lawK` reaches 1 by 90°; the crescent's limb is the rim glow only, as on `main`. |
+| N7 housekeeping | Done | The stale comment is gone; ARCHITECTURE 5.8 has its body line. |
+
+## R3. The two departures
+
+**(1) `MAP_HEADROOM` 0.85, `WHITE` kept at 1.2: accepted.** `world/bodyLight.ts:87`. At 0.85 Jupiter's disc has 0.17 to 0.24% over 225, a wide margin under 2%; at 1.0 it sat on the line. The cost is stated in STATUS V1b-10 (Jupiter's map at a mean of 0.43 against 0.81) and I checked the number (gain 0.85 ÷ 0.727 = 1.169 on a mean luminance of 0.366). Jupiter's centre is still brighter than `main`'s (190 against 177 of 255). Capped by p99: Jupiter, Venus, Saturn and Uranus; not capped: the Moon, Mercury, Mars. Since no bloom spills on mid or high, `WHITE` has no reason to move.
+
+**(2) Jupiter's limb under 0.85 and under the Moon's ratio less 0.15: accepted; my 0.6 was wrong.** `e2e/bodyLight.spec.ts:200-201`. Measured with the test's own code: Jupiter's ring 0.85 to 0.95 R against its centre is 0.766 (low) and 0.762 (high); `main`'s Jupiter, also Lambert, is 0.763. No Lambert picture can pass 0.6 through this tone curve. The first line (under 0.85) alone passes on `main`, but the pair does not: the Moon's ratio is 1.009 on the head and 0.724 on `main`, so `main` fails both "Moon over 0.8" and "Jupiter under the Moon less 0.15". The test discriminates as a whole.
+
+## R4. The new code
+
+- **`discInView` now normalises `look`** (`render/discView.ts:8-19`): correct, and a real find. `frame.look` is the eye-to-target vector, so before the fix every disc was "in view". `render/eye.ts:119` already normalised, so the eye itself was never affected. Consequence checked: a world behind the eye no longer sets the floor; Fly to and the views above behave.
+- **`litInView`** (`discView.ts:40-68`): the axes are right (`aim` is set at `Sky.tsx:301`, before both reads; the Earth–Moon layer's `sunDir` is converted from three's axes correctly, `EarthMoonLayer.ts:443`). Two limits, RS2 and RN2.
+- **`khuRing`** (`materials/body.ts:76`): right. three turns the normal to the viewer on a double-sided material, so `khuNS > 0` is "the viewer is on the sunlit side"; the lit side is the old formula.
+- **`lawK`** (`bodyLight.ts:77-80`), **the S1 re-read and snap** (`Sky.tsx:521-534`), **S2's parent distance** (`SolarLayer.ts:444-446`), **`shine = min(E_MAX, exposure × lux)`** (`shade.ts:44`, the same units as `bodyE`, `bodyLight.ts:131`): all correct. On a snap the frame in hand is still drawn on the old exposure, one frame; not visible in any run.
+- **68112b7, stars sized for the canvas's pixel ratio**: correct and tested (`pixelRatio.test.ts`). At a device pixel ratio of 1 the picture is unchanged (the Solar System view is identical to `main`'s to the pixel). On a phone's low tier the stars now cover 0.39 of the device pixels they did; that is the intended size, but the phone run should be read for it.
+- **2dd5dd6, `ladderFar`'s bound** (`e2e/ladderFar.spec.ts:79`): in substance this loosens a bound that an `expect` reads, which `guard` cannot see; it stands on the owner's decision of 17 December 01:57 UTC, recorded in STATUS V1b-9 and in `tools/guard-lib.js`. The reason given (medians come in whole display steps, 166.7 against 166.6 ms) would be met by `2 * solar + 1`, the same 1 ms the target's bound allows; a whole step lets the far sky run at 2.2 times the Solar System's frame time. The owner chose the step; I only record that the narrower bound answers the stated cause.
+
+## R5. Should fix
+
+**RS1. STATUS says the city lights show; they do not, in any view I could reach. Correct it before the merge.** `docs/STATUS.md:225` ("They show only when under 2 % of the Earth's disc is both sunlit and in view") and V1b-11 (`:241`, which names only the Moon's earthshine). The floor's rule now lets go as designed, but the worlds' exposure is `max(eye, floor)` (`Sky.tsx:378-380`), and the eye stays high:
+
+| View (high tier) | Lit and in view | `data-eye-cd` = `data-body-cd` | Set by | Lights |
+|---|---|---|---|---|
+| `focus=Earth&dist=2.5e7&az=1.5&el=0` | 0 | 28.0 | "the Sun", which is behind the Earth | none drawn; `main` shows them (`v1b-recheck-earth-night-high.png`) |
+| `focus=Earth&dist=1.5e7&az=1.5&el=0` | 0 | 28.4 | the same | none |
+| `focus=Earth&dist=8e6&az=1.3 … 2.1` (low) | 0 | 30 to 891 | "the light of Earth", its whole disc | none |
+| `jd=2461088&focus=Moon&dist=2.6e6&az=1.4 … 2.3` (low) | 0 | 38 to 291 | "the light of Moon" | no earthshine |
+
+Lights of 3 cd/m² at most on an exposure for 28 cd/m² and more are below one grey level for nearly every texel. So V1a's lights, which `main` draws, are gone from the app, and the owner's Q2 ("city lights at real brightness") was answered on the understanding that they would show on a dark Earth.
+Fix now (docs): rewrite the row to say that the lights are computed at their real luminance but are not seen in any view today, because the eye is still set by the hidden Sun or by the Earth's whole disc; widen V1b-11 to the Earth's lights; and tell the owner under V1b-1 Q2. Fix in code (V2, with V1b-4): let the worlds' exposure follow the floor alone when the disc that sets it has `litInView` 0, `bodyTarget = floorBy.litInView === 0 ? max(floor, L_DARK) : max(target.luminance, floor)`, and in `render/eye.ts` leave out a Sun that `sunVisible` reports hidden. Then add the design's city-lights test.
+
+**RS2. `litInView`'s grid is too coarse for the 2% it feeds.** `discView.ts:26` (`LIT_GRID = 10`): 76 points fall on the disc, so the share moves in steps of 1.3% and the floor's weight takes only the values 0, 0.66 and 1. Measured at the new Moon, `dist=2.6e6`: at az 1.3 the share is 0.025 and the exposure 6,180; at az 1.4 it is 0.000 and the exposure 291, with about 4,000 sunlit pixels still on screen, drawn 21 times over-exposed (a pale strip at the edge, not white, because it is terrain at the terminator). Dragging across that azimuth makes the picture step.
+Fix: `LIT_GRID = 32` (about 800 points, steps of 0.12%; still trivial work twice a frame), and sample only the cap the eye can see: skip points with `x² + y² > 1 − (R ÷ d)²`. Today the whole facing hemisphere is projected, so close to a world sunlit ground beyond the horizon can count as in view.
+
+**RS3. Three fixes have no test that would fail without them.** (a) `discInView`'s normalisation, the pass's own find, and `litInView` and `pointInRect` have no unit test (`render/v1bAudit.test.ts` tests only the floor's rule with a share handed in). Add: `discInView(dir, r, scale(look, 1e8), …)` equals the unit-vector result, and is 0 for a disc behind the eye; `litInView` is 0 for a face turned from the Sun, near 1 for a full face in view, 0 for a lit face outside the rectangle. (b) S2 has no test (STATUS's table says so): assert `data-body-cd` at `focus=Earth&dist=8e10` within 2% of 6,230 on two dates a week apart. (c) `v1bAudit.test.ts:33` allows Neptune's channel up to 1 where the code promises `MAP_HEADROOM`; assert `≤ MAP_HEADROOM + 1e-9`.
+
+**RS4. The night lights enter the floor a frame late, and nothing asks for that frame.** `EarthMoonLayer.ts:443` pushes the Earth's disc with `nightShown` as `dress` left it the frame before (`dress` runs at `:481`). At `focus=Earth&dist=2.5e7&az=1.5&el=0` on the high tier the page settles with `data-floor-by` empty though the lights' map is loaded; at `dist=1.5e7` it reads `Earth:0.000`. Harmless today (the eye is above that floor, RS1), but it will bite when RS1's code fix lands.
+Fix: call `dress` before the discs are pushed, or have `dress` call `ctx.surfaces.invalidate()` when `nightShown` changes.
+
+## R6. Notes
+
+- **RN1.** N1 stands for the disc as a whole: `discInView` still uses the cone through the view's corners; only `litInView` uses the rectangle. N2, N4, N8 and N9 stand unchanged. N3: the cross-fade's 25% step is gone with S2.
+- **RN2.** `litInView` is skipped under 6 px, where the old pixel rule holds; right.
+- **RN3.** Io has no map, so no p99 cap; on mid and high a faint yellow glow passes its limb (lit mean 209, 198, 129). Not a fault at this size.
+- **RN4.** The Sun's glint on the sea near the limb is written white from 3,600 km (`focus=Earth&dist=1e7&az=3.3`). `main` draws the same; not from this pull request.
+- **RN5.** "Your eyes are set for: the Sun" is shown with the Sun behind the Earth, on `main` too (`render/eye.ts`); it is the cause in RS1's first two rows.
+- **RN6.** `e2e/bodyLight.spec.ts:53` (share of pixels ≥ 254) still cannot fail; it stays under 12.3, and B2's test now does its work.
+- **RN7.** `data-floor-by` and the second `worldsFloor` call build three vectors and two arrays twice a frame (`Sky.tsx:327-347`); negligible, but the `by` string is test-only and could be computed in the second call alone.

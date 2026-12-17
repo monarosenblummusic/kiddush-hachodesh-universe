@@ -478,7 +478,11 @@ export class EarthMoonLayer {
         this.shellShown = true;
       }
     }
+    const nightBefore = this.nightShown;
     this.dress(ctx, onEarth ? 0 : px(BODY_RADIUS_KM.Earth, length(earthRel)), this.moon.visible ? px(BODY_RADIUS_KM.Moon * moonFactor, length(moonRel)) : 0, moonMat.color.clone());
+    // The Earth's disc above took the night flag from the frame before: when the lights come or go, ask for one more
+    // frame so the floor sees them (V1B-AUDIT re-check RS4).
+    if (this.nightShown !== nightBefore) ctx.surfaces?.invalidate();
     this.earthExtra.khuSunDirW.value.copy(this.sun.position).normalize();
     this.markerPos.set([e.x, e.y, e.z, m.x, m.y, m.z]);
     this.markerCol[3] = px(BODY_RADIUS_KM.Earth, length(earthRel)) < 3 ? weight : 0;
