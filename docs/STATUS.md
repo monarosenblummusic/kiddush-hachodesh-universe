@@ -222,20 +222,36 @@ Design by Fable: `docs/V1B-DESIGN.md`. The worlds are lit by their own sunlight 
 | No ambient light: night sides are black, lit only by planetshine (and on the Earth by city lights) | `SolarLayer.ts`, `EarthMoonLayer.ts` | `e2e/bodyLight.spec.ts` "a night side is black" |
 | The eye loop keeps a third value, the worlds' luminance, `max(adaptation, floor)` over the discs drawn; published as `data-body-cd`. Star limit, `data-eye-cd`, `data-star-cd`, the HUD line and "adapting" are untouched | `render/Sky.tsx` | `e2e/bodyLight.spec.ts`; eye and star specs unchanged |
 | Planetshine counts in the floor, so a dark moon with no sunlit ground in view shows what lights it | `render/shade.ts` `shineWhiteOf` | `render/shine.test.ts` |
-| City lights at their real luminance (3 cd/m² for the map's white), so they show only when little sunlit ground is in view | `EarthMoonLayer.ts` `NIGHT_PEAK_CD_M2` | — |
+| City lights at their real luminance (3 cd/m² for the map's white). They show only when under 2 % of the Earth's disc is both sunlit and in view; with a lit crescent or limb on screen they are far below it, as in a photograph (V1B-AUDIT S3) | `EarthMoonLayer.ts` `NIGHT_PEAK_CD_M2`, `render/discView.ts` `litInView` | `render/v1bAudit.test.ts` (the floor's rule) |
 | Ground view unchanged: from the Earth's ground the Moon keeps the sky's tested drawing scale and Lambert | `EarthMoonLayer.ts` | Lesson 3, `moonNight`, `crescentMid`, `lessonTiers`, `ground.spec`, unedited, pass |
 
 Measured on the low tier against 16 December's picture: the riskiest test, `eclipse.spec` ECL-06, passes unedited, as do ECL-01, `surfaces`, `app`, `v2`, `tiers`, `crescentMid`, `lessonTiers`, `moonNight`, `ground`, `eye`, `eyeSky`, `worlds`, `hud` and `stars`.
 
 **Flags.**
-- **V1b-1 (owner, card).** Fable's three questions: the floor does not hide stars (Q1); city lights at real brightness (Q2, closes V1-3); "brightest lit disc" read as an albedo-1 surface in its sunlight, so the full Moon is mid-grey (Q3). Built as recommended; the owner's answer is pending.
+- **V1b-1 (owner, decided 17 Dec 2026 01:37 UTC).** Fable's three questions: the floor does not hide stars (Q1); city lights at real brightness (Q2, closes V1-3); "brightest lit disc" read as an albedo-1 surface in its sunlight, so the full Moon is mid-grey (Q3). The owner took all three as recommended.
 - **V1b-2 (F1).** The Earth's map has no cloud, so it reflects about a quarter of the real planet's light; the 5.5 test "the Moon beside the Earth" is written against the Earth's snow. Clouds are V3.
 - **V1b-3 (F2).** Read at source: the lunar-Lambert weight in its exponential form (arXiv:2504.08252, after McEwen 1991). From memory still: Mars's Minnaert k (0.7, inside the literature's range near opposition) and the city lights' luminance (order of magnitude from VIIRS). The glint's roughness stays 0.35 (by eye).
 - **V1b-4 (F3).** Away from full phase the airless bodies carry too much light against their own full phase (the half Moon about twice). The fix is a gain per body from `packages/sky`'s magnitudes, with V2's points.
 - **V1b-5 (F4).** `mapTint`, `EARTH_HAZE`, `EARTH_SURFACE_LUM` and `spaceDisplayScale` remain exported for their tests and are used only where no exposure is given.
 - **V1b-6 (F5).** Off the exposure after V1b: the Sun's disc, markers, orbit lines, asteroids, comets, the ground of other worlds, the ground view's sky and Moon.
 - **V1b-7 (F6).** No honesty item is added; brightness from albedo and a fitted law is a Model in 6.6's sense, but 6.6 has no row for it. Left for the owner with V2's point brightness.
-- **V1b-8.** The floor reads the discs the layers drew in the frame before (one frame behind; the eye moves over several frames anyway).
+- **V1b-8 (closed by V1B-AUDIT S1).** The floor still starts from the discs of the frame before, but is read again after the layers update: an eye not settled against it asks for the next frame, and discs that were not there before set the exposure at once.
+- **V1b-9 (owner, decided 17 Dec 2026 01:57 UTC).** `e2e/ladderFar.spec.ts`: the far-sky frame-time bound is now twice the Solar System median plus one display step (16.7 ms). Its phone run on GitHub sat exactly on the old bound (far 166.7 ms against 2 × 83.3 ms) since U6 and failed by chance; V1a was measured not to change the per-frame work (same draw calls and uploads in every power of ten of the climb, a2e93b5 against f5c9e8f). Not an expect line, so not in a `REPLACED` list; noted in `tools/guard-lib.js`. Found with it: the stars were sized for min(devicePixelRatio, 2) while the low tier draws at 1.25 (fixed, `pixelRatio.test.ts`).
+- **V1b-10 (B2).** A processed map has more contrast than its planet. The albedo gain now stops where the map's brightest 1 % reach 0.85 of white (`MAP_HEADROOM`, the 99th percentile per map in `data/surfaces.json`), so Jupiter's zones keep their cloud detail and Jupiter, Venus and Neptune carry less than their albedo (Jupiter's map at a mean of 0.43 against its albedo's 0.81). A colour past white is scaled down whole, so its hue stays.
+- **V1b-11 (note).** Close to the dark face of a new Moon, with no sunlit part in view, the floor no longer holds the exposure at sunlight, but the eye still adapts to the Moon as a source (`render/eye.ts` weighs its whole disc), so the earthshine is not yet seen. Left for V2, with the per-body brightness of V1b-4.
+
+**Audit and fixes.** Fable's audit (`docs/audits/V1B-AUDIT.md`): NO-GO on B1 (the far planets drawn black after "Fly to" from the Earth: a stale Earth disc in the floor) and B2 (Jupiter's zones written white); should-fixes S1 to S6. All taken:
+
+| Finding | Fix | Test |
+|---|---|---|
+| B1 stale Earth disc after Fly to | `EarthMoonLayer` clears its discs and its night flag when not drawn | `bodyLight.spec.ts` "B1: after Fly to …" |
+| B2 zones written white; hue lost | p99 cap with `MAP_HEADROOM`; `khuCap` scales a colour whole | `bodyLight.spec.ts` "B2 …" (under 2 % over 225); `v1bAudit.test.ts`; `textures-built.test.ts` (p99 per map) |
+| S1 floor a frame late; white first look | floor re-read after the layers; next frame asked for; snap when no discs before | `bodyLight.spec.ts` "S1: ticking True scale …" |
+| S2 moon light from its enlarged orbit | a moon takes its planet's distance from the Sun | — (the floor at `focus=Earth&dist=8e10` no longer moves with the Moon) |
+| S3 planetshine and city lights never seen | the floor counts what of a disc is sunlit and in view (`litInView`); planetshine is exposure × lux. Also found: `discInView` took an unnormalised look vector, so every disc read as in view | `v1bAudit.test.ts` |
+| S4 tests that passed on the old picture | new tests for B1, B2, S1, S5 and the limb pair (Moon flat to 0.85–0.95 R, Jupiter darker than it) | `bodyLight.spec.ts` |
+| S5 rings black from their unlit side | `khuRing`, `RING_BACK` 0.3 | `bodyLight.spec.ts` "S5 …"; `v1bAudit.test.ts` |
+| S6 Mars's limb line | Minnaert k rises to 1 by 90° of phase (`lawK`) | `v1bAudit.test.ts` |
 
 ## Visual upgrade, phase V1a (surface maps on the worlds)
 

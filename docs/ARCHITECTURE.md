@@ -505,7 +505,7 @@ No shadow maps. Shadows of round bodies are exact geometry.
 
 ### 5.8 Shaders
 
-**GLSL, all in `apps/web/src/render/materials/`:** star points (tile offsets, motion over deep time, light in lux, disc size from brightness); Milky Way particles; galaxy sprites; body (Lambert, texture, eclipse factor, planetshine; night lights for the Earth); the Sun's disc; rings; atmosphere sky; atmosphere limb; the twilight gradient; Moon with earthshine (version 1's, now a case of the body shader); the shared output chunk. Bloom and tone mapping come from `postprocessing`. Nothing else is custom.
+**GLSL, all in `apps/web/src/render/materials/`:** star points (tile offsets, motion over deep time, light in lux, disc size from brightness); Milky Way particles; galaxy sprites; body (its sunlight `khuE` and reflectance law: lunar-Lambert, Minnaert or Lambert, V1b; texture; eclipse factor; planetshine; night lights for the Earth; a ring's unlit face by `khuRing`); the Sun's disc; rings; atmosphere sky; atmosphere limb; the twilight gradient; Moon with earthshine (version 1's, now a case of the body shader); the shared output chunk. Bloom and tone mapping come from `postprocessing`. Nothing else is custom.
 
 ## 6. The app
 

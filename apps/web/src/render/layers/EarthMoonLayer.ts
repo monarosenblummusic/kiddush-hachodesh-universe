@@ -111,7 +111,6 @@ export class EarthMoonLayer {
   private readonly limb: Line;
   /** Whether the lit edge is drawn this frame (tests read it). */
   limbShown = false;
-  /** A little light on the night sides in space; none from the ground, where the dark side must not outshine the sky (PHASE3-AUDIT S4). */
   private orbitJd = Number.NaN;
   private orbitRefreshMs = 0;
   labels: LabelPoint[] = [];
