@@ -36,3 +36,18 @@ describe("the far layers' points are sized for the canvas's own pixel ratio", ()
     for (const r of all) expect(r).toBe(1.25);
   });
 });
+
+describe("the stars' points are sized for the canvas's own pixel ratio too (ladderFar on GitHub's phone run, 17 Dec 2026)", () => {
+  it("a star field built before or after the ratio is given draws at that ratio", async () => {
+    const { StarsLayer } = await import("./StarsLayer.ts");
+    const s = new StarsLayer(() => {});
+    const build = (n: number) => (s as unknown as { build(n: number): unknown }).build(n);
+    build(16);
+    s.setPixelRatio(1.25);
+    const all = () => ratios(s.scene);
+    expect(all().length).toBeGreaterThanOrEqual(1);
+    for (const r of all()) expect(r).toBe(1.25);
+    build(4096);
+    for (const r of all()) expect(r).toBe(1.25);
+  });
+});
