@@ -133,3 +133,50 @@ export function viewSolidAngle(fovVDeg: number, aspect: number): number {
   const h = 2 * Math.atan(Math.tan(v / 2) * aspect);
   return 4 * Math.asin(Math.sin(h / 2) * Math.sin(v / 2));
 }
+
+// ---- V1b: the highlight floor (ARCHITECTURE 5.5 amendment, VISUAL-PLAN V-A3; docs/V1B-DESIGN.md D3, D4) ----
+
+/** The display value of an albedo-1 surface facing the Sun at the floor: just under the tone curve's shoulder. */
+export const WHITE = 1.2;
+/** Lit pixels at which a disc's sunlit part counts in full towards the floor. */
+export const LIT_PX2 = 4;
+/** The largest sunlight a body's shader is given, in display units: an albedo-1 surface never above 64. */
+export const E_MAX = 64 * Math.PI;
+
+/** A disc drawn on screen, as the floor sees it. */
+export type LitDisc = {
+  id: string;
+  /** DRAWN diameter, pixels (enlargement included). */
+  sizePx: number;
+  /** 0..1, how much of it is in view (as Source.inView). */
+  inView: number;
+  /** An albedo-1 surface facing the Sun at this body, cd/m²: sunlight lux ÷ π. */
+  sunWhite: number;
+  /** The lit share of the disc as seen, (1 + cos phase) ÷ 2. */
+  litShare: number;
+  /** A moon: its planet's light at the moon ÷ π, cd/m². */
+  shineWhite?: number;
+  /** Its own light, cd/m² (city lights, when drawn). */
+  glow?: number;
+};
+
+/**
+ * The adaptation luminance below which the worlds' exposure never goes (cd/m²; 0 when no disc counts): KEY ÷ WHITE of
+ * the brightest lit disc's albedo-1 luminance, so an albedo-1 surface facing the Sun is drawn at WHITE and each world
+ * as dark as its surface is. The Sun's own disc is left out; it may clip, as in any photograph. A point sets no floor;
+ * a disc enters it smoothly with its size and as it comes into view. The eclipse factor is not in it: a shadow does
+ * not raise the exposure.
+ */
+export function highlightFloor(discs: readonly LitDisc[]): number {
+  let best = 0;
+  for (const d of discs) {
+    if (d.id === "Sun") continue;
+    const wSize = discness(d.sizePx);
+    const wView = Math.min(1, Math.max(0, 4 * d.inView));
+    const litPx2 = Math.max(0, d.litShare) * Math.PI * (d.sizePx / 2) ** 2;
+    const wLit = Math.min(1, litPx2 / LIT_PX2);
+    const ref = Math.max(d.sunWhite * wLit, d.shineWhite ?? 0, d.glow ?? 0);
+    best = Math.max(best, wSize * wView * ref);
+  }
+  return (KEY / WHITE) * best;
+}
