@@ -232,7 +232,8 @@ writeFileSync(join(OUT, "..", "surfaces.json"), JSON.stringify({ format: "khu-su
 
 const MANIFEST = join(OUT, "..", "manifest.json");
 const m = JSON.parse(readFileSync(MANIFEST, "utf8")) as { files: { path: string }[] };
-m.files = [...m.files.filter((f) => !f.path.startsWith("textures/")), ...entries];
+// Rows written by another build (data/build/rings.ts) are kept.
+m.files = [...m.files.filter((f) => !f.path.startsWith("textures/") || (f as { builtBy?: string }).builtBy !== "data/build/textures.ts"), ...entries];
 writeFileSync(MANIFEST, JSON.stringify(m, null, 2) + "\n");
 const total = entries.reduce((a, e) => a + e.bytes, 0);
 console.log(`${entries.length} files, ${(total / 1e6).toFixed(1)} MB; sizes ${TEXTURE_SIZES.join(", ")}`);

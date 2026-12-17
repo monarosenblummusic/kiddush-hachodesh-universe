@@ -23,3 +23,61 @@ export function saturnRingNormal(): Vec3 {
 
 /** The outermost ring edge in Saturn radii: a depth item for Saturn must reach this far. */
 export const RING_REACH = (r: number) => SATURN_RINGS[SATURN_RINGS.length - 1]!.outerKm / r;
+
+/**
+ * V3 (docs/V3-DESIGN.md D1): one radial profile from the C ring's inner edge to the A ring's outer edge
+ * (data/build/rings-lib.ts builds it; the same numbers, checked there). τ is the normal optical depth, stored as
+ * round(255 √(τ / RING_TAU_MAX)).
+ */
+export const RING_PROFILE_IN_KM = 74_658;
+export const RING_PROFILE_OUT_KM = 136_775;
+export const RING_TAU_MAX = 8;
+export const ringTauDecode = (v01: number): number => RING_TAU_MAX * v01 * v01;
+
+/**
+ * The rings as a thin layer of particles that scatter once (Chandrasekhar's single-scattering layer), with the same
+ * normalisation as the worlds' law (body shader, L = 1: 2μ₀/(μ₀+μ)), so an opaque ring is lit like a Lommel–Seeliger
+ * surface of its colour. μ₀ and μ are the sines of the Sun's and the eye's heights above the ring plane.
+ *   seen through:  share of what is behind it hidden   1 − e^(−τ/μ)
+ *   lit face:      2μ₀/(μ₀+μ) · (1 − e^(−τ(1/μ₀ + 1/μ)))
+ *   unlit face:    2μ₀/(μ₀−μ) · (e^(−τ/μ₀) − e^(−τ/μ))      (→ 2(τ/μ) e^(−τ/μ) as μ → μ₀)
+ *   its shadow:    sunlight passed  e^(−τ/μ₀)
+ * The particles' own phase function is not drawn.
+ */
+export const ringCover = (tau: number, mu: number): number => 1 - Math.exp(-tau / Math.max(mu, 1e-3));
+export function ringLit(tau: number, mu0: number, mu: number): number {
+  const a = Math.max(mu0, 1e-4);
+  const b = Math.max(mu, 1e-3);
+  return ((2 * a) / (a + b)) * (1 - Math.exp(-tau * (1 / a + 1 / b)));
+}
+export function ringUnlit(tau: number, mu0: number, mu: number): number {
+  const a = Math.max(mu0, 1e-4);
+  const b = Math.max(mu, 1e-3);
+  if (Math.abs(a - b) < 1e-4) return 2 * (tau / b) * Math.exp(-tau / b);
+  return ((2 * a) / (a - b)) * (Math.exp(-tau / a) - Math.exp(-tau / b));
+}
+export const ringShadow = (tau: number, mu0: number): number => Math.exp(-tau / Math.max(mu0, 1e-4));
+
+/**
+ * Light scattered more than once. Single scattering leaves a thick ring's unlit face black, which Cassini's pictures
+ * from the unlit side do not show: light also diffuses through. Added to the unlit face only, as a Model:
+ *   (1 − e^(−τ/μ₀)) · ϖ · (T(τ/2) − e^(−τ))
+ * the light taken from the beam, the share the particles scatter (ϖ, their single-scattering albedo), and the share that
+ * diffuses through the half of the ring below the middle, T from the hemispheric-mean two-stream solution for a slab of
+ * isotropic scatterers, T = 2k / ((k + γ₁)e^(kτ) + (k − γ₁)e^(−kτ)), γ₁ = 2 − ϖ, k = 2√(1 − ϖ) (1/(1+τ) when ϖ = 1),
+ * less what crosses that half unscattered (e^(−τ/2 / ½), the mean slant of diffuse light), which single scattering
+ * already counts.
+ * ϖ = 0.5 is a drawing choice for icy ring particles (V3-DESIGN D1, flag for the auditor).
+ */
+export const RING_PARTICLE_ALBEDO = 0.5;
+export function twoStreamT(tau: number, w: number): number {
+  const k = 2 * Math.sqrt(Math.max(0, 1 - w));
+  if (k < 1e-6) return 1 / (1 + tau);
+  const g1 = 2 - w;
+  return (2 * k) / ((k + g1) * Math.exp(k * tau) + (k - g1) * Math.exp(-k * tau));
+}
+export const ringDiffuse = (tau: number, mu0: number, w = RING_PARTICLE_ALBEDO): number =>
+  (1 - Math.exp(-tau / Math.max(mu0, 1e-4))) * w * Math.max(0, twoStreamT(tau / 2, w) - Math.exp(-tau));
+/** The B ring's colour before V3 (#d9c9a8), linear luminance; and the profile's B ring mean (data/build rings test). */
+export const RING_OLD_B_LUM = 0.5935;
+export const RING_STRIP_B_LUM = 0.1629;
