@@ -116,7 +116,8 @@ export type Beat = {
   /** A beat whose words state no figure (plan 6: "Text only"). */
   textOnly?: true;
   /** Units B and C: the year (and month from Tishrei) the rings move to when the beat opens. */
-  cal?: { year: number; k?: number };
+  /** The rings' year and month; `example`, a molad the week ring shows with the one a month after (b3, 6:7). */
+  cal?: { year: number; k?: number; example?: { weekday: number; h: number; p: number } };
 };
 
 /** `example`: the evening a unit opens on when none other was chosen (Unit E: 2 Iyar 4938, 15:8). */
@@ -732,7 +733,8 @@ export const UNIT_B: Beat[] = [
       ["kh.6.7", "בליל שלישי חמש שעות בלילה ותשע מאות חלקים"],
       ["kh.6.7", "סימן להם ג\"ה תת\"ק"],
     ],
-    cal: { year: CAL_EXAMPLE_YEAR, k: 1 },
+    // His example, a molad of Nisan at 1-17-107 and Iyar's after it, not a year's molad (R5 audit S9).
+    cal: { year: CAL_EXAMPLE_YEAR, k: 7, example: { weekday: 1, h: 17, p: 107 } },
   },
   {
     id: "b4",
@@ -856,6 +858,8 @@ export const UNIT_B: Beat[] = [
     values: {
       tishrei: v("calendar.fixedMonths", [], "30", "tishrei"),
       tevet: v("calendar.fixedMonths", [], "29", "tevet"),
+      adarI: v("calendar.fixedMonths", [], "30", "adarI"),
+      adarII: v("calendar.fixedMonths", [], "29", "adarII"),
       g2: v("calendar.gapsByLength", [], 2, "353"),
       g3: v("calendar.gapsByLength", [], 3, "354"),
       g4: v("calendar.gapsByLength", [], 4, "355"),

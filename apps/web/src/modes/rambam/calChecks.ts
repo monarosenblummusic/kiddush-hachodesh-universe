@@ -188,19 +188,28 @@ function weekdayRule(y: number) {
   return { rem, sign: pointSign(weekPoint(t)) };
 }
 
-/** 9:6–7: the day of the month of Shmuel's tekufah of Nisan, by his method. */
+/**
+ * 9:6–7: the day of the month of Shmuel's tekufah of Nisan, by his method. "If the year is a leap year, count from
+ * Adar II" is read as applying when the thirties cast out have not yet taken in that year's added month: in years
+ * 3, 8, 11 and 19 of the cycle the remainder is large (29, 24, 27, 25) and the tekufah falls in Adar II. In years
+ * 6, 14 and 17 the thirties have already cast out the added month (remainders 2, 0, 3) and the count runs from
+ * Nisan, as in an ordinary year; counted from Adar II there it lands a whole month early. With this reading the
+ * days added are never more than three over 4800–5100, as 9:8 says (R5 audit S1; HALACHIC-REVIEW-R5 point 4).
+ */
 function dayRule(y: number) {
-  const done = cycleOf(y).year - 1;
+  const cy = cycleOf(y).year;
+  const done = cy - 1;
   const days = done * 11;
   const total = days + 7;
   const rem = mod(total, 30);
-  const startMonth = isLeap(y) ? 13 : 1;
-  const start = hebrewToEday(y, startMonth, 1);
+  const leapsBefore = CYCLE_LEAPS.filter((l) => l < cy).length;
+  const fromAdarII = isLeap(y) && div(total, 30) <= leapsBefore;
+  const start = hebrewToEday(y, fromAdarII ? 13 : 1, 1);
   const tek = div(tekufaShmuel(y, 2), DAY);
   const reached = start + rem - 1;
   const added = mod(mod(tek, 7) - mod(reached, 7), 7);
   const landed = edayToHebrew(reached + added);
-  return { done, days, total, rem, added, day: landed.d, month: landed.m, agrees: reached + added === tek };
+  return { done, days, total, rem, start: fromAdarII ? "adarII" : "nisan", added, day: landed.d, month: landed.m, agrees: reached + added === tek };
 }
 
 export const CAL_SECTION_CHECKS: Record<string, Fn> = {

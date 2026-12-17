@@ -723,7 +723,7 @@
       },
       "b3": {
         "title": "From one molad to the next",
-        "say": "Add the month's remainder, {{step}}, to a molad and the next molad follows. In his example a molad of Nisan at {{given}}, on Sunday in the afternoon, since hours are counted from the evening, gives a molad of Iyar at {{next}}, on the night of Tuesday. Next month steps the ring the same way."
+        "say": "Add the month's remainder, {{step}}, to a molad and the next molad follows. In his example a molad of Nisan at {{given}}, on Sunday, five hours into the day (the hours are counted from the evening; his own sign counts them from the morning), gives a molad of Iyar at {{next}}, on the night of Tuesday. The ring shows his example; Next month then steps it the same way."
       },
       "b4": {
         "title": "BaHaRaD, the first molad",
@@ -743,7 +743,7 @@
       },
       "b8": {
         "title": "Full, short and in order",
-        "say": "A month is a whole number of days. Tishrei is always {{tishrei}} days and Tevet always {{tevet}}; from Tevet on the months alternate, and only Marcheshvan and Kislev vary. Count the days between one Rosh Hashanah and the next, counting neither. In an ordinary year {{g2}}, {{g3}} or {{g4}} days mean short, in order or complete; in a leap year {{l4}}, {{l5}} or {{l6}}. A year whose Rosh Hashanah is on Tuesday is always in order."
+        "say": "A month is a whole number of days. Tishrei is always {{tishrei}} days and Tevet always {{tevet}}; from Tevet on the months alternate, and in a leap year Adar I is {{adarI}} days and Adar II {{adarII}}; only Marcheshvan and Kislev vary. Count the days between one Rosh Hashanah and the next, counting neither. In an ordinary year {{g2}}, {{g3}} or {{g4}} days mean short, in order or complete; in a leap year {{l4}}, {{l5}} or {{l6}}. A year whose Rosh Hashanah is on Tuesday is always in order."
       }
     },
     "c": {
@@ -788,7 +788,7 @@
         "thu": "Thursday",
         "fri": "Friday"
       },
-      "reveal": "Thursday. The tekufah of Nisan is at {{nisan}}, six hours into the night, on {{day}} Nisan. Each quarter adds seven and a half hours: Tammuz at {{tammuz}}, Tishrei at {{tishrei}}, Tevet at {{tevet}}, and the next Nisan at {{next}}. The printed text of 9:5 puts the tekufah of Tevet on the night of the seventh day; by the arithmetic it is the night of the sixth."
+      "reveal": "Thursday. The tekufah of Nisan is at {{nisan}}, six hours into the night, on {{day}} Nisan. Each quarter adds seven and a half hours: Tammuz at {{tammuz}}, Tishrei at {{tishrei}}, Tevet at {{tevet}}, and the next Nisan at {{next}}. The transcription of 9:5 puts the tekufah of Tevet on the night of the seventh day; by the arithmetic it is the night of the sixth."
     },
     "cal": {
       "weekTitle": "The molad on the week",
@@ -836,7 +836,15 @@
         "ada": "Rav Ada's",
         "none": "neither"
       },
-      "go": "Show this year"
+      "go": "Show this year",
+      "cardValue": "{{what}}: {{value}}",
+      "cardMolad": "Molad of {{month}}, year {{year}}",
+      "cardPrevMolad": "The previous molad (the ring is at year {{year}})",
+      "cardTekufah": "{{who}}, tekufah of {{q}}, year {{year}}",
+      "cardShmuel": "Shmuel",
+      "cardAda": "Rav Ada",
+      "cardGap": "Between the tekufot of Nisan, year {{year}}",
+      "trueNone": "The Rambam gives the true Sun's tekufah for his own time only (10:7); the ring marks it in the years {{from}}–{{to}}."
     }
   }
 }

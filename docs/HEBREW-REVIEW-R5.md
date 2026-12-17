@@ -140,3 +140,26 @@ Points to look at first:
 ### Changed (0)
 
 None. No existing Hebrew string is changed.
+
+## R5 audit fixes (17 December 2026)
+
+### New (8)
+
+| Key | Hebrew | English |
+|---|---|---|
+| `rambam.cal.cardValue` | {{what}}: {{value}} | {{what}}: {{value}} |
+| `rambam.cal.cardMolad` | מולד {{month}}, שנת {{year}} | Molad of {{month}}, year {{year}} |
+| `rambam.cal.cardPrevMolad` | המולד הקודם (הגלגל בשנת {{year}}) | The previous molad (the ring is at year {{year}}) |
+| `rambam.cal.cardTekufah` | {{who}}, תקופת {{q}}, שנת {{year}} | {{who}}, tekufah of {{q}}, year {{year}} |
+| `rambam.cal.cardShmuel` | שמואל | Shmuel |
+| `rambam.cal.cardAda` | רב אדא | Rav Ada |
+| `rambam.cal.cardGap` | בין תקופות ניסן, שנת {{year}} | Between the tekufot of Nisan, year {{year}} |
+| `rambam.cal.trueNone` | הרמב״ם נותן את תקופת השמש האמיתית לזמנו בלבד (י, ז); הגלגל מסמן אותה בשנים {{from}}–{{to}}. | The Rambam gives the true Sun's tekufah for his own time only (10:7); the ring marks it in the years {{from}}–{{to}}. |
+
+### Changed (3)
+
+| Key | Was | Now | English now |
+|---|---|---|---|
+| `rambam.b.b3.say` | מוסיפים על מולד את שארית החודש, {{step}}, ויוצא המולד שאחריו. בדוגמה שלו, מולד ניסן ב־{{given}}, ביום ראשון אחר הצהריים, שהשעות נמנות מן הערב, נותן מולד אייר ב־{{next}}, בליל שלישי. ״חודש הבא״ מזיז את הגלגל באותה דרך. | מוסיפים על מולד את שארית החודש, {{step}}, ויוצא המולד שאחריו. בדוגמה שלו, מולד ניסן ב־{{given}}, ביום ראשון, חמש שעות ביום (השעות נמנות מן הערב; הסימן שלו מונה אותן מן הבוקר), נותן מולד אייר ב־{{next}}, בליל שלישי. הגלגל מראה את הדוגמה שלו; ״חודש הבא״ מזיז אותו באותה דרך. | Add the month's remainder, {{step}}, to a molad and the next molad follows. In his example a molad of Nisan at {{given}}, on Sunday, five hours into the day (the hours are counted from the evening; his own sign counts them from the morning), gives a molad of Iyar at {{next}}, on the night of Tuesday. The ring shows his example; Next month then steps it the same way. |
+| `rambam.b.b8.say` | חודש הוא מספר שלם של ימים. תשרי לעולם {{tishrei}} יום וטבת לעולם {{tevet}}; מטבת ואילך החודשים מתחלפים, ורק מרחשון וכסליו משתנים. מונים את הימים שבין ראש השנה לראש השנה שאחריו, חוץ משניהם. בשנה פשוטה {{g2}}, {{g3}} או {{g4}} ימים פירושם חסרים, כסדרן או שלמים; בשנה מעוברת {{l4}}, {{l5}} או {{l6}}. שנה שראש השנה שלה בשלישי לעולם כסדרן. | חודש הוא מספר שלם של ימים. תשרי לעולם {{tishrei}} יום וטבת לעולם {{tevet}}; מטבת ואילך החודשים מתחלפים, ובשנה מעוברת אדר ראשון {{adarI}} יום ואדר שני {{adarII}}; רק מרחשון וכסליו משתנים. מונים את הימים שבין ראש השנה לראש השנה שאחריו, חוץ משניהם. בשנה פשוטה {{g2}}, {{g3}} או {{g4}} ימים פירושם חסרים, כסדרן או שלמים; בשנה מעוברת {{l4}}, {{l5}} או {{l6}}. שנה שראש השנה שלה בשלישי לעולם כסדרן. | A month is a whole number of days. Tishrei is always {{tishrei}} days and Tevet always {{tevet}}; from Tevet on the months alternate, and in a leap year Adar I is {{adarI}} days and Adar II {{adarII}}; only Marcheshvan and Kislev vary. Count the days between one Rosh Hashanah and the next, counting neither. In an ordinary year {{g2}}, {{g3}} or {{g4}} days mean short, in order or complete; in a leap year {{l4}}, {{l5}} or {{l6}}. A year whose Rosh Hashanah is on Tuesday is always in order. |
+| `rambam.predictTekufah.reveal` | יום חמישי. תקופת ניסן ב־{{nisan}}, שש שעות בלילה, ב־{{day}} בניסן. כל רביע מוסיף שבע שעות ומחצה: תמוז ב־{{tammuz}}, תשרי ב־{{tishrei}}, טבת ב־{{tevet}}, וניסן הבא ב־{{next}}. בנוסח המודפס של ט, ה תקופת טבת בליל ז׳; לפי החשבון היא בליל ו׳. | יום חמישי. תקופת ניסן ב־{{nisan}}, שש שעות בלילה, ב־{{day}} בניסן. כל רביע מוסיף שבע שעות ומחצה: תמוז ב־{{tammuz}}, תשרי ב־{{tishrei}}, טבת ב־{{tevet}}, וניסן הבא ב־{{next}}. בהלכה ט, ה ההעתקה שמה את תקופת טבת בליל ז׳; לפי החשבון היא בליל ו׳. | Thursday. The tekufah of Nisan is at {{nisan}}, six hours into the night, on {{day}} Nisan. Each quarter adds seven and a half hours: Tammuz at {{tammuz}}, Tishrei at {{tishrei}}, Tevet at {{tevet}}, and the next Nisan at {{next}}. The transcription of 9:5 puts the tekufah of Tevet on the night of the seventh day; by the arithmetic it is the night of the sixth. |

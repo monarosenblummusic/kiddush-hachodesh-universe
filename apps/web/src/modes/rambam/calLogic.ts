@@ -114,6 +114,21 @@ export function calView(year: number, k: number): CalView {
   };
 }
 
+/** A moment of the week by the Rambam's sign: weekday (1 Sunday … 7 Shabbat), hours from the evening, parts. */
+export type WeekSign = { weekday: number; h: number; p: number };
+
+/**
+ * His example of 6:7 on the week ring: a molad at `from` and the molad a month after it (R5 audit S9). The year,
+ * cycle and gates stay those of `base`; only the ring's two points are his example's.
+ */
+export function exampleView(from: WeekSign, base: CalView): CalView {
+  const prevT = (from.weekday - 1) * DAY + from.h * HOUR + from.p;
+  const moladT = prevT + MONTH;
+  const order = monthOrder(base.year);
+  const k = Math.max(0, order.indexOf(2));
+  return { ...base, k, month: 2, moladT, molad: weekPoint(moladT), prevT, prev: weekPoint(prevT) };
+}
+
 /** Step a (year, month) by `dk` months, across the years' ends. */
 export function stepMonth(year: number, k: number, dk: number): { year: number; k: number } {
   let y = year;
@@ -143,9 +158,19 @@ export type TekufahView = {
   months: { y: number; m: number; angle: number }[];
   /** Shmuel's Nisan less Rav Ada's, in parts (may carry a fraction of a part). */
   gapParts: number;
-  /** About two days before the earlier of the two (10:7). */
-  trueAngle: number;
+  /**
+   * About two days before the earlier of the two (10:7), only in the years of the Rambam's own time
+   * (TRUE_TEKUFAH_YEARS); null in any other year, since he said it of "these times" only (R5 audit B2).
+   */
+  trueAngle: number | null;
 };
+
+/**
+ * The years in which the ring marks the true Sun's tekufah of 10:7: the five cycles about his example year 4930
+ * (cycles 258 to 262), the Rambam's own time. He gives the two days "in these times" only (10:7).
+ */
+export const TRUE_TEKUFAH_YEARS = { from: 257 * 19 + 1, to: 262 * 19 } as const;
+export const inTrueTekufahYears = (y: number) => y >= TRUE_TEKUFAH_YEARS.from && y <= TRUE_TEKUFAH_YEARS.to;
 
 /** The four tekufot from Nisan of year y: Nisan and Tammuz of y, Tishrei and Tevet of y + 1. */
 const QUARTERS: [number, Quarter][] = [
@@ -181,7 +206,8 @@ export function tekufahView(y: number): TekufahView {
     }
   }
   const gapParts = t0 - aT[0]!;
-  return { year: y, t0, shmuel, ada, months, gapParts, trueAngle: angleOf(Math.min(t0, aT[0]!) - 2 * DAY, t0) };
+  const trueAngle = inTrueTekufahYears(y) ? angleOf(Math.min(t0, aT[0]!) - 2 * DAY, t0) : null;
+  return { year: y, t0, shmuel, ada, months, gapParts, trueAngle };
 }
 
 /* ---------- layers and tags ---------- */
@@ -195,11 +221,12 @@ export const DEFAULT_TEK_LAYERS: TekLayers = { labels: true, months: true, ada: 
  * What Units B and C have on screen, with each item's tag. The rings place every molad and tekufah at exactly the
  * calendar's figure, so all of it is the Rambam's calculation; the ring's size is only a size.
  */
-export function calItems(layers: CalLayers | TekLayers, unit: "b" | "c"): TagItem[] {
+export function calItems(layers: CalLayers | TekLayers, unit: "b" | "c", year: number = TRUE_TEKUFAH_YEARS.from): TagItem[] {
   if (unit === "b") return [{ tag: "rambam", why: "calFigures" }];
   const l = layers as TekLayers;
   const items: TagItem[] = [{ tag: "rambam", why: "tekFigures" }];
   if (l.months) items.push({ tag: "rambam", why: "monthTicks" });
-  if (l.trueTekufah) items.push({ tag: "rambam", why: "trueTekufah" });
+  // Drawn, and so listed, only in his own time (R5 audit B2).
+  if (l.trueTekufah && inTrueTekufahYears(year)) items.push({ tag: "rambam", why: "trueTekufah" });
   return items;
 }

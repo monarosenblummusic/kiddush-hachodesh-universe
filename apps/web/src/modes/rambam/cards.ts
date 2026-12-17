@@ -164,21 +164,26 @@ export const visCardTag = (id: VisCardId): ItemTag => VIS_CARDS[id].tag;
 
 export const CAL_CARD_IDS = ["weekRing", "molad", "moladStep", "baharad", "cycleWheel", "leapYear", "gates", "monthTicks", "tShmuel", "tAda", "tGap", "tTrue"] as const;
 export type CalCardId = (typeof CAL_CARD_IDS)[number];
-/** What a card of Units B and C reads: the rings' year and month. */
-export type CalState = { cal: CalView; tek: TekufahView };
+/**
+ * What a card of Units B and C reads: the rings' year and month, and which point was tapped: the quarter of a
+ * tekufah (0 Nisan, 1 Tammuz, 2 Tishrei, 3 Tevet) and whether it was the previous molad (R5 audit S4).
+ */
+export type CalPick = { q: number; prev: boolean };
+export type CalState = { cal: CalView; tek: TekufahView; pick?: CalPick };
+const pickOf = (s: CalState): CalPick => s.pick ?? { q: 0, prev: false };
 type CalCardDef = { ref: string; halachot: string[]; tag: ItemTag; value?: (s: CalState) => string | null };
 
 export const CAL_CARDS: Record<CalCardId, CalCardDef> = {
   weekRing: { ref: "6:2; 6:9", halachot: ["kh.6.2", "kh.6.9"], tag: "rambam" },
-  molad: { ref: "6:3; 6:6", halachot: ["kh.6.3", "kh.6.6", "kh.6.15"], tag: "rambam", value: (s) => pointSign(s.cal.molad) },
+  molad: { ref: "6:3; 6:6", halachot: ["kh.6.3", "kh.6.6", "kh.6.15"], tag: "rambam", value: (s) => pointSign(pickOf(s).prev && s.cal.prev ? s.cal.prev : s.cal.molad) },
   moladStep: { ref: "6:5–6", halachot: ["kh.6.5", "kh.6.6"], tag: "rambam", value: () => dhpSign(dhpOf(MONTH % WEEK)) },
   baharad: { ref: "6:8; 6:13", halachot: ["kh.6.8", "kh.6.13"], tag: "rambam", value: () => pointSign(weekPoint(BAHARAD)) },
   cycleWheel: { ref: "6:10–13", halachot: ["kh.6.10", "kh.6.11", "kh.6.12", "kh.6.13"], tag: "rambam" },
   leapYear: { ref: "6:11", halachot: ["kh.6.11"], tag: "rambam", value: () => CYCLE_LEAPS.join(", ") },
   gates: { ref: "7:1–6", halachot: ["kh.7.1", "kh.7.2", "kh.7.3", "kh.7.4", "kh.7.5", "kh.7.6"], tag: "rambam" },
   monthTicks: { ref: "8:4–6", halachot: ["kh.8.4", "kh.8.5", "kh.8.6"], tag: "rambam" },
-  tShmuel: { ref: "9:1–4", halachot: ["kh.9.1", "kh.9.2", "kh.9.3", "kh.9.4"], tag: "rambam", value: (s) => s.tek.shmuel.signs[0]! },
-  tAda: { ref: "10:1–5", halachot: ["kh.10.1", "kh.10.2", "kh.10.3", "kh.10.5"], tag: "rambam", value: (s) => s.tek.ada.signs[0]! },
+  tShmuel: { ref: "9:1–4", halachot: ["kh.9.1", "kh.9.2", "kh.9.3", "kh.9.4"], tag: "rambam", value: (s) => s.tek.shmuel.signs[pickOf(s).q]! },
+  tAda: { ref: "10:1–5", halachot: ["kh.10.1", "kh.10.2", "kh.10.3", "kh.10.5"], tag: "rambam", value: (s) => s.tek.ada.signs[pickOf(s).q]! },
   tGap: { ref: "10:6", halachot: ["kh.10.6"], tag: "rambam", value: (s) => (Math.abs(s.tek.gapParts) / DAY).toFixed(2) },
   tTrue: { ref: "10:7", halachot: ["kh.10.7"], tag: "rambam" },
 };

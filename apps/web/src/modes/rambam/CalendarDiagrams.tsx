@@ -6,25 +6,34 @@
  * at its moment in Shmuel's year from his tekufah of Nisan. The drawings run clockwise from the top in both
  * languages.
  */
-import { useEffect, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { create } from "zustand";
 import { DAY, isLeap, mod } from "@khu/calendar";
 import { formatHebrewNumber } from "@khu/time";
 import { useUi } from "../../state/stores.ts";
 import { GatesList } from "../../overlays/GatesList.tsx";
-import type { CalCardId } from "./cards.ts";
-import { CAL_MAX_YEAR, CYCLE_LEAPS, dhpOf, dhpSign, pointSign, stepMonth, WEEK, type CalLayers, type CalView, type TekLayers, type TekufahView } from "./calLogic.ts";
+import type { CalCardId, CalPick } from "./cards.ts";
+import { CAL_MAX_YEAR, CYCLE_LEAPS, TRUE_TEKUFAH_YEARS, dhpOf, dhpSign, pointSign, stepMonth, WEEK, type CalLayers, type CalView, type TekLayers, type TekufahView, type WeekSign } from "./calLogic.ts";
 import { iso } from "./i18n.ts";
+import { useLabelsApart } from "./MoonDiagram.tsx";
 import { labelStyle } from "./SunDiagram.tsx";
 import type { Part } from "./units.ts";
 
-/** The rings' year and month from Tishrei. Not in the link: the section's link keeps its unit, day and beat only. */
-export const useCalPos = create<{ year: number; k: number; set: (p: { year?: number; k?: number }) => void }>((set) => ({
+/**
+ * The rings' year and month from Tishrei. Not in the link: the section's link keeps its unit, day and beat only.
+ * `example` is a beat's own example on the week ring (b3, 6:7); any move of the ring leaves it (R5 audit S9).
+ */
+export const useCalPos = create<{ year: number; k: number; example: WeekSign | null; set: (p: { year?: number; k?: number; example?: WeekSign | null }) => void }>((set) => ({
   year: 1,
   k: 0,
-  set: (p) => set(p),
+  example: null,
+  set: (p) => set({ example: null, ...p }),
 }));
+
+/** Which point of a ring was tapped, so its card shows that point's own figure (R5 audit S4). */
+export const useCalPick = create<CalPick & { set: (p: CalPick) => void }>((set) => ({ q: 0, prev: false, set: (p) => set(p) }));
+const NO_PICK: CalPick = { q: 0, prev: false };
 
 const VIEW = 100;
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -47,26 +56,30 @@ function band(r0: number, r1: number, from: number, sweep: number): string {
 }
 const wrap180 = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180;
 
-type Label = { id: string; part: Part; card: CalCardId; at: [number, number]; from: [number, number]; text: string; value?: string };
+type Label = { id: string; part: Part; card: CalCardId; pick?: CalPick; at: [number, number]; from: [number, number]; text: string; value?: string };
 
 function useTap(light: ReadonlySet<Part> | null, onPick: (id: CalCardId) => void) {
   const { t } = useTranslation();
   const dim = (p: Part) => (light && light.size > 0 && !light.has(p) ? " dim" : "");
-  const key = (c: CalCardId) => (e: KeyboardEvent) => {
+  const go = (c: CalCardId, pick: CalPick = NO_PICK) => {
+    useCalPick.getState().set(pick);
+    onPick(c);
+  };
+  const key = (c: CalCardId, pick?: CalPick) => (e: KeyboardEvent) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      onPick(c);
+      go(c, pick);
     }
   };
-  const Tap = ({ id, part, card, children }: { id: string; part: Part; card: CalCardId; children: ReactNode }) => (
-    <g className={`rp rp-${part}${dim(part)}`} data-testid={`part-${id}`} role="button" tabIndex={0} aria-label={t(`rambam.card.${card}.name`)} onClick={() => onPick(card)} onKeyDown={key(card)}>
+  const Tap = ({ id, part, card, pick, children }: { id: string; part: Part; card: CalCardId; pick?: CalPick; children: ReactNode }) => (
+    <g className={`rp rp-${part}${dim(part)}`} data-testid={`part-${id}`} role="button" tabIndex={0} aria-label={t(`rambam.card.${card}.name`)} onClick={() => go(card, pick)} onKeyDown={key(card, pick)}>
       {children}
     </g>
   );
   const Labels = ({ labels }: { labels: Label[] }) => (
     <>
       {labels.map((l) => (
-        <button key={l.id} type="button" className={`rambam-label rl-${l.id}${dim(l.part)}`} data-testid={`label-${l.id}`} style={labelStyle(l.at, l.from)} onClick={() => onPick(l.card)}>
+        <button key={l.id} type="button" className={`rambam-label rl-${l.id}${dim(l.part)}`} data-testid={`label-${l.id}`} style={labelStyle(l.at, l.from)} onClick={() => go(l.card, l.pick)}>
           <span dir="auto">{l.text}</span>
           {l.value && (
             <bdi dir="ltr" className="rl-value">
@@ -87,6 +100,9 @@ const R_WEEK = 70;
 export function WeekRing({ view, layers, light, onPick }: { view: CalView; layers: CalLayers; light: ReadonlySet<Part> | null; onPick: (id: CalCardId) => void }) {
   const { t } = useTranslation();
   const { Tap, Labels } = useTap(light, onPick);
+  const host = useRef<HTMLDivElement>(null);
+  // Labels kept inside the drawing and clear of each other and of the weekdays' names (R5 audit S7).
+  useLabelsApart(host, ".cal-none", ".rambam-sign");
   const deg = view.molad.frac * 360;
   const prev = view.prev ? view.prev.frac * 360 : null;
   const first = view.prevT === null;
@@ -98,12 +114,12 @@ export function WeekRing({ view, layers, light, onPick }: { view: CalView; layer
   if (layers.labels) {
     labels.push({ id: "molad", part: first ? "baharad" : "molad", card: first ? "baharad" : "molad", at: at(R_WEEK + 9, deg), from: P, text: first ? t("rambam.cal.baharad") : t("rambam.cal.moladOf", { month: monthName }), value: iso(sign) });
     if (prev !== null && layers.steps) {
-      labels.push({ id: "prevMolad", part: "molad", card: "molad", at: at(R_WEEK + 9, prev), from: at(R_WEEK, prev), text: t("rambam.cal.prev") });
+      labels.push({ id: "prevMolad", part: "molad", card: "molad", pick: { q: 0, prev: true }, at: at(R_WEEK + 9, prev), from: at(R_WEEK, prev), text: t("rambam.cal.prev") });
       labels.push({ id: "moladStep", part: "moladStep", card: "moladStep", at: at(R_WEEK - 24, prev + sweep / 2), from: at(R_WEEK, prev + sweep / 2), text: t("rambam.cal.step"), value: iso(dhpSign(dhpOf(mod(view.moladT - view.prevT!, WEEK)))) });
     }
   }
   return (
-    <div className="rambam-diagram cal-ring" dir="ltr" data-testid="cal-diagram" data-year={view.year} data-k={view.k} data-molad={sign}>
+    <div ref={host} className="rambam-diagram cal-ring" dir="ltr" data-testid="cal-diagram" data-year={view.year} data-k={view.k} data-molad={sign} data-prev={view.prev ? pointSign(view.prev) : undefined}>
       <svg viewBox={`${-VIEW} ${-VIEW} ${2 * VIEW} ${2 * VIEW}`} role="img" aria-label={t("rambam.cal.weekTitle")}>
         <Tap id="weekRing" part="weekRing" card="weekRing">
           <circle cx={0} cy={0} r={R_WEEK} className="ln mazalot" />
@@ -122,7 +138,9 @@ export function WeekRing({ view, layers, light, onPick }: { view: CalView; layer
               <path d={band(R_WEEK - 20, R_WEEK + 5, prev, sweep)} className="hit-fill" />
               <path d={arc(R_WEEK, prev, sweep)} className="ar cal-step" />
             </Tap>
-            <circle cx={at(R_WEEK, prev)[0]} cy={-at(R_WEEK, prev)[1]} r={2.4} className="pt cal-prev" />
+            <Tap id="prevMolad" part="molad" card="molad" pick={{ q: 0, prev: true }}>
+              <circle cx={at(R_WEEK, prev)[0]} cy={-at(R_WEEK, prev)[1]} r={2.4} className="pt cal-prev" />
+            </Tap>
           </>
         )}
         <line x1={0} y1={0} x2={P[0]} y2={-P[1]} className="ln cal-hand" />
@@ -224,7 +242,10 @@ const QUARTER_NAMES = ["nisan", "tammuz", "tishrei", "tevet"] as const;
 export function TekufahRing({ view, layers, light, hide, onPick }: { view: TekufahView; layers: TekLayers; light: ReadonlySet<Part> | null; hide: boolean; onPick: (id: CalCardId) => void }) {
   const { t } = useTranslation();
   const { Tap, Labels } = useTap(light, onPick);
+  const host = useRef<HTMLDivElement>(null);
+  useLabelsApart(host, ".cal-none", ".rambam-sign");
   const ada0 = view.ada.angles[0]!;
+  const trueAngle = layers.trueTekufah ? view.trueAngle : null;
   // Rav Ada's Nisan relative to Shmuel's: negative when it is earlier.
   const rel = wrap180(ada0);
   const side = rel < 0 ? -1 : 1;
@@ -238,6 +259,7 @@ export function TekufahRing({ view, layers, light, hide, onPick }: { view: Tekuf
         id: i === 0 ? "tShmuel" : `tShmuel-${q}`,
         part: "tShmuel",
         card: "tShmuel",
+        pick: { q: i, prev: false },
         at: at(R_YEAR + 12, d + off),
         from: tip(R_YEAR + 4, d + off),
         text: i === 0 ? t("rambam.cal.shmuelNisan") : t(`rambam.cal.q.${q}`),
@@ -248,10 +270,11 @@ export function TekufahRing({ view, layers, light, hide, onPick }: { view: Tekuf
       labels.push({ id: "tAda", part: "tAda", card: "tAda", at: at(R_YEAR + 12, ada0 + side * 10), from: tip(R_YEAR + 4, ada0 + side * 10), text: t("rambam.cal.adaNisan"), value: hide ? "?" : iso(view.ada.signs[0]!) });
       labels.push({ id: "tGap", part: "tGap", card: "tGap", at: at(44, rel / 2), from: at(R_YEAR, rel / 2), text: t("rambam.cal.gap"), value: iso((Math.abs(view.gapParts) / DAY).toFixed(2)) });
     }
-    if (layers.trueTekufah) labels.push({ id: "tTrue", part: "tTrue", card: "tTrue", at: at(20, view.trueAngle), from: at(R_YEAR, view.trueAngle), text: t("rambam.cal.trueTekufah") });
+    if (trueAngle !== null) labels.push({ id: "tTrue", part: "tTrue", card: "tTrue", at: at(20, trueAngle), from: at(R_YEAR, trueAngle), text: t("rambam.cal.trueTekufah") });
   }
   return (
-    <div className="rambam-diagram tek-ring" dir="ltr" data-testid="tek-diagram" data-year={view.year} data-shmuel={view.shmuel.signs[0]} data-ada={view.ada.signs[0]}>
+    <>
+    <div ref={host} className="rambam-diagram tek-ring" dir="ltr" data-testid="tek-diagram" data-year={view.year} data-shmuel={view.shmuel.signs[0]} data-ada={view.ada.signs[0]}>
       <svg viewBox={`${-VIEW} ${-VIEW} ${2 * VIEW} ${2 * VIEW}`} role="img" aria-label={t("rambam.cal.tekTitle")}>
         <circle cx={0} cy={0} r={R_YEAR} className="ln mazalot" />
         {layers.months && (
@@ -288,7 +311,7 @@ export function TekufahRing({ view, layers, light, hide, onPick }: { view: Tekuf
           const a = at(R_YEAR, d);
           const b = at(R_YEAR + 9, d);
           return (
-            <Tap key={`s${i}`} id={i === 0 ? "tShmuel" : `tShmuel-${QUARTER_NAMES[i]}`} part="tShmuel" card="tShmuel">
+            <Tap key={`s${i}`} id={i === 0 ? "tShmuel" : `tShmuel-${QUARTER_NAMES[i]}`} part="tShmuel" card="tShmuel" pick={{ q: i, prev: false }}>
               <line x1={a[0]} y1={-a[1]} x2={b[0]} y2={-b[1]} className={`ln cal-shmuel tick-mark${i === 0 ? " first" : ""}`} />
               <line x1={a[0]} y1={-a[1]} x2={b[0]} y2={-b[1]} className="hit" />
               <circle cx={b[0]} cy={-b[1]} r={1.8} className="pt cal-shmuel-tip" />
@@ -300,17 +323,17 @@ export function TekufahRing({ view, layers, light, hide, onPick }: { view: Tekuf
             const a = at(R_YEAR - 10, d);
             const b = at(R_YEAR, d);
             return (
-              <Tap key={`a${i}`} id={i === 0 ? "tAda" : `tAda-${QUARTER_NAMES[i]}`} part="tAda" card="tAda">
+              <Tap key={`a${i}`} id={i === 0 ? "tAda" : `tAda-${QUARTER_NAMES[i]}`} part="tAda" card="tAda" pick={{ q: i, prev: false }}>
                 <line x1={a[0]} y1={-a[1]} x2={b[0]} y2={-b[1]} className={`ln cal-ada tick-mark${i === 0 ? " first" : ""}`} />
                 <line x1={a[0]} y1={-a[1]} x2={b[0]} y2={-b[1]} className="hit" />
                 <circle cx={a[0]} cy={-a[1]} r={1.8} className="pt cal-ada-tip" />
               </Tap>
             );
           })}
-        {layers.trueTekufah && (
+        {trueAngle !== null && (
           <Tap id="tTrue" part="tTrue" card="tTrue">
-            <circle cx={at(R_YEAR, view.trueAngle)[0]} cy={-at(R_YEAR, view.trueAngle)[1]} r={2.6} className="pt cal-true" />
-            <circle cx={at(R_YEAR, view.trueAngle)[0]} cy={-at(R_YEAR, view.trueAngle)[1]} r={7} className="hit-fill" />
+            <circle cx={at(R_YEAR, trueAngle)[0]} cy={-at(R_YEAR, trueAngle)[1]} r={2.6} className="pt cal-true" />
+            <circle cx={at(R_YEAR, trueAngle)[0]} cy={-at(R_YEAR, trueAngle)[1]} r={7} className="hit-fill" />
           </Tap>
         )}
         <circle cx={0} cy={0} r={1.6} className="pt earth cal-hub" />
@@ -327,6 +350,13 @@ export function TekufahRing({ view, layers, light, hide, onPick }: { view: Tekuf
         })}
       <Labels labels={labels} />
     </div>
+    {/* He gives the true Sun's tekufah of "these times" only, so in other years nothing is drawn (R5 audit B2). */}
+    {layers.trueTekufah && view.trueAngle === null && (
+      <p className="muted rambam-diagram-note" data-testid="tek-true-none">
+        {t("rambam.cal.trueNone", { from: iso(TRUE_TEKUFAH_YEARS.from), to: iso(TRUE_TEKUFAH_YEARS.to) })}
+      </p>
+    )}
+    </>
   );
 }
 

@@ -17,8 +17,8 @@ import { formatAngle } from "../calculator/format.ts";
 import { ACTIVE_UNITS, RAMBAM_DEFAULT_N, defaultNFor, useRambamNav } from "./nav.ts";
 import { addRambamStrings, formatRef, iso, readerRef } from "./i18n.ts";
 import { CAL_CARDS, CARDS, MOON_CARDS, VIS_CARDS, calCardTag, cardTag, closureText, isCalCard, isMoonCard, isVisCard, moonCardTag, moonCardWhoKey, moonClosureText, visCardTag, type AnyCardId, type CalState } from "./cards.ts";
-import { DEFAULT_CAL_LAYERS, DEFAULT_TEK_LAYERS, calItems, calView, tekufahView, type CalLayers, type TekLayers } from "./calLogic.ts";
-import { CalControls, CycleWheel, Gates, TekufahRing, WeekRing, useCalPos } from "./CalendarDiagrams.tsx";
+import { DEFAULT_CAL_LAYERS, DEFAULT_TEK_LAYERS, calItems, calView, exampleView, tekufahView, type CalLayers, type TekLayers } from "./calLogic.ts";
+import { CalControls, CycleWheel, Gates, TekufahRing, WeekRing, useCalPick, useCalPos } from "./CalendarDiagrams.tsx";
 import { formatApogee, fractionText } from "./checks.ts";
 import { beatValues } from "./values.ts";
 import {
@@ -350,6 +350,9 @@ function UnitPlayer() {
   const calUnit = unit === "b" || unit === "c" ? unit : null;
   const calYear = useCalPos((s) => s.year);
   const calK = useCalPos((s) => s.k);
+  const calExample = useCalPos((s) => s.example);
+  const calPickQ = useCalPick((s) => s.q);
+  const calPickPrev = useCalPick((s) => s.prev);
   const beats = unitBeats(unit);
   const index = Math.min(step, beats.length);
   const done = index >= beats.length;
@@ -369,7 +372,11 @@ function UnitPlayer() {
   const view = useMemo(() => sunView(n, moon || vis ? false : enlarged), [n, enlarged, moon, vis]);
   const mview = useMemo(() => (moon ? moonView(n, enlarged) : null), [n, enlarged, moon]);
   const vview = useMemo(() => (vis ? visView(n) : null), [n, vis]);
-  const cstate = useMemo<CalState | null>(() => (calUnit ? { cal: calView(calYear, calK), tek: tekufahView(calYear) } : null), [calUnit, calYear, calK]);
+  const cstate = useMemo<CalState | null>(() => {
+    if (!calUnit) return null;
+    const base = calView(calYear, calK);
+    return { cal: calExample ? exampleView(calExample, base) : base, tek: tekufahView(calYear), pick: { q: calPickQ, prev: calPickPrev } };
+  }, [calUnit, calYear, calK, calExample, calPickQ, calPickPrev]);
   useEffect(() => {
     setChoice(null);
   }, [index]);
@@ -380,21 +387,21 @@ function UnitPlayer() {
       .getState()
       .set(
         calUnit
-          ? calItems(calUnit === "b" ? calLayers : tekLayers, calUnit)
+          ? calItems(calUnit === "b" ? calLayers : tekLayers, calUnit, calYear)
           : vis
             ? visItems(visLayers, { ok: visOk })
             : moon
               ? moonItems(moonLayers, { ok, enlarged }, true, show3d)
               : sunItems(layers, enlarged, true),
       );
-  }, [calUnit, calLayers, tekLayers, vis, moon, layers, moonLayers, visLayers, enlarged, ok, visOk, show3d]);
+  }, [calUnit, calLayers, tekLayers, calYear, vis, moon, layers, moonLayers, visLayers, enlarged, ok, visOk, show3d]);
   const shownBeat = seeAll ? beats.find((b) => b.id === lit) ?? null : beat;
   const light = useMemo<ReadonlySet<Part> | null>(() => (shownBeat ? new Set(shownBeat.light) : null), [shownBeat]);
   const blocked = !!beat?.predict && choice === null && !seeAll;
   // A beat of Units B and C moves the rings to its year and month when it opens.
   const calAt = shownBeat?.cal;
   useEffect(() => {
-    if (calUnit && calAt) useCalPos.getState().set({ year: calAt.year, k: calAt.k ?? 0 });
+    if (calUnit && calAt) useCalPos.getState().set({ year: calAt.year, k: calAt.k ?? 0, example: calAt.example ?? null });
   }, [calUnit, calAt]);
   const panel = useRef<HTMLDivElement>(null);
   // A block body: in current browsers scrollTo returns a promise, which React would take for a cleanup.
@@ -538,7 +545,7 @@ function UnitPlayer() {
           )}
         </div>
       </div>
-      {card && <Card id={card} view={view} mview={mview} vview={vview} cstate={cstate} onClose={() => setCard(null)} onRead={setReader} />}
+      {card && <Card id={card} view={view} mview={mview} vview={vview} cstate={cstate} hide={blocked} onClose={() => setCard(null)} onRead={setReader} />}
       {reader && <Reader ids={reader} onClose={() => setReader(null)} />}
     </div>
   );
@@ -798,6 +805,32 @@ function Line({ id, evening, onCard }: { id: LineId; evening: Evening; onCard: (
   );
 }
 
+const QUARTER_KEYS = ["nisan", "tammuz", "tishrei", "tevet"] as const;
+
+/** What a calendar card's figure is: which molad, which tekufah, of which year (R5 audit S3–S4). */
+function calWhat(id: string, s: CalState, t: TFunction): string {
+  const pick = s.pick ?? { q: 0, prev: false };
+  const year = (y: number) => iso(String(y));
+  switch (id) {
+    case "molad": {
+      if (pick.prev && s.cal.prev) return t("rambam.cal.cardPrevMolad", { year: year(s.cal.year) });
+      const month = t(s.cal.month === 12 && s.cal.leap ? "calc.month.12leap" : `calc.month.${s.cal.month}`);
+      return t("rambam.cal.cardMolad", { month, year: year(s.cal.year) });
+    }
+    case "tShmuel":
+    case "tAda":
+      return t("rambam.cal.cardTekufah", {
+        who: t(id === "tShmuel" ? "rambam.cal.cardShmuel" : "rambam.cal.cardAda"),
+        q: t(`rambam.cal.q.${QUARTER_KEYS[pick.q] ?? "nisan"}`),
+        year: year((id === "tShmuel" ? s.tek.shmuel : s.tek.ada).dates[pick.q]?.y ?? s.tek.year),
+      });
+    case "tGap":
+      return t("rambam.cal.cardGap", { year: year(s.tek.year) });
+    default:
+      return t(`rambam.card.${id}.name`);
+  }
+}
+
 /** A card: the Hebrew name, what it is, the halacha, and the source chip (plan 5.5; SPEC-RAMBAM-MODEL 9.2). */
 function Card(props: {
   id: AnyCardId;
@@ -805,10 +838,12 @@ function Card(props: {
   mview: MoonView | null;
   vview: VisView | null;
   cstate: CalState | null;
+  /** A guess is open: a card does not show the moment the guess asks for (R5 audit S2). */
+  hide?: boolean;
   onClose: () => void;
   onRead: (ids: string[]) => void;
 }) {
-  const { id, view, mview, vview, cstate, onClose, onRead } = props;
+  const { id, view, mview, vview, cstate, hide, onClose, onRead } = props;
   const { t, i18n } = useTranslation();
   const lang = useUi((s) => s.lang);
   const calCard = isCalCard(id);
@@ -824,11 +859,13 @@ function Card(props: {
     text = t(`rambam.card.${id}.text`);
     const cv = CAL_CARDS[id].value;
     if (cv && cstate) {
-      const r = cv(cstate);
-      value =
+      const r = hide && (id === "tShmuel" || id === "tAda") ? "?" : cv(cstate);
+      const figure =
         id === "tGap" && r !== null
           ? t("rambam.cal.gapValue", { days: iso(r), earlier: t(`rambam.cal.earlier.${cstate.tek.gapParts > 0 ? "ada" : cstate.tek.gapParts < 0 ? "shmuel" : "none"}`) })
           : r;
+      // Each calendar card names what its figure is, by the point tapped (R5 audit S3–S4).
+      if (figure !== null) value = t("rambam.cal.cardValue", { what: calWhat(id, cstate, t), value: iso(figure) });
     }
   } else if (visCard) {
     text = t(`rambam.card.${id}.text`);
@@ -868,7 +905,7 @@ function Card(props: {
         </button>
       </header>
       <p data-testid="card-text">{text}</p>
-      {value !== null && <p data-testid="card-value">{t("rambam.card.value", { value: iso(value) })}</p>}
+      {value !== null && <p data-testid="card-value">{calCard ? value : t("rambam.card.value", { value: iso(value) })}</p>}
       <p>
         {t("rambam.card.halacha", { ref: formatRef(def.ref, lang) })}{" "}
         <button type="button" className="linklike" data-testid="card-read" onClick={() => onRead(def.halachot)}>
