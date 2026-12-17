@@ -322,7 +322,7 @@ The owner asked (16 December 2026) for a separate section that teaches Hilchot K
 
 **Flags.**
 - **R0-1.** Frozen SPEC-RAMBAM 4.4 and `packages/calendar` comments cite the Sun's table as 13:3 and the latitude table as 16:9; the text has 13:4 and 16:11. No value is affected; nothing frozen was edited.
-- **R0-2.** The Wikisource text has slips at 14:5 (15 for 30) and 13:9 (כ״ח for כ״ה), and 17:15 reads "אפשר שיראה" where the rule needs "cannot be seen". To check against the Vilna scan.
+- **R0-2.** 14:5 closed 17 December 2026: the owner's printed edition reads 30, and the text now carries ל'. Still open: 13:9 (כ״ח for כ״ה), and 17:15 reads "אפשר שיראה" where the rule needs "cannot be seen". To check against the Vilna scan.
 - **R0-3.** The commentary passages need the scans. HebrewBooks answers automated requests with a browser check. Either the owner downloads the listed volumes, or a later session reaches them another way. Until then no chip names a commentary.
 - **R0-4.** Sizes from al-Battani and the Almagest (2;04,45; 5;15; 10;19; 49;41) are standard values not yet read in a printed source; to be recorded before R1 closes. The default Moon distance 58;36 is fitted here and says so.
 - **R0-5.** CLAUDE.md's reading list does not name SPEC-RAMBAM-MODEL; the amendment places it after SPEC-SKY in ARCHITECTURE's order of authority. CLAUDE.md is the owner's to change.
