@@ -247,6 +247,8 @@ Design by Fable: `docs/V2-DESIGN.md`. Built in its order, one commit per step, o
 | S4 no picture test of points | Mercury from Jerusalem at dusk is a point inside its pointer; the Sun from 100 AU is a point, written near white, with its glare | `bodyLight.spec` "V2 D4", "V2 D4, D3" |
 | S5 tests looser than the design | the design's pinned gains (Moon 0°, 60°, 90°; Mercury 120°) at its tolerances; disc × gain equals the catalogue within 2 % | `phaseGain.test.ts` |
 
+**Re-check (Opus): GO.** Taken from its notes: R1 (an extrapolated-gain tag only for a disc of half a pixel or more), R2 (the Calculator's dot keeps the tone curve), R5 (a doc comment). Left open: R3 (frame-time and draw-call numbers, before-and-after sheets; Q1–Q3 still on the owner's card), R4 (picture tests for the disc-to-point fade and the half Moon beside the Earth; regression tests for S1 and S3).
+
 The hidden-Sun test keeps its limit at over 5: the measured limit in that view is 5.80 (the Earth's dark disc and the dark sky), under the design's guess of 6.
 
 **Checks (17 December 2026).** Unit: 2,818 tests in 169 files pass; typecheck, lint and guard pass. Full local e2e on 48fd3db (before the audit fixes): 640 passed, 82 skipped, 2 failed: `ladderFar` desktop (fails on this machine only, as on every branch) and `ladderFar` phone (50 ms against a bound of 34; fixed by S1, passes alone after it). After the fixes: `bodyLight`, `app`, `hud`, `learn`, `ladderFar` (phone) pass.

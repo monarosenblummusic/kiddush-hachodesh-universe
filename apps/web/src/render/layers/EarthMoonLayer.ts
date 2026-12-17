@@ -130,9 +130,9 @@ export class EarthMoonLayer {
   hazeShown = false;
   /** Whether the city lights are drawn this frame (their own light counts in the highlight floor). */
   private nightShown = false;
-  /** V1b: the Earth and the Moon as discs for the highlight floor; rel and angR from the eye, km; weight its fade. */
   /** V2-DESIGN D11: the bodies drawn here with a brightness from an extrapolated formula. */
   brightnessExtrapolated: string[] = [];
+  /** V1b: the Earth and the Moon as discs for the highlight floor; rel and angR from the eye, km; weight its fade. */
   litDiscs: (Omit<LitDisc, "inView"> & { rel: Vec3; angR: number; weight: number; sunDir: Vec3 })[] = [];
   /** The Earth's own shader additions: the Sun's direction (layer axes), the haze, and whether night lights are on. */
   private readonly earthExtra = { khuSunDirW: { value: new Vector3(1, 0, 0) }, khuHaze: { value: new Vector3() }, khuNight: { value: 0 } };

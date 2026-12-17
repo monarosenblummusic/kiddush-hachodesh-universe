@@ -148,3 +148,65 @@ It is fine for the tested views. In low-orbit views looking along the horizon, t
 - `brightnessAt` returns `extrapolated`, but `eye.ts` never applies it to the HUD.
 - The design's `eye.test.ts` "without `hides` the scene equals today's, value for value" was not written. `hides` was not built: `eyeScene` computes D7 itself. The existing eye unit and e2e tests cover the unchanged path only where the Sun is not covered.
 - The Sun from the ground on the low tier stays `#ffd36b` yellow, where D2 said white. The conservative choice; say so in STATUS.
+
+## Re-check of the audit fixes (17 December 2026)
+
+Re-checked `claude/project-thread-jcgpi2` at `9d4a0ec` ("V2 audit fixes (Opus): B1, S1-S5") by reading the code, not only the STATUS table. Nothing in the repository was edited, committed or pushed. One throwaway script in `/tmp/probe` (outside the repo) printed `phaseGain` values.
+
+Run by me: `pnpm -s test` (169 files, 2,818 tests, all pass), `pnpm -s typecheck` (clean), `pnpm -s lint` (clean), `node tools/guard.js` ("no test deleted or loosened; frozen paths unchanged", 215 test files on main against 218 here). `git diff 10722b5..HEAD -- packages docs/SPEC-RAMBAM.md docs/reference` is empty. The fix commit adds no user-facing string. Not run, as instructed: Playwright, `pnpm build`, preview.
+
+### Verdict: GO
+
+B1 is fixed in substance and S1, S2, S3 and S5 are fixed in the code. S4 is partly done. The remaining items below are small and do not block the merge.
+
+### Item by item
+
+- **B1: fixed, with leftovers.** The AgX contradiction is gone. V2-6 now records the AgX run (59 at-risk tests pass on desktop) and why ACES ships, and `hdr.ts:14-17` agrees with it ("not adopted"). CHECKS_V2 is filled in: the full e2e run on 48fd3db (640 passed, 2 `ladderFar` failures, explained), and named specs after the fixes. V2-8 and V2-9 are added.
+  Still missing from what the design's step 7 asked for:
+  - the draw-call and median frame-time numbers (D12). Only the phone's failing 50 ms against 34 is given, with no number after the fix;
+  - the before-and-after sheets. Q3 was to be "decided from the gate's before-and-after sheets";
+  - a plain statement that Q1–Q3 still wait for the owner. V2-8 says the owner approved the merge once Opus approves, which I read as covering them;
+  - a full e2e run after the fixes. Only `bodyLight`, `app`, `hud`, `learn` and `ladderFar` (phone) were re-run;
+  - an updated "Last updated" line at the top of STATUS.md (it still says 16 December, R3).
+- **S1: fixed.** `SolarLayer.placePoint` returns for the Sun when `d > 15,000` AU. `trueRel` is in AU, so this is the same quantity and the same strict boundary as `starSky.ts` `fromSun > SUN_AS_STAR_PC`. `points.visible` then falls to false in the far sky unless a planet's point shows. No regression test was added (for example, `data-points` holds no `Sun` at `dist=1e16`); the evidence is `ladderFar` phone passing. The glare is not cut at the same boundary. Past 15,000 AU the Sun is about −5.9 mag, so with a limit near 6, d is under 12.67 and R is 0, so no glare is drawn there in practice. That is arithmetic, not a measurement.
+- **S2: fixed, with a small difference from the old dot.** `pointer.ts` now has `uDot`. With `uDot` set, the shader draws a filled disc of 3 CSS px radius at the vertex colour. Both layers set `uDot = ctx.points ? 0 : 1` and the opacity to 1 without points. That matches main's `alpha` and `weight` (the Sun keeps its dot when it is under 3 px, as on main). Two differences from main's `PointsMaterial({ size: 6 })`:
+  - the dot is round where the old one was square;
+  - it skips `<tonemapping_fragment>`. On the low tier, where three tone-maps at draw time, the old dot went through ACES, so the Calculator's dots there are now somewhat brighter and more saturated than before. On the mid and high tiers nothing changes. The fix is one line: use `KHU_OUTPUT` from `materials/output.ts`.
+
+  The Calculator's tests pass unedited.
+- **S3: fixed in both layers, with one new over-tag (R1 below).** `SolarLayer.ts:590-593` pushes when `pg.extrapolated && mesh.visible`, and `EarthMoonLayer.ts:454-457` pushes the Moon in space. `Sky.tsx:536-538` merges the two lists with a Set. `hud.ts:334` filters them to the screen. Both lists are reset each frame, on every path. No new test of the wiring was added: the audit asked for Mars at about 140°, and the table cites the existing `hud.test.ts`.
+- **S4: partly done. Acceptable.**
+  - "Mercury is a point inside its pointer" checks `data-points` and the picture. On its own the picture half would also pass with main's filled dot; `data-points` is what makes the test fail on main.
+  - "The Sun from 100 AU" checks the centre is over 225. Main's `#ffd36b` dot is under that, so it fails on main as it should.
+  - Not added: "disc into point without a jump", "the half Moon beside the Earth is darker" (Q1 in the picture), "Jupiter as a point of its own colour", and a pixel check of the glare's reach (the test still reads `data-glare`).
+- **S5: acceptable.** The design's own pinned values are now tested at the design's tolerances: the Moon at 0° ±0.01, 60° and 90° ±0.02, and Mercury at 120° ±0.02. That covers the regression I named (a 20 % change to the half Moon's gain now fails).
+  - The full table stays at 0.075. Measured: every cell from 0° to 120° is within 0.015 (the worst is Io at 120°, 0.014). Only the 150° column needs more: the Moon 0.024, Mars 0.044 and Io 0.069. So **three** cells exceed 0.02, not two as the brief said.
+  - Splitting the tolerance (0.02 to 120°, 0.075 at 150°) would cost nothing. It is a suggestion, not a requirement: the design asked for ±0.02 only at the pinned cells.
+  - The new "disc × gain equals the catalogue" test is close to a tautology of `phaseGain`'s definition (`ratio ÷ lawDisc`, clamped). It guards against a future change to that formula and the clamp. It skips no Moon angle from 10° to 150° (gains 0.31–0.85).
+- **The hidden-Sun e2e at `data-limit > 5` (measured 5.80): accept.** The test's discriminator is `data-by` not being the Sun, and `by` being `Earth:0.000`. The limit of 6 was the design's guess, not a requirement, and the measured value is recorded in STATUS.
+
+### Remaining items (none blocking)
+
+- **R1 (new, from S3).** `SolarLayer` tags a disc when `mesh.visible` is set, and that is true for any placed body, even a disc far below a pixel.
+  - `bodyExposure` is passed everywhere, the Calculator and the ground view included. So Mercury there gets a "brightness extrapolated" Model item whenever its phase is under 2.1° or over 169.5° (within about 4° of the Sun, near inferior conjunction) and its direction is in the view.
+  - In those cases its 0.03 px disc is invisible. In the Calculator a full dot of fixed colour covers it.
+  - The error is on the strict side (the weakest item wins, so the tag errs toward Model), and it is rare. But it is a new way for the Calculator's tag to change.
+  - Suggested fix: count the disc only where it is seen, for example `discAlpha > 0.01` with points on, or not under `airTint`.
+- **R2.** S2's dot skips tone mapping on the low tier (above). One include fixes it.
+- **R3.** The B1 leftovers listed above: the frame-time and draw-call numbers, the sheets, the full e2e run after the fixes, Q1–Q3 marked as the owner's, and the "Last updated" line.
+- **R4.** The S4 tests not written, and regression tests for S1 and S3 (above).
+- **R5.** `EarthMoonLayer.ts:133-134`: the new field went in between `litDiscs`' JSDoc and `litDiscs`. Two doc comments are now stacked on `brightnessExtrapolated`, and `litDiscs` has none. This is the same kind of slip as N7.
+- **V2-3 and V2-9** (points without the eclipse factor, `discInRect` on large discs, the glare's sRGB step, a moon's point behind its planet) are recorded as open for V3. Accept.
+
+### CLAUDE.md
+- Nothing under `packages/` or frozen was touched.
+- No test was deleted or loosened. The new ones are additions.
+- No new user-facing strings.
+- The Calculator's tests pass unedited, and its sky lock is untouched.
+- The honesty tag still comes from on-screen items (R1 is about what counts as drawn).
+- STATUS is written in plain adult prose.
+- The work is on its own branch with a PR.
+
+All hold.
+
+**Verdict: GO.** B1's contradiction is resolved and the checks are recorded, S1–S3 and S5 are fixed in the code, and the rest (R1–R5) can follow.

@@ -590,7 +590,7 @@ export class SolarLayer {
       const pg = ctx.bodyExposure !== undefined && b !== "Sun" ? phaseGain(b, phase) : { gain: 1, extrapolated: false };
       const gain = pg.gain;
       // V2-DESIGN D11 (audit S3): a disc drawn with a gain from an extrapolated phase curve is a Model.
-      if (pg.extrapolated && mesh.visible && !this.brightnessExtrapolated.includes(b)) this.brightnessExtrapolated.push(b);
+      if (pg.extrapolated && mesh.visible && discness(2 * (radius / Math.max(dist, 1e-30)) * ctx.pixelsPerRadian) > 0 && !this.brightnessExtrapolated.includes(b)) this.brightnessExtrapolated.push(b);
       if (u) {
         u.khuE.value = e * gain;
         u.khuSunDir.value.copy(sunRel).sub(mesh.position).normalize();

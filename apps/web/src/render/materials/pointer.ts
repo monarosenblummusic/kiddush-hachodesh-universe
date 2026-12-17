@@ -28,6 +28,7 @@ export function pointerMaterial(pixelRatio: number): ShaderMaterial {
         if (uDot > 0.5) {
           if (length(gl_PointCoord - vec2(0.5)) * ${POINTER_SPRITE_PX.toFixed(1)} > 3.0 || vColor.a <= 0.0) discard;
           gl_FragColor = vColor;
+          #include <tonemapping_fragment>
           #include <colorspace_fragment>
           return;
         }
