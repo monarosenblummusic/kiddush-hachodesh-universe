@@ -14,7 +14,7 @@ import { formatHebrewNumber } from "@khu/time";
 import { useUi } from "../../state/stores.ts";
 import { GatesList } from "../../overlays/GatesList.tsx";
 import type { CalCardId, CalPick } from "./cards.ts";
-import { CAL_MAX_YEAR, CYCLE_LEAPS, TRUE_TEKUFAH_YEARS, dhpOf, dhpSign, pointSign, stepMonth, WEEK, type CalLayers, type CalView, type TekLayers, type TekufahView, type WeekSign } from "./calLogic.ts";
+import { CAL_MAX_YEAR, CYCLE_LEAPS, TRUE_TEKUFAH_YEARS, dhpOf, dhpSign, pointSign, stepExample, stepMonth, WEEK, type CalExample, type CalLayers, type CalView, type TekLayers, type TekufahView } from "./calLogic.ts";
 import { iso } from "./i18n.ts";
 import { useLabelsApart } from "./MoonDiagram.tsx";
 import { labelStyle } from "./SunDiagram.tsx";
@@ -22,9 +22,10 @@ import type { Part } from "./units.ts";
 
 /**
  * The rings' year and month from Tishrei. Not in the link: the section's link keeps its unit, day and beat only.
- * `example` is a beat's own example on the week ring (b3, 6:7); any move of the ring leaves it (R5 audit S9).
+ * `example` is a beat's own example on the week ring (b3, 6:7). Next and Previous month step the example itself by
+ * the month's remainder (R5 re-check N3); any other move of the ring leaves it (R5 audit S9).
  */
-export const useCalPos = create<{ year: number; k: number; example: WeekSign | null; set: (p: { year?: number; k?: number; example?: WeekSign | null }) => void }>((set) => ({
+export const useCalPos = create<{ year: number; k: number; example: CalExample | null; set: (p: { year?: number; k?: number; example?: CalExample | null }) => void }>((set) => ({
   year: 1,
   k: 0,
   example: null,
@@ -217,11 +218,12 @@ export function CycleWheel({ view, light, onPick, onYear }: { view: CalView; lig
 
 export function Gates({ view, ran }: { view: CalView; ran: boolean }) {
   const { t } = useTranslation();
-  const w = view.molad;
+  // The year's molad of Tishrei, whatever month or example the week ring shows (R5 re-check N1).
+  const w = view.tishrei;
   return (
     <section className="cal-gates-panel">
       <h4 className="rambam-diagram-title">{t("rambam.cal.gatesTitle", { year: iso(view.year) })}</h4>
-      <p>{t("rambam.cal.tishreiMolad", { weekday: t(`rambam.clock.weekday.${w.weekday - 1}`), h: iso(w.h), p: iso(w.p) })}</p>
+      <p data-testid="cal-tishrei" data-molad={pointSign(w)}>{t("rambam.cal.tishreiMolad", { weekday: t(`rambam.clock.weekday.${w.weekday - 1}`), h: iso(w.h), p: iso(w.p) })}</p>
       <GatesList rules={view.rh.rules} ran={ran} testId="cal-gates" />
       {ran ? (
         <p data-testid="cal-rh">
@@ -364,7 +366,7 @@ export function TekufahRing({ view, layers, light, hide, onPick }: { view: Tekuf
 
 export function CalControls({ unit }: { unit: "b" | "c" }) {
   const { t } = useTranslation();
-  const { year, k, set } = useCalPos();
+  const { year, k, example, set } = useCalPos();
   const [text, setText] = useState(String(year));
   const [playing, setPlaying] = useState(false);
   useEffect(() => setText(String(year)), [year]);
@@ -373,7 +375,7 @@ export function CalControls({ unit }: { unit: "b" | "c" }) {
     const id = window.setInterval(() => {
       const s = useCalPos.getState();
       if (s.year >= CAL_MAX_YEAR) return setPlaying(false);
-      s.set(unit === "b" ? stepMonth(s.year, s.k, 1) : { year: s.year + 1 });
+      s.set(unit === "b" ? (s.example ? { example: stepExample(s.example, 1) } : stepMonth(s.year, s.k, 1)) : { year: s.year + 1 });
     }, 700);
     return () => window.clearInterval(id);
   }, [playing, unit]);
@@ -383,7 +385,7 @@ export function CalControls({ unit }: { unit: "b" | "c" }) {
     if (Number.isInteger(y) && y >= 1 && y <= CAL_MAX_YEAR) set({ year: y, k: 0 });
     else setText(String(year));
   };
-  const month = (dk: number) => set(stepMonth(year, k, dk));
+  const month = (dk: number) => set(example ? { example: stepExample(example, dk) } : stepMonth(year, k, dk));
   return (
     <div className="rambam-play cal-controls">
       <form className="row" onSubmit={go}>

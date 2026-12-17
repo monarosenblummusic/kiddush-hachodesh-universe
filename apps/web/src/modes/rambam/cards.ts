@@ -8,7 +8,8 @@ import { FULL, mod } from "@khu/calendar";
 import { formatAngle } from "../calculator/format.ts";
 import { formatApogee } from "./checks.ts";
 import type { ItemTag, MoonView, SunView, VisView } from "./logic.ts";
-import { CYCLE_LEAPS, dhpOf, dhpSign, pointSign, weekPoint, WEEK, type CalView, type TekufahView } from "./calLogic.ts";
+import { CYCLE_LEAPS, dhpOf, dhpSign, pointSign, stepMonth, weekPoint, WEEK, type CalView, type TekufahView } from "./calLogic.ts";
+import { monthOrder } from "@khu/calendar";
 import { BAHARAD, DAY, MONTH } from "@khu/calendar";
 import { fractionText } from "./checks.ts";
 
@@ -187,6 +188,46 @@ export const CAL_CARDS: Record<CalCardId, CalCardDef> = {
   tGap: { ref: "10:6", halachot: ["kh.10.6"], tag: "rambam", value: (s) => (Math.abs(s.tek.gapParts) / DAY).toFixed(2) },
   tTrue: { ref: "10:7", halachot: ["kh.10.7"], tag: "rambam" },
 };
+
+/**
+ * What a calendar card's figure is the figure of (R5 audit S3–S4; re-check N1–N2): which molad of which month and
+ * year, which quarter's tekufah of the year the calendar computes it for, or his example of 6:7, which has no year.
+ * The words come from the locale; this says only what they name, so a test can hold the figure to the name.
+ */
+export type CalName =
+  | { kind: "molad"; month: number; leap: boolean; year: number }
+  | { kind: "prevMolad"; month: number; leap: boolean; year: number }
+  | { kind: "exampleMolad"; month: number; leap: boolean }
+  | { kind: "examplePrev"; month: number; leap: boolean }
+  | { kind: "tekufah"; who: "shmuel" | "ada"; q: number; year: number }
+  | { kind: "gap"; year: number };
+
+export function calName(id: CalCardId, s: CalState): CalName | null {
+  const pick = pickOf(s);
+  switch (id) {
+    case "molad": {
+      const c = s.cal;
+      if (c.example) {
+        if (pick.prev && c.prev) return { kind: "examplePrev", month: ((c.month + 10) % 12) + 1, leap: false };
+        return { kind: "exampleMolad", month: c.month, leap: false };
+      }
+      if (pick.prev && c.prev) {
+        const b = stepMonth(c.year, c.k, -1);
+        return { kind: "prevMolad", month: monthOrder(b.year)[b.k]!, leap: monthOrder(b.year).length === 13, year: b.year };
+      }
+      return { kind: "molad", month: c.month, leap: c.leap, year: c.year };
+    }
+    case "tShmuel":
+    case "tAda": {
+      const h = id === "tShmuel" ? s.tek.shmuel : s.tek.ada;
+      return { kind: "tekufah", who: id === "tShmuel" ? "shmuel" : "ada", q: pick.q, year: h.years[pick.q] ?? s.tek.year };
+    }
+    case "tGap":
+      return { kind: "gap", year: s.tek.year };
+    default:
+      return null;
+  }
+}
 
 export const isCalCard = (id: AnyCardId): id is CalCardId => (CAL_CARD_IDS as readonly string[]).includes(id);
 export const calCardTag = (id: CalCardId): ItemTag => CAL_CARDS[id].tag;

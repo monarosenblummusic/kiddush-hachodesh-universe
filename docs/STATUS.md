@@ -21,6 +21,7 @@ Built on `claude/project-thread-umx8jk` from `main` at `e434336` (R4 merged). Ow
 4. 9:6–8: his day-of-month rule. Counting from Adar II only in cycle years 3, 8, 11 and 19 (where the tekufah falls in Adar II) and from Nisan otherwise, every year in 4800–5100 lands on the right day with at most three days added, as 9:8 says. The earlier note that four days were needed came from counting from Adar II in every leap year. The owner rules on the reading (HALACHIC-REVIEW-R5 point 4).
 5. The rings' year is not kept in the link (the link keeps unit, day and beat); each beat sets its own year when it opens.
 6. M1–M4 and A7, A9, A11 are years of this century: checks only, not in the words or the default drawings (plan 5.4).
+7. 10:7: the true Sun's tekufah is marked only in the years 4884–4978 (cycles 258–262, about 4930), the app's reading of "בזמנים אלו" (his own time). The owner rules on the range (HALACHIC-REVIEW-R5 point 6; R5 re-check N4).
 
 **R5 audit and fixes** (`docs/audits/R5-AUDIT.md`, Claude Opus 5.5 standing in for Fable: NO-GO on two blockers, GO once they are fixed and CI is green). Tests first in their own commit (`r5audit.test.ts`, 20 tests, 14 failing before the fixes; `e2e/rambam-calendar-audit.spec.ts`, 20 runs on desktop and phone, 18 failing before), then the fixes.
 
@@ -40,6 +41,18 @@ Built on `claude/project-thread-umx8jk` from `main` at `e434336` (R4 merged). Ow
 | Remarks (7:7 reason in b7, `moladStep` outline, tGap two forms) | Not done in this pass | — |
 
 Checks after the fixes: lint 0, typecheck 0, 2,876 unit tests in 170 files, guard clean (219 test files on `main`, 223 here), build; e2e `rambam*`, `app`, `lesson*`: 270 passed, 12 skipped (the same phone skips as before), none failed.
+
+**R5 re-check and follow-ups** (`docs/audits/R5-AUDIT.md`, "Re-check": NO-GO on N1, N2). Tests first in their own commit (`r5recheck.test.ts`, 15 tests, all failing before; `e2e/rambam-calendar-recheck.spec.ts`), then the fixes.
+
+| Item | Fix | Test |
+|---|---|---|
+| N1 the gates panel showed the ring's month's molad as Tishrei's | `CalView.tishrei` (the year's molad of Tishrei); the panel reads it, whatever month or example the ring shows | unit: b3 2-5-204, 5787 7-2-1063, b6, every month of 18 years; e2e N1 |
+| N2 b3's card named his example "Molad of Iyar, year 1" | `CalView.example`; `calName` names it "His example (6:7), molad of Iyar" and the molad before it, with no year | unit and e2e N2, both languages |
+| N3 "Next month steps it the same way" was not true | Next and Previous month (and Play) step his example itself by 1-12-793 (`stepExample`): 3-5-900 → 4-18-613 | unit (30 steps) and e2e N3 |
+| N4 the years of 10:7 not put to the owner | HALACHIC-REVIEW-R5 point 6 and R5 flag 7 | unit N4 |
+| Remarks | The true Sun's card closes when the year leaves 4884–4978; `calItems` takes the year as a required argument (the two calls in `unitBC.test.ts`, new in this PR, pass `TRUE_TEKUFAH_YEARS.from`) | e2e |
+| Sweep (new) | `calName` (cards.ts) says what each figure is the figure of; a sweep holds the figure to the name for every molad, previous molad and tekufah card. It found one more mislabel: tekufah cards took the year from the date of the tekufah, so a tekufah of Tishrei falling in Elul was named by the year before (4,129 of 79,976 cards over years 1–9997). They now name the year the calendar computes the quarter for (`TekHand.years`). The previous molad's card now names its month and year | `r5recheck.test.ts` sweep |
+
 
 Hebrew: 8 new strings and 3 changed, appended to `docs/HEBREW-REVIEW-R5.md`.
 

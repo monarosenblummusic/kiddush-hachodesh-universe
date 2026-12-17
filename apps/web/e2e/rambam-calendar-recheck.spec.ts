@@ -28,13 +28,13 @@ for (const lang of ["en", "he"] as const) {
 
   test(`R5 re-check N2 (${lang}): b3's cards name his example, with no year`, async ({ page }) => {
     await page.goto(`/?mode=rambam&ru=b&rs=2&lang=${lang}`);
-    await page.getByTestId("part-molad").click();
+    await page.getByTestId("label-molad").click();
     const v = await plain(page, "card-value");
     expect(v).toContain("3-5-900");
     expect(v).toMatch(lang === "en" ? /His example \(6:7\)/ : /דוגמתו/);
     expect(v).not.toMatch(lang === "en" ? /year 1\b/ : /שנת 1\b/);
     await page.getByTestId("rambam-card-close").click();
-    await page.getByTestId("part-prevMolad").click();
+    await page.getByTestId("label-prevMolad").click();
     const p = await plain(page, "card-value");
     expect(p).toContain("1-17-107");
     expect(p).toMatch(lang === "en" ? /His example \(6:7\)/ : /דוגמתו/);
@@ -48,7 +48,7 @@ for (const lang of ["en", "he"] as const) {
     await page.getByTestId("cal-next-month").click();
     await expect(ring).toHaveAttribute("data-prev", "3-5-900");
     await expect(ring).toHaveAttribute("data-molad", "4-18-613");
-    await page.getByTestId("part-molad").click();
+    await page.getByTestId("label-molad").click();
     expect(await plain(page, "card-value")).toContain("4-18-613");
     await page.getByTestId("rambam-card-close").click();
     await page.getByTestId("cal-prev-month").click();

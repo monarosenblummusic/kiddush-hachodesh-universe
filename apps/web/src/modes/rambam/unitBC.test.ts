@@ -19,6 +19,7 @@ import {
   CYCLE_LEAPS,
   DEFAULT_CAL_LAYERS,
   DEFAULT_TEK_LAYERS,
+  TRUE_TEKUFAH_YEARS,
   calItems,
   calView,
   cycleOf,
@@ -320,13 +321,13 @@ describe("the drawings (plan 5.4)", () => {
   });
 
   it("the tags: the drawings are drawn to the calendar's figures, so the section is the Rambam's calculation", () => {
-    const b = sectionTag(calItems(DEFAULT_CAL_LAYERS, "b"));
+    const b = sectionTag(calItems(DEFAULT_CAL_LAYERS, "b", TRUE_TEKUFAH_YEARS.from));
     expect(b.rambam).toBe(true);
     expect(b.drawn).toBeNull();
-    const c = sectionTag(calItems({ ...DEFAULT_TEK_LAYERS, trueTekufah: true }, "c"));
+    const c = sectionTag(calItems({ ...DEFAULT_TEK_LAYERS, trueTekufah: true }, "c", TRUE_TEKUFAH_YEARS.from));
     expect(c.rambam).toBe(true);
     expect(c.drawn).toBeNull();
-    for (const i of [...calItems(DEFAULT_CAL_LAYERS, "b"), ...calItems({ ...DEFAULT_TEK_LAYERS, trueTekufah: true }, "c")]) has(`rambam.why.${i.why}`);
+    for (const i of [...calItems(DEFAULT_CAL_LAYERS, "b", TRUE_TEKUFAH_YEARS.from), ...calItems({ ...DEFAULT_TEK_LAYERS, trueTekufah: true }, "c", TRUE_TEKUFAH_YEARS.from)]) has(`rambam.why.${i.why}`);
   });
 });
 

@@ -82,6 +82,10 @@ export type CalView = {
   leap: boolean;
   moladT: number;
   molad: WeekPoint;
+  /** The molad of Tishrei of `year`: the one the gates of Rosh Hashanah are worked from (R5 re-check N1). */
+  tishrei: WeekPoint;
+  /** True when the ring shows a beat's own example (6:7), which belongs to no year (R5 re-check N2). */
+  example: boolean;
   /** The molad a month before, or null before the first molad (BaHaRaD). */
   prevT: number | null;
   prev: WeekPoint | null;
@@ -105,6 +109,8 @@ export function calView(year: number, k: number): CalView {
     leap: isLeap(year),
     moladT,
     molad: weekPoint(moladT),
+    tishrei: weekPoint(molad(year, 0)),
+    example: false,
     prevT,
     prev: prevT === null ? null : weekPoint(prevT),
     cycle: cycleOf(year),
@@ -116,17 +122,34 @@ export function calView(year: number, k: number): CalView {
 
 /** A moment of the week by the Rambam's sign: weekday (1 Sunday … 7 Shabbat), hours from the evening, parts. */
 export type WeekSign = { weekday: number; h: number; p: number };
+/**
+ * A beat's example on the week ring: the molad it starts from, and the month (calendar's order) of the molad a
+ * month after it. His example of 6:7 starts from a molad of Nisan, so the month after is Iyar (2), the default.
+ */
+export type CalExample = WeekSign & { month?: number };
+
+const signT = (w: WeekSign) => (w.weekday - 1) * DAY + w.h * HOUR + w.p;
+/** The month after `m` in the order of a year with no Adar II (Nisan 1 … Adar 12). */
+const nextMonth = (m: number, dk: number) => mod(m - 1 + dk, 12) + 1;
 
 /**
  * His example of 6:7 on the week ring: a molad at `from` and the molad a month after it (R5 audit S9). The year,
- * cycle and gates stay those of `base`; only the ring's two points are his example's.
+ * cycle and gates stay those of `base`; only the ring's two points are his example's, and `example` says so.
  */
-export function exampleView(from: WeekSign, base: CalView): CalView {
-  const prevT = (from.weekday - 1) * DAY + from.h * HOUR + from.p;
+export function exampleView(from: CalExample, base: CalView): CalView {
+  const prevT = signT(from);
   const moladT = prevT + MONTH;
+  const month = from.month ?? 2;
   const order = monthOrder(base.year);
-  const k = Math.max(0, order.indexOf(2));
-  return { ...base, k, month: 2, moladT, molad: weekPoint(moladT), prevT, prev: weekPoint(prevT) };
+  const k = Math.max(0, order.indexOf(month));
+  return { ...base, k, month, leap: false, example: true, moladT, molad: weekPoint(moladT), prevT, prev: weekPoint(prevT) };
+}
+
+/** Step a beat's example by `dk` months: each step is the month's remainder, as 6:6–7 says (R5 re-check N3). */
+export function stepExample(from: CalExample, dk: number): CalExample {
+  const t = mod(signT(from) + dk * MONTH, WEEK);
+  const w = weekPoint(t);
+  return { weekday: w.weekday, h: w.h, p: w.p, month: nextMonth(from.month ?? 2, dk) };
 }
 
 /** Step a (year, month) by `dk` months, across the years' ends. */
@@ -146,7 +169,8 @@ export function stepMonth(year: number, k: number, dk: number): { year: number; 
 
 /* ---------- Unit C: the year ring of the tekufot ---------- */
 
-export type TekHand = { t: number[]; angles: number[]; signs: string[]; dates: { y: number; m: number; d: number }[] };
+/** `years`: the year the calendar computes each quarter for (tekufaShmuel(year, q)); a card names it by that year. */
+export type TekHand = { t: number[]; angles: number[]; signs: string[]; dates: { y: number; m: number; d: number }[]; years: number[] };
 export type TekufahView = {
   year: number;
   /** Shmuel's tekufah of Nisan, in parts: the top of the ring. */
@@ -191,12 +215,14 @@ export function tekufahView(y: number): TekufahView {
     angles: sT.map((t) => angleOf(t, t0)),
     signs: sT.map((t) => pointSign(weekPoint(t))),
     dates: sT.map((t) => edayToHebrew(div(t, DAY))),
+    years: QUARTERS.map(([dy]) => y + dy),
   };
   const ada: TekHand = {
     t: aT,
     angles: aT.map((t) => angleOf(t, t0)),
     signs: aR.map((r) => pointSign(weekPoint(div(r, REGAIM_PER_CHELEK)))),
     dates: aR.map((r) => edayToHebrew(div(r, REGAIM_PER_CHELEK * DAY))),
+    years: QUARTERS.map(([dy]) => y + dy),
   };
   const months: TekufahView["months"] = [];
   for (const yy of [y, y + 1]) {
@@ -221,7 +247,7 @@ export const DEFAULT_TEK_LAYERS: TekLayers = { labels: true, months: true, ada: 
  * What Units B and C have on screen, with each item's tag. The rings place every molad and tekufah at exactly the
  * calendar's figure, so all of it is the Rambam's calculation; the ring's size is only a size.
  */
-export function calItems(layers: CalLayers | TekLayers, unit: "b" | "c", year: number = TRUE_TEKUFAH_YEARS.from): TagItem[] {
+export function calItems(layers: CalLayers | TekLayers, unit: "b" | "c", year: number): TagItem[] {
   if (unit === "b") return [{ tag: "rambam", why: "calFigures" }];
   const l = layers as TekLayers;
   const items: TagItem[] = [{ tag: "rambam", why: "tekFigures" }];

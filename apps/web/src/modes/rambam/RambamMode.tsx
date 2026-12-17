@@ -16,8 +16,8 @@ import { RAMBAM_MAX_N } from "../../url.ts";
 import { formatAngle } from "../calculator/format.ts";
 import { ACTIVE_UNITS, RAMBAM_DEFAULT_N, defaultNFor, useRambamNav } from "./nav.ts";
 import { addRambamStrings, formatRef, iso, readerRef } from "./i18n.ts";
-import { CAL_CARDS, CARDS, MOON_CARDS, VIS_CARDS, calCardTag, cardTag, closureText, isCalCard, isMoonCard, isVisCard, moonCardTag, moonCardWhoKey, moonClosureText, visCardTag, type AnyCardId, type CalState } from "./cards.ts";
-import { DEFAULT_CAL_LAYERS, DEFAULT_TEK_LAYERS, calItems, calView, exampleView, tekufahView, type CalLayers, type TekLayers } from "./calLogic.ts";
+import { CAL_CARDS, CARDS, MOON_CARDS, VIS_CARDS, calCardTag, cardTag, closureText, isCalCard, isMoonCard, isVisCard, moonCardTag, moonCardWhoKey, moonClosureText, visCardTag, calName, type AnyCardId, type CalCardId, type CalState } from "./cards.ts";
+import { DEFAULT_CAL_LAYERS, DEFAULT_TEK_LAYERS, calItems, calView, exampleView, inTrueTekufahYears, tekufahView, type CalLayers, type TekLayers } from "./calLogic.ts";
 import { CalControls, CycleWheel, Gates, TekufahRing, WeekRing, useCalPick, useCalPos } from "./CalendarDiagrams.tsx";
 import { formatApogee, fractionText } from "./checks.ts";
 import { beatValues } from "./values.ts";
@@ -398,6 +398,10 @@ function UnitPlayer() {
   const shownBeat = seeAll ? beats.find((b) => b.id === lit) ?? null : beat;
   const light = useMemo<ReadonlySet<Part> | null>(() => (shownBeat ? new Set(shownBeat.light) : null), [shownBeat]);
   const blocked = !!beat?.predict && choice === null && !seeAll;
+  // The true Sun's card belongs to the years the ring marks it in; it closes when the year leaves them.
+  useEffect(() => {
+    if (card === "tTrue" && !inTrueTekufahYears(calYear)) setCard(null);
+  }, [card, calYear]);
   // A beat of Units B and C moves the rings to its year and month when it opens.
   const calAt = shownBeat?.cal;
   useEffect(() => {
@@ -807,27 +811,29 @@ function Line({ id, evening, onCard }: { id: LineId; evening: Evening; onCard: (
 
 const QUARTER_KEYS = ["nisan", "tammuz", "tishrei", "tevet"] as const;
 
-/** What a calendar card's figure is: which molad, which tekufah, of which year (R5 audit S3–S4). */
+/** What a calendar card's figure is: which molad, which tekufah, of which year, or his example (R5 audit S3–S4; re-check N2). */
 function calWhat(id: string, s: CalState, t: TFunction): string {
-  const pick = s.pick ?? { q: 0, prev: false };
   const year = (y: number) => iso(String(y));
-  switch (id) {
-    case "molad": {
-      if (pick.prev && s.cal.prev) return t("rambam.cal.cardPrevMolad", { year: year(s.cal.year) });
-      const month = t(s.cal.month === 12 && s.cal.leap ? "calc.month.12leap" : `calc.month.${s.cal.month}`);
-      return t("rambam.cal.cardMolad", { month, year: year(s.cal.year) });
-    }
-    case "tShmuel":
-    case "tAda":
+  const monthName = (m: number, leap: boolean) => t(m === 12 && leap ? "calc.month.12leap" : `calc.month.${m}`);
+  const n = isCalCard(id as AnyCardId) ? calName(id as CalCardId, s) : null;
+  if (!n) return t(`rambam.card.${id}.name`);
+  switch (n.kind) {
+    case "molad":
+      return t("rambam.cal.cardMolad", { month: monthName(n.month, n.leap), year: year(n.year) });
+    case "prevMolad":
+      return t("rambam.cal.cardPrevMolad", { month: monthName(n.month, n.leap), year: year(n.year) });
+    case "exampleMolad":
+      return t("rambam.cal.cardExampleMolad", { month: monthName(n.month, false) });
+    case "examplePrev":
+      return t("rambam.cal.cardExamplePrev", { month: monthName(n.month, false) });
+    case "tekufah":
       return t("rambam.cal.cardTekufah", {
-        who: t(id === "tShmuel" ? "rambam.cal.cardShmuel" : "rambam.cal.cardAda"),
-        q: t(`rambam.cal.q.${QUARTER_KEYS[pick.q] ?? "nisan"}`),
-        year: year((id === "tShmuel" ? s.tek.shmuel : s.tek.ada).dates[pick.q]?.y ?? s.tek.year),
+        who: t(n.who === "shmuel" ? "rambam.cal.cardShmuel" : "rambam.cal.cardAda"),
+        q: t(`rambam.cal.q.${QUARTER_KEYS[n.q] ?? "nisan"}`),
+        year: year(n.year),
       });
-    case "tGap":
-      return t("rambam.cal.cardGap", { year: year(s.tek.year) });
-    default:
-      return t(`rambam.card.${id}.name`);
+    case "gap":
+      return t("rambam.cal.cardGap", { year: year(n.year) });
   }
 }
 
