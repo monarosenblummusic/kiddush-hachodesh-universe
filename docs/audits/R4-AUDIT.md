@@ -129,3 +129,53 @@ A larger scale for the sketch (the road needs only about 30°), leader lines, an
 | 7. "End of the unit." | Agree. |
 | 8. A second Calculator link | Agree. It works for both evenings I tried, and the sky stays pinned. |
 | 9. No enlarged view | Agree in principle, but the sketch is too small as drawn (S5); a larger scale is needed whatever it is called. |
+
+## Re-check (independent Opus reviewer; Fable unavailable until 22 Dec)
+
+Reviewer: Claude Opus 5.5, 17 December 2026. Branch `claude/project-thread-umx8jk` at `0375d10` (main `10722b5` merged on top of the tests in `ec5e51b` and the fixes in `6b19803`). I did not write the fixes. I checked each item against the code, against `packages/calendar` and against the Hebrew in `content/sources/rambam`, not against the STATUS table.
+
+### Verdict: GO once GitHub's run on `0375d10` is green.
+
+Both blockers and all eight should-fix items are fixed. The new tests fail before the fixes and pass after them. Nothing frozen was touched and no test was deleted or loosened. The new items below are small. None states a false fact on screen, so none blocks. When I looked, GitHub showed `check`, `guard` and the Vercel preview green and `e2e` and `e2e-pictures` still running.
+
+### What I ran
+
+| Check | Result |
+|---|---|
+| `pnpm lint`, `pnpm typecheck` | exit 0 |
+| `pnpm test` | exit 0; 2,829 tests in 168 files (after the merge of main) |
+| `pnpm -s guard` | exit 0; 215 test files at `10722b5`, 219 here; no test deleted or loosened; frozen paths unchanged |
+| `pnpm build` | exit 0; `index-*.js` 2,365.41 kB (main grew with V1b), `RambamMode-*.js` 388.22 kB |
+| e2e as asked (`rambam*.spec.ts`, `app.spec.ts`, desktop and phone) | 159 passed, 1 skipped (the wheel test on the phone, as before) |
+| Tests first, in a worktree at `e98c436` with the test files of `ec5e51b` | `r4audit.test.ts` and `unitF.test.ts`: 12 of 48 fail, as STATUS says. `rambam-visibility-audit.spec.ts`: all 20 fail (10 tests × 2 screens). All pass at `0375d10` |
+| Frozen paths | `git diff 15ea895 6b19803` and `10722b5 0375d10` touch nothing under `packages/`, `content/`, `docs/reference/`, `docs/SPEC-RAMBAM.md`, `CLAUDE.md` or `e2e/app.spec.ts` |
+| `checks.ts` | Imports `@khu/calendar`, `../calculator/format.ts` and `./logic.ts`. None of them imports `sources.ts` |
+| Figures, my own script on `packages/calendar` | Day 29: long1 11°27′, long2 10°27′ (change 1°00′), lat1 3°53′ S, lat2 4°03′ S (Shor, 10′), arc 11°11′. Day 324 (Dagim): lat1 0°10′ N, lat2 0°02′ S, table 12′. Day 1209 (Sartan): lat1 0°21′ N, lat2 0°06′ S, table 27′; fourth fraction 0. Day 307855: long1 10°41′, arc 10°03′, `LIMITS`, `NOT_VISIBLE`. Over 0–399,999: 35,282 computed evenings. On every one, signed lat2 = lat1 − `LATITUDE_PARALLAX[moonSign]`. About 96% lie inside the new chart axes |
+| My own Playwright probes (built app, both screens, both languages) | 20 more evenings, including the extremes of the sweep: first longitude −7°03′ (67564) and 38°48′ (77607), arc 46°36′ (346483) and −10°48′ (381356), latitude 5° N (916) and 5° S (59), the two Moons 0°56′ apart (205), and evenings he does not compute. I ran the audit spec's `sketchFaults` with the labels on and `unreachable` with them off, measured the Moon's tap area, and dragged the Moon at days 29, 58 and 324 |
+
+### The items
+
+| Item | Verified | How |
+|---|---|---|
+| B1 | Yes | On screen: "the arc is above 10° but not above 11°, so by the second limit (17:18) the first longitude must be 12° or more; it is short of that". The Hebrew says the same. 17:18 reads "מיתר על עשר מעלות עד סוף י"א … ויהיה האורך הראשון י"ב מעלות", so the limit is 12°. `calendar.limitBand` gives k = 1 and `meets: false` for day 307855, and beat f6 runs both checks. The STATUS table's "11° or more" is wrong; see N1 |
+| B2 | Yes | `latitudeStep` takes the figure from `LATITUDE_PARALLAX[moonSign]` (12′ Dagim, 27′ Sartan, 10′ Shor, as in 17:8). It subtracts from a north latitude and adds to a south one (17:7). The line names both directions. The 400,000-day unit sweep holds the figure, the sign and the sum. The e2e test reads days 324, 1209 and 29, and 324 in Hebrew. `rambam.label.none` exists in both languages for a latitude of zero |
+| S1 | Yes | Beat f7 quotes "between ten and fourteen" and "more than ten" as the transcription's words, then says above 11°, not above 12°, so the third limit, 11° or more (17:19). `l3` is gone from its values; `limitBand` gives k = 2 and `meets: true` |
+| S2 | Yes | The card reads "1°00′ → 10°27′" (unit and e2e) |
+| S3 | Yes | "Stands lower" is gone from f2 and from the card, in both languages. 17:6 now carries only what it says |
+| S4 | Yes, with N3 | The horizon card's "Sizes and limits" and the tag's reason both say that the third and fourth longitudes and the arc are the app's marks along the road |
+| S5 | Yes, with N2 and N4 | The scale fits each evening. Labels stand in a column with leaders and keep the marks' order. Across the audit's 10 evenings and my 20 more, no label lies over a mark or the Sun, past the edge, or without its leader, on either screen or in either language. One part cannot be tapped on one evening (N2) |
+| S6 | Yes | An orange dashed segment `part-geo` opens the card for the share of the land's latitude |
+| S7 | Yes | One e2e test opens all 14 cards from the drawing, with labels on and off. `unitF.test.ts` steps by 1, not 13 (stricter). Arithmetic lines are read on three evenings. The comparisons beats f6 and f7 state are held by checks. `unitF.test.ts:376` now expects "1°00′ → 10°27′" instead of "10°27′". That file is new in this pull request, so the guard does not compare it, and the new value says more than the old one: not a loosening |
+| S8 | Yes | The axes run from −5° to 40° and from −10° to 35°. A unit test holds >95% of computed evenings inside them; my sweep agrees. The line `vis-chart-half` names Gedi to Te'omim (17:3) or Sartan to Keshet (17:4) in both languages |
+| Remarks | Yes | f4 lists Te'omim or Gedi, +1/6 (`fourthFraction[2]`, as 17:12 has "גדי או … תאומים … שתותו"). Day 1209 reads "in Sartan the third longitude is left as it is". The print checks are in HALACHIC-REVIEW-R4. Three remarks are left open and the reasons are given in STATUS |
+
+Labels, tags, Hebrew and tone. Diagram 4's tag is still computed from what is on screen (`visItems`). The sketch is always on screen, so the weakest tag stays Illustration. Every new string goes through i18n. HEBREW-REVIEW-R4 lists all 8 changed and 3 new strings. The new strings have no exclamation mark, no praise and no feelings given to things. The callouts and the Moons' notes use `dir="auto"` and `<bdi dir="ltr">` for figures, as the other labels do.
+
+### New items
+
+- **N1 (docs).** `docs/STATUS.md:35`, row B1, says that by the second limit "the first longitude must be 11° or more". The app, the check and 17:18 all say 12°. Correct the row. The screen is right.
+- **N2 (should fix).** Day 59, labels off, both screens and both languages: a tap does not reach `part-arc`. That evening the arc (18°38′) is 0°12′ from the second longitude (18°50′), and the latitude is 5° south. The arc's mark is drawn on the Moon's side, and `lat2`'s tap line is drawn later over the same spot (`VisibilityDiagram.tsx`, the arc's tick at about line 352 and `latSeg` for `lat2` at about line 393). `staggered()` moves only the marks on the labels' side. With the labels on, the arc's label opens the card. STATUS's "a tap reaches every part on ten evenings" is true of the ten evenings the test uses, not of every evening. Add day 59 to `EVENINGS` in the e2e test, and stagger or shorten the arc's mark when a latitude line covers it.
+- **N3 (should fix, tag wording).** S6 adds the share of the land's latitude as a segment along the road, from the fourth longitude to the arc. That is the same kind of placement S4 describes, but `rambam.why.visFigures` and `rambam.card.horizon.sizes` name only "the third and fourth longitudes and the arc of vision". Add the share of the land's latitude to both, in both languages, and list the changed Hebrew in HEBREW-REVIEW-R4.
+- **N4 (remark, touch).** The drag grip `.vis-grip` (a 1.8rem circle) is gone, and the Moon is now dragged by its own tap area, `moonHitAt(K)`. On the evenings I measured, its radius is 5.6–7.7 px, so the target is about 12–15 px across, below the usual 24 px minimum on a phone. Before the fix it was the 1.8rem grip. Dragging still works, and `e2e/rambam-visibility.spec.ts:155` passes. The Moon follows the pointer about as well as before, since one day moves it about 12° along the road at any scale. On day 29 at the largest scale the Moon sits near the drawing's left edge, so dragging to later evenings takes the finger off the drawing; pointer capture keeps the drag. A larger tap area for the true Moon when the two Moons are apart would help.
+- **N5 (remark).** The chart's negative axis numbers are written `{x}°` (`VisibilityDiagram.tsx`, `ticksX` and `ticksY`), so they show a hyphen ("-5°"). Every other figure in the section uses "−".
+- **N6 (remark, test).** `r4audit.test.ts:84`: `s.op === "+" ? lat1 - s.latp : lat1 - s.latp` has the same expression in both branches. It is correct, because in signed form the step is always lat1 − latp, but the ternary reads as if it meant something else. Write it as one expression.
