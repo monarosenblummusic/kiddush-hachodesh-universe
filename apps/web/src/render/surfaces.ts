@@ -14,7 +14,21 @@ export type SurfaceIndex = { format: "khu-surfaces-1"; maps: Record<string, Surf
 /** The colour map of each body that has one (data/build/textures.ts). */
 export const COLOUR_MAP: Partial<Record<BodyId, string>> = {
   Mercury: "mercury", Venus: "venus-clouds", Earth: "earth-day", Moon: "moon", Mars: "mars", Jupiter: "jupiter", Saturn: "saturn", Uranus: "uranus", Neptune: "neptune",
+  // V3 D4: USGS global mosaics of thirteen moons, in one filter (grey), drawn in each moon's own colour (lumaTarget).
+  Io: "io", Europa: "europa", Ganymede: "ganymede", Callisto: "callisto", Enceladus: "enceladus", Tethys: "tethys", Dione: "dione", Rhea: "rhea", Iapetus: "iapetus",
+  Phobos: "phobos", Triton: "triton", Pluto: "pluto", Charon: "charon",
 };
+
+/** The grey moon maps of V3 D4 (one filter): drawn by their brightness alone, in the moon's plain colour. */
+export const MOON_MOSAICS: ReadonlySet<string> = new Set(["io", "europa", "ganymede", "callisto", "enceladus", "tethys", "dione", "rhea", "iapetus", "phobos", "triton", "pluto", "charon"]);
+/** Moon maps with ground never seen (or dark at the flyby) filled with the mean of the seen ground (data/build/textures.ts noData). */
+export const FILLED_MOSAICS: ReadonlySet<string> = new Set(["europa", "ganymede", "callisto", "triton", "pluto", "charon"]);
+
+/** Whether a map is drawn by its brightness alone, in one hue (render/surfaces.ts lumaTint): Neptune and the grey moon maps. */
+export const isLumaMap = (map: string | undefined): boolean => map === "neptune" || (map !== undefined && MOON_MOSAICS.has(map));
+
+/** The hue a luma map is drawn in: Neptune's NEPTUNE_MEAN; a grey moon map, the moon's plain colour (linear). */
+export const lumaTarget = (map: string, plainLinear: readonly number[]): readonly number[] => (map === "neptune" ? NEPTUNE_MEAN : plainLinear);
 
 /** The water mask only places the Sun's glint; 2k is enough for that, and spares some 64 MB on the high tier (V1A-AUDIT S8). */
 export const WATER_MAX = 2048;
@@ -56,6 +70,7 @@ export const SURFACE_WHY: Record<string, string> = {
   uranus: "surfaceArtist",
   neptune: "surfaceArtist",
   "earth-clouds": "surfaceClouds",
+  ...Object.fromEntries([...MOON_MOSAICS].map((m) => [m, FILLED_MOSAICS.has(m) ? "surfaceMosaicFilled" : "surfaceMosaicTint"])),
 };
 
 const lum = (c: readonly number[]) => 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
@@ -109,6 +124,11 @@ export function withLumaTint(mat: MeshStandardMaterial): { khuTint: { value: Col
  * the map's own hues show. Neptune is also turned to NEPTUNE_MEAN (a scale per channel).
  */
 export function mapTint(map: string, mean: readonly number[], plainLinear: readonly number[], targetLum?: number): [number, number, number] {
+  if (MOON_MOSAICS.has(map)) {
+    // A grey map in the moon's colour: the mean texel drawn at the plain colour's luminance and hue.
+    const k = (targetLum ?? lum(plainLinear)) / lum(plainLinear);
+    return [0, 1, 2].map((c) => (plainLinear[c]! * k) / Math.max(mean[c]!, 1e-6)) as [number, number, number];
+  }
   if (map === "neptune") {
     const k = (targetLum ?? lum(plainLinear)) / lum(NEPTUNE_MEAN);
     return [0, 1, 2].map((c) => (NEPTUNE_MEAN[c]! * k) / Math.max(mean[c]!, 1e-6)) as [number, number, number];

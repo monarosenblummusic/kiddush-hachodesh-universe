@@ -443,6 +443,8 @@
       "surfaceTint": "{{names}}: the surface is built on spacecraft data, its colour set by the map's author",
       "surfaceArtist": "{{names}}: the surface is drawn by an artist from spacecraft images",
       "surfaceClouds": "{{names}}: the clouds are one moment's, frozen; not today's clouds",
+      "surfaceMosaicTint": "{{names}}: the surface is a spacecraft mosaic in one filter, drawn in the moon's mean colour",
+      "surfaceMosaicFilled": "{{names}}: the surface is a spacecraft mosaic in one filter, drawn in the moon's mean colour; ground never imaged is filled with the mean",
       "airHaze": "{{names}}: the blue haze of the air is drawn by eye"
     },
     "millionMi": "{{n}} million mi",

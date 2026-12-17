@@ -159,3 +159,33 @@ describe("each map's 99th-percentile luminance (V1B-AUDIT B2)", () => {
     }
   }, 120_000);
 });
+
+describe("V3 D4: the thirteen moon maps", () => {
+  const FILLED = ["europa", "ganymede", "callisto", "triton", "pluto", "charon"];
+  it("leaves no black ground: unseen ground is filled with the mean of the seen", async () => {
+    // Pluto's source stretch writes the darkest of Cthulhu at 1 to 15 of 255, real data: about 2% of its map.
+    for (const m of FILLED) {
+      const { data, info } = await map1k(m);
+      let black = 0;
+      for (let i = 0; i < data.length; i += info.channels) if (data[i]! < 4) black++;
+      expect(black / (info.width * info.height), m).toBeLessThan(0.025);
+    }
+    // Pluto's and Charon's south was in polar night at the 2015 flyby (a third of Pluto's source is no data): flat, at the mean.
+    for (const m of ["pluto", "charon"]) {
+      const p = await map1k(m);
+      const v = [-150, -90, -30, 30, 90, 150].map((lon) => lum(at(p, -75, lon)));
+      expect(Math.max(...v) - Math.min(...v), m).toBeLessThan(0.01);
+      for (const x of v) expect(Math.abs(x / lum(p.e.mean) - 1), m).toBeLessThan(0.1);
+    }
+  });
+  it("puts Triton's seen hemisphere north in the app's frame, whose pole is Triton's retrograde orbit's (IAU south)", async () => {
+    const p = await map1k("triton");
+    // Voyager 2 saw the summer (IAU south) hemisphere; turned over, it lies north. The filled half is flat.
+    const spread = (lat: number) => {
+      const v = [-150, -90, -30, 30, 90, 150].map((lon) => lum(at(p, lat, lon)));
+      return Math.max(...v) - Math.min(...v);
+    };
+    expect(spread(-60)).toBeLessThan(0.01);
+    expect(spread(30)).toBeGreaterThan(0.03);
+  });
+});
