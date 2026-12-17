@@ -10,7 +10,6 @@ import {
   LineBasicMaterial,
   LineLoop,
   Mesh,
-  MeshBasicMaterial,
   MeshStandardMaterial,
   PerspectiveCamera,
   Points,
@@ -36,7 +35,7 @@ import type { WebGLRenderer } from "three";
 import { CometLayer, type View } from "./comets.ts";
 import { setEclipse } from "../materials/eclipse.ts";
 import { withBody, type BodyUniforms } from "../materials/body.ts";
-import { WHITE, type LitDisc } from "../exposure.ts";
+import { WHITE, exposedOverThreshold, type LitDisc } from "../exposure.ts";
 import { EARTH_MAP_SCALE, lawK, lawL, lawOf, phaseGain, albedoColour, albedoLumaTint, albedoTint, bodyE, mapLuminance, phaseAngleDeg, reflectanceScale, sunLuxAt } from "../../world/bodyLight.ts";
 import { EARTH_PLAIN } from "./EarthMoonLayer.ts";
 import { eclipseState, shineWhiteOf } from "../shade.ts";
@@ -50,6 +49,12 @@ const shineOf = (b: BodyId, jd: number): { shineWhite?: number } => {
 import { ECLIPSE_MIN_PX } from "../../world/hud.ts";
 import { RING_REACH, SATURN_RINGS, saturnRingNormal } from "../rings.ts";
 import { RIM_SCALE, rimMaterial } from "../materials/rim.ts";
+import { sunMaterial, type SunUniforms } from "../materials/sun.ts";
+import { glareMesh } from "../materials/glare.ts";
+import { glareRadiusPx, glareShown, sunPeak } from "../../world/points.ts";
+import { starColour } from "../starColour.ts";
+import { discInRect, type ViewBasis } from "../discView.ts";
+import { sunMagnitude } from "@khu/sky";
 import { RIM_MIN_PX, RIM_WORLDS, rimFade, sunDisplay } from "../../world/air.ts";
 import type { LabelPoint } from "../labels.ts";
 import { BeltPoints } from "./belt.ts";
@@ -115,7 +120,19 @@ export type SolarCtx = {
    * sunlight on that exposure and coloured by its albedo; without it, by the light of 16 December.
    */
   bodyExposure?: number;
+  /**
+   * V2 (V2-DESIGN D3): on the low tier in space, the eye's star adaptation and the share of the Sun not hidden, for
+   * the drawn glare. Absent on mid and high (bloom) and from the ground.
+   */
+  glare?: { starLuminance: number; seen: number; view: { basis: ViewBasis; fovDeg: number; aspect: number } };
 };
+
+/** The Sun's disc in space: the colour the far Sun has as a star (B−V 0.656), largest channel 1 (V2-DESIGN D2). */
+const SUN_DISC_COLOUR: [number, number, number] = (() => {
+  const c = starColour(0.656);
+  const m = Math.max(c[0], c[1], c[2]);
+  return [c[0] / m, c[1] / m, c[2] / m];
+})();
 
 /** What the surface maps need from the frame loop: the tier, a frame counter, a way to ask for another frame. */
 export type SurfaceCtx = { tier: Tier; frame: number; invalidate: () => void; gl: WebGLRenderer | null };
@@ -132,6 +149,11 @@ export class SolarLayer {
    * cannot cut them (SMALL_BODY_NEAR_AU to SMALL_BODY_FAR_AU), before the bodies' bands so a planet hides them.
    */
   readonly smallScene = new Scene();
+  /** V2: the Sun as drawn this frame (layer units, AU), and the low tier's glare round it (V2-DESIGN D3). */
+  private sunDrawn: { rel: Vec3; rPx: number; dist: number } | null = null;
+  private readonly glare = glareMesh();
+  /** For the tests: the glare's reach beyond the limb, px (0 when not drawn). */
+  glareReachPx = 0;
   private readonly meshes = new Map<BodyId, Mesh>();
   private readonly eclipse = new Map<BodyId, BodyUniforms>();
   /** Saturn's rings, children of its mesh so they share its place, size and depth band; Saturn shadows them. */
@@ -172,10 +194,11 @@ export class SolarLayer {
   constructor() {
     // V1: fine enough that a disc filling the view keeps a round edge (VISUAL-AUDIT: the 48 × 24 sphere showed its facets).
     const sphere = new SphereGeometry(1, 96, 48);
+    this.smallScene.add(this.glare);
     for (const b of SOLAR_BODIES) {
       const mat =
         b === "Sun"
-          ? new MeshBasicMaterial({ color: bodyColor("Sun") })
+          ? sunMaterial()
           : new MeshStandardMaterial({ color: bodyColor(b), roughness: 0.95, metalness: 0 });
       // Eclipse shadows and planetshine (ARCHITECTURE 5.7) on every lit body.
       if (mat instanceof MeshStandardMaterial) this.eclipse.set(b, withBody(mat));
@@ -380,6 +403,34 @@ export class SolarLayer {
     else mat.color.copy(plain);
   }
 
+  /**
+   * V2-DESIGN D3, the low tier: a glare round the Sun whose reach grows with how far the Sun is over the star limit
+   * (d magnitudes), so it keeps its size as the Sun recedes and grows under "Shade your eyes".
+   */
+  private updateGlare(ctx: SolarCtx): void {
+    this.glare.visible = false;
+    this.glareReachPx = 0;
+    const sun = this.sunDrawn;
+    if (!ctx.glare || !sun || ctx.airTint || ctx.standingOn) return;
+    const dAu = Math.max(1e-9, vlen(sun.rel));
+    const over = exposedOverThreshold(sunMagnitude(dAu), ctx.glare.starLuminance) * Math.max(0, ctx.glare.seen);
+    if (!(over > 0)) return;
+    const R = glareRadiusPx(2.5 * Math.log10(over));
+    if (!glareShown(R, sun.rPx)) return;
+    // Only with the glare's reach on screen: the small bodies' pass is skipped when nothing in it shows.
+    const v = ctx.glare.view;
+    if (discInRect(sun.rel, (sun.rPx + R) / ctx.pixelsPerRadian, v.basis, v.fovDeg, v.aspect) <= 0) return;
+    // At 1 AU along the Sun's direction, inside the small bodies' pass's near and far.
+    this.glare.position.copy(toThree(new Float32Array([sun.rel.x / dAu, sun.rel.y / dAu, sun.rel.z / dAu])));
+    const u = this.glare.material.uniforms;
+    u.uColour.value.setRGB(...SUN_DISC_COLOUR);
+    u.uHalf.value = (sun.rPx + R) / ctx.pixelsPerRadian;
+    u.uDiscPx.value = sun.rPx;
+    u.uReachPx.value = R;
+    this.glare.visible = true;
+    this.glareReachPx = R;
+  }
+
   update(ctx: SolarCtx): LayerItem[] {
     const { jd, camera } = ctx;
     const items: LayerItem[] = [];
@@ -401,6 +452,7 @@ export class SolarLayer {
       focusId: ctx.focusId ?? null,
     });
     for (const m of this.meshes.values()) m.visible = false;
+    this.sunDrawn = null;
     this.surfacesShown = [];
     this.litDiscs = [];
     const sunTrue = placed.find((p) => p.id === "Sun")?.rel ?? { x: 0, y: 0, z: 0 };
@@ -419,15 +471,27 @@ export class SolarLayer {
       if (b === ctx.standingOn) return;
       if (ctx.onlySun && b !== "Sun") return;
       mesh.visible = alpha > MIN_ALPHA;
-      const mat = mesh.material as MeshStandardMaterial | MeshBasicMaterial;
-      if (b === "Sun") {
-        mat.color.set(bodyColor("Sun"));
+      const mat = mesh.material as MeshStandardMaterial | (ShaderMaterial & { uniforms: SunUniforms });
+      if (b === "Sun" && mat instanceof ShaderMaterial) {
+        const u = mat.uniforms;
+        const sizePx = 2 * (radius / Math.max(dist, 1e-30)) * ctx.pixelsPerRadian;
+        this.sunDrawn = { rel: trueRel, rPx: sizePx / 2, dist };
         if (ctx.airTint) {
+          // From the ground (V2-DESIGN D2): no limb, and the colour the ground view has always given it.
+          u.uColour.value.set(bodyColor("Sun"));
+          u.uLimb.value = 0;
+          u.uPeak.value = 1;
           const t = ctx.airTint(rel);
           // On the sky's scale: the disc is far brighter than any sky, so it is never drawn darker than its halo.
-          if (ctx.airScale !== undefined) mat.color.setRGB(...sunDisplay(ctx.airScale, t));
-          else mat.color.setRGB(mat.color.r * t[0], mat.color.g * t[1], mat.color.b * t[2]);
+          if (ctx.airScale !== undefined) u.uColour.value.setRGB(...sunDisplay(ctx.airScale, t));
+          else u.uColour.value.setRGB(u.uColour.value.r * t[0], u.uColour.value.g * t[1], u.uColour.value.b * t[2]);
+        } else {
+          // In space: the colour the far Sun has as a star, limb-darkened, at a peak by its drawn size.
+          u.uColour.value.setRGB(...SUN_DISC_COLOUR);
+          u.uLimb.value = 1;
+          u.uPeak.value = sunPeak(sizePx);
         }
+        u.uAlpha.value = alpha;
       }
       mat.transparent = alpha < 1;
       mat.opacity = alpha;
@@ -520,6 +584,7 @@ export class SolarLayer {
     this.markers.geometry.getAttribute("color").needsUpdate = true;
     this.ghosts.geometry.getAttribute("position").needsUpdate = true;
     this.ghosts.geometry.getAttribute("color").needsUpdate = true;
+    this.updateGlare(ctx);
     return items;
   }
 }

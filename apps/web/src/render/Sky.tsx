@@ -324,6 +324,10 @@ export function Sky() {
     // The eye (ARCHITECTURE 5.5): adaptation computed from what is in view, followed in real seconds. The Calculator
     // keeps Phase 3's twilight limit exactly (its sky is locked, ARCHITECTURE 3.1). The telescope adds 5·log10(N).
     // V1b: the discs the layers drew last frame, for the highlight floor (the eye moves over a few frames anyway).
+    const viewBasis = () => {
+      const axis = (x: number, y: number, z: number) => fromThree(new Vector3(x, y, z).applyQuaternion(aim.quaternion));
+      return { fwd: axis(0, 0, -1), right: axis(1, 0, 0), up: axis(0, 1, 0) };
+    };
     const worldsFloor = (lookV: Vec3, fovDeg: number, aspect: number): { floor: number; by: LitDisc | null; discs: LitDisc[] } => {
       // The view's own axes, from the camera as aimed this frame (three's axes back to the ecliptic).
       const axis = (x: number, y: number, z: number) => fromThree(new Vector3(x, y, z).applyQuaternion(aim.quaternion));
@@ -346,6 +350,8 @@ export function Sky() {
     // V2-DESIGN D8 (V1b-11): the eye counts a disc's whole light even when none of its sunlit part is on screen; for
     // the worlds' exposure that disc is left out in step with what of it is lit and in view.
     let baseScene: { scene: EyeScene; shade: boolean; luminance: number } | null = null;
+    // V2-DESIGN D3: the share of the Sun not hidden by a nearer world, for the low tier's glare.
+    let sunSeenNow = 1;
     const targetFor = (f: { floor: number; by: LitDisc | null; discs: LitDisc[] }): number => {
       if (!baseScene) return Math.max(L_DARK, f.floor);
       const { scene, shade, luminance } = baseScene;
@@ -381,6 +387,7 @@ export function Sky() {
       // V1b: the worlds' own exposure, never darker than the brightest lit disc needs (ARCHITECTURE 5.5, the highlight
       // floor). The stars keep the eye above; the floor only keeps a surface from being written white (V1B-DESIGN D3).
       baseScene = { scene: sceneNow, shade, luminance: target.luminance };
+      sunSeenNow = sceneNow.sunSeen;
       const bodyTarget = targetFor(worldsFloor(look, fov, width / height));
       eye.bodyLuminance = stepAdaptation(eye.bodyLuminance, bodyTarget, step);
       eye.bodyAdapting = !settled(eye.bodyLuminance, bodyTarget);
@@ -504,7 +511,10 @@ export function Sky() {
       ...(airTint ? { airScale: layers.ground.displayScale } : {}),
       surfaces,
       bodyExposure,
+      ...((gl.domElement.dataset.tier ?? "low") === "low" && standingOn === null && uiMode !== "calculator" ? { glare: { starLuminance: eye.starLuminance, seen: sunSeenNow, view: { basis: viewBasis(), fovDeg: fov, aspect: width / height } } } : {}),
     });
+    // For the tests: the low tier's glare round the Sun, its reach beyond the limb in px (V2-DESIGN D3).
+    gl.domElement.dataset.glare = layers.solar.glareReachPx.toFixed(0);
     // U5: the asteroids, when the learner has turned them on in Explore or a step shows them (U5-A4).
     const beltOn = (useUi.getState().mode === "explore" && useInstruments.getState().belt) || lessonShows.includes("asteroids");
     if (beltOn && !asteroidFile()) void loadAsteroids(() => world.invalidate());

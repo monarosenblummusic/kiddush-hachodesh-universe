@@ -143,7 +143,7 @@ export function computedSkyLuminance(lookEnu: Vec3, sunEnu: Vec3, fovDeg: number
   return value;
 }
 
-export function eyeScene(v: EyeView): EyeScene & { sunAltDeg: number | null; skyRule: number } {
+export function eyeScene(v: EyeView): EyeScene & { sunAltDeg: number | null; skyRule: number; sunSeen: number } {
   const viewSr = viewSolidAngle(v.fovDeg, v.aspect);
   const vRad = v.fovDeg * DEG;
   const hRad = 2 * Math.atan(Math.tan(vRad / 2) * v.aspect);
@@ -156,6 +156,7 @@ export function eyeScene(v: EyeView): EyeScene & { sunAltDeg: number | null; sky
   const sunAltDeg = zenith ? Math.asin(Math.max(-1, Math.min(1, dot(normalize(toSun), zenith)))) / DEG : null;
 
   const sources: Source[] = [];
+  let sunSeenNow = 1;
   for (const [id, at] of bodies) {
     if (id === v.standingOn || id === "Voyager1") continue;
     const to = id === "Sun" ? toSun : tree.relative(v.eye, at, v.jd, "EARTH");
@@ -176,7 +177,10 @@ export function eyeScene(v: EyeView): EyeScene & { sunAltDeg: number | null; sky
     if (id !== "Sun") lux *= eclipseFactor(id, dir, v.jd, bodies);
     // V2 (V2-DESIGN D7, RN5): in space, a Sun covered by a nearer world sends only what of it shows. From a world's
     // ground the air and the horizon already govern the Sun, and the tested ground views keep their eye.
-    else if (v.standingOn === null) lux *= sunSeenFrom(v, bodies, to, rho);
+    else if (v.standingOn === null) {
+      sunSeenNow = sunSeenFrom(v, bodies, to, rho);
+      lux *= sunSeenNow;
+    }
     if (!(lux > 0)) continue;
     const discSr = 2 * Math.PI * (1 - Math.cos(rho));
     sources.push({ id, lux, sizePx: 2 * rho * pxPerRad, share: Math.min(1, discSr / viewSr), inView });
@@ -221,5 +225,5 @@ export function eyeScene(v: EyeView): EyeScene & { sunAltDeg: number | null; sky
     const lookAlt = Math.asin(Math.max(-1, Math.min(1, dot(look, zenith))));
     ground = { luminance: (albedo / Math.PI) * sunLux * Math.sin(sunAltDeg * DEG), share: ramp(0.5 - lookAlt / vRad) };
   }
-  return { sources, viewSr, skyLuminance, ground, sunAltDeg, skyRule };
+  return { sources, viewSr, skyLuminance, ground, sunAltDeg, skyRule, sunSeen: sunSeenNow };
 }

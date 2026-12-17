@@ -334,4 +334,31 @@ test.describe("the worlds' light on the low tier (V1b)", () => {
     expect(values[values.length - 1]!).toBeLessThan(2);
     for (let i = 1; i < values.length; i++) expect(Math.max(values[i]! / values[i - 1]!, values[i - 1]! / values[i]!)).toBeLessThan(10);
   });
+
+  // V2-DESIGN step 4 (D2, D3): the Sun's disc and the low tier's glare.
+  test("V2 D2: close to the Sun its disc is darker at the limb than at the centre", async ({ page }) => {
+    await page.goto(`/?${JD}&v=2&focus=Sun&dist=3e9&lang=en`);
+    await ready(page);
+    const g = await grey(page);
+    // The disc's centre is the view's; its edge is found on the row through it.
+    const cy = g.h / 2;
+    let x = g.w / 2;
+    while (x < g.w - 1 && at(g, x, cy) > 60) x++;
+    const r = x - g.w / 2;
+    expect(r).toBeGreaterThan(60);
+    const centre = at(g, g.w / 2 + 0.1 * r, cy);
+    const limb = at(g, g.w / 2 + 0.97 * r, cy);
+    expect(centre).toBeGreaterThan(220);
+    expect(centre - limb).toBeGreaterThan(15);
+    expect(await page.locator("canvas").first().getAttribute("data-glare")).toBe("0");
+  });
+
+  test("V2 D3: at 1 AU with the Sun in view the low tier draws its glare, and from the ground it does not", async ({ page }) => {
+    await page.goto(`/?${JD}&v=2&focus=Sun&dist=1.5e11&lang=en`);
+    await ready(page);
+    expect(Number(await page.locator("canvas").first().getAttribute("data-glare"))).toBeGreaterThan(20);
+    await page.goto(`/?jd=2461887.191&v=2&ctl=stand&focus=Earth&site=31.778,35.2354&look=285,2&lang=en`);
+    await ready(page);
+    expect(await page.locator("canvas").first().getAttribute("data-glare")).toBe("0");
+  });
 });
