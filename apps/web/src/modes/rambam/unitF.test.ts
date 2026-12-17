@@ -218,7 +218,7 @@ describe("the sighting's logic (logic.ts)", () => {
   it("the verdict drawn on the chart is the calendar's, over every evening of a long sweep", () => {
     let ok = 0;
     const stages = new Set<string>();
-    for (let n = 0; n < 400_000; n += 13) {
+    for (let n = 0; n < 400_000; n++) {
       const v = visibilityForN(n);
       if (v.status !== "OK") continue;
       const got = verdictAt(toMin(v.long1! / DEG), toMin(v.arc! / DEG), northHalf(v.moonSign!));
@@ -373,7 +373,7 @@ describe("Unit F's cards and strings", () => {
     const m = visView(VIS_EXAMPLE_N);
     expect(VIS_CARDS.long1.value!(m)).toBe("11°27′");
     expect(VIS_CARDS.lat1.value!(m)).toBe("3°53′");
-    expect(VIS_CARDS.parallax.value!(m)).toBe("10°27′");
+    expect(VIS_CARDS.parallax.value!(m)).toBe("1°00′ → 10°27′");
     expect(VIS_CARDS.circuit.value!(m)).toBe("1/4 → 1°01′");
     expect(VIS_CARDS.long4.value!(m)).toBe("+1/5 → 13°46′");
     expect(VIS_CARDS.geo.value!(m)).toBe("2°35′");
