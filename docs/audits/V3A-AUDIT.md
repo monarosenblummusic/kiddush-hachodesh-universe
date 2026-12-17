@@ -155,3 +155,64 @@ The recommendation is sound with three conditions:
 1. Decide it only after B1, since the corrected multiple-scattering term changes the patch's value (my estimate is still under 10, but it must be measured).
 2. The replacement must keep the "drawn" half of S5: the B ring must still hide what is behind it, for example the globe seen through the B ring is darker than the globe beside it. It must add the pattern "A or C brighter than B".
 3. It needs the owner's approval in so many words, recorded as `REPLACED_V3` in `tools/guard-lib.js`, as with the earlier replacements.
+
+## Re-check (ef66a95)
+
+17 December 2026. Re-checked `claude/project-thread-jcgpi2` at `ef66a95` ("V3a: audit fixes …"). Nothing committed or pushed; no app code changed. Throwaway probes (a vitest file and a copy of the old `shade.ts`) were deleted; the ring build was run once and reproduced the committed files byte for byte (`git status` clean after).
+
+What I ran:
+- `node tools/guard.js`: "no test deleted or loosened; frozen paths unchanged" (222 test files at `e9fb442`, 225 here).
+- `pnpm typecheck`, `pnpm lint`: clean.
+- `pnpm test`: 173 files, 2,889 tests, all pass.
+- `node data/build/rings.ts`: writes `saturn-rings-tau.png` of 2,627 bytes, sha256 `7b391f78…60f2d5`, identical to the committed file and its manifest row; `git diff` empty afterwards.
+- E2e, desktop, `--trace off`: `v3.spec.ts` 3 pass; `bodyLight.spec.ts` 19 pass, S5 fails at 8.33 against > 10 (V3-1). Port 4173 was free before and after.
+- CI on `ef66a95` (REST check-runs): `guard` and `check` pass; `e2e` and `e2e-pictures` were still running. `e2e` will fail on S5 until V3-1 is decided.
+
+### Verdict
+
+**GO for the fixes.** B1 is fixed and S1–S5 are done. The merge still waits on V3-1, because CI's `e2e` stays red on `bodyLight` S5 until the owner decides. The findings below are nits.
+
+### Each claimed fix
+
+- **B1: fixed.**
+  - `rings.ts:83-86` (`ringDiffuse`) and the shader line `materials/rings.ts:110` compute the same thing: 4μ₀(1 − e^(−τ/μ₀))·max(0, T(τ/2) − e^(−τ)). In both, μ₀ is clamped at 1e-4, ϖ = 0.5, and T has the same closed form.
+  - The derivation comment is right. Colour = ϖ/8 follows from Chandrasekhar's (E/π)(ϖ/4)μ₀/(μ₀+μ). A diffuse exitance of E·μ₀·f gives radiance (E/π)μ₀f, so F = 8μ₀f/ϖ. With f = (1 − e^(−τ/μ₀))·ϖ·½·(T − e^(−τ)), that is F = 4μ₀(…)(…).
+  - Probe at μ = 0.3: with μ₀ = 0.003 and τ = 2.5, the lit face is 0.0198 and the unlit face 0.0010 (before the fix: 0.020 and 0.042). Both faces go to 0 in the plane.
+  - At the e2e date (μ₀ = 0.152) the term is 1.22 times the old one, which fits S5 moving from 6.3 to 8.3.
+  - The new tests hold. Note that the ratio test (`ringDiffuse/μ₀ < 4`) is true by construction for any μ₀, so the inequality test carries the weight.
+- **S1: fixed.** `Hud.tsx:216-219` renders one `<li>` per (tag, reason), opening with the class name. So the `<li>` holding "frozen" contains "Illustration" only if the clouds' item is classed Illustration. The optional mid-tier run was not added. That is acceptable.
+- **S2: fixed.**
+  - `ringProfileFiles` (`surfaces.ts:234-261`) returns textures only after both PNGs are fetched and decoded into `Texture`s. Until then it returns `null`.
+  - `ringProfileShown` is set in the same branch that writes them into every ring's `khuTau`/`khuRingCol` (`SolarLayer.ts:669-675`).
+  - `Sky.tsx:545` writes the attribute after the layers' update in the same frame.
+  - So "1" cannot appear before the real profile is bound. Only the GPU upload is still pending, and it happens at that frame's render, before the 500 ms wait.
+- **S3: fixed.**
+  - The stand-in colour is scaled in linear by `RING_STRIP_B_LUM / RING_OLD_B_LUM` (0.274) before the sRGB encode (`materials/rings.ts:47`).
+  - The comment and STATUS:273 are corrected.
+- **S4: fixed.**
+  - The five points lie at 0 and ±0.7R along u and w, both square to the Sun direction, in the receiver-centred frame that `occultersFor` and `sunVisible` use. The receiver is not among its own occulters. That is the disc as the Sun sees it, which is the right weighting for intercepted light.
+  - The memo key is `${id}@${jd}`, and the map is cleared past 512 entries, so its growth is bounded.
+  - Probe of 3 March 2026 (hours UT → share): 9.5 → 0.82, 9.8 → 0.57, 9.9 → 0.47, 10.2 → 0.20, 10.8 → 0. The new test holds.
+- **S5: done in STATUS and V3-DESIGN.** The `ladderFar` numbers quoted are from my run before the fixes. Probe: `pointSunSeen` for 40 bodies with a new jd each frame costs 0.44–0.63 ms now, against 0.45–0.50 ms before (Node), so the numbers should still hold.
+- **N2: done.** `SolarLayer.ts:291` has the comment.
+- **N3: done.** `inGap` keeps a gap to its centre's region. Huygens no longer cuts the B ring, and the Encke and Keeler gaps are unaffected.
+- **N4: done.** `textureLod(khuTau, …, 0.0)` is core GLSL ES 3.00. three 0.187 is WebGL2-only and compiles built-in materials as `#version 300 es`, and the shadow e2e test compiles and passes with it.
+- **N8: done.** `EarthMoonLayer.ts:311` has the comment.
+
+### New findings (nits; none blocks)
+
+- **R1. N1 was not done, though STATUS:286 lists it as taken.** At `SolarLayer.ts:493-494`, the comment "a point keeps the eclipse factor its disc would draw" still sits above `behindParent`. Fix: move it above line 495 (`bodyPoint(… pointSunSeen …)`), and put "a moon's point behind its planet's drawn disc is hidden" above line 494.
+- **R2. N7 is only half done, though STATUS:286 says "memoised, after the alpha test".**
+  - `pointSunSeen` is still called at `SolarLayer.ts:495`, before the `a > 0.01` test, for hidden and faded bodies alike.
+  - The memo key carries jd, so it helps only while the clock is stopped. With time running, every frame misses (probe: 0.022 ms a frame paused, about 0.5 ms running).
+  - Fix: put `if (!em && !(alpha > 0.01)) return;` before the `brightnessAt` call (line 491). This is safe because `bodyPoint`'s alpha is at most 1, so a ≤ alpha. Alternatively, correct STATUS to "memoised".
+- **R3 (information, the Model).** The B1 inequality test covers only τ ≥ 1 and μ₀ ≤ 0.02. Over Saturn's reachable μ₀ ≤ 0.47, the unlit face can exceed the lit face by up to 10 % for τ ≈ 0.6 (A ring) seen almost face-on (μ ≈ 0.95, μ₀ ≈ 0.45). Most of that comes from isotropic single scattering itself (0.87 of the lit face), not from the new term. Real ring particles backscatter, so the lit side would be brighter. This is a consequence of the isotropic phase function (V3-3), not a bug. Mention it if V3-3 is revisited.
+
+### V3-1 on 8.3
+
+My judgement is unchanged.
+- At μ₀ = 0.152 the corrected unlit B face is 0.051 against 0.67 lit, about 8 % of the lit face. A grey of 8.3 is clearly drawn (not black) and still under the old bound of 10.
+- The bound of 10 pinned a drawing choice made before the data. Lowering it would be loosening a test.
+- So the recommendation stands: replace S5 under the owner's words, as `REPLACED_V3` in `tools/guard-lib.js`, with a test that:
+  - keeps the "drawn" half: the B-ring patch is above the empty sky's median by a margin, for example 3 grey levels, and the globe seen through the B ring is darker than the globe beside it;
+  - adds the pattern: the median of the A ring (or the C ring) is above the B ring's from the unlit side.

@@ -490,9 +490,12 @@ export class SolarLayer {
     const k = KM_PER_AU_POINTS;
     const br = brightnessAt(b, { x: trueRel.x * k, y: trueRel.y * k, z: trueRel.z * k }, { x: sunTrue.x * k, y: sunTrue.y * k, z: sunTrue.z * k });
     if (!br) return;
-    // V3 D5 (V2-9): a point keeps the eclipse factor its disc would draw.
+    // V3 D5 (V2-9): a moon behind its planet's drawn disc shows no point.
     if (behindParent(b, trueRel, this.placedNow)) return;
-    const pt = bodyPoint(br.lux * (b === "Sun" ? p.sunSeen : pointSunSeen(b, ctx.jd)), p.limitMag, discPx);
+    const pt0 = bodyPoint(br.lux * (b === "Sun" ? p.sunSeen : 1), p.limitMag, discPx);
+    if (!(pt0.alpha * (em ? 1 : alpha) > 0.01)) return;
+    // V3 D5 (V2-9): a point keeps the eclipse factor its disc would draw; computed only for a point that would show.
+    const pt = b === "Sun" ? pt0 : bodyPoint(br.lux * pointSunSeen(b, ctx.jd), p.limitMag, discPx);
     const a = pt.alpha * (em ? 1 : alpha);
     if (!(a > 0.01)) return;
     const mc = (mesh.material as MeshStandardMaterial).color;
