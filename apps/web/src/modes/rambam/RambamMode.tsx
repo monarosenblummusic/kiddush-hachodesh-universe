@@ -16,7 +16,9 @@ import { RAMBAM_MAX_N } from "../../url.ts";
 import { formatAngle } from "../calculator/format.ts";
 import { ACTIVE_UNITS, RAMBAM_DEFAULT_N, defaultNFor, useRambamNav } from "./nav.ts";
 import { addRambamStrings, formatRef, iso, readerRef } from "./i18n.ts";
-import { CARDS, MOON_CARDS, VIS_CARDS, cardTag, closureText, isMoonCard, isVisCard, moonCardTag, moonCardWhoKey, moonClosureText, visCardTag, type AnyCardId } from "./cards.ts";
+import { CAL_CARDS, CARDS, MOON_CARDS, VIS_CARDS, calCardTag, cardTag, closureText, isCalCard, isMoonCard, isVisCard, moonCardTag, moonCardWhoKey, moonClosureText, visCardTag, type AnyCardId, type CalState } from "./cards.ts";
+import { DEFAULT_CAL_LAYERS, DEFAULT_TEK_LAYERS, calItems, calView, tekufahView, type CalLayers, type TekLayers } from "./calLogic.ts";
+import { CalControls, CycleWheel, Gates, TekufahRing, WeekRing, useCalPos } from "./CalendarDiagrams.tsx";
 import { formatApogee, fractionText } from "./checks.ts";
 import { beatValues } from "./values.ts";
 import {
@@ -344,6 +346,10 @@ function UnitPlayer() {
   const { unit, n, step, set } = useRambamNav();
   const moon = unit === "e";
   const vis = unit === "f";
+  // Units B and C: the fixed calendar and the tekufot, on their own rings (phase R5).
+  const calUnit = unit === "b" || unit === "c" ? unit : null;
+  const calYear = useCalPos((s) => s.year);
+  const calK = useCalPos((s) => s.k);
   const beats = unitBeats(unit);
   const index = Math.min(step, beats.length);
   const done = index >= beats.length;
@@ -351,6 +357,8 @@ function UnitPlayer() {
   const [layers, setLayers] = useState<Layers>(DEFAULT_LAYERS);
   const [moonLayers, setMoonLayers] = useState<MoonLayers>(DEFAULT_MOON_LAYERS);
   const [visLayers, setVisLayers] = useState<VisLayers>(DEFAULT_VIS_LAYERS);
+  const [calLayers, setCalLayers] = useState<CalLayers>(DEFAULT_CAL_LAYERS);
+  const [tekLayers, setTekLayers] = useState<TekLayers>(DEFAULT_TEK_LAYERS);
   const [enlarged, setEnlarged] = useState(false);
   const [show3d, setShow3d] = useState(false);
   const [seeAll, setSeeAll] = useState(false);
@@ -361,6 +369,7 @@ function UnitPlayer() {
   const view = useMemo(() => sunView(n, moon || vis ? false : enlarged), [n, enlarged, moon, vis]);
   const mview = useMemo(() => (moon ? moonView(n, enlarged) : null), [n, enlarged, moon]);
   const vview = useMemo(() => (vis ? visView(n) : null), [n, vis]);
+  const cstate = useMemo<CalState | null>(() => (calUnit ? { cal: calView(calYear, calK), tek: tekufahView(calYear) } : null), [calUnit, calYear, calK]);
   useEffect(() => {
     setChoice(null);
   }, [index]);
@@ -369,19 +378,40 @@ function UnitPlayer() {
   useEffect(() => {
     useSectionItems
       .getState()
-      .set(vis ? visItems(visLayers, { ok: visOk }) : moon ? moonItems(moonLayers, { ok, enlarged }, true, show3d) : sunItems(layers, enlarged, true));
-  }, [vis, moon, layers, moonLayers, visLayers, enlarged, ok, visOk, show3d]);
+      .set(
+        calUnit
+          ? calItems(calUnit === "b" ? calLayers : tekLayers, calUnit)
+          : vis
+            ? visItems(visLayers, { ok: visOk })
+            : moon
+              ? moonItems(moonLayers, { ok, enlarged }, true, show3d)
+              : sunItems(layers, enlarged, true),
+      );
+  }, [calUnit, calLayers, tekLayers, vis, moon, layers, moonLayers, visLayers, enlarged, ok, visOk, show3d]);
   const shownBeat = seeAll ? beats.find((b) => b.id === lit) ?? null : beat;
   const light = useMemo<ReadonlySet<Part> | null>(() => (shownBeat ? new Set(shownBeat.light) : null), [shownBeat]);
   const blocked = !!beat?.predict && choice === null && !seeAll;
+  // A beat of Units B and C moves the rings to its year and month when it opens.
+  const calAt = shownBeat?.cal;
+  useEffect(() => {
+    if (calUnit && calAt) useCalPos.getState().set({ year: calAt.year, k: calAt.k ?? 0 });
+  }, [calUnit, calAt]);
   const panel = useRef<HTMLDivElement>(null);
   // A block body: in current browsers scrollTo returns a promise, which React would take for a cleanup.
   useEffect(() => {
     void panel.current?.scrollTo?.({ top: 0 });
   }, [index, seeAll]);
-  const shownLayers: Record<string, boolean> = vis ? visLayers : moon ? moonLayers : layers;
+  const shownLayers: Record<string, boolean> = calUnit === "b" ? calLayers : calUnit === "c" ? tekLayers : vis ? visLayers : moon ? moonLayers : layers;
   const setLayer = (k: string, on: boolean) =>
-    vis ? setVisLayers({ ...visLayers, [k]: on }) : moon ? setMoonLayers({ ...moonLayers, [k]: on }) : setLayers({ ...layers, [k]: on });
+    calUnit === "b"
+      ? setCalLayers({ ...calLayers, [k]: on })
+      : calUnit === "c"
+        ? setTekLayers({ ...tekLayers, [k]: on })
+        : vis
+          ? setVisLayers({ ...visLayers, [k]: on })
+          : moon
+            ? setMoonLayers({ ...moonLayers, [k]: on })
+            : setLayers({ ...layers, [k]: on });
   const evening: Evening = { n, v: view.v };
 
   return (
@@ -396,7 +426,24 @@ function UnitPlayer() {
       </div>
       <div className="rambam-grid">
         <div className="rambam-left">
-          {vview ? (
+          {cstate && calUnit === "b" ? (
+            <>
+              <h4 className="rambam-diagram-title">{t("rambam.cal.weekTitle")}</h4>
+              <WeekRing view={cstate.cal} layers={calLayers} light={light} onPick={setCard} />
+              <CalControls unit="b" />
+              <p className="muted rambam-hint">{t("rambam.cal.hintB")}</p>
+              <h4 className="rambam-diagram-title">{t("rambam.cal.wheelTitle")}</h4>
+              <CycleWheel view={cstate.cal} light={light} onPick={setCard} onYear={(y) => useCalPos.getState().set({ year: y, k: 0 })} />
+              <Gates view={cstate.cal} ran={!blocked} />
+            </>
+          ) : cstate ? (
+            <>
+              <h4 className="rambam-diagram-title">{t("rambam.cal.tekTitle", { year: iso(cstate.tek.year) })}</h4>
+              <TekufahRing view={cstate.tek} layers={tekLayers} light={light} hide={blocked} onPick={setCard} />
+              <CalControls unit="c" />
+              <p className="muted rambam-hint">{t("rambam.cal.hintC")}</p>
+            </>
+          ) : vview ? (
             <>
               <h4 className="rambam-diagram-title">{t("rambam.vis.horizonTitle")}</h4>
               <VisibilityDiagram view={vview} layers={visLayers} light={light} onPick={setCard} onDragN={(v) => set({ n: v })} />
@@ -425,10 +472,10 @@ function UnitPlayer() {
               <p className="muted rambam-hint">{t("rambam.player.dragHint")}</p>
             </>
           )}
-          <PlayControls />
-          <DayClock />
+          {!calUnit && <PlayControls />}
+          {!calUnit && <DayClock />}
           {/* The sighting's drawings have no enlarged view: the sketch is already an Illustration, the chart is exact. */}
-          {!vis && (
+          {!vis && !calUnit && (
             <div className="row rambam-switches">
               <button type="button" data-testid="rambam-scale-true" aria-pressed={!enlarged} onClick={() => setEnlarged(false)}>
                 {t("rambam.scale.true")}
@@ -491,7 +538,7 @@ function UnitPlayer() {
           )}
         </div>
       </div>
-      {card && <Card id={card} view={view} mview={mview} vview={vview} onClose={() => setCard(null)} onRead={setReader} />}
+      {card && <Card id={card} view={view} mview={mview} vview={vview} cstate={cstate} onClose={() => setCard(null)} onRead={setReader} />}
       {reader && <Reader ids={reader} onClose={() => setReader(null)} />}
     </div>
   );
@@ -752,19 +799,38 @@ function Line({ id, evening, onCard }: { id: LineId; evening: Evening; onCard: (
 }
 
 /** A card: the Hebrew name, what it is, the halacha, and the source chip (plan 5.5; SPEC-RAMBAM-MODEL 9.2). */
-function Card(props: { id: AnyCardId; view: ReturnType<typeof sunView>; mview: MoonView | null; vview: VisView | null; onClose: () => void; onRead: (ids: string[]) => void }) {
-  const { id, view, mview, vview, onClose, onRead } = props;
+function Card(props: {
+  id: AnyCardId;
+  view: ReturnType<typeof sunView>;
+  mview: MoonView | null;
+  vview: VisView | null;
+  cstate: CalState | null;
+  onClose: () => void;
+  onRead: (ids: string[]) => void;
+}) {
+  const { id, view, mview, vview, cstate, onClose, onRead } = props;
   const { t, i18n } = useTranslation();
   const lang = useUi((s) => s.lang);
-  const visCard = isVisCard(id);
-  const moonCard = !visCard && isMoonCard(id);
-  const def = visCard ? VIS_CARDS[id] : moonCard ? MOON_CARDS[id] : CARDS[id as keyof typeof CARDS];
-  const enlarged = visCard ? false : moonCard ? (mview?.enlarged ?? false) : view.enlarged;
-  const tag = visCard ? visCardTag(id) : moonCard ? moonCardTag(id, enlarged) : cardTag(id as keyof typeof CARDS, enlarged);
+  const calCard = isCalCard(id);
+  const visCard = !calCard && isVisCard(id);
+  const moonCard = !calCard && !visCard && isMoonCard(id);
+  const def = calCard ? CAL_CARDS[id] : visCard ? VIS_CARDS[id] : moonCard ? MOON_CARDS[id] : CARDS[id as keyof typeof CARDS];
+  const enlarged = calCard || visCard ? false : moonCard ? (mview?.enlarged ?? false) : view.enlarged;
+  const tag = calCard ? calCardTag(id) : visCard ? visCardTag(id) : moonCard ? moonCardTag(id, enlarged) : cardTag(id as keyof typeof CARDS, enlarged);
   const he = i18n.getFixedT("he")(`rambam.card.${id}.name`);
   let text: string;
   let value: string | null = null;
-  if (visCard) {
+  if (calCard) {
+    text = t(`rambam.card.${id}.text`);
+    const cv = CAL_CARDS[id].value;
+    if (cv && cstate) {
+      const r = cv(cstate);
+      value =
+        id === "tGap" && r !== null
+          ? t("rambam.cal.gapValue", { days: iso(r), earlier: t(`rambam.cal.earlier.${cstate.tek.gapParts > 0 ? "ada" : cstate.tek.gapParts < 0 ? "shmuel" : "none"}`) })
+          : r;
+    }
+  } else if (visCard) {
     text = t(`rambam.card.${id}.text`);
     const vv = VIS_CARDS[id].value;
     if (vv && vview) {
@@ -817,7 +883,7 @@ function Card(props: { id: AnyCardId; view: ReturnType<typeof sunView>; mview: M
         <p>
           <b>{t("rambam.card.who")}:</b> {t(moonCard ? moonCardWhoKey(id, mview) : `rambam.card.${id}.who`)}
         </p>
-        {def.sizes && (
+        {"sizes" in def && def.sizes && (
           <p>
             <b>{t("rambam.card.sizes")}:</b> {t(`rambam.card.${id}.sizes`)}
           </p>

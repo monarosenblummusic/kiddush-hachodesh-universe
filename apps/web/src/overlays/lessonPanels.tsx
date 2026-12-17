@@ -20,6 +20,7 @@ import { JOURNEY_CHECKS } from "../modes/learn/journeyChecks.ts";
 
 const CALENDAR_CHECKS_ALL = (fn: string, ...args: (string | number)[]) => (CALENDAR_CHECKS[fn] ?? JOURNEY_CHECKS[fn])!(...args);
 import { formatAngle } from "../modes/calculator/format.ts";
+import { GatesList } from "./GatesList.tsx";
 import { jdOfIso } from "../modes/learn/checks.ts";
 import { civilDateText, parseHebrewYear } from "./lessonText.ts";
 import { RIBBON_FIRST_YEAR, RIBBON_YEARS, ribbonFacts } from "../world/calendarRibbon.ts";
@@ -806,7 +807,6 @@ function ThreeRibbons() {
 
 type RhOut = { molad: string; rules: string; weekday: number; civil: string };
 const rhOf = (y: number) => CALENDAR_CHECKS_ALL("calendar.roshHashanah", y) as unknown as RhOut;
-const MACHINE_GATES = ["ZAKEN", "GATRAD", "BETUTAKPAT", "ADU"] as const;
 const GATE_YEARS = [5788, 5786, 5789, 5766];
 
 function YearInput({ value, onChange, testId }: { value: number; onChange: (y: number) => void; testId: string }) {
@@ -868,13 +868,7 @@ function RhMachine() {
       <h3>{t("overlay.machine.title")}</h3>
       {fixed === null ? <YearInput value={own} onChange={setOwn} testId="rh-year" /> : <p data-testid="rh-year-shown">{t("overlay.machine.yearIs", { y: year })}</p>}
       <p>{t("overlay.machine.molad", { day: t(`calc.weekday.${w - 1}`), h, p })}</p>
-      <ol className="gates">
-        {MACHINE_GATES.map((g) => (
-          <li key={g} data-closed={ran && closed.has(g)} className={ran && closed.has(g) ? "gate-closed" : undefined}>
-            {t(`calc.dechiyah.${g}`)}: {ran ? (closed.has(g) ? t("overlay.machine.closed") : t("overlay.machine.open")) : "…"}
-          </li>
-        ))}
-      </ol>
+      <GatesList rules={[...closed]} ran={ran} />
       {ran && (
         <p className="verdict verdict-VISIBLE" data-testid="rh-out">
           {t("overlay.machine.out", { day: t(`calc.weekday.${r.weekday - 1}`), date: civil(r.civil) })}

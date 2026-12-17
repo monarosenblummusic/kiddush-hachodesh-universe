@@ -1,6 +1,26 @@
 # STATUS
 
-Last updated: 17 December 2026 (Rambam section: phase R4 at the gate)
+Last updated: 17 December 2026 (Rambam section: phase R5 at the gate)
+
+## Rambam section, phase R5 (the fixed calendar and the tekufot, chapters 6–10)
+
+Built on `claude/project-thread-umx8jk` from `main` at `e434336` (R4 merged). Owner's go: "Continue to r5", 17 December 2026, 16:03 UTC.
+
+**Unit B, the fixed calendar (chapters 6–8), and Unit C, the tekufot (chapters 9–10)** are active. Unit B has eight beats (b1–b8, 6:1 to 8:10), Unit C six (c1–c6, 9:1 to 10:7); every halacha of chapters 6–10 is shown once, in order, with the Hebrew and a fresh English rendering (`renderings.cal.en.json`, 48 renderings). One guess per unit: b7, Rosh Hashanah of year 3 (molad 3-22-876, molad zaken then ADU: Thursday); c3, the weekday of Shmuel's tekufah of Nisan 4930 (Thursday).
+- Every figure is from `packages/calendar` through the check runner (`calChecks.ts`, spread into the section's checks): `calendar.fixedVector` computes each SPEC-RAMBAM 8 vector from its inputs, and the beats hold the expected values. **The R5 gate holds**: every I, A, M, S and R vector plan section 6 names (I1–I9; A1–A5, A7, A9, A11; M1–M5; S1–S6; R1, R2) is a beat check, and `unitBC.test.ts` holds each check's expected value against the spec's table and `rambam-vectors.json`. Other checks: the named spans (`duration`), the cycle's leap years and months, the gates and weekdays of Rosh Hashanah over years 1–6000, the year kinds by weekday (8:10), the gaps by year length (8:7–8), the fixed month lengths (8:5–6), the tekufah hours (9:4), the 28-year return, his weekday and day-of-month rules for 4930, Rav Ada's 9 h 642 p in the first year of a cycle, and the gap between the two tekufot.
+- Drawings (`CalendarDiagrams.tsx`, `calLogic.ts`): the week ring (the molad at its weekday, hour and part; the previous molad and a month's step; step by month or year, play); the wheel of nineteen years (leap years shaded, a tap on a year moves to it); the gates panel; and the year ring of the tekufot (Shmuel's four tekufot with Nisan at the top, Rav Ada's beside them, the gap between, the new months, and the true Sun's tekufah of 10:7 as a layer). Every part opens a card with its halacha, source chip and tag; labels are kept apart (e2e). Everything drawn is placed at the calendar's exact figure, so both units carry only "The Rambam's calculation".
+- The gates panel is reused: its list is moved out of lesson 8's Rosh Hashanah machine into `overlays/GatesList.tsx`, which the machine now renders with the same markup, strings and behaviour.
+- Tests first (commit `e129354`): `unitBC.test.ts` and `e2e/rambam-calendar.spec.ts` (desktop and phone, English and Hebrew, by taps), and the guard test for `REPLACED_R5`.
+- Hebrew: 121 new strings, none changed, in `docs/HEBREW-REVIEW-R5.md`. Reading points in `docs/HALACHIC-REVIEW-R5.md`.
+- Bundle: main `index-*.js` 2,372.84 kB against 2,365.41 kB on `main` (+7.43 kB; gzip +2.80 kB): the new checks the check runner carries, `calLogic.ts` and the gates list. The section's lazy chunk `RambamMode-*.js` 460.2 kB against 389.2 kB (+71.0 kB: chapters 6–10's renderings, strings and the rings).
+
+**Flags for the owner (R5):**
+1. **`REPLACED_R5` awaits the owner's approval in so many words**: the list of built units grows from `["d", "e", "f"]` to `["b", "c", "d", "e", "f"]` (`units.test.ts`). One line only; the `rambam.spec.ts` line that holds Unit G as coming stays true. No test deleted or loosened (`pnpm guard` clean).
+2. 9:5: the printed "ליל ז'" for the tekufah of Tevet 4930; the arithmetic gives ליל ו' (HALACHIC-REVIEW-R5 point 1).
+3. 10:2: the sign lacks ז' for the seven hours (point 2).
+4. 9:6–8: his day-of-month rule, by our reading, needs four days in about one year in seventeen around his time; only his example is checked (point 4).
+5. The rings' year is not kept in the link (the link keeps unit, day and beat); each beat sets its own year when it opens.
+6. M1–M4 and A7, A9, A11 are years of this century: checks only, not in the words or the default drawings (plan 5.4).
 
 ## Rambam section, phase R4 (will the Moon be seen, chapter 17)
 

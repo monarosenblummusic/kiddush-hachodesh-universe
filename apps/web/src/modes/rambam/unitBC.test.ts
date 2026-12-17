@@ -130,7 +130,7 @@ describe("the gate of R5: every vector plan section 6 names is a check (SPEC-RAM
       expect(got.t, v.id).toBe(t);
       expect(got.eday, v.id).toBe(v.eday);
       if (v.regaim !== undefined) expect(got.r, v.id).toBe(v.regaim);
-      for (const a of ofVector(v.id)) expect(a.equals, `${v.id} ${a.path}`).toEqual({ sign, t, r: v.regaim }[a.path as "sign" | "t" | "r"]);
+      for (const a of ofVector(v.id)) expect(a.equals, `${v.id} ${a.path}`).toEqual({ sign, t, r: v.regaim, weekday: v.weekday }[a.path as "sign" | "t" | "r" | "weekday"]);
     }
   });
 
@@ -230,7 +230,7 @@ describe("the checks read packages/calendar", () => {
   });
 
   it("the molad of 6:7 and the leap years of 6:11", () => {
-    expect(fn("calendar.moladAddMonth", 1, 17, 107)).toBe("3-5-900");
+    expect(fn("calendar.moladAddMonth", 1, 17, 107)).toEqual({ from: "1-17-107", to: "3-5-900" });
     expect(fn("calendar.cycleLeaps")).toBe("3, 6, 8, 11, 14, 17, 19");
     expect(fn("calendar.cycleMonthsCount")).toBe(235);
   });

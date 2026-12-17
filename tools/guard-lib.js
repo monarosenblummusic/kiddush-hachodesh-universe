@@ -545,3 +545,20 @@ export const REPLACED_R4 = [
     why: WHY_R4,
   },
 ];
+
+const WHY_R5 = "phase R5 builds Unit B, the fixed calendar, and Unit C, the tekufot (RAMBAM-SECTION-PLAN 8; the owner's \"Continue to r5\" of 17 Dec 2026): the two units that showed as coming are now built, so the built list adds b and c";
+
+/**
+ * Phase R5: Units B and C are built. The pinned list of built units gains b and c; the line that held them as
+ * coming is replaced by the same claim one phase on (guard.test.ts "R5"). The rambam.spec.ts line that holds
+ * Unit G as coming stays true and is not touched.
+ */
+export const REPLACED_R5 = [
+  {
+    file: "units.test.ts",
+    test: "units A–G (plan 6) › lists the seven units in order; R2 builds only Unit D",
+    from: `expect(UNITS.filter((u) => u.beats.length > 0).map((u) => u.id)).toEqual(["d", "e", "f"]);`,
+    to: `expect(UNITS.filter((u) => u.beats.length > 0).map((u) => u.id)).toEqual(["b", "c", "d", "e", "f"]);`,
+    why: WHY_R5,
+  },
+];

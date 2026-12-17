@@ -115,6 +115,10 @@ test("R5: the gates panel shows which gates close for a year, and Rosh Hashanah'
   await page.goto("/?mode=rambam&ru=b&rs=6&lang=en");
   await expect(page.getByTestId("cal-diagram")).toHaveAttribute("data-year", "3");
   const gates = page.getByTestId("cal-gates");
+  // Until a guess is made the gates do not give the answer away.
+  await expect(gates.locator("li[data-closed=true]")).toHaveCount(0);
+  await expect(page.getByTestId("cal-rh")).toHaveCount(0);
+  await page.getByTestId("predict-thu").click();
   // Year 3 (vector A3): molad 3-22-876, so molad zaken, then lo ADU: Thursday.
   await expect(gates.locator("li[data-closed=true]")).toHaveCount(2);
   await expect(page.getByTestId("cal-rh")).toContainText("Thursday");

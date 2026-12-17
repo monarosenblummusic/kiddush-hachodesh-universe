@@ -8,6 +8,8 @@ import { FULL, mod } from "@khu/calendar";
 import { formatAngle } from "../calculator/format.ts";
 import { formatApogee } from "./checks.ts";
 import type { ItemTag, MoonView, SunView, VisView } from "./logic.ts";
+import { CYCLE_LEAPS, dhpOf, dhpSign, pointSign, weekPoint, WEEK, type CalView, type TekufahView } from "./calLogic.ts";
+import { BAHARAD, DAY, MONTH } from "@khu/calendar";
 import { fractionText } from "./checks.ts";
 
 export const CARD_IDS = ["earth", "mazalot", "eccentric", "centre", "govah", "sunBody", "meanSun", "trueSun", "course", "equation"] as const;
@@ -131,7 +133,7 @@ export const moonClosureText = (m: MoonView): string | null =>
 export const VIS_CARD_IDS = ["horizon", "visSun", "long1", "lat1", "parallax", "lat2", "circuit", "long3", "long4", "geo", "arc", "quickRules", "limits", "verdict"] as const;
 export type VisCardId = (typeof VIS_CARD_IDS)[number];
 /** Any card a diagram can open: the Sun's (the Earth and the mazalot are shared), the Moon's, or the sighting's. */
-export type AnyCardId = CardId | MoonCardId | VisCardId;
+export type AnyCardId = CardId | MoonCardId | VisCardId | CalCardId;
 
 type VisCardDef = { ref: string; halachot: string[]; tag: ItemTag; sizes?: true; value?: (m: VisView) => string | null };
 
@@ -157,3 +159,29 @@ export const VIS_CARDS: Record<VisCardId, VisCardDef> = {
 
 export const isVisCard = (id: AnyCardId): id is VisCardId => (VIS_CARD_IDS as readonly string[]).includes(id);
 export const visCardTag = (id: VisCardId): ItemTag => VIS_CARDS[id].tag;
+
+/* ---------- the fixed calendar and the tekufot (Units B and C, chapters 6–10) ---------- */
+
+export const CAL_CARD_IDS = ["weekRing", "molad", "moladStep", "baharad", "cycleWheel", "leapYear", "gates", "monthTicks", "tShmuel", "tAda", "tGap", "tTrue"] as const;
+export type CalCardId = (typeof CAL_CARD_IDS)[number];
+/** What a card of Units B and C reads: the rings' year and month. */
+export type CalState = { cal: CalView; tek: TekufahView };
+type CalCardDef = { ref: string; halachot: string[]; tag: ItemTag; value?: (s: CalState) => string | null };
+
+export const CAL_CARDS: Record<CalCardId, CalCardDef> = {
+  weekRing: { ref: "6:2; 6:9", halachot: ["kh.6.2", "kh.6.9"], tag: "rambam" },
+  molad: { ref: "6:3; 6:6", halachot: ["kh.6.3", "kh.6.6", "kh.6.15"], tag: "rambam", value: (s) => pointSign(s.cal.molad) },
+  moladStep: { ref: "6:5–6", halachot: ["kh.6.5", "kh.6.6"], tag: "rambam", value: () => dhpSign(dhpOf(MONTH % WEEK)) },
+  baharad: { ref: "6:8; 6:13", halachot: ["kh.6.8", "kh.6.13"], tag: "rambam", value: () => pointSign(weekPoint(BAHARAD)) },
+  cycleWheel: { ref: "6:10–13", halachot: ["kh.6.10", "kh.6.11", "kh.6.12", "kh.6.13"], tag: "rambam" },
+  leapYear: { ref: "6:11", halachot: ["kh.6.11"], tag: "rambam", value: () => CYCLE_LEAPS.join(", ") },
+  gates: { ref: "7:1–6", halachot: ["kh.7.1", "kh.7.2", "kh.7.3", "kh.7.4", "kh.7.5", "kh.7.6"], tag: "rambam" },
+  monthTicks: { ref: "8:4–6", halachot: ["kh.8.4", "kh.8.5", "kh.8.6"], tag: "rambam" },
+  tShmuel: { ref: "9:1–4", halachot: ["kh.9.1", "kh.9.2", "kh.9.3", "kh.9.4"], tag: "rambam", value: (s) => s.tek.shmuel.signs[0]! },
+  tAda: { ref: "10:1–5", halachot: ["kh.10.1", "kh.10.2", "kh.10.3", "kh.10.5"], tag: "rambam", value: (s) => s.tek.ada.signs[0]! },
+  tGap: { ref: "10:6", halachot: ["kh.10.6"], tag: "rambam", value: (s) => (Math.abs(s.tek.gapParts) / DAY).toFixed(2) },
+  tTrue: { ref: "10:7", halachot: ["kh.10.7"], tag: "rambam" },
+};
+
+export const isCalCard = (id: AnyCardId): id is CalCardId => (CAL_CARD_IDS as readonly string[]).includes(id);
+export const calCardTag = (id: CalCardId): ItemTag => CAL_CARDS[id].tag;

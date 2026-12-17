@@ -6,13 +6,19 @@ import kh from "@khu/content/sources/kiddush-hachodesh";
 import renderings from "./locales/renderings.en.json";
 import moonRenderings from "./locales/renderings.moon.en.json";
 import visRenderings from "./locales/renderings.vis.en.json";
+import calRenderings from "./locales/renderings.cal.en.json";
 
 export type Halacha = { id: string; chapter: number; halacha: number; text: string; source: string; proofread: boolean };
 
 const ALL = kh.halachot as Halacha[];
 export const HALACHOT: ReadonlyMap<string, Halacha> = new Map(ALL.map((h) => [h.id, h]));
-// Chapters 11–13 (phase R2), 14–16 (phase R3) and 17 (phase R4), each in its own file.
-const RENDERINGS = { ...(renderings as Record<string, string>), ...(moonRenderings as Record<string, string>), ...(visRenderings as Record<string, string>) };
+// Chapters 11–13 (phase R2), 14–16 (phase R3), 17 (phase R4) and 6–10 (phase R5), each in its own file.
+const RENDERINGS = {
+  ...(renderings as Record<string, string>),
+  ...(moonRenderings as Record<string, string>),
+  ...(visRenderings as Record<string, string>),
+  ...(calRenderings as Record<string, string>),
+};
 
 export function halacha(id: string): Halacha {
   const h = HALACHOT.get(id);
