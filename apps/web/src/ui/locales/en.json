@@ -132,7 +132,8 @@
     "tierReload": "Reload the page to use it.",
     "lines": "Constellation lines",
     "belt": "Asteroids and the Kuiper belt",
-    "comets": "Comets"
+    "comets": "Comets",
+    "clouds": "Clouds"
   },
   "help": {
     "controls": "Drag to look around. Scroll or pinch to zoom."
@@ -400,7 +401,7 @@
       "tidalTurn": "{{names}}: this moon is turned to keep one face to its planet, as most large moons do; no measured model is used",
       "fasterThanLight": "{{names}}: faster than light, so this is a camera move, not a journey anything could make",
       "adapting": "your eyes adjusting: real eyes take many minutes in the dark; here it takes seconds",
-      "rings": "Saturn's rings: their sizes are real; how much light they let through is drawn by eye",
+      "rings": "Saturn's rings: their sizes are real; each ring's mean transparency is from published values; their fine structure and colour are drawn by the map's author",
       "airGlow": "{{names}}: the glow of the air at the edge is drawn by eye",
       "eclipseShadow": "{{names}}: the shadow on it is computed from round bodies; the Earth's shadow on the Moon is drawn a little larger, for the air",
       "planetshine": "{{names}}: its night side is lit by its planet's light, worked out from the planet's brightness",
@@ -441,6 +442,7 @@
       "surfaceOtherDate": "{{names}}: the surface is a spacecraft map of another date; the clouds have moved since",
       "surfaceTint": "{{names}}: the surface is built on spacecraft data, its colour set by the map's author",
       "surfaceArtist": "{{names}}: the surface is drawn by an artist from spacecraft images",
+      "surfaceClouds": "{{names}}: the clouds are one moment's, frozen; not today's clouds",
       "airHaze": "{{names}}: the blue haze of the air is drawn by eye"
     },
     "millionMi": "{{n}} million mi",

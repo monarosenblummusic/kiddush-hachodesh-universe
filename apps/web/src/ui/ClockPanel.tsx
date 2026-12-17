@@ -6,7 +6,7 @@ import { RATES, clampJd, setRate, writeClock } from "../world/clock.ts";
 import { world } from "../world/world.ts";
 import { setLightTime } from "../world/lightTime.ts";
 import { DEEP_MAX_YEARS, writeDeepYears } from "../world/deepTime.ts";
-import { useSettings, useUi, useWorldView } from "../state/stores.ts";
+import { useInstruments, useSettings, useUi, useWorldView } from "../state/stores.ts";
 import { formatDateInput, parseDateInput } from "./dateInput.ts";
 import { hebrewJump } from "./hebrewJump.ts";
 import { isLeap, monthOrder } from "@khu/calendar";
@@ -25,6 +25,9 @@ export function ClockPanel() {
   const settings = useSettings();
   // In the Calculator the sky is pinned to the evening being calculated (ARCHITECTURE 6.4).
   const pinned = useUi((s) => s.mode) === "calculator";
+  const explore = useUi((s) => s.mode) === "explore";
+  const clouds = useInstruments((s) => s.clouds);
+  const setInstruments = useInstruments((s) => s.set);
   const seenPublished = useWorldView((s) => s.link?.lt === true) && !pinned;
   // The published link catches up a frame later; until then the box shows what was just chosen.
   const [seenChosen, setSeenChosen] = useState<boolean | null>(null);
@@ -248,6 +251,22 @@ export function ClockPanel() {
           <input type="checkbox" data-testid="lines" checked={settings.lines} onChange={(e) => { settings.set({ lines: e.target.checked }); world.invalidate(); }} />{" "}
           {t("settings.lines")}
         </label>
+        {explore && (
+          // V3 D2: the Earth's clouds, off by default. In this row, which scrolls sideways on a phone, and not in the
+          // switches over the sky, where a fourth switch covered the Thread's end on CI's wider fonts.
+          <label>
+            <input
+              type="checkbox"
+              data-testid="clouds-toggle"
+              checked={clouds}
+              onChange={(e) => {
+                setInstruments({ clouds: e.target.checked });
+                world.invalidate();
+              }}
+            />{" "}
+            {t("settings.clouds")}
+          </label>
+        )}
         <DeepDial pinned={pinned} />
       </div>
     </section>

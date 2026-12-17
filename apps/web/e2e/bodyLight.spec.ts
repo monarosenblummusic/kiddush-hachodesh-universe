@@ -32,6 +32,15 @@ async function grey(page: Page): Promise<{ w: number; h: number; v: number[] }> 
 
 const at = (g: { w: number; v: number[] }, x: number, y: number) => g.v[Math.round(y) * g.w + Math.round(x)]!;
 
+/** The q-quantile of the grey values in a box given as fractions of the canvas. */
+const patchQuantile = (g: { w: number; h: number; v: number[] }, x0: number, x1: number, y0: number, y1: number, q: number) => {
+  const v: number[] = [];
+  for (let y = Math.round(g.h * y0); y < g.h * y1; y++) for (let x = Math.round(g.w * x0); x < g.w * x1; x++) v.push(at(g, x, y));
+  v.sort((p, r) => p - r);
+  return v[Math.floor(q * (v.length - 1))]!;
+};
+const patchMedian = (g: { w: number; h: number; v: number[] }, x0: number, x1: number, y0: number, y1: number) => patchQuantile(g, x0, x1, y0, y1, 0.5);
+
 test.describe("the worlds' light on the low tier (V1b)", () => {
   test.beforeEach(async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "one viewport is enough for the pictures");
@@ -234,7 +243,24 @@ test.describe("the worlds' light on the low tier (V1b)", () => {
     const v: number[] = [];
     for (let y = Math.round(g.h * 0.34); y < g.h * 0.4; y++) for (let x = Math.round(g.w * 0.655); x < g.w * 0.69; x++) v.push(at(g, x, y));
     v.sort((a, b) => a - b);
-    expect(v[Math.floor(v.length / 2)]!).toBeGreaterThan(10);
+    // V3-1 (owner, 17 Dec 2026, "Yes, follow the measurements"): at τ ≈ 2.5 almost no sunlight gets through the B ring,
+    // as Cassini's pictures from the unlit side show, so "drawn" means above the empty sky beside it, not above 10.
+    const sky = patchMedian(g, 0.85, 0.9, 0.55, 0.6);
+    expect(v[Math.floor(v.length / 2)]! - sky).toBeGreaterThan(3);
+  });
+
+  test("V3-1: from their unlit side the A ring outshines the B ring, and the B ring darkens the globe behind it", async ({ page }) => {
+    await page.goto(`/?${JD}&v=2&focus=Saturn&dist=4e8&az=2.2&el=0.3&lang=en`);
+    await ready(page);
+    const g = await grey(page);
+    // The same view as S5: the B ring at S5's patch, the A ring just outside it, the globe right of centre, and the
+    // rings crossing in front of it just below.
+    const b = patchMedian(g, 0.655, 0.69, 0.34, 0.4);
+    const a = patchMedian(g, 0.705, 0.72, 0.315, 0.335);
+    expect(a).toBeGreaterThan(2 * b);
+    const globe = patchMedian(g, 0.53, 0.56, 0.48, 0.53);
+    expect(globe).toBeGreaterThan(100);
+    expect(patchQuantile(g, 0.53, 0.56, 0.54, 0.58, 0.1)).toBeLessThan(0.3 * globe);
   });
 
   test("S2: from far off the Earth, the worlds' exposure does not swing with the Moon's enlarged orbit", async ({ page }) => {

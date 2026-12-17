@@ -91,7 +91,16 @@ export type EarthMoonCtx = {
   surfaces?: SurfaceCtx;
   /** V1b: the worlds' exposure; in space the Earth and Moon are then lit by their sunlight on it (SolarCtx). */
   bodyExposure?: number;
+  /** V3 (V3-DESIGN D2): the Earth's clouds, behind a switch, off by default (owner, V-A4). */
+  clouds?: boolean;
 };
+
+/**
+ * V3: the cloud shell's height above the ground, km. Clouds are lower (to about 12 km); 25 km keeps the shell clear of
+ * the ground's depth at every distance the Earth is drawn from, and is under a pixel above the limb until the Earth
+ * is some 250,000 px across.
+ */
+export const CLOUD_SHELL_KM = 25;
 
 export class EarthMoonLayer {
   readonly scene = new Scene();
@@ -130,6 +139,9 @@ export class EarthMoonLayer {
   hazeShown = false;
   /** Whether the city lights are drawn this frame (their own light counts in the highlight floor). */
   private nightShown = false;
+  /** V3: the clouds' shell, made the first time they are switched on; whether it is drawn this frame. */
+  private clouds: Mesh | null = null;
+  cloudsShown = false;
   /** V2-DESIGN D11: the bodies drawn here with a brightness from an extrapolated formula. */
   brightnessExtrapolated: string[] = [];
   /** V1b: the Earth and the Moon as discs for the highlight floor; rel and angR from the eye, km; weight its fade. */
@@ -227,6 +239,24 @@ export class EarthMoonLayer {
     mat.needsUpdate = true;
   }
 
+  /**
+   * V3: the clouds' shell, a child of the Earth so it turns with the map. It is lit by the body shader with the
+   * Earth's own sunlight and eclipse uniforms (shared objects), by Lambert's law, without the glint.
+   */
+  private cloudShell(): Mesh {
+    if (this.clouds) return this.clouds;
+    const mat = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, transparent: true, depthWrite: false });
+    const u = withBody(mat);
+    const e = this.earthEclipse;
+    Object.assign(u, { khuSun: e.khuSun, khuSunR: e.khuSunR, khuOcc: e.khuOcc, khuOccN: e.khuOccN, khuCentre: e.khuCentre, khuDrawScale: e.khuDrawScale, khuShineDir: e.khuShineDir, khuShine: e.khuShine, khuE: e.khuE, khuSunDir: e.khuSunDir, khuClamp: e.khuClamp });
+    u.khuSpec.value = 0;
+    u.khuLaw.value.set(0, 1);
+    this.clouds = new Mesh(new SphereGeometry(BODY_RADIUS_KM.Earth + CLOUD_SHELL_KM, 128, 64), mat);
+    this.clouds.name = "Earth.clouds";
+    this.earth.add(this.clouds);
+    return this.clouds;
+  }
+
   /** V1: the Earth's and the Moon's maps (render/surfaces.ts), as SolarLayer.dressSurface does for the planets. */
   private dress(ctx: EarthMoonCtx, earthPx: number, moonPx: number, moonColour: { r: number; g: number; b: number }): void {
     this.surfacesShown = [];
@@ -238,7 +268,7 @@ export class EarthMoonLayer {
       const size = e && s ? wantedSize(px, s.tier, e.sizes, min, e.kind === "water" ? WATER_MAX : Infinity) : null;
       return e && size !== null && s ? surfaceTexture(map, size, s.frame, s.gl, s.invalidate) : null;
     };
-    const set = (mat: MeshStandardMaterial, key: "map" | "emissiveMap" | "roughnessMap", tex: import("three").Texture | null) => {
+    const set = (mat: MeshStandardMaterial, key: "map" | "emissiveMap" | "roughnessMap" | "alphaMap", tex: import("three").Texture | null) => {
       if (mat[key] !== tex) {
         mat[key] = tex;
         mat.needsUpdate = true;
@@ -272,6 +302,19 @@ export class EarthMoonLayer {
       em.color.set(EARTH_PLAIN);
       this.earthExtra.khuNight.value = 0;
     }
+    // V3 (V3-DESIGN D2): the clouds, over the map only, in the map's white; their cover is the cloud map.
+    const cloudTex = ctx.clouds && day && dayTex && !ctx.standingOnEarth ? get("earth-clouds", earthPx) : null;
+    this.cloudsShown = !!cloudTex;
+    if (cloudTex) {
+      const c = this.cloudShell();
+      const cm = c.material as MeshStandardMaterial;
+      // The map is sRGB, so the GPU decodes its alpha to linear: thin cloud hides less ground than its code value says, and
+      // over black space the clouds show the map's encoded brightness (V3A-AUDIT N8).
+      set(cm, "alphaMap", cloudTex);
+      cm.color.copy(em.color);
+      c.visible = true;
+      this.surfacesShown.push({ id: "Earth", map: "earth-clouds" });
+    } else if (this.clouds) this.clouds.visible = false;
     // The haze stands in for the air only where the scattering shell is not drawn, and only on the surface's colours.
     // Only on the map: a plain blue Earth whose map is missing gets none (V1A re-audit R3).
     this.hazeShown = !this.shellShown && !!(day && dayTex && earthPx >= MAP_MIN_PX);

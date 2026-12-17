@@ -137,12 +137,14 @@ export type Instruments = {
   /** U5: the asteroids (with the Trojans, Hildas and Kuiper belt) and the comets, off by default (U5-A4). */
   belt: boolean;
   comets: boolean;
+  /** V3: the Earth's clouds, off by default (owner, V-A4). */
+  clouds: boolean;
   card: string | null;
   /** The world whose "Months and years here" panel is open (JOURNEYS 5.2). */
   calendar: string | null;
   set: (p: Partial<Omit<Instruments, "set">>) => void;
 };
-export const useInstruments = create<Instruments>((set) => ({ ruler: null, trails: [], cones: false, belt: false, comets: false, card: null, calendar: null, set: (p) => set(p) }));
+export const useInstruments = create<Instruments>((set) => ({ ruler: null, trails: [], cones: false, belt: false, comets: false, clouds: false, card: null, calendar: null, set: (p) => set(p) }));
 
 /**
  * The eye (ARCHITECTURE 5.5): what it is set for and the faintest star shown, published at most 10 times a second

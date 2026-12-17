@@ -545,3 +545,20 @@ export const REPLACED_R4 = [
     why: WHY_R4,
   },
 ];
+
+/**
+ * V3-1 (owner, 17 Dec 2026, "Yes, follow the measurements"): with the rings drawn from their measured optical depth,
+ * the B ring (τ ≈ 2.5) seen from its unlit side is nearly dark, as Cassini's pictures show. bodyLight's S5 pinned the
+ * pre-V3 drawing choice (30 % of the light through the ring, a grey value above 10); it now holds the B ring above
+ * the empty sky beside it, and a new test holds the pattern (the A ring brighter than the B ring; the B ring darkens
+ * the globe behind it).
+ */
+export const REPLACED_V3 = [
+  {
+    file: "bodyLight.spec.ts",
+    test: "the worlds' light on the low tier (V1b) › S5: Saturn's rings seen from their unlit side are dim but drawn",
+    from: `expect(v[Math.floor(v.length / 2)]!).toBeGreaterThan(10);`,
+    to: `expect(v[Math.floor(v.length / 2)]! - sky).toBeGreaterThan(3);`,
+    why: "V3-1 (owner, 17 Dec 2026): Saturn's B ring follows the measurements and is nearly dark from its unlit side",
+  },
+];

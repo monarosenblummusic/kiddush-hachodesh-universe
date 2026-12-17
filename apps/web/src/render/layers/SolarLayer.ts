@@ -30,7 +30,7 @@ import i18n from "i18next";
 import { drawn, drawnPositionsAt, positionsAt, tree } from "../../world/world.ts";
 import { echoText, seenFrom } from "../../world/lightTime.ts";
 import { quatToThree, toThree } from "../toThree.ts";
-import { COLOUR_MAP, MAP_MIN_PX, MOON_MAP_MIN_PX, NEPTUNE_MEAN, lumaTint, mapTint, meanColour, surfaceIndex, surfaceTexture, wantedSize, withLumaTint } from "../surfaces.ts";
+import { COLOUR_MAP, MAP_MIN_PX, MOON_MAP_MIN_PX, NEPTUNE_MEAN, lumaTint, mapTint, meanColour, ringProfileFiles, surfaceIndex, surfaceTexture, wantedSize, withLumaTint } from "../surfaces.ts";
 import type { WebGLRenderer } from "three";
 import { CometLayer, type View } from "./comets.ts";
 import { setEclipse } from "../materials/eclipse.ts";
@@ -38,7 +38,7 @@ import { withBody, type BodyUniforms } from "../materials/body.ts";
 import { WHITE, discness, exposedOverThreshold, type LitDisc } from "../exposure.ts";
 import { EARTH_MAP_SCALE, lawK, lawL, lawOf, phaseGain, albedoColour, albedoLumaTint, albedoTint, bodyE, mapLuminance, phaseAngleDeg, reflectanceScale, sunLuxAt } from "../../world/bodyLight.ts";
 import { EARTH_PLAIN } from "./EarthMoonLayer.ts";
-import { eclipseState, shineWhiteOf } from "../shade.ts";
+import { eclipseState, pointSunSeen, shineWhiteOf } from "../shade.ts";
 
 /** V1b step 6: a moon's planetshine for the floor, when it has one. */
 const shineOf = (b: BodyId, jd: number): { shineWhite?: number } => {
@@ -47,7 +47,8 @@ const shineOf = (b: BodyId, jd: number): { shineWhite?: number } => {
 };
 // Below this many pixels across, a body's eclipse factor is not worth computing; the honesty tag uses the same rule.
 import { ECLIPSE_MIN_PX } from "../../world/hud.ts";
-import { RING_REACH, SATURN_RINGS, saturnRingNormal } from "../rings.ts";
+import { RING_OLD_B_LUM, RING_PROFILE_IN_KM, RING_PROFILE_OUT_KM, RING_REACH, RING_STRIP_B_LUM, saturnRingNormal } from "../rings.ts";
+import { standInProfile, withRingFace, withRingShadow, type RingFaceUniforms, type RingProfile, type RingShadowUniforms } from "../materials/rings.ts";
 import { RIM_SCALE, rimMaterial } from "../materials/rim.ts";
 import { sunMaterial, type SunUniforms } from "../materials/sun.ts";
 import { glareMesh } from "../materials/glare.ts";
@@ -84,6 +85,12 @@ export const SOLAR_SUN_E = 2.6;
 export const RING_GAIN = SOLAR_SUN_E / (WHITE * Math.PI);
 /** The share of sunlight a ring's face turned from the Sun shows, by light passing through it (V1B-DESIGN D5). */
 export const RING_BACK = 0.3;
+/**
+ * V3: the profile's colour scaled so the B ring is as bright as it was drawn before V3 with the Sun and the eye 26°
+ * above the rings (the old colour's luminance × the old Lambert factor sin 26° × its opacity 0.85, over the profile's
+ * B ring luminance, render/rings.ts RING_STRIP_B_LUM). The colour stays the map author's (an Illustration).
+ */
+export const RING_PROFILE_GAIN = (RING_GAIN * RING_OLD_B_LUM * Math.sin((26 * Math.PI) / 180) * 0.85) / RING_STRIP_B_LUM;
 
 /** Colours are drawing decisions (Illustration until U2's physical light, step 8). Bodies without one are grey. */
 const U2_COLOR: Record<string, string> = {
@@ -93,6 +100,22 @@ const U2_COLOR: Record<string, string> = {
 export const bodyColor = (id: string): string => V1_COLOR[id] ?? U2_COLOR[id] ?? "#a8a39c";
 
 const ORBIT_SAMPLES = 256;
+
+/**
+ * V3 D5 (V2-9): a moon whose drawn place lies behind its planet's drawn disc, as seen from the eye. Its point is not
+ * drawn there: the points' pass has no depth test, so without this the point would show through the planet.
+ */
+export function behindParent(b: BodyId, rel: Vec3, placed: ReadonlyMap<string, { rel: Vec3; radius: number }>): boolean {
+  const parent = BODY_TABLE[b].parent;
+  if (!parent || parent === "Sun") return false;
+  const p = placed.get(parent);
+  if (!p) return false;
+  const dp = vlen(p.rel);
+  const dm = vlen(rel);
+  if (!(dm > dp) || !(dp > p.radius)) return false;
+  const cos = (rel.x * p.rel.x + rel.y * p.rel.y + rel.z * p.rel.z) / (dm * dp);
+  return cos > Math.cos(Math.asin(p.radius / dp));
+}
 const MARKER_PX = 3;
 
 export type SolarCtx = {
@@ -177,11 +200,21 @@ export class SolarLayer {
   private readonly points: Points;
   /** For the tests and the honesty tag: the worlds drawn as points this frame, and those whose brightness is extrapolated. */
   pointsShown: string[] = [];
+  /** This frame's placements, so a moon's point can be hidden behind its planet's drawn disc (V3 D5). */
+  private placedNow = new Map<string, { rel: Vec3; radius: number }>();
   brightnessExtrapolated: string[] = [];
   private readonly meshes = new Map<BodyId, Mesh>();
   private readonly eclipse = new Map<BodyId, BodyUniforms>();
-  /** Saturn's rings, children of its mesh so they share its place, size and depth band; Saturn shadows them. */
-  private readonly rings: { mesh: Mesh; u: BodyUniforms }[] = [];
+  /**
+   * Saturn's rings, one mesh from the profile's inner to outer edge (V3-DESIGN D1), a child of Saturn's mesh so it
+   * shares its place, size and depth band; Saturn shadows it and it shadows Saturn.
+   */
+  private readonly rings: { mesh: Mesh; u: BodyUniforms; face: RingFaceUniforms }[] = [];
+  private ringShadowU: RingShadowUniforms | null = null;
+  private readonly ringStandIn: RingProfile = standInProfile();
+  private ringProfileLoaded = false;
+  /** For the tests (V3A-AUDIT S2): the measured profile, not the stand-in, is on the ring face. */
+  ringProfileShown = false;
   /** The rings' turn in the layer's axes (their plane is Saturn's equator); kept as Saturn's globe turns under them. */
   private readonly ringWorldQ = new Quaternion();
   /** V1: the surface maps drawn this frame, by body (the honesty tag reads them). */
@@ -245,19 +278,25 @@ export class SolarLayer {
     const saturn = this.meshes.get("Saturn")!;
     const rS = BODY_TABLE.Saturn.radiusKm;
     const pole = toThree(saturnRingNormal());
-    for (const r of SATURN_RINGS) {
-      const mat = new MeshStandardMaterial({ color: r.colour, roughness: 1, metalness: 0, side: DoubleSide, transparent: true, opacity: r.opacity, depthWrite: false });
-      // V1b: at the exposure's floor the rings look as they did under the light of 16 December (an Illustration).
-      mat.color.multiplyScalar(RING_GAIN);
-      const ring = new Mesh(new RingGeometry(r.innerKm / rS, r.outerKm / rS, 128, 1), mat);
-      ring.name = `Saturn.ring.${r.name}`;
+    {
+      const mat = new MeshStandardMaterial({ color: "#ffffff", roughness: 1, metalness: 0, side: DoubleSide, transparent: true, depthWrite: false });
+      // RingGeometry's segments run round the ring; 4 across, so the radius is read per pixel from the profile.
+      const ring = new Mesh(new RingGeometry(RING_PROFILE_IN_KM / rS, RING_PROFILE_OUT_KM / rS, 256, 4), mat);
+      ring.name = "Saturn.rings";
       // RingGeometry lies in its XY plane: turn its +Z onto Saturn's pole.
       this.ringWorldQ.setFromUnitVectors(new Vector3(0, 0, 1), pole);
       ring.quaternion.copy(this.ringWorldQ);
       saturn.add(ring);
       const ru = withBody(mat);
+      // Kept for v1bAudit.test.ts, which reads the uniform; since V3 the ring face replaces the line that used it.
       ru.khuRing.value = RING_BACK;
-      this.rings.push({ mesh: ring, u: ru });
+      const face = withRingFace(mat, this.ringStandIn, RING_PROFILE_IN_KM / rS, RING_PROFILE_OUT_KM / rS, RING_PROFILE_GAIN);
+      this.rings.push({ mesh: ring, u: ru, face });
+      const sm = saturn.material;
+      if (sm instanceof MeshStandardMaterial) {
+        this.ringShadowU = withRingShadow(sm, this.ringStandIn);
+        this.ringShadowU.khuRingN.value.copy(pole);
+      }
     }
     for (const [id, colour] of Object.entries(RIM_WORLDS)) {
       const body = this.meshes.get(id as BodyId);
@@ -451,7 +490,12 @@ export class SolarLayer {
     const k = KM_PER_AU_POINTS;
     const br = brightnessAt(b, { x: trueRel.x * k, y: trueRel.y * k, z: trueRel.z * k }, { x: sunTrue.x * k, y: sunTrue.y * k, z: sunTrue.z * k });
     if (!br) return;
-    const pt = bodyPoint(br.lux * (b === "Sun" ? p.sunSeen : 1), p.limitMag, discPx);
+    // V3 D5 (V2-9): a moon behind its planet's drawn disc shows no point.
+    if (behindParent(b, trueRel, this.placedNow)) return;
+    const pt0 = bodyPoint(br.lux * (b === "Sun" ? p.sunSeen : 1), p.limitMag, discPx);
+    if (!(pt0.alpha * (em ? 1 : alpha) > 0.01)) return;
+    // V3 D5 (V2-9): a point keeps the eclipse factor its disc would draw; computed only for a point that would show.
+    const pt = b === "Sun" ? pt0 : bodyPoint(br.lux * pointSunSeen(b, ctx.jd), p.limitMag, discPx);
     const a = pt.alpha * (em ? 1 : alpha);
     if (!(a > 0.01)) return;
     const mc = (mesh.material as MeshStandardMaterial).color;
@@ -527,6 +571,7 @@ export class SolarLayer {
     this.litDiscs = [];
     const sunTrue = placed.find((p) => p.id === "Sun")?.rel ?? { x: 0, y: 0, z: 0 };
     const placedRel = new Map(placed.map((p) => [p.id as string, p.rel]));
+    this.placedNow = new Map(placed.map((p) => [p.id as string, p]));
     this.markerCol.fill(0);
     this.ghostCol.fill(0);
     const seen = drawn.seenFrom ? seenFrom(drawn.seenFrom, jd) : null;
@@ -623,9 +668,26 @@ export class SolarLayer {
       if (b === "Saturn") {
         // Saturn's shadow on its rings (ARCHITECTURE 5.7): Saturn is the occulter, at the centre.
         const st = mesh.visible && px >= ECLIPSE_MIN_PX ? eclipseState("Saturn", jd, mesh.position, radius / BODY_TABLE.Saturn.radiusKm, this.sunE, ctx.bodyExposure) : null;
+        // The profile's files, once the rings are wide enough to show their structure.
+        const files = !this.ringProfileLoaded && ctx.surfaces && px * RING_REACH(BODY_TABLE.Saturn.radiusKm) >= MAP_MIN_PX ? ringProfileFiles(ctx.surfaces.invalidate) : null;
+        if (files) {
+          this.ringProfileLoaded = true;
+          this.ringProfileShown = true;
+          for (const r of this.rings) {
+            r.face.khuTau.value = files.tau;
+            r.face.khuRingCol.value = files.colour;
+          }
+          if (this.ringShadowU) this.ringShadowU.khuTau.value = files.tau;
+        }
+        // The rings' shadow on Saturn reads its place in true km whatever the disc's size.
+        const su = this.eclipse.get("Saturn");
+        if (su) {
+          su.khuCentre.value.copy(mesh.position);
+          su.khuDrawScale.value = radius / BODY_TABLE.Saturn.radiusKm;
+        }
         for (const r of this.rings) {
           r.mesh.quaternion.copy(mesh.quaternion).invert().multiply(this.ringWorldQ);
-          (r.mesh.material as MeshStandardMaterial).opacity = alpha * (SATURN_RINGS.find((x) => r.mesh.name.endsWith(x.name))?.opacity ?? 1);
+          r.face.khuRingFade.value = alpha;
           r.u.khuE.value = this.sunE;
           r.u.khuSunDir.value.copy(sunRel).sub(mesh.position).normalize();
           if (st) setEclipse(r.u, { ...st, occulters: [{ centre: { x: 0, y: 0, z: 0 }, radiusKm: BODY_TABLE.Saturn.radiusKm }] });

@@ -2,7 +2,7 @@
  * V2 (docs/V2-DESIGN.md D3): the low tier's drawn glare round the Sun, where mid and high have bloom. One quad facing
  * the camera, additive, no depth, in the small bodies' pass (drawn before the bodies, so a world in front covers it).
  * Its value `s` px beyond the limb is a²/(a² + s²), a = 4 px, faded out between 0.6R and R (world/points.ts).
- * Written straight to the display (not tone-mapped): it is how the picture shows a light too bright for it.
+ * Not tone-mapped (it is how the picture shows a light too bright for it), but sent through the sRGB step (V3 D5).
  */
 import { AdditiveBlending, Color, Mesh, PlaneGeometry, ShaderMaterial } from "three";
 import { GLARE_CORE_PX } from "../../world/points.ts";
@@ -40,6 +40,8 @@ export function glareMesh(): Mesh<PlaneGeometry, ShaderMaterial & { uniforms: Gl
         float a2 = ${GLARE_CORE_PX.toFixed(1)} * ${GLARE_CORE_PX.toFixed(1)};
         float v = s <= 0.0 ? 1.0 : a2 / (a2 + s * s) * (1.0 - smoothstep(0.6 * uReachPx, uReachPx, s));
         gl_FragColor = vec4(uColour * v, 1.0);
+        // V3 D5 (V2-9): through the output's sRGB step, as every other light in the picture.
+        #include <colorspace_fragment>
       }`,
     transparent: true,
     blending: AdditiveBlending,
