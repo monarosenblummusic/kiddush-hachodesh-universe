@@ -1,6 +1,6 @@
 # Hebrew review, V2 (Sun, far points, city lights and earthshine)
 
-One new string. English is written fresh; the Hebrew below is a draft for the owner.
+One new string. English is written fresh. **Approved by the owner as drafted, 17 December 2026, 19:08 UTC.**
 
 | Key | English | Hebrew (draft) |
 |---|---|---|

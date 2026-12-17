@@ -287,9 +287,9 @@ Design by Fable: `docs/V2-DESIGN.md`. Built in its order, one commit per step, o
 - **V2-4.** The pointers stay in the banded scene (the design moved them to the small bodies' pass), as the dots were.
 - **V2-5 (Q3).** In the default Solar System view no planet's point passes the limit while the Sun is in view (limit 2.4 from 40 AU); the view shows the Sun, orbits, names and reticles. "Shade your eyes" brings out the bright planets.
 - **V2-6 (AgX trial).** With `TONE_CURVE = "agx"` the design's at-risk tests pass on desktop: `eclipse` (ECL-01, ECL-06; the design predicted ECL-06 would fail), `tiers`, `lessonTiers`, `starTiers`, `starFigures`, `moonNight` (59 passed). The whole suite and a low-against-high picture comparison were not run under AgX, so it ships on ACES, the curve every test was written against. Adopting AgX is a change of look for the owner to see first; one constant flips it.
-- **V2-7.** Hebrew: one new string, `docs/HEBREW-REVIEW-V2.md`.
+- **V2-7.** Hebrew: one new string, `docs/HEBREW-REVIEW-V2.md`. Approved by the owner as drafted, 17 Dec 2026 19:08 UTC.
 
-- **V2-8 (owner's questions).** Q1–Q3 of the design were on a card to the owner while building; the recommended answers are built. Opus audited in place of Fable (owner, 17 Dec 2026 06:14 UTC), and the owner approved the merge once Opus approves.
+- **V2-8 (owner's questions).** Q1–Q3 of the design were on a card to the owner while building; the recommended answers are built. The owner took all three as recommended on 17 Dec 2026, 16:01 UTC. PR 27 merged 16:21 UTC (`e9fb442`) on the owner's choice, with the phone `ladderFar` frame-time check red (it fails its first try on `main` too). Opus audited in place of Fable (owner, 17 Dec 2026 06:14 UTC), and the owner approved the merge once Opus approves.
 - **V2-9 (audit, open).** Points leave out the eclipse factor (V2-3); the rectangle view test underestimates very large discs seen edge-on (0.17 at 400 km along the horizon); the low tier's glare is written without the sRGB step; a moon's point is hidden behind its planet's disc. Each is small and left for V3.
 
 **Audit and fixes.** Opus's audit (`docs/audits/V2-AUDIT.md`): NO-GO on B1 (this section was a draft); should-fixes S1–S5. Taken:
