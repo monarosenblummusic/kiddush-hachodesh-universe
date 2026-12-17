@@ -7,7 +7,7 @@
  * TypeScript, so the tests can check what the shader draws.
  */
 import { BODY_TABLE, type BodyId } from "@khu/ephemeris";
-import { magnitudeToLux, sunMagnitude } from "@khu/sky";
+import { bodyMagnitude, magnitudeToLux, moonMagnitude, planetMagnitude, sunMagnitude, type PlanetName } from "@khu/sky";
 import { E_MAX } from "../render/exposure.ts";
 
 const DEG = Math.PI / 180;
@@ -134,4 +134,81 @@ export const bodyE = (exposure: number, rAu: number): number => Math.min(E_MAX, 
 export function phaseAngleDeg(toSun: readonly number[], toEye: readonly number[]): number {
   const d = toSun[0]! * toEye[0]! + toSun[1]! * toEye[1]! + toSun[2]! * toEye[2]!;
   return Math.acos(Math.max(-1, Math.min(1, d))) / DEG;
+}
+
+// ---------------------------------------------------------------- V2-DESIGN D6: the phase gain (V1b-4)
+
+const DISC_GRID = 48;
+const discCache = new Map<string, number>();
+
+/** The law's mean over the visible disc at phase α, as drawn (its L and k at that phase), not normalised. */
+function lawDiscRaw(law: Law, alphaDeg: number): number {
+  const a = (alphaDeg * Math.PI) / 180;
+  const sx = Math.sin(a);
+  const sz = Math.cos(a);
+  const L = lawL(law, alphaDeg);
+  const k = lawK(law, alphaDeg);
+  let sum = 0;
+  let n = 0;
+  for (let i = 0; i < DISC_GRID; i++) {
+    for (let j = 0; j < DISC_GRID; j++) {
+      const x = ((i + 0.5) / DISC_GRID) * 2 - 1;
+      const y = ((j + 0.5) / DISC_GRID) * 2 - 1;
+      const r2 = x * x + y * y;
+      if (r2 > 1) continue;
+      const z = Math.sqrt(1 - r2);
+      sum += reflectance(x * sx + z * sz, z, L, k);
+      n++;
+    }
+  }
+  return sum / n;
+}
+
+/**
+ * The law's mean over the visible disc at phase α ÷ its mean at full phase (numeric, 48 × 48, cached per 0.5°): how the
+ * drawn disc's light falls with phase before any gain.
+ */
+export function lawDisc(law: Law, alphaDeg: number): number {
+  const q = Math.round(Math.min(179.5, Math.max(0, alphaDeg)) * 2) / 2;
+  const key = `${law.lunar ? "l" : "m"}${law.k}:${q}`;
+  let v = discCache.get(key);
+  if (v === undefined) {
+    v = lawDiscRaw(law, q) / lawDiscRaw(law, 0);
+    discCache.set(key, v);
+  }
+  return v;
+}
+
+const PLANETS = new Set<string>(["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"]);
+
+/** The body's catalogue brightness at phase α against full phase, at fixed distances: 10^(−0.4·(V(α) − V(0))). */
+export function skyPhase(id: BodyId, alphaDeg: number): { ratio: number; extrapolated: boolean } {
+  if (id === "Moon") {
+    const a = moonMagnitude(1, 384400, alphaDeg);
+    const z = moonMagnitude(1, 384400, 0);
+    return { ratio: 10 ** (-0.4 * (a.v - z.v)), extrapolated: a.extrapolated };
+  }
+  if (PLANETS.has(id)) {
+    const p = id as PlanetName;
+    const a = planetMagnitude(p, { alphaDeg, rAu: 1, dAu: 1 });
+    const z = planetMagnitude(p, { alphaDeg: 0, rAu: 1, dAu: 1 });
+    return { ratio: 10 ** (-0.4 * (a.v - z.v)), extrapolated: a.extrapolated };
+  }
+  const A = geometricAlbedo(id);
+  const R = BODY_TABLE[id].radiusKm;
+  return { ratio: 10 ** (-0.4 * (bodyMagnitude(A, R, 1, 1, alphaDeg) - bodyMagnitude(A, R, 1, 1, 0))), extrapolated: false };
+}
+
+/** Bodies whose disc takes the gain: every body on the lunar law, and Mars (V2-DESIGN D6; not the Lambert worlds). */
+export const takesPhaseGain = (id: BodyId): boolean => id !== "Sun" && (lawOf(id).lunar || id === "Mars");
+
+/**
+ * The phase gain: the catalogue's brightness at this phase over the drawn law's, clamped to 0.1..1.5, so the disc and
+ * the magnitude agree at every phase. 1 for the worlds drawn by Lambert.
+ */
+export function phaseGain(id: BodyId, alphaDeg: number): { gain: number; extrapolated: boolean } {
+  if (!takesPhaseGain(id)) return { gain: 1, extrapolated: false };
+  const sky = skyPhase(id, alphaDeg);
+  const g = sky.ratio / Math.max(lawDisc(lawOf(id), alphaDeg), 1e-9);
+  return { gain: Math.min(1.5, Math.max(0.1, g)), extrapolated: sky.extrapolated };
 }

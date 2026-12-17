@@ -158,6 +158,11 @@ export type Shown = {
   earthAir?: boolean;
   /** V1: the surface maps on screen (render/surfaces.ts), each with the class the data manifest gives it (ARCHITECTURE 6.6). */
   surfaces?: readonly { id: string; tag: "real" | "model" | "illustration"; why: string }[];
+  /**
+   * V2 (V2-DESIGN D11): the worlds whose point is drawn on a brightness formula packages/sky flags as continued past
+   * its published range (a Model).
+   */
+  brightnessExtrapolated?: readonly string[];
   /** V1: the low tier's haze over the Earth, drawn where the scattering shell is not (an Illustration). */
   earthHaze?: boolean;
   /** Stars of the home file were drawn. */

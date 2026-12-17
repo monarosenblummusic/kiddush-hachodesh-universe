@@ -4,7 +4,7 @@
  */
 import { add, cross, dot, length, normalize, quatConjugate, quatRotate, scale, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
 import { BODY_TABLE, type BodyId } from "@khu/ephemeris";
-import { AU_KM, bodyMagnitude, magnitudeToLux, moonMagnitude, planetMagnitude, starRadius, sunMagnitude, type PlanetName } from "@khu/sky";
+import { AU_KM, bodyMagnitude, discOverlap, magnitudeToLux, moonMagnitude, planetMagnitude, starRadius, sunMagnitude, type PlanetName } from "@khu/sky";
 import { PC_M } from "@khu/frames";
 import { starPositionPc, type NearStar } from "../world/nearStars.ts";
 import { occultersFor, sunVisible } from "../world/shadows.ts";
@@ -47,18 +47,65 @@ const R_SUN_PC = 695_700_000 / PC_M;
 
 const ramp = (x: number) => Math.min(1, Math.max(0, x));
 
-/** The light of one body at the eye, lux; null where no brightness rule applies (no albedo, a spacecraft). */
-export function luxAt(id: BodyId, toBody: Vec3, toSun: Vec3): number | null {
+/**
+ * The light of one body at the eye, lux, and whether packages/sky flags its formula as continued past its published
+ * range (V2-DESIGN D4, D11); null where no brightness rule applies (no albedo, a spacecraft).
+ */
+export function brightnessAt(id: BodyId, toBody: Vec3, toSun: Vec3): { lux: number; extrapolated: boolean } | null {
   const dKm = length(toBody);
-  if (id === "Sun") return magnitudeToLux(sunMagnitude(dKm / AU_KM));
+  if (id === "Sun") return { lux: magnitudeToLux(sunMagnitude(dKm / AU_KM)), extrapolated: false };
   const sunFromBody = sub(toSun, toBody);
   const rAu = length(sunFromBody) / AU_KM;
   const alphaDeg = (Math.acos(Math.max(-1, Math.min(1, dot(normalize(sunFromBody), normalize(vec3(-toBody.x, -toBody.y, -toBody.z)))))) / DEG);
-  if (PLANETS.has(id)) return magnitudeToLux(planetMagnitude(id as PlanetName, { rAu, dAu: dKm / AU_KM, alphaDeg }).v);
-  if (id === "Moon") return magnitudeToLux(moonMagnitude(rAu, dKm, alphaDeg).v);
+  if (PLANETS.has(id)) {
+    const b = planetMagnitude(id as PlanetName, { rAu, dAu: dKm / AU_KM, alphaDeg });
+    return { lux: magnitudeToLux(b.v), extrapolated: b.extrapolated };
+  }
+  if (id === "Moon") {
+    const b = moonMagnitude(rAu, dKm, alphaDeg);
+    return { lux: magnitudeToLux(b.v), extrapolated: b.extrapolated };
+  }
   const albedo = BODY_TABLE[id].albedo;
   if (albedo === null) return null;
-  return magnitudeToLux(bodyMagnitude(albedo, BODY_TABLE[id].radiusKm, rAu, dKm / AU_KM, alphaDeg));
+  return { lux: magnitudeToLux(bodyMagnitude(albedo, BODY_TABLE[id].radiusKm, rAu, dKm / AU_KM, alphaDeg)), extrapolated: false };
+}
+
+/** The light of one body at the eye, lux; null where no brightness rule applies (no albedo, a spacecraft). */
+export function luxAt(id: BodyId, toBody: Vec3, toSun: Vec3): number | null {
+  return brightnessAt(id, toBody, toSun)?.lux ?? null;
+}
+
+/**
+ * V2-DESIGN D7: the share of the Sun's disc not covered by any world nearer than it, seen from the eye (true sizes).
+ * The product over the worlds of 1 − their overlap's obscuration (@khu/sky discOverlap).
+ */
+export function sunSeen(sunDir: Vec3, sunAngR: number, sunDist: number, worlds: readonly { dir: Vec3; angR: number; dist: number }[]): number {
+  let seen = 1;
+  for (const w of worlds) {
+    if (!(w.dist < sunDist)) continue;
+    const sep = Math.acos(Math.max(-1, Math.min(1, dot(sunDir, w.dir))));
+    seen *= 1 - discOverlap(sunAngR, w.angR, sep).obscuration;
+    if (seen <= 0) return 0;
+  }
+  return seen;
+}
+
+function sunSeenFrom(v: EyeView, bodies: ReturnType<typeof drawnPositionsAt>["bodies"], toSun: Vec3, sunRho: number): number {
+  const worlds: { dir: Vec3; angR: number; dist: number }[] = [];
+  const sunDir = normalize(toSun);
+  const sunDist = length(toSun);
+  for (const [id, at] of bodies) {
+    if (id === "Sun" || id === "Voyager1") continue;
+    const to = tree.relative(v.eye, at, v.jd, "EARTH");
+    const d = length(to);
+    const R = BODY_TABLE[id].radiusKm;
+    if (!(d > R) || d >= sunDist) continue;
+    const angR = Math.asin(R / d);
+    // Only a world within the Sun's reach on the sky can cover it.
+    if (dot(normalize(to), sunDir) < Math.cos(angR + sunRho)) continue;
+    worlds.push({ dir: normalize(to), angR, dist: d });
+  }
+  return worlds.length ? sunSeen(sunDir, sunRho, sunDist, worlds) : 1;
 }
 
 /** The scene the eye adapts to. */
@@ -110,7 +157,7 @@ export function computedSkyLuminance(lookEnu: Vec3, sunEnu: Vec3, fovDeg: number
   return value;
 }
 
-export function eyeScene(v: EyeView): EyeScene & { sunAltDeg: number | null; skyRule: number } {
+export function eyeScene(v: EyeView): EyeScene & { sunAltDeg: number | null; skyRule: number; sunSeen: number } {
   const viewSr = viewSolidAngle(v.fovDeg, v.aspect);
   const vRad = v.fovDeg * DEG;
   const hRad = 2 * Math.atan(Math.tan(vRad / 2) * v.aspect);
@@ -123,6 +170,7 @@ export function eyeScene(v: EyeView): EyeScene & { sunAltDeg: number | null; sky
   const sunAltDeg = zenith ? Math.asin(Math.max(-1, Math.min(1, dot(normalize(toSun), zenith)))) / DEG : null;
 
   const sources: Source[] = [];
+  let sunSeenNow = 1;
   for (const [id, at] of bodies) {
     if (id === v.standingOn || id === "Voyager1") continue;
     const to = id === "Sun" ? toSun : tree.relative(v.eye, at, v.jd, "EARTH");
@@ -141,6 +189,12 @@ export function eyeScene(v: EyeView): EyeScene & { sunAltDeg: number | null; sky
     // A body in another's shadow sends only the sunlight that reaches it (U2-AUDIT S2): the same factor the shader
     // draws, taken at the middle of the disc you see.
     if (id !== "Sun") lux *= eclipseFactor(id, dir, v.jd, bodies);
+    // V2 (V2-DESIGN D7, RN5): in space, a Sun covered by a nearer world sends only what of it shows. From a world's
+    // ground the air and the horizon already govern the Sun, and the tested ground views keep their eye.
+    else if (v.standingOn === null) {
+      sunSeenNow = sunSeenFrom(v, bodies, to, rho);
+      lux *= sunSeenNow;
+    }
     if (!(lux > 0)) continue;
     const discSr = 2 * Math.PI * (1 - Math.cos(rho));
     sources.push({ id, lux, sizePx: 2 * rho * pxPerRad, share: Math.min(1, discSr / viewSr), inView });
@@ -185,5 +239,5 @@ export function eyeScene(v: EyeView): EyeScene & { sunAltDeg: number | null; sky
     const lookAlt = Math.asin(Math.max(-1, Math.min(1, dot(look, zenith))));
     ground = { luminance: (albedo / Math.PI) * sunLux * Math.sin(sunAltDeg * DEG), share: ramp(0.5 - lookAlt / vRad) };
   }
-  return { sources, viewSr, skyLuminance, ground, sunAltDeg, skyRule };
+  return { sources, viewSr, skyLuminance, ground, sunAltDeg, skyRule, sunSeen: sunSeenNow };
 }

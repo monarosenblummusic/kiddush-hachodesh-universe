@@ -36,7 +36,8 @@ import { MAP_MIN_PX, MOON_MAP_MIN_PX, surfaceIndex, surfaceTexture, wantedSize, 
 import type { SurfaceCtx } from "./SolarLayer.ts";
 import { AU_KM } from "@khu/sky";
 import type { LitDisc } from "../exposure.ts";
-import { EARTH_HAZE_V1B, EARTH_MAP_SCALE, EARTH_SPEC, bodyE, lawL, lawOf, phaseAngleDeg, reflectanceScale, sunLuxAt } from "../../world/bodyLight.ts";
+import { pointerMaterial } from "../materials/pointer.ts";
+import { EARTH_HAZE_V1B, EARTH_MAP_SCALE, EARTH_SPEC, bodyE, lawL, lawOf, phaseAngleDeg, phaseGain, reflectanceScale, sunLuxAt } from "../../world/bodyLight.ts";
 
 /** V1b: the Moon's reflectance in space, its geometric albedo under the lunar law (world/bodyLight.ts). */
 const MOON_A = reflectanceScale("Moon");
@@ -67,6 +68,10 @@ const SIDEREAL_MONTH = 27.321661;
 
 /** `standingOnEarth`: the observer stands on the Earth, so layer 2 does not draw the globe under it (ARCHITECTURE 4.3). */
 export type EarthMoonCtx = {
+  /** The canvas's pixel ratio, for the pointers (sized in CSS px). */
+  pixelRatio?: number;
+  /** V2: points of light are drawn (not in the Calculator), so the finding aid is a reticle, not a dot. */
+  points?: boolean;
   jd: number;
   camera: Position;
   weight: number;
@@ -125,6 +130,8 @@ export class EarthMoonLayer {
   hazeShown = false;
   /** Whether the city lights are drawn this frame (their own light counts in the highlight floor). */
   private nightShown = false;
+  /** V2-DESIGN D11: the bodies drawn here with a brightness from an extrapolated formula. */
+  brightnessExtrapolated: string[] = [];
   /** V1b: the Earth and the Moon as discs for the highlight floor; rel and angR from the eye, km; weight its fade. */
   litDiscs: (Omit<LitDisc, "inView"> & { rel: Vec3; angR: number; weight: number; sunDir: Vec3 })[] = [];
   /** The Earth's own shader additions: the Sun's direction (layer axes), the haze, and whether night lights are on. */
@@ -162,7 +169,8 @@ export class EarthMoonLayer {
     const mg = new BufferGeometry();
     mg.setAttribute("position", new BufferAttribute(this.markerPos, 3));
     mg.setAttribute("color", new BufferAttribute(this.markerCol, 4));
-    this.markers = new Points(mg, new PointsMaterial({ size: 6, sizeAttenuation: false, vertexColors: true, transparent: true, depthTest: false, depthWrite: false }));
+    // V2-DESIGN D5: the finding aid is a reticle, as in the Solar System layer.
+    this.markers = new Points(mg, pointerMaterial(1));
     this.markers.frustumCulled = false;
     this.markers.renderOrder = 10;
     const gg = new BufferGeometry();
@@ -307,6 +315,7 @@ export class EarthMoonLayer {
       this.hazeShown = false;
       // Nor any disc for the highlight floor: a stale Earth here kept the far planets black after "Fly to" (V1B-AUDIT B1).
       this.litDiscs = [];
+      this.brightnessExtrapolated = [];
       this.nightShown = false;
       return [];
     }
@@ -428,6 +437,7 @@ export class EarthMoonLayer {
     this.moonEclipse.khuSpec.value = physical ? 0 : 1;
     // V1b: the discs for the highlight floor (render/exposure.ts). The ground's Moon keeps the sky's scale (D2).
     this.litDiscs = [];
+    this.brightnessExtrapolated = [];
     this.moonEclipse.khuLaw.value.set(0, 1);
     if (physical) {
       const sunWhite = sunLuxAt(sunAu) / Math.PI;
@@ -440,7 +450,13 @@ export class EarthMoonLayer {
         const a = phaseAngleDeg(toSunV, [toEye.x, toEye.y, toEye.z]);
         // V1b step 5: the Moon's lunar-Lambert law in space (the ground keeps Lambert, on the sky's tested scale).
         if (id === "Moon") this.moonEclipse.khuLaw.value.set(lawL(lawOf("Moon"), a), 1);
-        this.litDiscs.push({ id, sizePx: 2 * (rKm / Math.max(d, 1e-9)) * ctx.pixelsPerRadian, rel, sunDir: { x: toSunV[0]!, y: -toSunV[2]!, z: toSunV[1]! }, angR: Math.asin(Math.min(1, rKm / Math.max(d, 1e-9))), sunWhite, litShare: (1 + Math.cos((a * Math.PI) / 180)) / 2, weight, ...(id === "Moon" && moonShine !== undefined ? { shineWhite: moonShine } : {}), ...(id === "Earth" && this.nightShown ? { glow: NIGHT_PEAK_CD_M2 } : {}) });
+        // V2-DESIGN D6: the Moon's disc follows its catalogue phase curve; the floor takes the same gain (Q1).
+        const pg = id === "Moon" ? phaseGain("Moon", a) : { gain: 1, extrapolated: false };
+        const gain = pg.gain;
+        // Audit S3: a gain from an extrapolated phase curve makes the Moon's brightness a Model (D11).
+        if (pg.extrapolated) this.brightnessExtrapolated.push("Moon");
+        if (id === "Moon") this.moonEclipse.khuE.value = this.sun.intensity * gain;
+        this.litDiscs.push({ id, sizePx: 2 * (rKm / Math.max(d, 1e-9)) * ctx.pixelsPerRadian, rel, sunDir: { x: toSunV[0]!, y: -toSunV[2]!, z: toSunV[1]! }, angR: Math.asin(Math.min(1, rKm / Math.max(d, 1e-9))), sunWhite, litShare: (1 + Math.cos((a * Math.PI) / 180)) / 2, weight, ...(gain !== 1 ? { gain } : {}), ...(id === "Moon" && moonShine !== undefined ? { shineWhite: moonShine } : {}), ...(id === "Earth" && this.nightShown ? { glow: NIGHT_PEAK_CD_M2 } : {}) });
       };
       disc("Earth", earthRel, BODY_RADIUS_KM.Earth);
       if (this.moon.visible) disc("Moon", moonRel, BODY_RADIUS_KM.Moon * moonFactor);
@@ -483,10 +499,20 @@ export class EarthMoonLayer {
     // The Earth's disc above took the night flag from the frame before: when the lights come or go, ask for one more
     // frame so the floor sees them (V1B-AUDIT re-check RS4).
     if (this.nightShown !== nightBefore) ctx.surfaces?.invalidate();
+    // V2-DESIGN RS4: the Earth's disc carries this frame's night flag (it was pushed before `dress` set it).
+    for (const d of this.litDiscs) {
+      if (d.id !== "Earth") continue;
+      if (this.nightShown) d.glow = NIGHT_PEAK_CD_M2;
+      else delete d.glow;
+    }
     this.earthExtra.khuSunDirW.value.copy(this.sun.position).normalize();
     this.markerPos.set([e.x, e.y, e.z, m.x, m.y, m.z]);
-    this.markerCol[3] = px(BODY_RADIUS_KM.Earth, length(earthRel)) < 3 ? weight : 0;
-    this.markerCol[7] = px(BODY_RADIUS_KM.Moon * moonFactor, length(moonRel)) < 3 ? weight : 0;
+    // V2-DESIGN D5: the pointer at 0.6 of the placement's opacity; the filled dot of before without points.
+    const pointer = ctx.points ? 0.6 : 1;
+    (this.markers.material as ShaderMaterial).uniforms.uDot!.value = ctx.points ? 0 : 1;
+    if (ctx.pixelRatio !== undefined) (this.markers.material as ShaderMaterial).uniforms.uPixelRatio!.value = ctx.pixelRatio;
+    this.markerCol[3] = px(BODY_RADIUS_KM.Earth, length(earthRel)) < 3 ? pointer * weight : 0;
+    this.markerCol[7] = px(BODY_RADIUS_KM.Moon * moonFactor, length(moonRel)) < 3 ? pointer * weight : 0;
     this.markers.geometry.getAttribute("position").needsUpdate = true;
     this.markers.geometry.getAttribute("color").needsUpdate = true;
 

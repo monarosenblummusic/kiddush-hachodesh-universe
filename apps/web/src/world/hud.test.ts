@@ -161,6 +161,17 @@ describe("the honesty tag (ARCHITECTURE 6.6, JOURNEYS 3.5)", () => {
     expect(deep.some((i) => i.why === "surfaceArtist" || i.why === "airHaze")).toBe(false);
     if (onScreenIds.has("Earth")) expect(honestyItems({ ...f, earthHaze: true }, "real")).toContainEqual({ id: "Earth", tag: "illustration", why: "airHaze" });
   });
+  it("V2-DESIGN D11: a brightness continued past its formula's range adds one Model item for a world on screen, none off screen, and nothing when absent", () => {
+    const f = frame({});
+    const onScreen = [...new Set(honestyItems(f, "real").map((i) => i.id))].filter((id) => ["Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"].includes(id));
+    expect(onScreen.length).toBeGreaterThan(0);
+    const id = onScreen[0]!;
+    const items = honestyItems({ ...f, brightnessExtrapolated: [id] }, "real");
+    expect(items.filter((i) => i.why === "brightnessExtrapolated")).toEqual([{ id, tag: "model", why: "brightnessExtrapolated" }]);
+    expect(honestyItems(f, "real").some((i) => i.why === "brightnessExtrapolated")).toBe(false);
+    const turned = { ...f, look: { x: -f.look.x, y: -f.look.y, z: -f.look.z }, fovDeg: 1 };
+    expect(honestyItems({ ...turned, brightnessExtrapolated: [id] }, "real").some((i) => i.why === "brightnessExtrapolated")).toBe(false);
+  });
   it("V1: close to the Earth, its map and haze are listed once each", () => {
     const o = orbitAt("Earth", { distanceMeters: 3e7, azimuth: 0.3, elevation: 0.2 });
     const p = observerPose(o, W, jd, 0);
@@ -200,3 +211,4 @@ describe("S2: the body you orbit is named out to its default distance (audit U1-
       }
   });
 });
+

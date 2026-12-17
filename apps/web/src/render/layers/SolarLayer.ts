@@ -10,7 +10,6 @@ import {
   LineBasicMaterial,
   LineLoop,
   Mesh,
-  MeshBasicMaterial,
   MeshStandardMaterial,
   PerspectiveCamera,
   Points,
@@ -36,8 +35,8 @@ import type { WebGLRenderer } from "three";
 import { CometLayer, type View } from "./comets.ts";
 import { setEclipse } from "../materials/eclipse.ts";
 import { withBody, type BodyUniforms } from "../materials/body.ts";
-import { WHITE, type LitDisc } from "../exposure.ts";
-import { EARTH_MAP_SCALE, lawK, lawL, lawOf, albedoColour, albedoLumaTint, albedoTint, bodyE, mapLuminance, phaseAngleDeg, reflectanceScale, sunLuxAt } from "../../world/bodyLight.ts";
+import { WHITE, discness, exposedOverThreshold, type LitDisc } from "../exposure.ts";
+import { EARTH_MAP_SCALE, lawK, lawL, lawOf, phaseGain, albedoColour, albedoLumaTint, albedoTint, bodyE, mapLuminance, phaseAngleDeg, reflectanceScale, sunLuxAt } from "../../world/bodyLight.ts";
 import { EARTH_PLAIN } from "./EarthMoonLayer.ts";
 import { eclipseState, shineWhiteOf } from "../shade.ts";
 
@@ -50,6 +49,15 @@ const shineOf = (b: BodyId, jd: number): { shineWhite?: number } => {
 import { ECLIPSE_MIN_PX } from "../../world/hud.ts";
 import { RING_REACH, SATURN_RINGS, saturnRingNormal } from "../rings.ts";
 import { RIM_SCALE, rimMaterial } from "../materials/rim.ts";
+import { sunMaterial, type SunUniforms } from "../materials/sun.ts";
+import { glareMesh } from "../materials/glare.ts";
+import { bodyPoint, glareRadiusPx, glareShown, pointColour, sunPeak } from "../../world/points.ts";
+import { pointerMaterial } from "../materials/pointer.ts";
+import { starMaterial } from "../materials/stars.ts";
+import { brightnessAt } from "../eye.ts";
+import { starColour } from "../starColour.ts";
+import { discInRect, type ViewBasis } from "../discView.ts";
+import { sunMagnitude } from "@khu/sky";
 import { RIM_MIN_PX, RIM_WORLDS, rimFade, sunDisplay } from "../../world/air.ts";
 import type { LabelPoint } from "../labels.ts";
 import { BeltPoints } from "./belt.ts";
@@ -115,7 +123,31 @@ export type SolarCtx = {
    * sunlight on that exposure and coloured by its albedo; without it, by the light of 16 December.
    */
   bodyExposure?: number;
+  /**
+   * V2 (V2-DESIGN D3): on the low tier in space, the eye's star adaptation and the share of the Sun not hidden, for
+   * the drawn glare. Absent on mid and high (bloom) and from the ground.
+   */
+  glare?: { starLuminance: number; seen: number; view: { basis: ViewBasis; fovDeg: number; aspect: number } };
+  /**
+   * V2 (V2-DESIGN D4): draw each world too small for a disc as a point on the stars' rule, against this star limit;
+   * its disc fades out by the same rule. Absent (the Calculator, every unit test): discs and dots as before.
+   */
+  points?: { limitMag: number; sunSeen: number };
+  /** The canvas's pixel ratio, for the points and pointers (sized in CSS px, as three's own points). */
+  pixelRatio?: number;
 };
+
+/** Kilometres in an AU (the layer's unit), for packages/sky's brightness in km. */
+const KM_PER_AU_POINTS = 149_597_870.7;
+/** Where the star sky takes over the Sun (world/starSky.ts: 15,000 AU). */
+const SUN_AS_STAR_AU = 15_000;
+
+/** The Sun's disc in space: the colour the far Sun has as a star (B−V 0.656), largest channel 1 (V2-DESIGN D2). */
+const SUN_DISC_COLOUR: [number, number, number] = (() => {
+  const c = starColour(0.656);
+  const m = Math.max(c[0], c[1], c[2]);
+  return [c[0] / m, c[1] / m, c[2] / m];
+})();
 
 /** What the surface maps need from the frame loop: the tier, a frame counter, a way to ask for another frame. */
 export type SurfaceCtx = { tier: Tier; frame: number; invalidate: () => void; gl: WebGLRenderer | null };
@@ -132,6 +164,20 @@ export class SolarLayer {
    * cannot cut them (SMALL_BODY_NEAR_AU to SMALL_BODY_FAR_AU), before the bodies' bands so a planet hides them.
    */
   readonly smallScene = new Scene();
+  /** V2: the Sun as drawn this frame (layer units, AU), and the low tier's glare round it (V2-DESIGN D3). */
+  private sunDrawn: { rel: Vec3; rPx: number; dist: number } | null = null;
+  private readonly glare = glareMesh();
+  /** For the tests: the glare's reach beyond the limb, px (0 when not drawn). */
+  glareReachPx = 0;
+  /** V2-DESIGN D4: the worlds as points, in the small bodies' pass, each 1 AU along its direction. */
+  private readonly pointPos = new Float32Array(SOLAR_BODIES.length * 3);
+  private readonly pointCol = new Float32Array(SOLAR_BODIES.length * 3);
+  private readonly pointSize = new Float32Array(SOLAR_BODIES.length);
+  private readonly pointAlpha = new Float32Array(SOLAR_BODIES.length);
+  private readonly points: Points;
+  /** For the tests and the honesty tag: the worlds drawn as points this frame, and those whose brightness is extrapolated. */
+  pointsShown: string[] = [];
+  brightnessExtrapolated: string[] = [];
   private readonly meshes = new Map<BodyId, Mesh>();
   private readonly eclipse = new Map<BodyId, BodyUniforms>();
   /** Saturn's rings, children of its mesh so they share its place, size and depth band; Saturn shadows them. */
@@ -172,10 +218,21 @@ export class SolarLayer {
   constructor() {
     // V1: fine enough that a disc filling the view keeps a round edge (VISUAL-AUDIT: the 48 × 24 sphere showed its facets).
     const sphere = new SphereGeometry(1, 96, 48);
+    this.smallScene.add(this.glare);
+    const pg = new BufferGeometry();
+    pg.setAttribute("position", new BufferAttribute(this.pointPos, 3));
+    pg.setAttribute("aColor", new BufferAttribute(this.pointCol, 3));
+    pg.setAttribute("aSize", new BufferAttribute(this.pointSize, 1));
+    pg.setAttribute("aAlpha", new BufferAttribute(this.pointAlpha, 1));
+    this.points = new Points(pg, starMaterial(1));
+    this.points.name = "world-points";
+    this.points.frustumCulled = false;
+    this.points.visible = false;
+    this.smallScene.add(this.points);
     for (const b of SOLAR_BODIES) {
       const mat =
         b === "Sun"
-          ? new MeshBasicMaterial({ color: bodyColor("Sun") })
+          ? sunMaterial()
           : new MeshStandardMaterial({ color: bodyColor(b), roughness: 0.95, metalness: 0 });
       // Eclipse shadows and planetshine (ARCHITECTURE 5.7) on every lit body.
       if (mat instanceof MeshStandardMaterial) this.eclipse.set(b, withBody(mat));
@@ -222,10 +279,8 @@ export class SolarLayer {
     const mg = new BufferGeometry();
     mg.setAttribute("position", new BufferAttribute(this.markerPos, 3));
     mg.setAttribute("color", new BufferAttribute(this.markerCol, 4));
-    this.markers = new Points(
-      mg,
-      new PointsMaterial({ size: 6, sizeAttenuation: false, vertexColors: true, transparent: true, depthTest: false, depthWrite: false }),
-    );
+    // V2-DESIGN D5: the finding aid is a reticle, so the point of light inside it stays visible.
+    this.markers = new Points(mg, pointerMaterial(1));
     this.markers.frustumCulled = false;
     this.markers.renderOrder = 10;
     const gg = new BufferGeometry();
@@ -380,6 +435,69 @@ export class SolarLayer {
     else mat.color.copy(plain);
   }
 
+  /**
+   * V2-DESIGN D4: one world as a point on the stars' rule. Its magnitude is packages/sky's (as the eye's), its colour
+   * the small disc's, its alpha fades as the disc grows; the far Sun is a point boosted up to 64.
+   */
+  private placePoint(ctx: SolarCtx, b: BodyId, i: number, trueRel: Vec3, rel: Vec3, sunTrue: Vec3, drawnPx: number, alpha: number, mesh: Mesh): void {
+    const p = ctx.points!;
+    const d = vlen(trueRel);
+    if (!(d > 0)) return;
+    // Past 15,000 AU the star sky draws the Sun as a star (world/starSky.ts SUN_AS_STAR_PC); one Sun, not two.
+    if (b === "Sun" && d > SUN_AS_STAR_AU) return;
+    // The Earth and the Moon: the Earth–Moon layer draws them at true size as this layer's copies fade (solar.ts).
+    const em = b === "Earth" || b === "Moon";
+    const discPx = em && alpha < 0.5 ? (2 * (BODY_TABLE[b].radiusKm / KM_PER_AU_POINTS) / d) * ctx.pixelsPerRadian : drawnPx;
+    const k = KM_PER_AU_POINTS;
+    const br = brightnessAt(b, { x: trueRel.x * k, y: trueRel.y * k, z: trueRel.z * k }, { x: sunTrue.x * k, y: sunTrue.y * k, z: sunTrue.z * k });
+    if (!br) return;
+    const pt = bodyPoint(br.lux * (b === "Sun" ? p.sunSeen : 1), p.limitMag, discPx);
+    const a = pt.alpha * (em ? 1 : alpha);
+    if (!(a > 0.01)) return;
+    const mc = (mesh.material as MeshStandardMaterial).color;
+    let col = b === "Sun" ? SUN_DISC_COLOUR : pointColour([mc.r, mc.g, mc.b]);
+    if (ctx.airTint) {
+      const t = ctx.airTint(rel);
+      col = [col[0] * t[0], col[1] * t[1], col[2] * t[2]];
+    }
+    const rl = vlen(rel);
+    const at = toThree(new Float32Array([rel.x / rl, rel.y / rl, rel.z / rl]));
+    this.pointPos.set([at.x, at.y, at.z], i * 3);
+    this.pointCol.set([col[0] * pt.boost, col[1] * pt.boost, col[2] * pt.boost], i * 3);
+    this.pointSize[i] = pt.sizePx;
+    this.pointAlpha[i] = a;
+    this.pointsShown.push(b);
+    if (br.extrapolated && !this.brightnessExtrapolated.includes(b)) this.brightnessExtrapolated.push(b);
+  }
+
+  /**
+   * V2-DESIGN D3, the low tier: a glare round the Sun whose reach grows with how far the Sun is over the star limit
+   * (d magnitudes), so it keeps its size as the Sun recedes and grows under "Shade your eyes".
+   */
+  private updateGlare(ctx: SolarCtx): void {
+    this.glare.visible = false;
+    this.glareReachPx = 0;
+    const sun = this.sunDrawn;
+    if (!ctx.glare || !sun || ctx.airTint || ctx.standingOn) return;
+    const dAu = Math.max(1e-9, vlen(sun.rel));
+    const over = exposedOverThreshold(sunMagnitude(dAu), ctx.glare.starLuminance) * Math.max(0, ctx.glare.seen);
+    if (!(over > 0)) return;
+    const R = glareRadiusPx(2.5 * Math.log10(over));
+    if (!glareShown(R, sun.rPx)) return;
+    // Only with the glare's reach on screen: the small bodies' pass is skipped when nothing in it shows.
+    const v = ctx.glare.view;
+    if (discInRect(sun.rel, (sun.rPx + R) / ctx.pixelsPerRadian, v.basis, v.fovDeg, v.aspect) <= 0) return;
+    // At 1 AU along the Sun's direction, inside the small bodies' pass's near and far.
+    this.glare.position.copy(toThree(new Float32Array([sun.rel.x / dAu, sun.rel.y / dAu, sun.rel.z / dAu])));
+    const u = this.glare.material.uniforms;
+    u.uColour.value.setRGB(...SUN_DISC_COLOUR);
+    u.uHalf.value = (sun.rPx + R) / ctx.pixelsPerRadian;
+    u.uDiscPx.value = sun.rPx;
+    u.uReachPx.value = R;
+    this.glare.visible = true;
+    this.glareReachPx = R;
+  }
+
   update(ctx: SolarCtx): LayerItem[] {
     const { jd, camera } = ctx;
     const items: LayerItem[] = [];
@@ -401,6 +519,10 @@ export class SolarLayer {
       focusId: ctx.focusId ?? null,
     });
     for (const m of this.meshes.values()) m.visible = false;
+    this.sunDrawn = null;
+    this.pointAlpha.fill(0);
+    this.pointsShown = [];
+    this.brightnessExtrapolated = [];
     this.surfacesShown = [];
     this.litDiscs = [];
     const sunTrue = placed.find((p) => p.id === "Sun")?.rel ?? { x: 0, y: 0, z: 0 };
@@ -419,18 +541,32 @@ export class SolarLayer {
       if (b === ctx.standingOn) return;
       if (ctx.onlySun && b !== "Sun") return;
       mesh.visible = alpha > MIN_ALPHA;
-      const mat = mesh.material as MeshStandardMaterial | MeshBasicMaterial;
-      if (b === "Sun") {
-        mat.color.set(bodyColor("Sun"));
+      const mat = mesh.material as MeshStandardMaterial | (ShaderMaterial & { uniforms: SunUniforms });
+      if (b === "Sun" && mat instanceof ShaderMaterial) {
+        const u = mat.uniforms;
+        const sizePx = 2 * (radius / Math.max(dist, 1e-30)) * ctx.pixelsPerRadian;
+        this.sunDrawn = { rel: trueRel, rPx: sizePx / 2, dist };
         if (ctx.airTint) {
+          // From the ground (V2-DESIGN D2): no limb, and the colour the ground view has always given it.
+          u.uColour.value.set(bodyColor("Sun"));
+          u.uLimb.value = 0;
+          u.uPeak.value = 1;
           const t = ctx.airTint(rel);
           // On the sky's scale: the disc is far brighter than any sky, so it is never drawn darker than its halo.
-          if (ctx.airScale !== undefined) mat.color.setRGB(...sunDisplay(ctx.airScale, t));
-          else mat.color.setRGB(mat.color.r * t[0], mat.color.g * t[1], mat.color.b * t[2]);
+          if (ctx.airScale !== undefined) u.uColour.value.setRGB(...sunDisplay(ctx.airScale, t));
+          else u.uColour.value.setRGB(u.uColour.value.r * t[0], u.uColour.value.g * t[1], u.uColour.value.b * t[2]);
+        } else {
+          // In space: the colour the far Sun has as a star, limb-darkened, at a peak by its drawn size.
+          u.uColour.value.setRGB(...SUN_DISC_COLOUR);
+          u.uLimb.value = 1;
+          u.uPeak.value = sunPeak(sizePx);
         }
+        u.uAlpha.value = alpha * (ctx.points ? discness(sizePx) : 1);
       }
-      mat.transparent = alpha < 1;
-      mat.opacity = alpha;
+      // V2-DESIGN D4: with the points drawn, a disc counts only as far as it is a disc (0.5 to 2 px across).
+      const discAlpha = alpha * (ctx.points ? discness(2 * (radius / Math.max(dist, 1e-30)) * ctx.pixelsPerRadian) : 1);
+      mat.transparent = discAlpha < 1;
+      mat.opacity = discAlpha;
       // Saturn's depth item reaches to its rings' outer edge, so no band plane cuts them.
       if (mesh.visible) items.push({ distance: dist, radius: b === "Saturn" ? radius * RING_REACH(BODY_TABLE.Saturn.radiusKm) : radius, object: mesh, rel });
 
@@ -449,8 +585,14 @@ export class SolarLayer {
       const toSun = vnorm(sub(sunTrue, trueRel));
       const toEye = vnorm({ x: -trueRel.x, y: -trueRel.y, z: -trueRel.z });
       const phase = phaseAngleDeg([toSun.x, toSun.y, toSun.z], [toEye.x, toEye.y, toEye.z]);
+      // V2-DESIGN D6: the disc follows the catalogue's phase curve (the Moon-like worlds and Mars); planetshine, the
+      // rim and the rings keep the ungained light.
+      const pg = ctx.bodyExposure !== undefined && b !== "Sun" ? phaseGain(b, phase) : { gain: 1, extrapolated: false };
+      const gain = pg.gain;
+      // V2-DESIGN D11 (audit S3): a disc drawn with a gain from an extrapolated phase curve is a Model.
+      if (pg.extrapolated && mesh.visible && discness(2 * (radius / Math.max(dist, 1e-30)) * ctx.pixelsPerRadian) > 0 && !this.brightnessExtrapolated.includes(b)) this.brightnessExtrapolated.push(b);
       if (u) {
-        u.khuE.value = e;
+        u.khuE.value = e * gain;
         u.khuSunDir.value.copy(sunRel).sub(mesh.position).normalize();
         u.khuClamp.value = ctx.bodyExposure !== undefined ? 1 : 1e4;
         u.khuSpec.value = 0;
@@ -461,7 +603,7 @@ export class SolarLayer {
       }
       if (b !== "Sun" && mesh.visible && ctx.bodyExposure !== undefined) {
         const d = vlen(trueRel);
-        this.litDiscs.push({ id: b, sizePx: 2 * px, rel: trueRel, sunDir: toSun, angR: Math.asin(Math.min(1, radius / Math.max(d, 1e-30))), sunWhite: sunLuxAt(rAu) / Math.PI, litShare: (1 + Math.cos((phase * Math.PI) / 180)) / 2, ...shineOf(b, jd) });
+        this.litDiscs.push({ id: b, sizePx: 2 * px, rel: trueRel, sunDir: toSun, angR: Math.asin(Math.min(1, radius / Math.max(d, 1e-30))), sunWhite: sunLuxAt(rAu) / Math.PI, litShare: (1 + Math.cos((phase * Math.PI) / 180)) / 2, ...(gain !== 1 ? { gain } : {}), ...shineOf(b, jd) });
       }
       if (u && mesh.visible && px >= ECLIPSE_MIN_PX) {
         const st = eclipseState(b, jd, mesh.position, radius / BODY_TABLE[b].radiusKm, this.sunE, ctx.bodyExposure);
@@ -492,7 +634,9 @@ export class SolarLayer {
       }
       const c = new Color(bodyColor(b));
       this.markerPos.set([v.x, v.y, v.z], i * 3);
-      this.markerCol.set([c.r, c.g, c.b, px < MARKER_PX ? alpha : 0], i * 4);
+      // V2-DESIGN D5: the pointer at 0.6 of the placement's opacity; none for the Sun.
+      this.markerCol.set([c.r, c.g, c.b, px < MARKER_PX && !(ctx.points && b === "Sun") ? (ctx.points ? 0.6 : 1) * alpha : 0], i * 4);
+      if (ctx.points) this.placePoint(ctx, b, i, trueRel, rel, sunTrue, 2 * px, alpha, mesh);
       // The Moon is labelled only by the Earth–Moon layer; out here it would sit on the Earth's label. Other moons
       // and small bodies are labelled when drawn (solar.ts hides a moon that would touch its planet).
       if (alpha > 0.5 && b !== "Moon") this.labels.push({ id: b, position: v.clone(), alpha });
@@ -517,6 +661,15 @@ export class SolarLayer {
     this.markers.geometry.getAttribute("color").needsUpdate = true;
     this.ghosts.geometry.getAttribute("position").needsUpdate = true;
     this.ghosts.geometry.getAttribute("color").needsUpdate = true;
+    this.points.visible = this.pointsShown.length > 0;
+    // Without points (the Calculator) the finding aid keeps its filled dot, as there is no point of light inside it.
+    (this.markers.material as ShaderMaterial).uniforms.uDot!.value = ctx.points ? 0 : 1;
+    if (ctx.pixelRatio !== undefined) {
+      (this.points.material as ShaderMaterial).uniforms.uPixelRatio!.value = ctx.pixelRatio;
+      (this.markers.material as ShaderMaterial).uniforms.uPixelRatio!.value = ctx.pixelRatio;
+    }
+    for (const n of ["position", "aColor", "aSize", "aAlpha"]) this.points.geometry.getAttribute(n).needsUpdate = true;
+    this.updateGlare(ctx);
     return items;
   }
 }

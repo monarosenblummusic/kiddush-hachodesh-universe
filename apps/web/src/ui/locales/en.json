@@ -431,6 +431,7 @@
       "orbitRibbon": "a calendar ribbon round the orbit: real dates, the coil widened to show the years, a model",
       "twoBodyBelt": "{{names}}: orbits from JPL's elements, without the pull of the planets",
       "beltFarEpoch": "{{names}}: more than 50 years from the date of their orbits; the Trojans and Hildas are not drawn",
+      "brightnessExtrapolated": "{{names}}: brightness continued past the range its published formula covers",
       "twoBodyComets": "{{names}}: orbits from JPL's elements, without the pull of the planets; drawn only within 50 years of the date of each orbit",
       "staleCometOrbits": "{{names}}: only their orbit lines are drawn, from elements more than 50 years from this date; the planets' pull has changed the orbits since",
       "cometTails": "{{names}}: drawn to show their direction away from the Sun; their length is not to scale",

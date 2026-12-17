@@ -249,4 +249,161 @@ test.describe("the worlds' light on the low tier (V1b)", () => {
     expect(a).toBeGreaterThan(0);
     expect(Math.abs(b / a - 1)).toBeLessThan(0.02);
   });
+
+  // V2-DESIGN step 2 (D8, RS4; closes V1b-11): with no sunlit ground in view the worlds' exposure follows the floor.
+  const canvasData = async (page: Page) => page.locator("canvas").first().evaluate((c) => ({ cd: Number((c as HTMLCanvasElement).dataset.bodyCd), by: (c as HTMLCanvasElement).dataset.floorBy ?? "" }));
+
+  test("V2 D8: the Earth's night side shows its city lights", async ({ page }) => {
+    await page.goto(`/?${JD}&v=2&focus=Earth&dist=3e4&az=1.57&lang=en`);
+    await ready(page);
+    const d = await canvasData(page);
+    expect(d.by).toBe("Earth:0.000");
+    expect(d.cd).toBeGreaterThan(0.3);
+    expect(d.cd).toBeLessThan(1);
+    // Warm lit pixels: the lights' sodium colour, red over blue, well above black.
+    const png = await page.locator("canvas").first().screenshot();
+    const warm = await page.evaluate(async (b64) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = img.width;
+      c.height = img.height;
+      const g = c.getContext("2d")!;
+      g.drawImage(img, 0, 0);
+      const px = g.getImageData(0, 0, img.width, img.height).data;
+      let n = 0;
+      for (let i = 0; i < px.length; i += 4) if (px[i]! > 60 && px[i]! > px[i + 2]! + 8) n++;
+      return n;
+    }, png.toString("base64"));
+    expect(warm).toBeGreaterThan(200);
+  });
+
+  test("V2 D8: by day the Earth keeps the daylight exposure", async ({ page }) => {
+    await page.goto(`/?${JD}&v=2&focus=Earth&dist=2.5e7&az=4.71&lang=en`);
+    await ready(page);
+    const d = await canvasData(page);
+    expect(d.by.startsWith("Earth:")).toBe(true);
+    expect(Number(d.by.split(":")[1])).toBeGreaterThan(0.5);
+    expect(d.cd).toBeGreaterThan(1000);
+  });
+
+  test("V2 D8: the new Moon's dark face shows the earthshine", async ({ page }) => {
+    await page.goto(`/?jd=2461088&v=2&focus=Moon&dist=2.6e6&az=3.14&lang=en`);
+    await ready(page);
+    const d = await canvasData(page);
+    expect(d.by).toBe("Moon:0.000");
+    expect(d.cd).toBeGreaterThan(0.3);
+    expect(d.cd).toBeLessThan(2);
+    const g = await grey(page);
+    const v: number[] = [];
+    for (let y = Math.round(g.h * 0.2); y < g.h * 0.5; y += 2) for (let x = Math.round(g.w * 0.3); x < g.w * 0.7; x += 2) v.push(at(g, x, y));
+    v.sort((a, b) => a - b);
+    expect(v[Math.floor(v.length / 2)]!).toBeGreaterThan(30);
+  });
+
+  test("V2 D7: the Sun behind the Earth does not set the eye, and the stars come out", async ({ page }) => {
+    // The eye on the line away from the Sun, 25,000 km out: the Sun is behind the Earth's disc.
+    await page.goto(`/?${JD}&v=2&focus=Earth&dist=2.5e7&az=1.466&el=0&lang=en`);
+    await ready(page);
+    const eye = page.getByTestId("hud-eye");
+    expect(await eye.getAttribute("data-by")).not.toBe("Sun");
+    expect(Number(await eye.getAttribute("data-limit"))).toBeGreaterThan(5);
+    expect((await canvasData(page)).by).toBe("Earth:0.000");
+  });
+
+  test("V2 D8: with the Moon's lit limb in view the exposure is the daylight one", async ({ page }) => {
+    await page.goto(`/?jd=2461088&v=2&focus=Moon&dist=2.6e6&az=0&lang=en`);
+    await ready(page);
+    const d = await canvasData(page);
+    expect(Number(d.by.split(":")[1])).toBeGreaterThan(0.02);
+    expect(d.cd).toBeGreaterThan(1000);
+  });
+
+  test("V2 D8: the exposure does not step as the Moon's lit edge leaves the view", async ({ page }) => {
+    // Before the geometric blend the last lit grid cell stepped it 300-fold (214 to 0.72 cd/m² in 0.01 rad).
+    test.setTimeout(180_000);
+    const values: number[] = [];
+    for (let i = 0; i <= 16; i++) {
+      await page.goto(`/?jd=2461088&v=2&focus=Moon&dist=2.6e6&az=${(1.3 + i * 0.01).toFixed(2)}&lang=en`);
+      await page.waitForFunction(() => document.querySelector("canvas")?.dataset.textures === "ready", null, { timeout: 60_000 });
+      await page.waitForTimeout(2500);
+      values.push((await canvasData(page)).cd);
+    }
+    expect(values[0]!).toBeGreaterThan(100);
+    expect(values[values.length - 1]!).toBeLessThan(2);
+    for (let i = 1; i < values.length; i++) expect(Math.max(values[i]! / values[i - 1]!, values[i - 1]! / values[i]!)).toBeLessThan(10);
+  });
+
+  // V2-DESIGN step 4 (D2, D3): the Sun's disc and the low tier's glare.
+  test("V2 D2: close to the Sun its disc is darker at the limb than at the centre", async ({ page }) => {
+    await page.goto(`/?${JD}&v=2&focus=Sun&dist=3e9&lang=en`);
+    await ready(page);
+    const g = await grey(page);
+    // The disc's centre is the view's; its edge is found on the row through it.
+    const cy = g.h / 2;
+    let x = g.w / 2;
+    while (x < g.w - 1 && at(g, x, cy) > 60) x++;
+    const r = x - g.w / 2;
+    expect(r).toBeGreaterThan(60);
+    const centre = at(g, g.w / 2 + 0.1 * r, cy);
+    const limb = at(g, g.w / 2 + 0.97 * r, cy);
+    expect(centre).toBeGreaterThan(220);
+    expect(centre - limb).toBeGreaterThan(15);
+    expect(await page.locator("canvas").first().getAttribute("data-glare")).toBe("0");
+  });
+
+  test("V2 D3: at 1 AU with the Sun in view the low tier draws its glare, and from the ground it does not", async ({ page }) => {
+    await page.goto(`/?${JD}&v=2&focus=Sun&dist=1.5e11&lang=en`);
+    await ready(page);
+    expect(Number(await page.locator("canvas").first().getAttribute("data-glare"))).toBeGreaterThan(20);
+    await page.goto(`/?jd=2461887.191&v=2&ctl=stand&focus=Earth&site=31.778,35.2354&look=285,2&lang=en`);
+    await ready(page);
+    expect(await page.locator("canvas").first().getAttribute("data-glare")).toBe("0");
+  });
+
+  // V2 audit S4: the points the owner will notice, measured in the picture.
+  /** Where a label's point is on the canvas (CSS px), or null. */
+  const anchor = async (page: Page, id: string) => {
+    const l = page.locator(`[data-label="${id}"]`).first();
+    if (!(await l.count())) return null;
+    const box = (await page.locator(".labels").boundingBox())!;
+    const cv = (await page.locator("canvas").first().boundingBox())!;
+    const t = await l.evaluate((el) => (el as HTMLElement).style.transform);
+    const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(t);
+    return m ? { x: box.x + Number(m[1]) - cv.x, y: box.y + Number(m[2]) - cv.y } : null;
+  };
+  const brightest = (g: { w: number; h: number; v: number[] }, cssW: number, x: number, y: number, r: number) => {
+    const k = g.w / cssW;
+    let best = 0;
+    for (let j = Math.round((y - r) * k); j <= Math.round((y + r) * k); j++)
+      for (let i = Math.round((x - r) * k); i <= Math.round((x + r) * k); i++) if (i >= 0 && j >= 0 && i < g.w && j < g.h) best = Math.max(best, g.v[j * g.w + i]!);
+    return best;
+  };
+
+  test("V2 D4: from Jerusalem at dusk Mercury is a point of light inside its pointer", async ({ page }) => {
+    await page.goto(`/?jd=2461887.191&v=2&ctl=stand&focus=Earth&site=31.778,35.2354&look=285,2&lang=en`);
+    await page.waitForFunction(() => document.querySelector("canvas")?.dataset.textures === "ready", null, { timeout: 60_000 });
+    await page.waitForTimeout(2500);
+    expect((await page.locator("canvas").first().getAttribute("data-points"))?.split(",")).toContain("Mercury");
+    const p = await anchor(page, "Mercury");
+    expect(p).not.toBeNull();
+    const cssW = (await page.locator("canvas").first().boundingBox())!.width;
+    await page.addStyleTag({ content: ".topbar, .bottom, .labels, [data-label], .hud, .ladder, .globe-inset, .instruments { visibility: hidden !important; }" });
+    await page.waitForTimeout(300);
+    const g = await grey(page);
+    // The centre (inside the reticle's 3.5 px gap) is brighter than the sky 12 px away.
+    expect(brightest(g, cssW, p!.x, p!.y, 2) - brightest(g, cssW, p!.x + 12, p!.y + 12, 2)).toBeGreaterThan(20);
+  });
+
+  test("V2 D4, D3: from 100 AU the Sun is one bright point with its glare", async ({ page }) => {
+    await page.goto(`/?${JD}&v=2&focus=Sun&dist=1.5e13&lang=en`);
+    await ready(page);
+    const c = page.locator("canvas").first();
+    expect((await c.getAttribute("data-points"))?.split(",")).toContain("Sun");
+    expect(Number(await c.getAttribute("data-glare"))).toBeGreaterThan(20);
+    const g = await grey(page);
+    // The Sun, at the view's centre, is written near white (its warm colour keeps the mean of the channels near 240).
+    expect(brightest(g, 1280, 640, 400, 6)).toBeGreaterThan(225);
+  });
 });
