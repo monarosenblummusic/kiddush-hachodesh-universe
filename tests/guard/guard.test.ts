@@ -453,3 +453,20 @@ describe("R3: Unit E, the Moon, is built", () => {
     expect(REPLACED_R3_MOON[1]!.to).toContain("toBeDisabled");
   });
 });
+
+describe("R4: Unit F, the sighting, is built", () => {
+  it("replaces exactly the two lines that held Unit F as coming, each by the next unbuilt unit", async () => {
+    const { REPLACED_R3_MOON, REPLACED_R4 } = await import("../../tools/guard-lib.js");
+    expect(REPLACED_R4).toHaveLength(2);
+    for (const r of REPLACED_R4) {
+      expect(r.why).toContain("Unit F");
+      expect(r.from).not.toBe(r.to);
+    }
+    // Each replaces the line R3 left on main, not an older one.
+    expect(REPLACED_R4[0]!.from).toBe(REPLACED_R3_MOON[0]!.to);
+    expect(REPLACED_R4[1]!.from).toBe(REPLACED_R3_MOON[1]!.to);
+    expect(REPLACED_R4[0]!.to).toContain(`["d", "e", "f"]`);
+    expect(REPLACED_R4[1]!.to).toContain("rambam-unit-g");
+    expect(REPLACED_R4[1]!.to).toContain("toBeDisabled");
+  });
+});
