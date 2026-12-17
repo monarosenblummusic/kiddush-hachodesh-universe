@@ -53,6 +53,8 @@ Checks after the fixes: lint 0, typecheck 0, 2,876 unit tests in 170 files, guar
 | Remarks | The true Sun's card closes when the year leaves 4884–4978; `calItems` takes the year as a required argument (the two calls in `unitBC.test.ts`, new in this PR, pass `TRUE_TEKUFAH_YEARS.from`) | e2e |
 | Sweep (new) | `calName` (cards.ts) says what each figure is the figure of; a sweep holds the figure to the name for every molad, previous molad and tekufah card. It found one more mislabel: tekufah cards took the year from the date of the tekufah, so a tekufah of Tishrei falling in Elul was named by the year before (4,129 of 79,976 cards over years 1–9997). They now name the year the calendar computes the quarter for (`TekHand.years`). The previous molad's card now names its month and year | `r5recheck.test.ts` sweep |
 
+Checks after the re-check fixes: lint 0, typecheck 0, 2,891 unit tests in 171 files, guard clean (219 test files on `main`, 225 here), build 0 (`index-*.js` 2,373.46 kB, `RambamMode-*.js` 464.63 kB). e2e `rambam*`, `app`, `lesson*` on desktop and phone: 284 passed, 12 skipped (the same phone skips), none failed.
+
 
 Hebrew: 8 new strings and 3 changed, appended to `docs/HEBREW-REVIEW-R5.md`.
 
