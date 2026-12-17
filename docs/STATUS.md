@@ -2,6 +2,8 @@
 
 Last updated: 17 December 2026 (Rambam section: phase R5 at the gate)
 
+
+**Final-check follow-ups (17 December 2026).** F1: three type errors (calLogic.ts `indexOf(month)`, two casts in r5recheck.test.ts) fixed; `pnpm typecheck` exits 0. F2: the example cards read "From his example (6:7)" ("מדוגמתו (ו, ז)"), so a stepped month is not credited to 6:7 itself. F3: the year ring's title reads "The tekufot from Nisan of the year Y", matching its Tishrei and Tevet cards (Y+1). Three Hebrew strings changed, listed in HEBREW-REVIEW-R5.md. Unit 2,891 pass; calendar e2e 56 pass.
 ## Rambam section, phase R5 (the fixed calendar and the tekufot, chapters 6–10)
 
 Built on `claude/project-thread-umx8jk` from `main` at `e434336` (R4 merged). Owner's go: "Continue to r5", 17 December 2026, 16:03 UTC.
@@ -40,7 +42,7 @@ Built on `claude/project-thread-umx8jk` from `main` at `e434336` (R4 merged). Ow
 | S9 b3's ring not his example | b3 draws his example, 1-17-107 to 3-5-900, until the ring is moved | unit and e2e S9 |
 | Remarks (7:7 reason in b7, `moladStep` outline, tGap two forms) | Not done in this pass | — |
 
-Checks after the fixes: lint 0, typecheck 0, 2,876 unit tests in 170 files, guard clean (219 test files on `main`, 223 here), build; e2e `rambam*`, `app`, `lesson*`: 270 passed, 12 skipped (the same phone skips as before), none failed.
+Checks after the fixes: lint 0, typecheck 0 (corrected 17 Dec: it was 1 at 8f1bb96, fixed in the final-check follow-up), 2,876 unit tests in 170 files, guard clean (219 test files on `main`, 223 here), build; e2e `rambam*`, `app`, `lesson*`: 270 passed, 12 skipped (the same phone skips as before), none failed.
 
 **R5 re-check and follow-ups** (`docs/audits/R5-AUDIT.md`, "Re-check": NO-GO on N1, N2). Tests first in their own commit (`r5recheck.test.ts`, 15 tests, all failing before; `e2e/rambam-calendar-recheck.spec.ts`), then the fixes.
 

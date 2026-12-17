@@ -178,3 +178,11 @@ None. No existing Hebrew string is changed.
 | Key | Was | Now | English now |
 |---|---|---|---|
 | `rambam.cal.cardPrevMolad` | המולד הקודם (הגלגל בשנת {{year}}) | המולד הקודם, מולד {{month}}, שנת {{year}} | The previous molad, of {{month}}, year {{year}} |
+
+### Final check follow-ups (17 December 2026)
+
+| Key | Before | Now |
+|---|---|---|
+| `rambam.cal.tekTitle` | התקופות של שנת {{year}} | התקופות מניסן של שנת {{year}} |
+| `rambam.cal.cardExampleMolad` | דוגמתו (ו, ז), מולד {{month}} | מדוגמתו (ו, ז), מולד {{month}} |
+| `rambam.cal.cardExamplePrev` | דוגמתו (ו, ז), המולד שלפניו, מולד {{month}} | מדוגמתו (ו, ז), המולד שלפניו, מולד {{month}} |

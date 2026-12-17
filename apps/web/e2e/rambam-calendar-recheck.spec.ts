@@ -31,13 +31,13 @@ for (const lang of ["en", "he"] as const) {
     await page.getByTestId("label-molad").click();
     const v = await plain(page, "card-value");
     expect(v).toContain("3-5-900");
-    expect(v).toMatch(lang === "en" ? /His example \(6:7\)/ : /דוגמתו/);
+    expect(v).toMatch(lang === "en" ? /From his example \(6:7\)/ : /מדוגמתו \(ו, ז\)/);
     expect(v).not.toMatch(lang === "en" ? /year 1\b/ : /שנת 1\b/);
     await page.getByTestId("rambam-card-close").click();
     await page.getByTestId("label-prevMolad").click();
     const p = await plain(page, "card-value");
     expect(p).toContain("1-17-107");
-    expect(p).toMatch(lang === "en" ? /His example \(6:7\)/ : /דוגמתו/);
+    expect(p).toMatch(lang === "en" ? /From his example \(6:7\)/ : /מדוגמתו \(ו, ז\)/);
     expect(p).not.toMatch(lang === "en" ? /year 1\b/ : /שנת 1\b/);
   });
 

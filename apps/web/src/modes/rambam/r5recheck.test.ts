@@ -64,7 +64,7 @@ describe("R5 re-check N2: his example of 6:7 is named as his example, with no ye
   });
   it("the strings name the example and carry no year", () => {
     for (const L of [en, he]) {
-      const c = L.rambam.cal as Record<string, string>;
+      const c = L.rambam.cal as unknown as Record<string, string>;
       expect(c.cardExampleMolad).toBeTruthy();
       expect(c.cardExamplePrev).toBeTruthy();
       expect(c.cardExampleMolad).toMatch(/6:7|ו, ז/);
@@ -120,7 +120,7 @@ describe("R5 re-check: every figure Units B and C name is the calendar's for tha
         const n = calName("molad", s)!;
         expect(n.kind).toBe("molad");
         if (n.kind !== "molad") continue;
-        const kk = monthOrder(n.year).indexOf(n.month);
+        const kk = monthOrder(n.year).indexOf(n.month as ReturnType<typeof monthOrder>[number]);
         expect(n.year).toBe(y);
         expect(kk, `${y}/${k}`).toBe(k);
         expect(CAL_CARDS.molad.value!(s)).toBe(pointSign(weekPoint(molad(n.year, kk))));

@@ -141,7 +141,7 @@ export function exampleView(from: CalExample, base: CalView): CalView {
   const moladT = prevT + MONTH;
   const month = from.month ?? 2;
   const order = monthOrder(base.year);
-  const k = Math.max(0, order.indexOf(month));
+  const k = Math.max(0, order.indexOf(month as (typeof order)[number]));
   return { ...base, k, month, leap: false, example: true, moladT, molad: weekPoint(moladT), prevT, prev: weekPoint(prevT) };
 }
 
