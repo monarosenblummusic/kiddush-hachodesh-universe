@@ -43,3 +43,21 @@ export function eclipseState(id: BodyId, jd: number, centre: Vector3, drawScale:
   }
   return s;
 }
+
+/**
+ * V1b step 6: a moon's planetshine as the highlight floor reads it (render/exposure.ts LitDisc.shineWhite): its
+ * planet's light at the moon ÷ π, cd/m² for an albedo-1 surface facing the planet. Undefined for a body that is not
+ * a moon, or whose planet has no brightness rule.
+ */
+export function shineWhiteOf(id: BodyId, jd: number): number | undefined {
+  const row = BODY_TABLE[id];
+  const planet = row.kind === "moon" ? row.parent : null;
+  if (!planet) return undefined;
+  const pos = drawnPositionsAt(jd).bodies;
+  const me = pos.get(id);
+  const there = pos.get(planet);
+  const sun = pos.get("Sun");
+  if (!me || !there || !sun) return undefined;
+  const lux = luxAt(planet, tree.relative(me, there, jd, "EARTH"), tree.relative(me, sun, jd, "EARTH"));
+  return lux === null ? undefined : lux / Math.PI;
+}

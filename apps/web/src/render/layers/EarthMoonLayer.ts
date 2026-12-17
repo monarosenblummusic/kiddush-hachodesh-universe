@@ -28,7 +28,7 @@ import { drawnPositionsAt, tree } from "../../world/world.ts";
 import { quatToThree, toThree } from "../toThree.ts";
 import { setEclipse } from "../materials/eclipse.ts";
 import { withBody, type BodyUniforms } from "../materials/body.ts";
-import { eclipseState } from "../shade.ts";
+import { eclipseState, shineWhiteOf } from "../shade.ts";
 import type { LabelPoint } from "../labels.ts";
 import { setShellInside, shellMaterial, type AirLuts } from "../materials/atmosphere.ts";
 import { EARTH_SHELL_KM, RIM_MIN_PX, moonDisplay, spaceDisplayScale } from "../../world/air.ts";
@@ -415,6 +415,8 @@ export class EarthMoonLayer {
     this.moonEclipse.khuLaw.value.set(0, 1);
     if (physical) {
       const sunWhite = sunLuxAt(sunAu) / Math.PI;
+      // Step 6: the earthshine on the Moon, so a dark Moon with no sunlit ground in view shows what lights it.
+      const moonShine = shineWhiteOf("Moon", jd);
       const toSunV = [this.sun.position.x, this.sun.position.y, this.sun.position.z].map((c) => c / Math.max(this.sun.position.length(), 1e-30));
       const disc = (id: "Earth" | "Moon", rel: Vec3, rKm: number) => {
         const d = length(rel);
@@ -422,7 +424,7 @@ export class EarthMoonLayer {
         const a = phaseAngleDeg(toSunV, [toEye.x, toEye.y, toEye.z]);
         // V1b step 5: the Moon's lunar-Lambert law in space (the ground keeps Lambert, on the sky's tested scale).
         if (id === "Moon") this.moonEclipse.khuLaw.value.set(lawL(lawOf("Moon"), a), 1);
-        this.litDiscs.push({ id, sizePx: 2 * (rKm / Math.max(d, 1e-9)) * ctx.pixelsPerRadian, rel, angR: Math.asin(Math.min(1, rKm / Math.max(d, 1e-9))), sunWhite, litShare: (1 + Math.cos((a * Math.PI) / 180)) / 2, weight });
+        this.litDiscs.push({ id, sizePx: 2 * (rKm / Math.max(d, 1e-9)) * ctx.pixelsPerRadian, rel, angR: Math.asin(Math.min(1, rKm / Math.max(d, 1e-9))), sunWhite, litShare: (1 + Math.cos((a * Math.PI) / 180)) / 2, weight, ...(id === "Moon" && moonShine !== undefined ? { shineWhite: moonShine } : {}) });
       };
       disc("Earth", earthRel, BODY_RADIUS_KM.Earth);
       if (this.moon.visible) disc("Moon", moonRel, BODY_RADIUS_KM.Moon * moonFactor);
