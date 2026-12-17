@@ -41,7 +41,7 @@ import { useLesson, usePlay, useUi } from "../state/stores.ts";
 import { SCENE_TABLE } from "../world/playScenes.ts";
 import { findLesson, tapped } from "../modes/learn/runtime.ts";
 import { liftEcliptic, moonGroundFactor, starLimitMag } from "../world/sky.ts";
-import { ADAPT_MAX_DT_S, adaptation, settled, starLimit, stepAdaptation } from "./exposure.ts";
+import { ADAPT_MAX_DT_S, L_DARK, adaptation, exposure, highlightFloor, settled, starLimit, stepAdaptation, type LitDisc } from "./exposure.ts";
 import { eyeScene } from "./eye.ts";
 import { Hdr, canHalfFloat } from "./hdr.ts";
 import { TIERS, chooseTier, isSoftwareRenderer, type Tier } from "./tier.ts";
@@ -154,7 +154,21 @@ function surfaceItems(shown: readonly { id: string; map: string }[], haze: boole
 }
 
 /** `luminance`: what the eye adapts to; `starLuminance`: the same eye with Phase 3's sky, which sets which stars show (P4b-A4). */
-const eye = { luminance: 0, starLuminance: 0, adapting: false, limitMag: 6.5, by: { kind: "dark" } as EyeSetBy };
+const eye = { luminance: 0, starLuminance: 0, adapting: false, limitMag: 6.5, by: { kind: "dark" } as EyeSetBy, bodyLuminance: 0, bodyAdapting: false };
+
+/**
+ * V1b: how much of a disc is in view, 0..1, easing in over a degree beyond the view's corners (as render/eye.ts does).
+ * `dir` and `look` in the same (ecliptic) axes; `angR` the disc's angular radius.
+ */
+function discInView(dir: Vec3, angR: number, look: Vec3, fovDeg: number, aspect: number): number {
+  const n = Math.hypot(dir.x, dir.y, dir.z);
+  if (!(n > 0)) return 0;
+  const c = (dir.x * look.x + dir.y * look.y + dir.z * look.z) / n;
+  const theta = Math.acos(Math.max(-1, Math.min(1, c)));
+  const half = Math.atan(Math.tan(((fovDeg / 2) * Math.PI) / 180) * Math.hypot(1, aspect));
+  const edge = Math.PI / 180;
+  return Math.min(1, Math.max(0, (half + angR + edge - theta) / edge));
+}
 /** What the HUD shows of the eye; the store changes only when something it shows changes. */
 function publishEye() {
   const e = useEye.getState();
@@ -321,12 +335,22 @@ export function Sky() {
     const observerPc = tree.toFrame(camera, "LOCAL", jd);
     // The eye (ARCHITECTURE 5.5): adaptation computed from what is in view, followed in real seconds. The Calculator
     // keeps Phase 3's twilight limit exactly (its sky is locked, ARCHITECTURE 3.1). The telescope adds 5·log10(N).
+    // V1b: the discs the layers drew last frame, for the highlight floor (the eye moves over a few frames anyway).
+    const worldsFloor = (lookV: Vec3, fovDeg: number, aspect: number): number =>
+      highlightFloor([
+        ...layers.solar.litDiscs.map((d): LitDisc => ({ ...d, inView: discInView(d.rel, d.angR, lookV, fovDeg, aspect) })),
+        ...layers.earth.litDiscs.map((d): LitDisc => ({ ...d, inView: d.weight * discInView(d.rel, d.angR, lookV, fovDeg, aspect) })),
+      ]);
     let limitMag: number;
     const uiMode = useUi.getState().mode;
     if (uiMode === "calculator") {
       limitMag = starLimitMag(sunAltDeg) + telescopeGain(fov);
       eye.luminance = 0;
       eye.starLuminance = 0;
+      // Its eye is not computed (its sky is locked); only the highlight floor sets the worlds' exposure (V1B-DESIGN D3).
+      const floor = worldsFloor(look, fov, width / height);
+      eye.bodyLuminance = stepAdaptation(eye.bodyLuminance, Math.max(L_DARK, floor), Math.min(dt, ADAPT_MAX_DT_S));
+      eye.bodyAdapting = !settled(eye.bodyLuminance, Math.max(L_DARK, floor));
     } else {
       // U2-A22 (Phase 4b): under the scattering air the eye adapts to the computed sky in view.
       const airByScattering = standingOnEarth && layers.ground.airShown && enuToEcliptic !== null;
@@ -340,6 +364,12 @@ export function Sky() {
       eye.starLuminance = stepAdaptation(eye.starLuminance, starTarget.luminance, step);
       eye.adapting = !settled(eye.luminance, target.luminance) || !settled(eye.starLuminance, starTarget.luminance);
       eye.by = { kind: target.by.kind, ...(target.by.id ? { id: target.by.id } : {}), ...(target.by.kind === "sky" ? { day: (sceneNow.sunAltDeg ?? -90) > 0 } : {}) };
+      // V1b: the worlds' own exposure, never darker than the brightest lit disc needs (ARCHITECTURE 5.5, the highlight
+      // floor). The stars keep the eye above; the floor only keeps a surface from being written white (V1B-DESIGN D3).
+      const floor = worldsFloor(look, fov, width / height);
+      const bodyTarget = Math.max(target.luminance, floor);
+      eye.bodyLuminance = stepAdaptation(eye.bodyLuminance, bodyTarget, step);
+      eye.bodyAdapting = !settled(eye.bodyLuminance, bodyTarget);
       // Rounded, so the stars are rebuilt as the eye moves but not on every tiny step.
       limitMag = Math.round(starLimit(eye.starLuminance, telescopeGain(fov)) * 20) / 20;
     }
@@ -347,6 +377,8 @@ export function Sky() {
     // For tests (U2-A22): what the eye adapts to and what sets the stars, cd/m².
     gl.domElement.dataset.eyeCd = eye.luminance.toPrecision(3);
     gl.domElement.dataset.starCd = eye.starLuminance.toPrecision(3);
+    gl.domElement.dataset.bodyCd = eye.bodyLuminance.toPrecision(3);
+    const bodyExposure = exposure(eye.bodyLuminance);
     // The Earth's air by scattering dims and reddens what is low in the sky (ARCHITECTURE 5.6).
     const airOn = standingOnEarth && layers.ground.airShown && enuToEcliptic !== null;
     const zen = airOn ? quatRotate(enuToEcliptic!, vec3(0, 0, 1)) : null;
@@ -456,6 +488,7 @@ export function Sky() {
       airTint,
       ...(airTint ? { airScale: layers.ground.displayScale } : {}),
       surfaces,
+      bodyExposure,
     });
     // U5: the asteroids, when the learner has turned them on in Explore or a step shows them (U5-A4).
     const beltOn = (useUi.getState().mode === "explore" && useInstruments.getState().belt) || lessonShows.includes("asteroids");
@@ -468,7 +501,7 @@ export function Sky() {
     const cometsOn = (useUi.getState().mode === "explore" && useInstruments.getState().comets) || lessonShows.includes("comets");
     layers.solar.updateComets({ jd, on: cometsOn, stream: lessonShows.includes("meteor-stream"), pixelRatio: gl.getPixelRatio(), standing: standingOn !== null, onlySun: deep !== 0, view: { q: aim.quaternion, fovDeg: fov, aspect: width / height } });
     if (layers.solar.cometsShown) shown.current = { ...shown.current, comets: layers.solar.cometsShown };
-    const earthItems = layers.earth.update({ jd, camera, weight: deep !== 0 ? 0 : weight, pixelsPerRadian, standingOnEarth, standingOnMoon: standingOn === "Moon", moonFactor, ...(lift ? { lift } : {}), airTint, ...(airTint ? { airScale: layers.ground.displayScale } : {}), surfaces });
+    const earthItems = layers.earth.update({ jd, camera, weight: deep !== 0 ? 0 : weight, pixelsPerRadian, standingOnEarth, standingOnMoon: standingOn === "Moon", moonFactor, ...(lift ? { lift } : {}), airTint, ...(airTint ? { airScale: layers.ground.displayScale } : {}), surfaces, bodyExposure });
     // The surface items come from this frame's layers, after they have dressed the worlds: a map that arrives
     // wakes one frame only, so last frame's list would leave the tag behind (V1).
     shown.current = { ...shown.current, ...surfaceItems([...layers.solar.surfacesShown, ...(weight > 0.5 ? layers.earth.surfacesShown : [])], layers.earth.hazeShown && weight > 0.5) };
@@ -601,7 +634,7 @@ export function Sky() {
     const flying = world.observer.controller.kind === "flight" || (world.observer.controller.kind === "fly" && flyActive());
     const moving = world.clock.playing || flying || now - state.pokedMs < MOTION_MS;
     publisher.frame(now, worldViewAt(now, weight < 1 ? planetFactor : 1), moving);
-    if (world.clock.playing || flying || layers.solar.busy || publisher.pending || eye.adapting) invalidate();
+    if (world.clock.playing || flying || layers.solar.busy || publisher.pending || eye.adapting || eye.bodyAdapting) invalidate();
   }, 1);
 
   return null;
