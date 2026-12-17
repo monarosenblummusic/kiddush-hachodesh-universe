@@ -125,11 +125,11 @@ test.describe("V3a: rings and clouds on the low tier", () => {
     };
     await hideOverlays(page);
     const before = await mean();
-    await page.addStyleTag({ content: ".instruments { visibility: visible !important; }" });
+    await page.addStyleTag({ content: ".bottom { visibility: visible !important; }" });
     await sw.check();
     await page.waitForFunction(() => document.querySelector("canvas")?.dataset.textures === "ready", null, { timeout: 60_000 });
     await page.waitForTimeout(2500);
-    await page.addStyleTag({ content: ".instruments { visibility: hidden !important; }" });
+    await page.addStyleTag({ content: ".bottom { visibility: hidden !important; }" });
     const after = await mean();
     expect(after).toBeGreaterThan(before * 1.05);
     await page.addStyleTag({ content: ".topbar { visibility: visible !important; }" });
