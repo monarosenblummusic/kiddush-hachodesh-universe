@@ -3,9 +3,9 @@
  * from packages/calendar. The beats draw their numbers from the same functions (logic.ts), so a beat cannot say
  * what a check does not hold. CI runs every check of every beat (units.test.ts).
  */
-import { DEG, EPOCH_EDAY, FULL, MOON_EQ, apogeeThirds, daysFromEpoch, hebrewToEday, meanPositions, mod, visibilityForN } from "@khu/calendar";
+import { CIRCUIT_FRACTION, DEG, EPOCH_EDAY, FOURTH_FRACTION, FULL, LATITUDE_PARALLAX, LIMITS, LONGITUDE_PARALLAX, MOON_EQ, apogeeThirds, daysFromEpoch, hebrewToEday, meanPositions, mod, visibilityForN, type Fraction } from "@khu/calendar";
 import { formatAngle, formatThirds } from "../calculator/format.ts";
-import { MOON_FIELDS, apogeeRow, courseAddOf, latitudeOf, mazalOf, moonEquationOf, moonRow, seasonalOf, sunEquationOf, sunRow, trueSunTenDays, type MoonRow } from "./logic.ts";
+import { ARC_RULE, MOON_FIELDS, apogeeRow, quickRuleOf, courseAddOf, latitudeOf, mazalOf, moonEquationOf, moonRow, seasonalOf, sunEquationOf, sunRow, trueSunTenDays, type MoonRow } from "./logic.ts";
 
 type Scalar = number | string | boolean;
 type Fn = (...args: Scalar[]) => unknown;
@@ -86,6 +86,54 @@ export function moonExample(n: number) {
   };
 }
 
+/** A fraction as the beat writes it: "1/4", "2/5", "0"; with `signed`, "+1/5", "−1/3", "0". */
+export const fractionText = (f: Fraction, signed = false): string =>
+  f.num === 0 ? "0" : `${signed ? (f.num < 0 ? "−" : "+") : ""}${Math.abs(f.num)}/${f.den}`;
+
+/** Whether the Moon is in the half from Capricorn to Gemini, where the quick rules are 9° and 15° (17:3–4). */
+export const northHalf = (sign: number) => sign >= 9 || sign <= 2;
+
+/** The Rambam's steps of chapter 17 for evening N, as text. Only the figures he computes that evening. */
+export function visibilityExample(n: number) {
+  const v = visibilityForN(n);
+  if (v.status !== "OK") return { status: v.status, stage: v.stage, verdict: v.verdict };
+  const signed = (a: number) => `${a < 0 ? "−" : ""}${minutes(Math.abs(a))}`;
+  return {
+    status: v.status,
+    trueSun: minutes(v.trueSunMin),
+    trueMoon: minutes(v.trueMoonMin!),
+    long1: signed(v.long1!),
+    lat1: minutes(Math.abs(v.lat1!)),
+    latDir: dir(v.lat1!),
+    moonSign: v.moonSign!,
+    /** How far into its mazal the true Moon is: 18°36′ into Shor on 2 Iyar 4938. */
+    moonWithin: minutes(mod(v.trueMoonMin!, 30 * DEG)),
+    half: northHalf(v.moonSign!) ? "north" : "south",
+    longParallax: minutes(LONGITUDE_PARALLAX[v.moonSign!]! * 60),
+    latParallax: minutes(LATITUDE_PARALLAX[v.moonSign!]! * 60),
+    long2: signed(v.long2!),
+    lat2: minutes(Math.abs(v.lat2!)),
+    lat2Dir: dir(v.lat2!),
+    circuitFraction: fractionText(v.circuitFraction!),
+    circuit: minutes(v.circuit!),
+    long3: signed(v.long3!),
+    fourthFraction: fractionText(v.fourthFraction!, true),
+    adj4: minutes(Math.abs(v.adj4!)),
+    long4: signed(v.long4!),
+    geo: minutes(Math.abs(v.geo!)),
+    arc: signed(v.arc!),
+    stage: v.stage,
+    verdict: v.verdict,
+  };
+}
+
+/**
+ * The two readings of chapter 17 that the transcription prints and SPEC-RAMBAM section 7 corrects, as the printed
+ * text has them: the longitude's change of sight in Sartan (17:5) and the latitude's in Deli (17:8). unitF.test.ts
+ * holds each against the Hebrew; the calendar uses the corrected readings.
+ */
+export const PRINTED_17 = { sartanLongitude: 43, deliLatitude: 24 } as const;
+
 export const RAMBAM_SECTION_CHECKS: Record<string, Fn> = {
   /** 11:7: the circle is 360 degrees; a degree is 60 minutes of 60 seconds (the calendar's unit is the second). */
   "calendar.circleDegrees": () => FULL / DEG,
@@ -152,4 +200,44 @@ export const RAMBAM_SECTION_CHECKS: Record<string, Fn> = {
   },
   /** 15:8–9, 16:4–5, 16:19: the Moon's figures for evening N. */
   "calendar.moonExample": (n) => moonExample(num(n, "N")),
+  /** 17:1–14, 17:22: every step of the sighting for evening N. */
+  "calendar.visibilityExample": (n) => visibilityExample(num(n, "N")),
+  /** 17:5: the longitude's change of sight for the Moon in mazal `sign` (0 Taleh … 11 Dagim), corrected reading. */
+  "calendar.longitudeParallax": (sign) => minutes(LONGITUDE_PARALLAX[num(sign, "sign")]! * 60),
+  /** 17:8: the latitude's change of sight for the Moon in mazal `sign`, corrected reading. */
+  "calendar.latitudeParallax": (sign) => minutes(LATITUDE_PARALLAX[num(sign, "sign")]! * 60),
+  /** 17:5, 17:8: the printed readings that SPEC-RAMBAM section 7 corrects, as minutes: "0°43′". */
+  "calendar.printedParallax": (which) => {
+    const k = String(which);
+    if (k !== "sartanLongitude" && k !== "deliLatitude") throw new Error(`${k} is not a printed reading`);
+    return minutes(PRINTED_17[k] * 60);
+  },
+  /** 17:10: the share of the second latitude taken for the Moon's circuit, for the Moon at `deg` whole degrees. */
+  "calendar.circuitFraction": (deg) => {
+    const p = mod(num(deg, "deg"), 180);
+    return fractionText(CIRCUIT_FRACTION.find(([hi]) => p < hi)![1]);
+  },
+  /** 17:12: the share of the third longitude added (+) or taken (−) for the Moon in mazal `sign` (decision D6). */
+  "calendar.fourthFraction": (sign) => fractionText(FOURTH_FRACTION[num(sign, "sign")]!, true),
+  /** 17:3–4: the quick rules, in whole degrees, for the Moon in mazal `sign`: below `lo` never, above `hi` always. */
+  "calendar.quickRule": (sign) => quickRuleOf(northHalf(num(sign, "sign"))),
+  /** 17:15: an arc of vision of `never`° or less is not seen, one above `always`° is seen. */
+  "calendar.arcRule": () => ({ never: ARC_RULE.never, always: ARC_RULE.always }),
+  /** 17:17–21: the k-th limit (0 … 4): an arc above `arcAbove`° is seen with a first longitude of `long1AtLeast`° or more. */
+  "calendar.limit": (k) => {
+    const l = LIMITS[num(k, "k")];
+    if (!l) throw new Error(`no limit ${String(k)}`);
+    return { arcAbove: l.arcAbove, long1AtLeast: l.long1AtLeast };
+  },
+  /**
+   * 17:17–21 for evening N: the limit whose band holds the arc (above `arcAbove`°, not above `notAbove`°), the first
+   * longitude it asks, and whether the evening's first longitude meets it. Only for an evening the limits decide.
+   */
+  "calendar.limitBand": (n) => {
+    const v = visibilityForN(num(n, "N"));
+    if (v.stage !== "LIMITS") throw new Error(`evening ${String(n)} is not decided by the limits (${v.stage})`);
+    const k = LIMITS.findIndex((l) => v.arc! > l.arcAbove * DEG && v.arc! <= (l.arcAbove + 1) * DEG);
+    const l = LIMITS[k]!;
+    return { k, arcAbove: l.arcAbove, notAbove: l.arcAbove + 1, long1AtLeast: l.long1AtLeast, meets: v.long1! >= l.long1AtLeast * DEG };
+  },
 };

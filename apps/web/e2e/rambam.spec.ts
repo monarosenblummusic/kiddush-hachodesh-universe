@@ -282,7 +282,7 @@ test("R2: a link opens the section at its unit, evening and beat", async ({ page
   await expect(page.getByTestId("mode-rambam")).toHaveAttribute("aria-pressed", "true");
   // Units not yet built show as coming.
   await page.getByTestId("rambam-home").click();
-  await expect(page.getByTestId("rambam-unit-f")).toBeDisabled();
+  await expect(page.getByTestId("rambam-unit-g")).toBeDisabled();
   await expect(page.getByTestId("rambam-header")).toContainText("ולא התכונה של ימינו");
 });
 

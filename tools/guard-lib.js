@@ -527,3 +527,21 @@ export const REPLACED_R3_MOON = [
     why: WHY_R3_MOON,
   },
 ];
+
+const WHY_R4 = "phase R4 builds Unit F, the sighting (RAMBAM-SECTION-PLAN 8; the owner's go of 17 Dec 2026): the unit that showed as coming is now built, so the next unbuilt unit, G, takes its place";
+export const REPLACED_R4 = [
+  {
+    file: "units.test.ts",
+    test: "units A–G (plan 6) › lists the seven units in order; R2 builds only Unit D",
+    from: `expect(UNITS.filter((u) => u.beats.length > 0).map((u) => u.id)).toEqual(["d", "e"]);`,
+    to: `expect(UNITS.filter((u) => u.beats.length > 0).map((u) => u.id)).toEqual(["d", "e", "f"]);`,
+    why: WHY_R4,
+  },
+  {
+    file: "rambam.spec.ts",
+    test: "R2: a link opens the section at its unit, evening and beat",
+    from: `await expect(page.getByTestId("rambam-unit-f")).toBeDisabled();`,
+    to: `await expect(page.getByTestId("rambam-unit-g")).toBeDisabled();`,
+    why: WHY_R4,
+  },
+];

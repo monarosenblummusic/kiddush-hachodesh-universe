@@ -4,6 +4,7 @@
  * demand. No ephemeris and no modern data; the app's clock is neither read nor moved. Every figure shown as the
  * Rambam's is from packages/calendar.
  */
+import type { TFunction } from "i18next";
 import { Suspense, lazy, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
@@ -15,14 +16,16 @@ import { RAMBAM_MAX_N } from "../../url.ts";
 import { formatAngle } from "../calculator/format.ts";
 import { ACTIVE_UNITS, RAMBAM_DEFAULT_N, defaultNFor, useRambamNav } from "./nav.ts";
 import { addRambamStrings, formatRef, iso, readerRef } from "./i18n.ts";
-import { CARDS, MOON_CARDS, cardTag, closureText, isMoonCard, moonCardTag, moonCardWhoKey, moonClosureText, type AnyCardId } from "./cards.ts";
-import { formatApogee } from "./checks.ts";
+import { CARDS, MOON_CARDS, VIS_CARDS, cardTag, closureText, isMoonCard, isVisCard, moonCardTag, moonCardWhoKey, moonClosureText, visCardTag, type AnyCardId } from "./cards.ts";
+import { formatApogee, fractionText } from "./checks.ts";
 import { beatValues } from "./values.ts";
 import {
   DEFAULT_LAYERS,
   DEFAULT_MOON_LAYERS,
+  DEFAULT_VIS_LAYERS,
   clampN,
   eveningOfN,
+  latitudeStep,
   mazalOf,
   meanSunSum,
   moonItems,
@@ -32,17 +35,23 @@ import {
   sectionTag,
   sunItems,
   sunView,
+  quickRuleOf,
+  visItems,
+  visView,
   yearWindow,
   type ItemTag,
   type Layers,
   type MoonLayers,
   type MoonView,
   type TagItem,
+  type VisLayers,
+  type VisView,
 } from "./logic.ts";
 import { halacha, refOf, rendering } from "./sources.ts";
 import { SunDiagram } from "./SunDiagram.tsx";
 import { MoonDiagram } from "./MoonDiagram.tsx";
 import { InclinedDiagram } from "./InclinedDiagram.tsx";
+import { VisibilityDiagram } from "./VisibilityDiagram.tsx";
 import "./rambam.css";
 import { UNITS, unitBeats, type Beat, type LineId, type Part } from "./units.ts";
 
@@ -256,7 +265,7 @@ function DayClock() {
           {t("rambam.clock.next")}
         </button>
         <button type="button" data-testid="rambam-example" onClick={() => set({ n: defaultNFor(unit) })}>
-          {t(unit === "e" ? "rambam.clock.exampleMoon" : "rambam.clock.example")}
+          {t(unit === "e" ? "rambam.clock.exampleMoon" : unit === "f" ? "rambam.clock.exampleVis" : "rambam.clock.example")}
         </button>
       </p>
     </section>
@@ -334,12 +343,14 @@ function UnitPlayer() {
   const lang = useUi((s) => s.lang);
   const { unit, n, step, set } = useRambamNav();
   const moon = unit === "e";
+  const vis = unit === "f";
   const beats = unitBeats(unit);
   const index = Math.min(step, beats.length);
   const done = index >= beats.length;
   const beat = done ? null : beats[index]!;
   const [layers, setLayers] = useState<Layers>(DEFAULT_LAYERS);
   const [moonLayers, setMoonLayers] = useState<MoonLayers>(DEFAULT_MOON_LAYERS);
+  const [visLayers, setVisLayers] = useState<VisLayers>(DEFAULT_VIS_LAYERS);
   const [enlarged, setEnlarged] = useState(false);
   const [show3d, setShow3d] = useState(false);
   const [seeAll, setSeeAll] = useState(false);
@@ -347,15 +358,19 @@ function UnitPlayer() {
   const [card, setCard] = useState<AnyCardId | null>(null);
   const [reader, setReader] = useState<string[] | null>(null);
   const [choice, setChoice] = useState<string | null>(null);
-  const view = useMemo(() => sunView(n, moon ? false : enlarged), [n, enlarged, moon]);
+  const view = useMemo(() => sunView(n, moon || vis ? false : enlarged), [n, enlarged, moon, vis]);
   const mview = useMemo(() => (moon ? moonView(n, enlarged) : null), [n, enlarged, moon]);
+  const vview = useMemo(() => (vis ? visView(n) : null), [n, vis]);
   useEffect(() => {
     setChoice(null);
   }, [index]);
   const ok = mview?.ok ?? true;
+  const visOk = vview?.ok ?? true;
   useEffect(() => {
-    useSectionItems.getState().set(moon ? moonItems(moonLayers, { ok, enlarged }, true, show3d) : sunItems(layers, enlarged, true));
-  }, [moon, layers, moonLayers, enlarged, ok, show3d]);
+    useSectionItems
+      .getState()
+      .set(vis ? visItems(visLayers, { ok: visOk }) : moon ? moonItems(moonLayers, { ok, enlarged }, true, show3d) : sunItems(layers, enlarged, true));
+  }, [vis, moon, layers, moonLayers, visLayers, enlarged, ok, visOk, show3d]);
   const shownBeat = seeAll ? beats.find((b) => b.id === lit) ?? null : beat;
   const light = useMemo<ReadonlySet<Part> | null>(() => (shownBeat ? new Set(shownBeat.light) : null), [shownBeat]);
   const blocked = !!beat?.predict && choice === null && !seeAll;
@@ -364,8 +379,9 @@ function UnitPlayer() {
   useEffect(() => {
     void panel.current?.scrollTo?.({ top: 0 });
   }, [index, seeAll]);
-  const shownLayers: Layers = moon ? moonLayers : layers;
-  const setLayer = (k: string, on: boolean) => (moon ? setMoonLayers({ ...moonLayers, [k]: on }) : setLayers({ ...layers, [k]: on }));
+  const shownLayers: Record<string, boolean> = vis ? visLayers : moon ? moonLayers : layers;
+  const setLayer = (k: string, on: boolean) =>
+    vis ? setVisLayers({ ...visLayers, [k]: on }) : moon ? setMoonLayers({ ...moonLayers, [k]: on }) : setLayers({ ...layers, [k]: on });
   const evening: Evening = { n, v: view.v };
 
   return (
@@ -380,7 +396,13 @@ function UnitPlayer() {
       </div>
       <div className="rambam-grid">
         <div className="rambam-left">
-          {mview ? (
+          {vview ? (
+            <>
+              <h4 className="rambam-diagram-title">{t("rambam.vis.horizonTitle")}</h4>
+              <VisibilityDiagram view={vview} layers={visLayers} light={light} onPick={setCard} onDragN={(v) => set({ n: v })} />
+              <p className="muted rambam-hint">{t("rambam.player.dragHintVis")}</p>
+            </>
+          ) : mview ? (
             <>
               <MoonDiagram view={mview} layers={moonLayers} light={light} onPick={setCard} onDragN={(v) => set({ n: v })} />
               <p className="muted rambam-hint">{t("rambam.player.dragHintMoon")}</p>
@@ -405,20 +427,23 @@ function UnitPlayer() {
           )}
           <PlayControls />
           <DayClock />
-          <div className="row rambam-switches">
-            <button type="button" data-testid="rambam-scale-true" aria-pressed={!enlarged} onClick={() => setEnlarged(false)}>
-              {t("rambam.scale.true")}
-            </button>
-            <button type="button" data-testid="rambam-scale-enlarged" aria-pressed={enlarged} onClick={() => setEnlarged(true)}>
-              {t("rambam.scale.enlarged")}
-            </button>
-          </div>
-          {enlarged && <p className="note">{t(moon ? "rambam.scale.enlargedNoteMoon" : "rambam.scale.enlargedNote")}</p>}
+          {/* The sighting's drawings have no enlarged view: the sketch is already an Illustration, the chart is exact. */}
+          {!vis && (
+            <div className="row rambam-switches">
+              <button type="button" data-testid="rambam-scale-true" aria-pressed={!enlarged} onClick={() => setEnlarged(false)}>
+                {t("rambam.scale.true")}
+              </button>
+              <button type="button" data-testid="rambam-scale-enlarged" aria-pressed={enlarged} onClick={() => setEnlarged(true)}>
+                {t("rambam.scale.enlarged")}
+              </button>
+            </div>
+          )}
+          {enlarged && !vis && <p className="note">{t(moon ? "rambam.scale.enlargedNoteMoon" : "rambam.scale.enlargedNote")}</p>}
           <fieldset className="rambam-layers">
             <legend>{t("rambam.layers.title")}</legend>
-            {(Object.keys(shownLayers) as (keyof MoonLayers)[]).map((k) => (
+            {Object.keys(shownLayers).map((k) => (
               <label key={k}>
-                <input type="checkbox" data-testid={`rambam-layer-${k}`} checked={(shownLayers as MoonLayers)[k]} onChange={(e) => setLayer(k, e.target.checked)} /> {t(`rambam.layers.${k}`)}
+                <input type="checkbox" data-testid={`rambam-layer-${k}`} checked={shownLayers[k]} onChange={(e) => setLayer(k, e.target.checked)} /> {t(`rambam.layers.${k}`)}
               </label>
             ))}
           </fieldset>
@@ -466,7 +491,7 @@ function UnitPlayer() {
           )}
         </div>
       </div>
-      {card && <Card id={card} view={view} mview={mview} onClose={() => setCard(null)} onRead={setReader} />}
+      {card && <Card id={card} view={view} mview={mview} vview={vview} onClose={() => setCard(null)} onRead={setReader} />}
       {reader && <Reader ids={reader} onClose={() => setReader(null)} />}
     </div>
   );
@@ -502,7 +527,7 @@ function BeatBody(props: {
       {beat.predict && !compact && (
         <div className="rambam-predict" data-testid="rambam-predict">
           <p>
-            <b>{t(`${pk}.question`)}</b>
+            <b>{t(`${pk}.question`, values)}</b>
           </p>
           {choice === null && <p className="muted">{t("rambam.predict.prompt")}</p>}
           <div className="row">
@@ -559,6 +584,73 @@ function BeatBody(props: {
       </section>
     </article>
   );
+}
+
+const VIS_LINES = ["long1", "parallax", "circuit", "long4", "arc", "verdict"] as const;
+type VisLine = (typeof VIS_LINES)[number];
+const VIS_LINE_CARD: Record<VisLine, AnyCardId> = { long1: "long1", parallax: "parallax", circuit: "circuit", long4: "long4", arc: "arc", verdict: "verdict" };
+
+/** A line of chapter 17 for the evening on the dial, with the Rambam's figures from the calendar. */
+function visLine(id: VisLine, v: VisibilityResult, t: TFunction): { text: string; card: AnyCardId } {
+  const card = VIS_LINE_CARD[id];
+  if (v.status !== "OK") return { text: t("rambam.line.notComputedVis", { line: t(`rambam.line.nameVis.${id}`) }), card };
+  const m = (a: number) => iso(`${a < 0 ? "−" : ""}${formatAngle(Math.abs(a), { seconds: false })}`);
+  const dirOf = (a: number) => t(`rambam.label.${a < 0 ? "south" : a > 0 ? "north" : "none"}`);
+  const op = (plus: boolean) => (plus ? "+" : "−");
+  const sign = v.moonSign!;
+  const north = sign >= 9 || sign <= 2;
+  if (id === "long1")
+    return {
+      text: t("rambam.line.long1", {
+        moon: m(v.trueMoonMin!),
+        sun: m(v.trueSunMin),
+        long1: m(v.long1!),
+        lat1: m(Math.abs(v.lat1!)),
+        dir: dirOf(v.lat1!),
+        sign: t(`rambam.mazal.${sign}`),
+        half: t(`rambam.vis.half.${north ? "north" : "south"}`, quickRuleOf(north)),
+      }),
+      card,
+    };
+  if (id === "parallax") {
+    // 17:7–8: the table's figure for the Moon's mazal, with both directions (R4 audit B2).
+    const s = latitudeStep(v);
+    return {
+      text: t("rambam.line.parallax", {
+        long1: m(v.long1!),
+        lp: m(v.long1! - v.long2!),
+        long2: m(v.long2!),
+        lat1: m(s.lat1),
+        dir1: t(`rambam.label.${s.lat1Dir}`),
+        op: s.op,
+        latp: m(s.latp),
+        lat2: m(s.lat2),
+        dir: t(`rambam.label.${s.lat2Dir}`),
+      }),
+      card,
+    };
+  }
+  if (id === "circuit")
+    return {
+      text: t("rambam.line.circuit", {
+        fraction: iso(fractionText(v.circuitFraction!)),
+        lat2: m(Math.abs(v.lat2!)),
+        circuit: m(v.circuit!),
+        long2: m(v.long2!),
+        op: op(v.long3! >= v.long2!),
+        long3: m(v.long3!),
+      }),
+      card,
+    };
+  if (id === "long4" && v.fourthFraction!.num === 0)
+    return { text: t("rambam.line.long4None", { sign: t(`rambam.mazal.${sign}`), long4: m(v.long4!) }), card };
+  if (id === "long4")
+    return {
+      text: t("rambam.line.long4", { long3: m(v.long3!), op: op(v.adj4! >= 0), fraction: iso(fractionText({ num: Math.abs(v.fourthFraction!.num), den: v.fourthFraction!.den })), adj: m(Math.abs(v.adj4!)), long4: m(v.long4!) }),
+      card,
+    };
+  if (id === "arc") return { text: t("rambam.line.arc", { lat1: m(Math.abs(v.lat1!)), geo: m(Math.abs(v.geo!)), long4: m(v.long4!), op: op(v.geo! >= 0), arc: m(v.arc!) }), card };
+  return { text: t("rambam.line.verdict", { verdict: t(`rambam.vis.verdict.${v.verdict}`), stage: t(`rambam.vis.stage.${v.stage}`) }), card };
 }
 
 /** One arithmetic line for the evening on the dial, with the Rambam's figures from the calendar (plan 5.2). */
@@ -622,6 +714,8 @@ function Line({ id, evening, onCard }: { id: LineId; evening: Evening; onCard: (
     const nodeMin = mod(toMinute(node), FULL);
     text = t("rambam.line.head", { mean: f(meanNode), head: f(node), sign: sign(nodeMin), within: within(nodeMin), tailSign: sign(nodeMin + 180 * DEG), tailWithin: within(nodeMin + 180 * DEG) });
     card = "head";
+  } else if ((VIS_LINES as readonly string[]).includes(id)) {
+    ({ text, card } = visLine(id as VisLine, v, t));
   } else if (v.status !== "OK") {
     // His calculation stops at the double elongation (15:2–3): he computes no true Moon for this evening.
     text = t("rambam.line.notComputed", { line: t(`rambam.line.name.${id}`) });
@@ -658,24 +752,33 @@ function Line({ id, evening, onCard }: { id: LineId; evening: Evening; onCard: (
 }
 
 /** A card: the Hebrew name, what it is, the halacha, and the source chip (plan 5.5; SPEC-RAMBAM-MODEL 9.2). */
-function Card({ id, view, mview, onClose, onRead }: { id: AnyCardId; view: ReturnType<typeof sunView>; mview: MoonView | null; onClose: () => void; onRead: (ids: string[]) => void }) {
+function Card(props: { id: AnyCardId; view: ReturnType<typeof sunView>; mview: MoonView | null; vview: VisView | null; onClose: () => void; onRead: (ids: string[]) => void }) {
+  const { id, view, mview, vview, onClose, onRead } = props;
   const { t, i18n } = useTranslation();
   const lang = useUi((s) => s.lang);
-  const moonCard = isMoonCard(id);
-  const def = moonCard ? MOON_CARDS[id] : CARDS[id];
-  const enlarged = moonCard ? (mview?.enlarged ?? false) : view.enlarged;
-  const tag = moonCard ? moonCardTag(id, enlarged) : cardTag(id, enlarged);
+  const visCard = isVisCard(id);
+  const moonCard = !visCard && isMoonCard(id);
+  const def = visCard ? VIS_CARDS[id] : moonCard ? MOON_CARDS[id] : CARDS[id as keyof typeof CARDS];
+  const enlarged = visCard ? false : moonCard ? (mview?.enlarged ?? false) : view.enlarged;
+  const tag = visCard ? visCardTag(id) : moonCard ? moonCardTag(id, enlarged) : cardTag(id as keyof typeof CARDS, enlarged);
   const he = i18n.getFixedT("he")(`rambam.card.${id}.name`);
   let text: string;
   let value: string | null = null;
-  if (moonCard) {
+  if (visCard) {
+    text = t(`rambam.card.${id}.text`);
+    const vv = VIS_CARDS[id].value;
+    if (vv && vview) {
+      const r = vv(vview);
+      value = r === null ? t("rambam.card.notComputed") : id === "verdict" ? t(`rambam.vis.verdict.${r}`) : r;
+    }
+  } else if (moonCard) {
     text = t(`rambam.card.${id}.text`, { closure: iso(mview ? (moonClosureText(mview) ?? "—") : "—") });
     if (id === "moonBody" && mview && !mview.ok) text = t("rambam.card.moonBody.textOutside");
     else if (id === "moonBody" && enlarged) text = t("rambam.card.moonBody.textEnlarged");
     const mv = MOON_CARDS[id].value;
     if (mv && mview) value = mv(mview) ?? t("rambam.card.notComputed");
   } else {
-    const d = CARDS[id];
+    const d = CARDS[id as keyof typeof CARDS];
     const closure = closureText(view);
     text = view.enlarged && d.enlargedText ? t(`rambam.card.${id}.textEnlarged`) : t(`rambam.card.${id}.text`, { closure: iso(closure ?? "") });
     if (d.value) value = d.value(view);

@@ -30,9 +30,12 @@ function pinClock(eday: number): Pin["kind"] {
   return p.kind;
 }
 
-/** The Rambam section, Unit D, at this evening (RAMBAM-SECTION-PLAN 4; ARCHITECTURE 8). */
-function openRambamEvening(n: number): void {
-  useRambamNav.getState().set({ unit: "d", n, step: 0 });
+/** The Rambam section at this evening (RAMBAM-SECTION-PLAN 4; ARCHITECTURE 8): Unit D, or Unit F, the sighting (R4). */
+/** Unit F opens at its fifth beat (17:13–14), where every step of the sighting is worked for the evening. */
+const VIS_STEPS_BEAT = 4;
+
+function openRambamEvening(n: number, unit: "d" | "f" = "d"): void {
+  useRambamNav.getState().set({ unit, n, step: unit === "f" ? VIS_STEPS_BEAT : 0 });
   useUi.getState().setMode("rambam");
 }
 
@@ -225,6 +228,10 @@ export function CalculatorPanel() {
               <p>
                 <button type="button" className="linklike" data-testid="calc-rambam-frame" onClick={() => openRambamEvening(v.result.N)}>
                   {t("calc.rambamFrame")}
+                </button>
+                {" · "}
+                <button type="button" className="linklike" data-testid="calc-rambam-visibility" onClick={() => openRambamEvening(v.result.N, "f")}>
+                  {t("calc.rambamVisibility")}
                 </button>
               </p>
             )}

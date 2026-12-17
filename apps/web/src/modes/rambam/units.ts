@@ -40,9 +40,45 @@ export type Part =
   | "head"
   | "tail"
   | "latitude"
-  | "inclined";
+  | "inclined"
+  // The sighting's diagram (VisibilityDiagram.tsx).
+  | "horizon"
+  | "visSun"
+  | "moonTrue"
+  | "moonSeen"
+  | "long1"
+  | "lat1"
+  | "long2"
+  | "lat2"
+  | "long3"
+  | "long4"
+  | "geo"
+  | "arc"
+  | "quick"
+  | "limits"
+  | "tonight";
 /** Arithmetic lines for the evening on the dial (UnitPlayer.tsx). */
-export type LineId = "mazal" | "meanTrue" | "dayCount" | "rows" | "apogee" | "course" | "moonRows" | "moonMean" | "elong" | "moonCourse" | "moonTrue" | "head" | "latitude";
+export type LineId =
+  | "mazal"
+  | "meanTrue"
+  | "dayCount"
+  | "rows"
+  | "apogee"
+  | "course"
+  | "moonRows"
+  | "moonMean"
+  | "elong"
+  | "moonCourse"
+  | "moonTrue"
+  | "head"
+  | "latitude"
+  // Chapter 17 (Unit F).
+  | "long1"
+  | "parallax"
+  | "circuit"
+  | "long4"
+  | "arc"
+  | "verdict";
 
 /** A value in a beat's words: an assertion whose function's result is shown, formatted, and which CI holds. */
 export type Value = { a: Assertion; format?: "fixed0" | "fixed2" | "arcminDms" | "parts" };
@@ -404,14 +440,217 @@ export const UNIT_E: Beat[] = [
   },
 ];
 
-/** Units A–G in the learner's order (plan 6). Unit D has beats since R2, Unit E since R3. */
+/** The sighting's example: the same evening, 2 Iyar 4938 (17:13–14, 17:22), day 29 (SPEC-RAMBAM 8.7, B1). */
+export const VIS_EXAMPLE_N = 29;
+/** A second evening for the limits: 1 Adar 5781 (SPEC-RAMBAM vector B10), where the limits say it is not seen. */
+export const VIS_LIMITS_N = 307855;
+const fx = (path: string, equals: number | string) => v("calendar.visibilityExample", [VIS_EXAMPLE_N], equals, path);
+
+export const UNIT_F: Beat[] = [
+  {
+    id: "f1",
+    ref: "17:1–4",
+    halachot: range(17, 1, 4),
+    light: ["horizon", "visSun", "moonTrue", "long1", "lat1", "quick", "limits", "tonight"],
+    lines: ["dayCount", "long1"],
+    values: {
+      sun: fx("trueSun", "37°09′"),
+      moon: fx("trueMoon", "48°36′"),
+      long1: fx("long1", "11°27′"),
+      lat1: fx("lat1", "3°53′"),
+      north9: v("calendar.quickRule", [1], 9, "lo"),
+      north15: v("calendar.quickRule", [1], 15, "hi"),
+      south10: v("calendar.quickRule", [4], 10, "lo"),
+      south24: v("calendar.quickRule", [4], 24, "hi"),
+    },
+    checks: [eq("calendar.visibilityExample", [VIS_EXAMPLE_N], "north", "half"), eq("calendar.visibilityExample", [VIS_EXAMPLE_N], "south", "latDir"), eq("calendar.quickRule", [9], 9, "lo"), eq("calendar.quickRule", [8], 24, "hi")],
+    quotes: [
+      ["kh.17.3", "תשע מעלות בשוה או פחות"],
+      ["kh.17.3", "יתר על ט\"ו מעלות"],
+      ["kh.17.4", "עשר מעלות או פחות"],
+      ["kh.17.4", "יתר על כ\"ד מעלות"],
+    ],
+  },
+  {
+    id: "f2",
+    ref: "17:5–9",
+    halachot: range(17, 5, 9),
+    light: ["horizon", "visSun", "moonTrue", "moonSeen", "long1", "long2", "lat1", "lat2"],
+    lines: ["long1", "parallax"],
+    values: {
+      taleh: v("calendar.longitudeParallax", [0], "0°59′"),
+      shor: v("calendar.longitudeParallax", [1], "1°00′"),
+      sartan: v("calendar.longitudeParallax", [3], "0°52′"),
+      sartanPrinted: v("calendar.printedParallax", ["sartanLongitude"], "0°43′"),
+      shorLat: v("calendar.latitudeParallax", [1], "0°10′"),
+      deliLat: v("calendar.latitudeParallax", [10], "0°27′"),
+      deliPrinted: v("calendar.printedParallax", ["deliLatitude"], "0°24′"),
+      long2: fx("long2", "10°27′"),
+      lat2: fx("lat2", "4°03′"),
+    },
+    checks: [eq("calendar.visibilityExample", [VIS_EXAMPLE_N], "south", "lat2Dir"), eq("calendar.visibilityExample", [VIS_EXAMPLE_N], 1, "moonSign")],
+    quotes: [
+      ["kh.17.5", "במזל שור תגרע מן האורך מעלה אחת"],
+      ["kh.17.5", "במזל סרטן תגרע מן האורך מ\"ג חלקים"],
+      ["kh.17.8", "במזל שור י' חלקים"],
+      ["kh.17.8", "במזל דלי כ\"ד חלקים"],
+    ],
+  },
+  {
+    id: "f3",
+    ref: "17:10–11",
+    halachot: range(17, 10, 11),
+    light: ["horizon", "moonSeen", "long2", "lat2", "long3"],
+    lines: ["circuit"],
+    values: {
+      fr10: v("calendar.circuitFraction", [10], "2/5"),
+      fr48: v("calendar.circuitFraction", [48], "1/4"),
+      fr90: v("calendar.circuitFraction", [90], "0"),
+      moonIn: fx("moonWithin", "18°36′"),
+      fraction: fx("circuitFraction", "1/4"),
+      circuit: fx("circuit", "1°01′"),
+      long3: fx("long3", "11°28′"),
+    },
+    checks: [eq("calendar.circuitFraction", [190], "2/5"), eq("calendar.circuitFraction", [228], "1/4")],
+    quotes: [
+      ["kh.17.10", "מעשר מעלות ממזל שור עד כ' ממנו או מעשר מעלות ממזל עקרב עד כ' ממנו תקח מן הרוחב השני רביעיתו"],
+      ["kh.17.11", "אם הוא צפוני תגרע מעגל הירח הזה מן האורך השני"],
+    ],
+  },
+  {
+    id: "f4",
+    ref: "17:12",
+    halachot: ["kh.17.12"],
+    light: ["horizon", "long3", "long4", "geo", "arc", "lat1"],
+    lines: ["long4", "arc"],
+    values: {
+      taleh: v("calendar.fourthFraction", [0], "+1/6"),
+      shor: v("calendar.fourthFraction", [1], "+1/5"),
+      teomim: v("calendar.fourthFraction", [2], "+1/6"),
+      sartan: v("calendar.fourthFraction", [3], "0"),
+      betulah: v("calendar.fourthFraction", [5], "−1/3"),
+      aryeh: v("calendar.fourthFraction", [4], "−1/5"),
+    },
+    checks: [eq("calendar.fourthFraction", [11], "+1/6"), eq("calendar.fourthFraction", [8], "0"), eq("calendar.fourthFraction", [6], "−1/3")],
+    quotes: [
+      ["kh.17.12", "אם יהיה האורך במזל דלי או במזל שור. תוסיף על האורך השלישי חמישיתו"],
+      ["kh.17.12", "ותקח שני שלישיו לעולם"],
+    ],
+  },
+  {
+    id: "f5",
+    ref: "17:13–14",
+    halachot: range(17, 13, 14),
+    light: ["horizon", "visSun", "moonTrue", "moonSeen", "long1", "long2", "lat2", "long3", "long4", "geo", "arc"],
+    lines: ["long1", "parallax", "circuit", "long4", "arc"],
+    values: {
+      long1: fx("long1", "11°27′"),
+      long2: fx("long2", "10°27′"),
+      lat2: fx("lat2", "4°03′"),
+      circuit: fx("circuit", "1°01′"),
+      long3: fx("long3", "11°28′"),
+      adj4: fx("adj4", "2°18′"),
+      long4: fx("long4", "13°46′"),
+      geo: fx("geo", "2°35′"),
+      arc: fx("arc", "11°11′"),
+    },
+    checks: [eq("calendar.visibilityExample", [VIS_EXAMPLE_N], "+1/5", "fourthFraction")],
+    quotes: [
+      ["kh.17.13", "י\"א מעלות וכ\"ז חלקים"],
+      ["kh.17.13", "ד' מעלות וג' חלקים"],
+      ["kh.17.14", "י\"ג מעלות ומ\"ו חלקים"],
+      ["kh.17.14", "שתי מעלות ול\"ה חלקים"],
+      ["kh.17.14", "ישאר לך י\"א מעלות וי\"א חלקים"],
+    ],
+  },
+  {
+    id: "f6",
+    ref: "17:15–21",
+    halachot: range(17, 15, 21),
+    light: ["limits", "quick", "tonight", "arc", "long1"],
+    lines: ["arc", "verdict"],
+    predict: { choices: ["seen", "notSeen"], answer: "seen", key: "predictVis" },
+    values: {
+      never: v("calendar.arcRule", [], 9, "never"),
+      always: v("calendar.arcRule", [], 14, "always"),
+      l0arc: v("calendar.limit", [0], 9, "arcAbove"),
+      l0: v("calendar.limit", [0], 13, "long1AtLeast"),
+      l1arc: v("calendar.limit", [1], 10, "arcAbove"),
+      l1: v("calendar.limit", [1], 12, "long1AtLeast"),
+      l2arc: v("calendar.limit", [2], 11, "arcAbove"),
+      l2: v("calendar.limit", [2], 11, "long1AtLeast"),
+      l3arc: v("calendar.limit", [3], 12, "arcAbove"),
+      l3: v("calendar.limit", [3], 10, "long1AtLeast"),
+      l4arc: v("calendar.limit", [4], 13, "arcAbove"),
+      l4: v("calendar.limit", [4], 9, "long1AtLeast"),
+      arc: fx("arc", "11°11′"),
+      long1: fx("long1", "11°27′"),
+      b10arc: v("calendar.visibilityExample", [VIS_LIMITS_N], "10°03′", "arc"),
+      b10long1: v("calendar.visibilityExample", [VIS_LIMITS_N], "10°41′", "long1"),
+    },
+    checks: [
+      eq("calendar.visibilityExample", [VIS_EXAMPLE_N], "VISIBLE", "verdict"),
+      eq("calendar.visibilityExample", [VIS_LIMITS_N], "LIMITS", "stage"),
+      eq("calendar.visibilityExample", [VIS_LIMITS_N], "NOT_VISIBLE", "verdict"),
+      eq("calendar.daysFromEpoch", [5781, 12, 1], VIS_LIMITS_N),
+      // The comparison the words state: the arc is in the second limit's band, and the first longitude misses it (R4 audit B1).
+      eq("calendar.limitBand", [VIS_LIMITS_N], 1, "k"),
+      eq("calendar.limitBand", [VIS_LIMITS_N], false, "meets"),
+    ],
+    quotes: [
+      ["kh.17.15", "תשע מעלות או פחות אז אפשר שיראה"],
+      ["kh.17.15", "יתר על י\"ד מעלות"],
+      ["kh.17.17", "ויהיה האורך הראשון י\"ג מעלות או יותר"],
+      ["kh.17.21", "ויהיה האורך הראשון תשע מעלות או יותר"],
+    ],
+  },
+  {
+    id: "f7",
+    ref: "17:22",
+    halachot: ["kh.17.22"],
+    light: ["limits", "tonight", "arc", "long1"],
+    lines: ["verdict"],
+    values: {
+      arc: fx("arc", "11°11′"),
+      long1: fx("long1", "11°27′"),
+      l2arc: v("calendar.limit", [2], 11, "arcAbove"),
+      l2: v("calendar.limit", [2], 11, "long1AtLeast"),
+      l3arc: v("calendar.limit", [3], 12, "arcAbove"),
+    },
+    // The "ten" of 17:22 is the transcription's word, held by the quote; the limit in play is the third (R4 audit S1).
+    checks: [
+      eq("calendar.visibilityExample", [VIS_EXAMPLE_N], "LIMITS", "stage"),
+      eq("calendar.visibilityExample", [VIS_EXAMPLE_N], "VISIBLE", "verdict"),
+      eq("calendar.limitBand", [VIS_EXAMPLE_N], 2, "k"),
+      eq("calendar.limitBand", [VIS_EXAMPLE_N], true, "meets"),
+    ],
+    quotes: [
+      ["kh.17.22", "י\"א מעלות וי\"א חלקים"],
+      ["kh.17.22", "י\"א מעלות וכ\"ז חלקים"],
+      ["kh.17.22", "והיה האורך הראשון יתר על עשרה"],
+      ["kh.17.22", "בין עשר עד ארבע עשרה"],
+    ],
+  },
+  {
+    id: "f8",
+    ref: "17:23–24",
+    halachot: range(17, 23, 24),
+    light: [],
+    lines: [],
+    values: {},
+    checks: [],
+    textOnly: true,
+  },
+];
+
+/** Units A–G in the learner's order (plan 6). Unit D has beats since R2, Unit E since R3, Unit F since R4. */
 export const UNITS: UnitInfo[] = [
   { id: "a", chapters: "1–5", beats: [] },
   { id: "b", chapters: "6–8", beats: [] },
   { id: "c", chapters: "9–10", beats: [] },
   { id: "d", chapters: "11–13", beats: UNIT_D },
   { id: "e", chapters: "14–16", beats: UNIT_E, example: MOON_EXAMPLE_N },
-  { id: "f", chapters: "17", beats: [] },
+  { id: "f", chapters: "17", beats: UNIT_F, example: VIS_EXAMPLE_N },
   { id: "g", chapters: "18–19", beats: [] },
 ];
 

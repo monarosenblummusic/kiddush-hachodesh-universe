@@ -1,6 +1,62 @@
 # STATUS
 
-Last updated: 16 December 2026 (Rambam section: phase R3 at the gate)
+Last updated: 17 December 2026 (Rambam section: phase R4 at the gate)
+
+## Rambam section, phase R4 (will the Moon be seen, chapter 17)
+
+Built on `claude/project-thread-umx8jk` from `main` at `ec5e329` (R3 and the 14:5 correction merged). Owner's go: 17 December 2026, 03:17 UTC.
+
+**Unit F: the sighting (chapter 17).** Unit F is active and opens on day 29, the Rambam's example (the night that begins Friday, 2 Iyar 4938). Eight beats, f1–f8 (17:1 to 17:24), each with fresh English (`renderings.vis.en.json`, 24 renderings), the Hebrew, values and checks run by the check runner (`calendar.visibilityExample`, `longitudeParallax`, `latitudeParallax`, `printedParallax`, `circuitFraction`, `fourthFraction`, `quickRule`, `arcRule`, `limit`), and quotes held against the halachot. f5 works his example line by line from `packages/calendar`: 11°27′ → 10°27′ → 11°28′ → 13°46′ → arc of vision 11°11′. f6 is the predict-first beat (will it be seen on 2 Iyar 4938?) and also works B10, 1 Adar 5781 (arc 10°03′, first longitude 10°41′, not seen). f2 shows the printed and the corrected readings side by side: 17:5 Sartan 43′ → 52′, 17:8 Deli 24′ → 27′.
+- Diagram 4 (`VisibilityDiagram.tsx`): the western horizon at Jerusalem as a sketch (the Sun under the horizon, the Sun's road, the first to fourth longitudes as ticks, the true and the seen Moon, the arc of vision), and the limits chart (first longitude across, arc of vision up; the quick-rule bounds, the 9° and 14° lines, the shaded region "seen", and tonight's point). Every part opens a card with its source chip and tag. Layers: steps, region, labels. Labels are kept apart and inside the drawing. Dragging the Moon along the road chooses the evening, among those a few days either side that the Rambam computes, whose first longitude is nearest; every figure is then the calendar's. Scrubbing to an evening he does not carry through chapter 17 says so and draws nothing of his.
+- The chart is drawn from `verdictAt`, which a unit test holds equal to the calendar's verdict and stage on every evening of a sweep of 400,000 days (all six outcomes occur), and the shaded region is held equal to `verdictAt` on a grid.
+- Links both ways with the Calculator: a second link under the Calculator's steps, "The sighting step by step in the Rambam section", opens Unit F at f5 on the Calculator's evening (11°11′ for 2 Iyar 4938); the section's "compare" opens the Calculator at the same evening. The Calculator's own tests and its locked sky are unchanged.
+- Tests first (commit `ce49997`): `unitF.test.ts` (34 tests) and `e2e/rambam-visibility.spec.ts` (15 tests × desktop and phone, English and Hebrew, by taps), and a guard test for `REPLACED_R4`.
+- R3 re-check N1 and N2 fixed (`useLabelsApart` in `MoonDiagram.tsx`): labels are now held inside the drawing and the screen before they are moved apart, and the mazalot's names count as obstacles. Two e2e tests: the equation's label on the 13 evenings N1 named, on both screens; with the Almagest layer on, "Ptolemy's Moon" clear of every label and name on days 30, 58 and 59, both languages.
+- Hebrew: 113 new strings and 1 changed, in `docs/HEBREW-REVIEW-R4.md`. Reading points in `docs/HALACHIC-REVIEW-R4.md`.
+- Bundle: main `index-*.js` 2,355.48 kB against 2,352.60 kB on `main` (+2.88 kB; gzip +1.03 kB), the new checks the check runner needs. The section's own lazy chunk `RambamMode-*.js` 382.5 kB against 321.1 kB (+61.4 kB: chapter 17's text, renderings, strings and Diagram 4).
+
+**Flags for the owner (R4):**
+1. **`REPLACED_R4` awaits the owner's approval in so many words**: the list of built units grows from `["d", "e"]` to `["d", "e", "f"]` (`units.test.ts`) and "not yet built" moves from Unit F to Unit G (`rambam.spec.ts`), exactly as `REPLACED_R3_MOON` did for Unit E. Nothing else is replaced; no test deleted or loosened (`pnpm guard` clean).
+2. 17:5 and 17:8: the transcription's 43′ and 24′ are shown beside the corrected 52′ and 27′ that SPEC-RAMBAM uses. A check in a printed edition, like the one for 14:5, would settle them.
+3. 17:15 reads "אפשר שיראה" for an arc of nine degrees or less; the rest of the chapter requires "cannot be seen", and the calculation counts it so. Beat f6 says this.
+4. 17:3 "מ"ט" is read as "from 9" (מ־ט׳), not 49.
+5. Decision D6 (the fourth longitude's share by the Moon's mazal, not "the third longitude's mazal") is stated in beat f4.
+6. The horizon sketch's slope of the road and depth of the Sun are the app's choice; the drawing is tagged Illustration, the figures and the limits chart Rambam.
+7. `rambam.player.done` is shortened to "End of the unit." / "סוף היחידה.": it promised the sighting for a later phase.
+8. The Calculator has a second link, to Unit F at its worked beat; the first link (Unit D) is unchanged, because an R2 test pins it.
+9. Unit F has no "enlarged" view: the horizon is already a sketch, and the chart is at the Rambam's own degrees.
+
+### R4 audit and fixes (17 December 2026)
+
+The audit (`docs/audits/R4-AUDIT.md`, commit `e98c436`) found NO-GO on two blockers. Tests first, in commit `ec5e51b` (`r4audit.test.ts`, `e2e/rambam-visibility-audit.spec.ts`, and two lines of `unitF.test.ts` made stricter); 12 of the 48 unit tests in the two files failed before the fixes. Then the fixes.
+
+| Item | What was done |
+|---|---|
+| B1 | Beat f6 now says the arc of 1 Adar 5781 is "above 10° but not above 11°", so by the second limit (17:18) the first longitude must be 12° or more. A new check `calendar.limitBand` holds the band (k = 1) and that it is not met. |
+| B2 | The line "Second latitude" takes the change of sight from `LATITUDE_PARALLAX` (`latitudeStep` in `logic.ts`) and writes directions: "0°10′ north − 0°12′ = 0°02′ south". A unit test sweeps all 400,000 days (the figure is the table's, the sign follows 17:7, 900+ evenings cross from north to south); e2e reads the line on days 324, 1209 and 29, and in Hebrew. |
+| S1 | Beat f7 quotes 17:22's "between ten and fourteen" and "more than ten" as the transcription's words and names the limit that applies: above 11°, not above 12°, so 11° or more (17:19). `l3` is gone from f7; `limitBand` holds k = 2 and met. |
+| S2 | The card for the change of sight in longitude shows "1°00′ → 10°27′". |
+| S3 | "Seen from the Earth it stands lower" is dropped from beat f2 and the card, in both languages. |
+| S4 | The horizon card's "Sizes and limits" and the tag's reason say the third and fourth longitudes and the arc of vision are numbers, marked along the road only to compare their lengths. |
+| S5 | The horizon sketch is redrawn: the scale is the largest that fits the evening (up to 20 units a degree), labels stand in a column in the marks' order with a leader to each mark, nothing lies over a mark or past the edge, marks on one spot are drawn at staggered lengths, the Sun lies under the marks, and the latitude lines stop short of the Moons' centres for taps. With the labels off, a tap reaches every part on ten evenings (e2e). `useLabelsApart` keeps labels inside the drawing vertically and takes fixed obstacles. |
+| S6 | The share of the land's latitude is drawn (an orange dashed segment from the fourth longitude to the arc) and opens its card. |
+| S7 | One e2e test opens all 14 cards of Diagram 4 from the drawing, with labels on and off; `unitF.test.ts` sweeps every day instead of every 13th (stricter); arithmetic lines are read on several evenings; checks hold the comparisons beats f6 and f7 state. |
+| S8 | The chart's axes run −5° to 40° (first longitude) and −10° to 35° (arc), holding 96% of computed evenings (unit test > 95%). A line under the chart names whose quick-rule bounds it draws (Gedi to Te'omim, or Sartan to Keshet). |
+| Remarks | Done: beat f4 lists the sixth pair (Te'omim or Gedi, a sixth); day 1209's line reads "in Sartan the third longitude is left as it is"; 17:2, 17:15 and 17:22 are in `HALACHIC-REVIEW-R4.md` as print checks (points 10–14). Not done: a bracket in the 17:2 rendering (waits for the owner's print check), larger layer checkboxes on the phone, and a picture test of Diagram 4 (the plan does not ask for one). |
+
+Hebrew: 8 strings changed and 3 new, listed at the end of `docs/HEBREW-REVIEW-R4.md`.
+Checks: lint, typecheck, `pnpm test` (162 files, 2,788 tests), `pnpm guard` (no test deleted or loosened; frozen paths unchanged) and the build pass. E2e: `rambam*.spec.ts` and `app.spec.ts`, desktop and phone, 159 passed and 1 skipped (the existing wheel test on the phone).
+Bundle: main `index-*.js` 2,356.06 kB (was 2,355.48 kB at R4); `RambamMode-*.js` 388.2 kB (was 382.5 kB).
+
+### Re-check follow-ups (17 December 2026)
+
+The independent re-check (`docs/audits/R4-AUDIT.md`, addendum) gave GO on green CI with six notes, all taken:
+- N1: the B1 row above now says 12° (17:18).
+- N2: on day 59 the arc falls at the second longitude, and the second latitude's line lay along its mark. When a latitude line on the Moon's side lies along the arc's mark, the mark now reaches past that line and its Moon. Day 59 is added to the sketch tests.
+- N3: the horizon card and the tag's reason also say the share of the land's latitude is placed by the app (two changed Hebrew strings, end of `HEBREW-REVIEW-R4.md`).
+- N4: the Moon has a drag area at least 24 px across, drawn under every other part, so it takes only taps that reach nothing else. A new test drags from its edge.
+- N5: negative numbers on the chart's axes use the minus sign "−".
+- N6: the latitude check in `r4audit.test.ts` states the one signed rule; the assertion is unchanged.
 
 ## Rambam section, phase R3 (the Moon, chapters 14–16)
 

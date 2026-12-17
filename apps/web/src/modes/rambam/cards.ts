@@ -7,7 +7,8 @@
 import { FULL, mod } from "@khu/calendar";
 import { formatAngle } from "../calculator/format.ts";
 import { formatApogee } from "./checks.ts";
-import type { ItemTag, MoonView, SunView } from "./logic.ts";
+import type { ItemTag, MoonView, SunView, VisView } from "./logic.ts";
+import { fractionText } from "./checks.ts";
 
 export const CARD_IDS = ["earth", "mazalot", "eccentric", "centre", "govah", "sunBody", "meanSun", "trueSun", "course", "equation"] as const;
 export type CardId = (typeof CARD_IDS)[number];
@@ -69,8 +70,7 @@ export const MOON_CARD_IDS = [
   "latitude",
 ] as const;
 export type MoonCardId = (typeof MOON_CARD_IDS)[number];
-/** Any card a diagram can open: the Sun's (the Earth and the mazalot are shared) or the Moon's. */
-export type AnyCardId = CardId | MoonCardId;
+
 
 type MoonCardDef = Omit<CardDef, "value" | "enlargedText"> & {
   /** This evening's figure, from the calendar; null on an evening the Rambam does not compute it. */
@@ -125,3 +125,35 @@ export const moonCardTag = (id: MoonCardId, enlarged: boolean): ItemTag => (enla
 /** The table construction's miss tonight, at true proportions (SPEC-RAMBAM-MODEL 4.4; a Model figure). */
 export const moonClosureText = (m: MoonView): string | null =>
   m.table?.closureArcsec === null || m.table?.closureArcsec === undefined ? null : `${Math.round(Math.abs(m.table.closureArcsec))}″`;
+
+/* ---------- will it be seen (Unit F, chapter 17) ---------- */
+
+export const VIS_CARD_IDS = ["horizon", "visSun", "long1", "lat1", "parallax", "lat2", "circuit", "long3", "long4", "geo", "arc", "quickRules", "limits", "verdict"] as const;
+export type VisCardId = (typeof VIS_CARD_IDS)[number];
+/** Any card a diagram can open: the Sun's (the Earth and the mazalot are shared), the Moon's, or the sighting's. */
+export type AnyCardId = CardId | MoonCardId | VisCardId;
+
+type VisCardDef = { ref: string; halachot: string[]; tag: ItemTag; sizes?: true; value?: (m: VisView) => string | null };
+
+const visMin = (a: number | undefined) => (a === undefined ? null : `${a < 0 ? "−" : ""}${formatAngle(Math.abs(a), { seconds: false })}`);
+const ok = (m: VisView, f: (v: VisView["v"]) => string | null) => (m.ok ? f(m.v) : null);
+
+export const VIS_CARDS: Record<VisCardId, VisCardDef> = {
+  horizon: { ref: "17:3–4", halachot: ["kh.17.3", "kh.17.4"], tag: "illustration", sizes: true },
+  visSun: { ref: "17:1", halachot: ["kh.17.1"], tag: "rambam", value: (m) => formatAngle(m.v.trueSunMin, { seconds: false }) },
+  long1: { ref: "17:1", halachot: ["kh.17.1"], tag: "rambam", value: (m) => ok(m, (v) => visMin(v.long1)) },
+  lat1: { ref: "17:2", halachot: ["kh.17.2"], tag: "rambam", value: (m) => ok(m, (v) => visMin(v.lat1 === undefined ? undefined : Math.abs(v.lat1))) },
+  parallax: { ref: "17:5–6", halachot: ["kh.17.5", "kh.17.6"], tag: "rambam", value: (m) => ok(m, (v) => `${visMin(v.long1! - v.long2!)} → ${visMin(v.long2)}`) },
+  lat2: { ref: "17:7–9", halachot: ["kh.17.7", "kh.17.8", "kh.17.9"], tag: "rambam", value: (m) => ok(m, (v) => visMin(v.lat2 === undefined ? undefined : Math.abs(v.lat2))) },
+  circuit: { ref: "17:10", halachot: ["kh.17.10"], tag: "rambam", value: (m) => ok(m, (v) => `${fractionText(v.circuitFraction!)} → ${visMin(v.circuit)}`) },
+  long3: { ref: "17:11", halachot: ["kh.17.11"], tag: "rambam", value: (m) => ok(m, (v) => visMin(v.long3)) },
+  long4: { ref: "17:12", halachot: ["kh.17.12"], tag: "rambam", value: (m) => ok(m, (v) => `${fractionText(v.fourthFraction!, true)} → ${visMin(v.long4)}`) },
+  geo: { ref: "17:12", halachot: ["kh.17.12"], tag: "rambam", value: (m) => ok(m, (v) => visMin(v.geo === undefined ? undefined : Math.abs(v.geo))) },
+  arc: { ref: "17:12; 17:14", halachot: ["kh.17.12", "kh.17.14"], tag: "rambam", value: (m) => ok(m, (v) => visMin(v.arc)) },
+  quickRules: { ref: "17:3–4", halachot: ["kh.17.3", "kh.17.4"], tag: "rambam" },
+  limits: { ref: "17:15–21", halachot: ["kh.17.15", "kh.17.16", "kh.17.17", "kh.17.18", "kh.17.19", "kh.17.20", "kh.17.21"], tag: "rambam" },
+  verdict: { ref: "17:22", halachot: ["kh.17.22"], tag: "rambam", value: (m) => (m.ok ? m.v.verdict : null) },
+};
+
+export const isVisCard = (id: AnyCardId): id is VisCardId => (VIS_CARD_IDS as readonly string[]).includes(id);
+export const visCardTag = (id: VisCardId): ItemTag => VIS_CARDS[id].tag;
