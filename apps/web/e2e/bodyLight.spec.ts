@@ -301,4 +301,37 @@ test.describe("the worlds' light on the low tier (V1b)", () => {
     v.sort((a, b) => a - b);
     expect(v[Math.floor(v.length / 2)]!).toBeGreaterThan(30);
   });
+
+  test("V2 D7: the Sun behind the Earth does not set the eye, and the stars come out", async ({ page }) => {
+    // The eye on the line away from the Sun, 25,000 km out: the Sun is behind the Earth's disc.
+    await page.goto(`/?${JD}&v=2&focus=Earth&dist=2.5e7&az=1.466&el=0&lang=en`);
+    await ready(page);
+    const eye = page.getByTestId("hud-eye");
+    expect(await eye.getAttribute("data-by")).not.toBe("Sun");
+    expect(Number(await eye.getAttribute("data-limit"))).toBeGreaterThan(5);
+    expect((await canvasData(page)).by).toBe("Earth:0.000");
+  });
+
+  test("V2 D8: with the Moon's lit limb in view the exposure is the daylight one", async ({ page }) => {
+    await page.goto(`/?jd=2461088&v=2&focus=Moon&dist=2.6e6&az=0&lang=en`);
+    await ready(page);
+    const d = await canvasData(page);
+    expect(Number(d.by.split(":")[1])).toBeGreaterThan(0.02);
+    expect(d.cd).toBeGreaterThan(1000);
+  });
+
+  test("V2 D8: the exposure does not step as the Moon's lit edge leaves the view", async ({ page }) => {
+    // Before the geometric blend the last lit grid cell stepped it 300-fold (214 to 0.72 cd/m² in 0.01 rad).
+    test.setTimeout(180_000);
+    const values: number[] = [];
+    for (let i = 0; i <= 16; i++) {
+      await page.goto(`/?jd=2461088&v=2&focus=Moon&dist=2.6e6&az=${(1.3 + i * 0.01).toFixed(2)}&lang=en`);
+      await page.waitForFunction(() => document.querySelector("canvas")?.dataset.textures === "ready", null, { timeout: 60_000 });
+      await page.waitForTimeout(2500);
+      values.push((await canvasData(page)).cd);
+    }
+    expect(values[0]!).toBeGreaterThan(100);
+    expect(values[values.length - 1]!).toBeLessThan(2);
+    for (let i = 1; i < values.length; i++) expect(Math.max(values[i]! / values[i - 1]!, values[i - 1]! / values[i]!)).toBeLessThan(10);
+  });
 });

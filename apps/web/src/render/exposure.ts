@@ -202,6 +202,22 @@ export function worldsBase(withIt: number, without: number, by: LitDisc | null):
   return Math.exp(w * Math.log(a) + (1 - w) * Math.log(b));
 }
 
+/**
+ * V2-DESIGN D8 with the floor (found building step 2): the worlds' target as the floor's disc moves out of the light.
+ * The floor's own sunlit term falls linearly with litInView, and litInView comes in steps of one grid cell, so a
+ * sliver's last cell stepped the exposure 300-fold (the new Moon: 214 to 0.72 cd/m² in 0.01 rad of turn). Both ends
+ * are taken whole, the eye's base and the floor at none and at full lit share, and blended geometrically on w.
+ */
+export function worldsTarget(discs: readonly LitDisc[], by: LitDisc | null, withIt: number, without: number): number {
+  const floor = highlightFloor(discs);
+  if (!by || by.litInView === undefined || by.litInView >= LIT_SHARE_FULL) return Math.max(withIt, floor);
+  const w = Math.max(0, by.litInView / LIT_SHARE_FULL);
+  const at = (share: number) => highlightFloor(discs.map((d) => (d === by ? { ...d, litInView: share } : d)));
+  const t0 = Math.max(without, at(0), 1e-9);
+  const t1 = Math.max(withIt, at(LIT_SHARE_FULL), 1e-9);
+  return Math.exp((1 - w) * Math.log(t0) + w * Math.log(t1));
+}
+
 export function highlightFloor(discs: readonly LitDisc[]): number {
   let best = 0;
   for (const d of discs) {

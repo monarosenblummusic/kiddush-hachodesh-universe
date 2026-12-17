@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { discInRect, discInView, type ViewBasis } from "./discView.ts";
 import { sunSeen } from "./eye.ts";
-import { LIT_SHARE_FULL, highlightFloor, highlightFloorBy, worldsBase, type LitDisc } from "./exposure.ts";
+import { LIT_SHARE_FULL, highlightFloor, highlightFloorBy, worldsBase, worldsTarget, type LitDisc } from "./exposure.ts";
 
 const D = Math.PI / 180;
 const basis: ViewBasis = { fwd: { x: 0, y: 0, z: 1 }, right: { x: 1, y: 0, z: 0 }, up: { x: 0, y: 1, z: 0 } };
@@ -124,5 +124,19 @@ describe("D7: the eye does not count a Sun hidden behind a world", () => {
     // The Earth is 14.8° in radius from 25,000 km; the eye 20° off the line puts the Sun about 5° clear of it.
     const s = await behindEarth(20);
     expect(adaptation(s).by.id).toBe("Sun");
+  });
+});
+
+describe("worldsTarget: no step as the floor's disc leaves the light", () => {
+  const moon: LitDisc = { id: "Moon", sizePx: 600, inView: 1, sunWhite: 43000, litShare: 0.01, shineWhite: 4.8, gain: 0.33 };
+  it("is the eye's value and the floor at full lit share, and the dark ends at none", () => {
+    expect(worldsTarget([{ ...moon, litInView: LIT_SHARE_FULL }], { ...moon, litInView: LIT_SHARE_FULL }, 6000, 0.001)).toBe(Math.max(6000, highlightFloor([{ ...moon, litInView: LIT_SHARE_FULL }])));
+    const d0 = { ...moon, litInView: 0 };
+    expect(worldsTarget([d0], d0, 6000, 0.001)).toBeCloseTo(highlightFloor([d0]), 9);
+  });
+  it("one grid cell of lit share (1/804) moves it by under 2 times", () => {
+    const d1 = { ...moon, litInView: 1 / 804 };
+    const d0 = { ...moon, litInView: 0 };
+    expect(worldsTarget([d1], d1, 6000, 0.001) / worldsTarget([d0], d0, 6000, 0.001)).toBeLessThan(2);
   });
 });

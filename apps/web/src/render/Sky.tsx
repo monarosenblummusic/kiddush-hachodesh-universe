@@ -42,7 +42,7 @@ import { SCENE_TABLE } from "../world/playScenes.ts";
 import { findLesson, tapped } from "../modes/learn/runtime.ts";
 import { liftEcliptic, moonGroundFactor, starLimitMag } from "../world/sky.ts";
 import { discInRect, litInView } from "./discView.ts";
-import { ADAPT_MAX_DT_S, LIT_SHARE_FULL, L_DARK, adaptation, exposure, highlightFloorBy, settled, worldsBase, starLimit, stepAdaptation, type EyeScene, type LitDisc } from "./exposure.ts";
+import { ADAPT_MAX_DT_S, LIT_SHARE_FULL, L_DARK, adaptation, exposure, highlightFloorBy, settled, worldsTarget, starLimit, stepAdaptation, type EyeScene, type LitDisc } from "./exposure.ts";
 import { eyeScene } from "./eye.ts";
 import { Hdr, canHalfFloat } from "./hdr.ts";
 import { TIERS, chooseTier, isSoftwareRenderer, type Tier } from "./tier.ts";
@@ -324,7 +324,7 @@ export function Sky() {
     // The eye (ARCHITECTURE 5.5): adaptation computed from what is in view, followed in real seconds. The Calculator
     // keeps Phase 3's twilight limit exactly (its sky is locked, ARCHITECTURE 3.1). The telescope adds 5·log10(N).
     // V1b: the discs the layers drew last frame, for the highlight floor (the eye moves over a few frames anyway).
-    const worldsFloor = (lookV: Vec3, fovDeg: number, aspect: number): { floor: number; by: LitDisc | null } => {
+    const worldsFloor = (lookV: Vec3, fovDeg: number, aspect: number): { floor: number; by: LitDisc | null; discs: LitDisc[] } => {
       // The view's own axes, from the camera as aimed this frame (three's axes back to the ecliptic).
       const axis = (x: number, y: number, z: number) => fromThree(new Vector3(x, y, z).applyQuaternion(aim.quaternion));
       const basis = { fwd: axis(0, 0, -1), right: axis(1, 0, 0), up: axis(0, 1, 0) };
@@ -341,18 +341,18 @@ export function Sky() {
       // For the tests: which disc sets the floor, and what of it is lit and in view.
       const by = out.by;
       gl.domElement.dataset.floorBy = by ? `${by.id}:${by.litInView === undefined ? "-" : by.litInView.toFixed(3)}` : "";
-      return out;
+      return { ...out, discs };
     };
     // V2-DESIGN D8 (V1b-11): the eye counts a disc's whole light even when none of its sunlit part is on screen; for
     // the worlds' exposure that disc is left out in step with what of it is lit and in view.
     let baseScene: { scene: EyeScene; shade: boolean; luminance: number } | null = null;
-    const baseFor = (by: LitDisc | null): number => {
-      if (!baseScene) return L_DARK;
+    const targetFor = (f: { floor: number; by: LitDisc | null; discs: LitDisc[] }): number => {
+      if (!baseScene) return Math.max(L_DARK, f.floor);
       const { scene, shade, luminance } = baseScene;
-      if (!by || by.litInView === undefined || by.litInView >= LIT_SHARE_FULL) return luminance;
-      if (!scene.sources.some((s) => s.id === by.id)) return luminance;
-      const without = adaptation({ ...scene, sources: scene.sources.filter((s) => s.id !== by.id) }, shade).luminance;
-      return worldsBase(luminance, without, by);
+      const by = f.by;
+      if (!by || by.litInView === undefined || by.litInView >= LIT_SHARE_FULL) return Math.max(luminance, f.floor);
+      const without = scene.sources.some((s) => s.id === by.id) ? adaptation({ ...scene, sources: scene.sources.filter((s) => s.id !== by.id) }, shade).luminance : luminance;
+      return worldsTarget(f.discs, by, luminance, without);
     };
     let limitMag: number;
     const uiMode = useUi.getState().mode;
@@ -381,8 +381,7 @@ export function Sky() {
       // V1b: the worlds' own exposure, never darker than the brightest lit disc needs (ARCHITECTURE 5.5, the highlight
       // floor). The stars keep the eye above; the floor only keeps a surface from being written white (V1B-DESIGN D3).
       baseScene = { scene: sceneNow, shade, luminance: target.luminance };
-      const { floor, by } = worldsFloor(look, fov, width / height);
-      const bodyTarget = Math.max(baseFor(by), floor);
+      const bodyTarget = targetFor(worldsFloor(look, fov, width / height));
       eye.bodyLuminance = stepAdaptation(eye.bodyLuminance, bodyTarget, step);
       eye.bodyAdapting = !settled(eye.bodyLuminance, bodyTarget);
       // Rounded, so the stars are rebuilt as the eye moves but not on every tiny step.
@@ -529,9 +528,9 @@ export function Sky() {
     // discs that were not there last frame (a load, the first frame after a jump) set the exposure at once: a white
     // first look at Jupiter while the eye climbed was the alternative.
     {
-      const { floor: fresh, by } = worldsFloor(look, fov, width / height);
-      const bodyTarget = Math.max(baseFor(by), fresh);
-      if (!hadDiscs && fresh > 0 && !settled(eye.bodyLuminance, bodyTarget)) {
+      const fresh = worldsFloor(look, fov, width / height);
+      const bodyTarget = targetFor(fresh);
+      if (!hadDiscs && fresh.floor > 0 && !settled(eye.bodyLuminance, bodyTarget)) {
         eye.bodyLuminance = bodyTarget;
         world.invalidate();
       }
