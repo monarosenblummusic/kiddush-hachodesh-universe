@@ -467,6 +467,8 @@ The constants (the key value, `L_dark`, the glare factor, the two time constants
 
 **Highlight floor (amendment, approved by the owner 16 December 2026, VISUAL-PLAN V-A3).** Weighting a disc by its share of the view lets a planet that fills a tenth of the view set the eye about a hundred times darker than its own surface (Jupiter filling half the view height: adaptation 6.7 cd/m², sunlit surface about 750 cd/m²), so the surface would be written pure white. A new pure function, `highlightFloor(sources)`, gives the luminance of the brightest lit disc wider than `DISC_PX` times `KEY ÷ WHITE` (`WHITE` about 1.2: a sunlit surface of albedo 1 facing the Sun lands just under the shoulder of the tone curve). The Sun's own disc is left out; it may clip, as in any photograph. The frame loop adapts to `max(adaptation, highlightFloor)`. `adaptation()`, `exposure()`, their constants and their tests are unchanged; the floor brings its own tests (Jupiter filling half the view is drawn between 55% and 95% of white; the Moon beside the Earth is darker by about their albedo ratio; Neptune close up is well exposed).
 
+**The floor and the stars (V1b, 17 December 2026; docs/V1B-DESIGN.md D3, D4).** The floor sets the worlds' own exposure, `exposure(max(adaptation, highlightFloor))`, followed in real seconds like the eye. Which stars show stays on `adaptation()` alone: at 1 AU the floor is about 6,000 cd/m², which would hide every star in any view with a disc, and the eye holds a bright disc and faint stars in one view by adapting locally, which an 8-bit picture cannot. "The luminance of the brightest lit disc" is read as an albedo-1 surface in that disc's sunlight, so each world is drawn as dark as its surface is. The Sun's disc, markers, asteroids, comets and the ground view's own drawing scale stay off this exposure for now (V2).
+
 ### 5.6 Atmospheres
 
 ```ts
@@ -503,7 +505,7 @@ No shadow maps. Shadows of round bodies are exact geometry.
 
 ### 5.8 Shaders
 
-**GLSL, all in `apps/web/src/render/materials/`:** star points (tile offsets, motion over deep time, light in lux, disc size from brightness); Milky Way particles; galaxy sprites; body (Lambert, texture, eclipse factor, planetshine; night lights for the Earth); the Sun's disc; rings; atmosphere sky; atmosphere limb; the twilight gradient; Moon with earthshine (version 1's, now a case of the body shader); the shared output chunk. Bloom and tone mapping come from `postprocessing`. Nothing else is custom.
+**GLSL, all in `apps/web/src/render/materials/`:** star points (tile offsets, motion over deep time, light in lux, disc size from brightness); Milky Way particles; galaxy sprites; body (its sunlight `khuE` and reflectance law: lunar-Lambert, Minnaert or Lambert, V1b; texture; eclipse factor; planetshine; night lights for the Earth; a ring's unlit face by `khuRing`); the Sun's disc; rings; atmosphere sky; atmosphere limb; the twilight gradient; Moon with earthshine (version 1's, now a case of the body shader); the shared output chunk. Bloom and tone mapping come from `postprocessing`. Nothing else is custom.
 
 ## 6. The app
 

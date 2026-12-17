@@ -1,6 +1,6 @@
 /** V0 (docs/VISUAL-PLAN.md): the tier sizes and the area-weighted mean colour of a map. */
 import { describe, expect, it } from "vitest";
-import { TEXTURE_SIZES, meanLinear, sizesFor, toLinear } from "./textures-lib.ts";
+import { TEXTURE_SIZES, lumQuantileLinear, meanLinear, sizesFor, toLinear } from "./textures-lib.ts";
 
 describe("textures-lib", () => {
   it("gives 1k, 2k and 4k, never enlarging a source, and at least 1k", () => {
@@ -27,5 +27,14 @@ describe("textures-lib", () => {
     // All rows white: exactly 1. A uniform map gives its own value.
     expect(meanLinear(new Uint8Array(w * h * 3).fill(255), w, h, 3)).toEqual([1, 1, 1].map(() => expect.closeTo(1, 12)));
     expect(meanLinear(new Uint8Array(w * h * 3).fill(128), w, h, 3)[1]).toBeCloseTo(toLinear(128 / 255), 12);
+  });
+  it("finds a luminance percentile by area (V1B-AUDIT B2): a white polar cap counts for little", () => {
+    const w = 4, h = 90;
+    const px = new Uint8Array(w * h * 3).fill(64);
+    // The top two rows white: about 0.03 % of the sphere's area, so under the 99th percentile.
+    px.fill(255, 0, 2 * w * 3);
+    const grey = toLinear(64 / 255);
+    expect(lumQuantileLinear(px, w, h, 3, 0.99)).toBeCloseTo(grey, 3);
+    expect(lumQuantileLinear(px, w, h, 3, 1)).toBe(1);
   });
 });
