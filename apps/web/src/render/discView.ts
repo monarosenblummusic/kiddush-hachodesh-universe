@@ -38,6 +38,26 @@ export function pointInRect(p: Vec3, b: ViewBasis, fovDeg: number, aspect: numbe
   return Math.abs(x) <= tv * aspect && Math.abs(y) <= tv;
 }
 
+/**
+ * V2-DESIGN D9 (V1B-AUDIT N1, RN1): how much of a disc is inside the view's rectangle, 0..1. On each screen axis
+ * w = clamp((half + angR − |θ|) ÷ (2·angR + 1°)), θ the centre's angle from the forward axis along that axis; the
+ * result wx × wy, and 0 for a disc wholly behind the eye. The cone in discInView reaches beyond the rectangle's sides.
+ */
+export function discInRect(rel: Vec3, angR: number, b: ViewBasis, fovDeg: number, aspect: number): number {
+  const n = Math.hypot(rel.x, rel.y, rel.z);
+  if (!(n > 0)) return 0;
+  const z = (rel.x * b.fwd.x + rel.y * b.fwd.y + rel.z * b.fwd.z) / n;
+  if (z <= -Math.sin(Math.min(angR, Math.PI / 2))) return 0;
+  const x = (rel.x * b.right.x + rel.y * b.right.y + rel.z * b.right.z) / n;
+  const y = (rel.x * b.up.x + rel.y * b.up.y + rel.z * b.up.z) / n;
+  const tv = Math.tan(((fovDeg / 2) * Math.PI) / 180);
+  const halfY = Math.atan(tv);
+  const halfX = Math.atan(tv * aspect);
+  const edge = Math.PI / 180;
+  const axis = (half: number, theta: number) => Math.min(1, Math.max(0, (half + angR - Math.abs(theta)) / (2 * angR + edge)));
+  return axis(halfX, Math.atan2(x, z)) * axis(halfY, Math.atan2(y, z));
+}
+
 export function litInView(rel: Vec3, angR: number, sizePx: number, sunDir: Vec3, look: Vec3, fovDeg: number, aspect: number, basis?: ViewBasis): number | undefined {
   if (!(sizePx >= 6)) return undefined;
   const d = Math.hypot(rel.x, rel.y, rel.z);

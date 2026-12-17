@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { PerspectiveCamera, Vector3, type Scene } from "three";
+import { ACESFilmicToneMapping, AgXToneMapping, PerspectiveCamera, Vector3, type Scene } from "three";
 import { add, dot, length, normalize, quatConjugate, quatRotate, scale, sub, vec3, type Position, type Quaternion, type Vec3 } from "@khu/frames";
 import { beamAt } from "../modes/learn/beam.ts";
 import { BODY_TABLE, isBodyId, type BodyId } from "@khu/ephemeris";
@@ -41,10 +41,10 @@ import { useLesson, usePlay, useUi } from "../state/stores.ts";
 import { SCENE_TABLE } from "../world/playScenes.ts";
 import { findLesson, tapped } from "../modes/learn/runtime.ts";
 import { liftEcliptic, moonGroundFactor, starLimitMag } from "../world/sky.ts";
-import { discInView, litInView } from "./discView.ts";
-import { ADAPT_MAX_DT_S, L_DARK, adaptation, exposure, highlightFloor, settled, starLimit, stepAdaptation, type LitDisc } from "./exposure.ts";
+import { discInRect, litInView } from "./discView.ts";
+import { ADAPT_MAX_DT_S, LIT_SHARE_FULL, L_DARK, adaptation, exposure, highlightFloorBy, settled, worldsTarget, starLimit, stepAdaptation, type EyeScene, type LitDisc } from "./exposure.ts";
 import { eyeScene } from "./eye.ts";
-import { Hdr, canHalfFloat } from "./hdr.ts";
+import { Hdr, TONE_CURVE, canHalfFloat } from "./hdr.ts";
 import { TIERS, chooseTier, isSoftwareRenderer, type Tier } from "./tier.ts";
 import { asteroidFile, loadAsteroids } from "../data/asteroids.ts";
 import { liveBeltPlaces } from "../world/asteroids.ts";
@@ -185,6 +185,8 @@ export function Sky() {
     });
     useTier.getState().setInUse(tier);
     gl.domElement.dataset.tier = tier;
+    // V2-DESIGN D10: the low tier's materials apply the same curve as the mid and high tiers' last pass.
+    gl.toneMapping = TONE_CURVE === "agx" ? AgXToneMapping : ACESFilmicToneMapping;
     return tier === "low" ? null : new Hdr(gl, tier);
   }, [gl]);
   useEffect(() => {
@@ -324,7 +326,11 @@ export function Sky() {
     // The eye (ARCHITECTURE 5.5): adaptation computed from what is in view, followed in real seconds. The Calculator
     // keeps Phase 3's twilight limit exactly (its sky is locked, ARCHITECTURE 3.1). The telescope adds 5·log10(N).
     // V1b: the discs the layers drew last frame, for the highlight floor (the eye moves over a few frames anyway).
-    const worldsFloor = (lookV: Vec3, fovDeg: number, aspect: number): number => {
+    const viewBasis = () => {
+      const axis = (x: number, y: number, z: number) => fromThree(new Vector3(x, y, z).applyQuaternion(aim.quaternion));
+      return { fwd: axis(0, 0, -1), right: axis(1, 0, 0), up: axis(0, 1, 0) };
+    };
+    const worldsFloor = (lookV: Vec3, fovDeg: number, aspect: number): { floor: number; by: LitDisc | null; discs: LitDisc[] } => {
       // The view's own axes, from the camera as aimed this frame (three's axes back to the ecliptic).
       const axis = (x: number, y: number, z: number) => fromThree(new Vector3(x, y, z).applyQuaternion(aim.quaternion));
       const basis = { fwd: axis(0, 0, -1), right: axis(1, 0, 0), up: axis(0, 1, 0) };
@@ -332,31 +338,39 @@ export function Sky() {
         const share = litInView(d.rel, d.angR, d.sizePx, d.sunDir, lookV, fovDeg, aspect, basis);
         return share === undefined ? {} : { litInView: share };
       };
+      // V2-DESIGN D9: the floor's view test is the rectangle, not the cone through its corners.
       const discs = [
-        ...layers.solar.litDiscs.map((d): LitDisc => ({ ...d, inView: discInView(d.rel, d.angR, lookV, fovDeg, aspect), ...lit(d) })),
-        ...layers.earth.litDiscs.map((d): LitDisc => ({ ...d, inView: d.weight * discInView(d.rel, d.angR, lookV, fovDeg, aspect), ...lit(d) })),
+        ...layers.solar.litDiscs.map((d): LitDisc => ({ ...d, inView: discInRect(d.rel, d.angR, basis, fovDeg, aspect), ...lit(d) })),
+        ...layers.earth.litDiscs.map((d): LitDisc => ({ ...d, inView: d.weight * discInRect(d.rel, d.angR, basis, fovDeg, aspect), ...lit(d) })),
       ];
+      const out = highlightFloorBy(discs);
       // For the tests: which disc sets the floor, and what of it is lit and in view.
-      let by = "";
-      let byF = 0;
-      for (const d of discs) {
-        const f = highlightFloor([d]);
-        if (f > byF) [by, byF] = [`${d.id}:${d.litInView === undefined ? "-" : d.litInView.toFixed(3)}`, f];
-      }
-      gl.domElement.dataset.floorBy = by;
-      return highlightFloor(discs);
+      const by = out.by;
+      gl.domElement.dataset.floorBy = by ? `${by.id}:${by.litInView === undefined ? "-" : by.litInView.toFixed(3)}` : "";
+      return { ...out, discs };
+    };
+    // V2-DESIGN D8 (V1b-11): the eye counts a disc's whole light even when none of its sunlit part is on screen; for
+    // the worlds' exposure that disc is left out in step with what of it is lit and in view.
+    let baseScene: { scene: EyeScene; shade: boolean; luminance: number } | null = null;
+    // V2-DESIGN D3: the share of the Sun not hidden by a nearer world, for the low tier's glare.
+    let sunSeenNow = 1;
+    const targetFor = (f: { floor: number; by: LitDisc | null; discs: LitDisc[] }): number => {
+      if (!baseScene) return Math.max(L_DARK, f.floor);
+      const { scene, shade, luminance } = baseScene;
+      const by = f.by;
+      if (!by || by.litInView === undefined || by.litInView >= LIT_SHARE_FULL) return Math.max(luminance, f.floor);
+      const without = scene.sources.some((s) => s.id === by.id) ? adaptation({ ...scene, sources: scene.sources.filter((s) => s.id !== by.id) }, shade).luminance : luminance;
+      return worldsTarget(f.discs, by, luminance, without);
     };
     let limitMag: number;
     const uiMode = useUi.getState().mode;
-    // What the worlds' exposure follows apart from the floor (V1B-AUDIT S1: checked again after the layers update).
-    let bodyBase = L_DARK;
     const hadDiscs = layers.solar.litDiscs.length + layers.earth.litDiscs.length > 0;
     if (uiMode === "calculator") {
       limitMag = starLimitMag(sunAltDeg) + telescopeGain(fov);
       eye.luminance = 0;
       eye.starLuminance = 0;
       // Its eye is not computed (its sky is locked); only the highlight floor sets the worlds' exposure (V1B-DESIGN D3).
-      const floor = worldsFloor(look, fov, width / height);
+      const { floor } = worldsFloor(look, fov, width / height);
       eye.bodyLuminance = stepAdaptation(eye.bodyLuminance, Math.max(L_DARK, floor), Math.min(dt, ADAPT_MAX_DT_S));
       eye.bodyAdapting = !settled(eye.bodyLuminance, Math.max(L_DARK, floor));
     } else {
@@ -374,9 +388,9 @@ export function Sky() {
       eye.by = { kind: target.by.kind, ...(target.by.id ? { id: target.by.id } : {}), ...(target.by.kind === "sky" ? { day: (sceneNow.sunAltDeg ?? -90) > 0 } : {}) };
       // V1b: the worlds' own exposure, never darker than the brightest lit disc needs (ARCHITECTURE 5.5, the highlight
       // floor). The stars keep the eye above; the floor only keeps a surface from being written white (V1B-DESIGN D3).
-      const floor = worldsFloor(look, fov, width / height);
-      bodyBase = target.luminance;
-      const bodyTarget = Math.max(target.luminance, floor);
+      baseScene = { scene: sceneNow, shade, luminance: target.luminance };
+      sunSeenNow = sceneNow.sunSeen;
+      const bodyTarget = targetFor(worldsFloor(look, fov, width / height));
       eye.bodyLuminance = stepAdaptation(eye.bodyLuminance, bodyTarget, step);
       eye.bodyAdapting = !settled(eye.bodyLuminance, bodyTarget);
       // Rounded, so the stars are rebuilt as the eye moves but not on every tiny step.
@@ -499,7 +513,14 @@ export function Sky() {
       ...(airTint ? { airScale: layers.ground.displayScale } : {}),
       surfaces,
       bodyExposure,
+      pixelRatio: gl.getPixelRatio(),
+      ...(uiMode !== "calculator" ? { points: { limitMag: eye.limitMag, sunSeen: sunSeenNow } } : {}),
+      ...((gl.domElement.dataset.tier ?? "low") === "low" && standingOn === null && uiMode !== "calculator" ? { glare: { starLuminance: eye.starLuminance, seen: sunSeenNow, view: { basis: viewBasis(), fovDeg: fov, aspect: width / height } } } : {}),
     });
+    // For the tests: the low tier's glare round the Sun, its reach beyond the limb in px (V2-DESIGN D3).
+    gl.domElement.dataset.glare = layers.solar.glareReachPx.toFixed(0);
+    // For the tests: the worlds drawn as points (V2-DESIGN D4).
+    gl.domElement.dataset.points = layers.solar.pointsShown.join(",");
     // U5: the asteroids, when the learner has turned them on in Explore or a step shows them (U5-A4).
     const beltOn = (useUi.getState().mode === "explore" && useInstruments.getState().belt) || lessonShows.includes("asteroids");
     if (beltOn && !asteroidFile()) void loadAsteroids(() => world.invalidate());
@@ -511,12 +532,17 @@ export function Sky() {
     const cometsOn = (useUi.getState().mode === "explore" && useInstruments.getState().comets) || lessonShows.includes("comets");
     layers.solar.updateComets({ jd, on: cometsOn, stream: lessonShows.includes("meteor-stream"), pixelRatio: gl.getPixelRatio(), standing: standingOn !== null, onlySun: deep !== 0, view: { q: aim.quaternion, fovDeg: fov, aspect: width / height } });
     if (layers.solar.cometsShown) shown.current = { ...shown.current, comets: layers.solar.cometsShown };
-    const earthItems = layers.earth.update({ jd, camera, weight: deep !== 0 ? 0 : weight, pixelsPerRadian, standingOnEarth, standingOnMoon: standingOn === "Moon", moonFactor, ...(lift ? { lift } : {}), airTint, ...(airTint ? { airScale: layers.ground.displayScale } : {}), surfaces, bodyExposure });
+    const earthItems = layers.earth.update({ pixelRatio: gl.getPixelRatio(), points: uiMode !== "calculator", jd, camera, weight: deep !== 0 ? 0 : weight, pixelsPerRadian, standingOnEarth, standingOnMoon: standingOn === "Moon", moonFactor, ...(lift ? { lift } : {}), airTint, ...(airTint ? { airScale: layers.ground.displayScale } : {}), surfaces, bodyExposure, clouds: useUi.getState().mode === "explore" && useInstruments.getState().clouds });
+    // V2-DESIGN D11: the bodies drawn on an extrapolated brightness, from both layers (the honesty tag filters to the screen).
+    const extrapolated = [...new Set([...layers.solar.brightnessExtrapolated, ...layers.earth.brightnessExtrapolated])];
+    if (extrapolated.length > 0 || shown.current.brightnessExtrapolated) shown.current = { ...shown.current, brightnessExtrapolated: extrapolated };
     // The surface items come from this frame's layers, after they have dressed the worlds: a map that arrives
     // wakes one frame only, so last frame's list would leave the tag behind (V1).
     shown.current = { ...shown.current, ...surfaceItems([...layers.solar.surfacesShown, ...(weight > 0.5 ? layers.earth.surfacesShown : [])], layers.earth.hazeShown && weight > 0.5) };
     // For the picture tests (V1): whether every surface map asked for has arrived.
     gl.domElement.dataset.textures = surfacesSettled() ? "ready" : "loading";
+    // V3A-AUDIT S2: whether the rings' measured profile, not the stand-in, is on their face.
+    gl.domElement.dataset.ringProfile = layers.solar.ringProfileShown ? "1" : "0";
 
     // V1B-AUDIT S1: the floor above was read from last frame's discs. Read again from this frame's, a change the eye
     // has not caught up with asks for the next frame (ticking "True scale" moved no clock and drew nothing more), and
@@ -524,8 +550,8 @@ export function Sky() {
     // first look at Jupiter while the eye climbed was the alternative.
     {
       const fresh = worldsFloor(look, fov, width / height);
-      const bodyTarget = Math.max(bodyBase, fresh);
-      if (!hadDiscs && fresh > 0 && !settled(eye.bodyLuminance, bodyTarget)) {
+      const bodyTarget = targetFor(fresh);
+      if (!hadDiscs && fresh.floor > 0 && !settled(eye.bodyLuminance, bodyTarget)) {
         eye.bodyLuminance = bodyTarget;
         world.invalidate();
       }

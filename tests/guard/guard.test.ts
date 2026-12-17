@@ -485,3 +485,17 @@ describe("R5: Units B and C, the fixed calendar and the tekufot, are built", () 
     expect(REPLACED_R5[0]!.to).toContain(`["b", "c", "d", "e", "f"]`);
   });
 });
+
+describe("V3-1: Saturn's B ring follows the measurements", () => {
+  it("replaces exactly S5's one line, keeping a bound that the B ring is drawn above the sky", async () => {
+    const { REPLACED_V3 } = await import("../../tools/guard-lib.js");
+    expect(REPLACED_V3).toHaveLength(1);
+    const [r] = REPLACED_V3;
+    expect(r!.why).toContain("V3-1");
+    expect(r!.from).toContain("toBeGreaterThan(10)");
+    expect(r!.to).toContain("- sky");
+    const spec = readFileSync(new URL("../../apps/web/e2e/bodyLight.spec.ts", import.meta.url), "utf8");
+    expect(spec).toContain(r!.to);
+    expect(spec).toContain("V3-1: from their unlit side the A ring outshines the B ring");
+  });
+});

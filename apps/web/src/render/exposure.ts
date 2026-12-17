@@ -158,6 +158,8 @@ export type LitDisc = {
   shineWhite?: number;
   /** Its own light, cd/m² (city lights, when drawn). */
   glow?: number;
+  /** V2-DESIGN D6: the disc's phase gain (default 1); the floor's reference is its sunlit white times it (Q1). */
+  gain?: number;
   /**
    * The share of the disc's pixels that are both sunlit and in view, 0..1, where the caller knows it. Without it the
    * whole disc's lit part counts, in view or not, and a large disc with a sliver lit off screen set the floor in full.
@@ -167,6 +169,47 @@ export type LitDisc = {
 
 /** The share of a disc's pixels, sunlit and in view, at which its sunlit part counts in full (V1B-AUDIT S3a). */
 export const LIT_SHARE_FULL = 0.02;
+
+/** V2-DESIGN D8: the floor and the disc that sets it (null when none counts). */
+export function highlightFloorBy(discs: readonly LitDisc[]): { floor: number; by: LitDisc | null } {
+  let floor = 0;
+  let by: LitDisc | null = null;
+  for (const d of discs) {
+    const f = highlightFloor([d]);
+    if (f > floor) [floor, by] = [f, d];
+  }
+  return { floor, by };
+}
+
+/**
+ * V2-DESIGN D8 (V1b-11, RS1): what the worlds' exposure follows apart from the floor. The eye counts a disc's whole
+ * light even when none of its sunlit part is on screen; for the worlds that one disc is left out in step with how much
+ * of it is lit and in view (w = litInView ÷ LIT_SHARE_FULL, clamped), a geometric blend so nothing steps.
+ */
+export function worldsBase(withIt: number, without: number, by: LitDisc | null): number {
+  if (!by || by.litInView === undefined) return withIt;
+  const w = Math.min(1, Math.max(0, by.litInView / LIT_SHARE_FULL));
+  if (w >= 1) return withIt;
+  const a = Math.max(withIt, 1e-9);
+  const b = Math.max(without, 1e-9);
+  return Math.exp(w * Math.log(a) + (1 - w) * Math.log(b));
+}
+
+/**
+ * V2-DESIGN D8 with the floor (found building step 2): the worlds' target as the floor's disc moves out of the light.
+ * The floor's own sunlit term falls linearly with litInView, and litInView comes in steps of one grid cell, so a
+ * sliver's last cell stepped the exposure 300-fold (the new Moon: 214 to 0.72 cd/m² in 0.01 rad of turn). Both ends
+ * are taken whole, the eye's base and the floor at none and at full lit share, and blended geometrically on w.
+ */
+export function worldsTarget(discs: readonly LitDisc[], by: LitDisc | null, withIt: number, without: number): number {
+  const floor = highlightFloor(discs);
+  if (!by || by.litInView === undefined || by.litInView >= LIT_SHARE_FULL) return Math.max(withIt, floor);
+  const w = Math.max(0, by.litInView / LIT_SHARE_FULL);
+  const at = (share: number) => highlightFloor(discs.map((d) => (d === by ? { ...d, litInView: share } : d)));
+  const t0 = Math.max(without, at(0), 1e-9);
+  const t1 = Math.max(withIt, at(LIT_SHARE_FULL), 1e-9);
+  return Math.exp((1 - w) * Math.log(t0) + w * Math.log(t1));
+}
 
 /**
  * The adaptation luminance below which the worlds' exposure never goes (cd/m²; 0 when no disc counts): KEY ÷ WHITE of
@@ -183,7 +226,7 @@ export function highlightFloor(discs: readonly LitDisc[]): number {
     const wView = Math.min(1, Math.max(0, 4 * d.inView));
     const litPx2 = Math.max(0, d.litShare) * Math.PI * (d.sizePx / 2) ** 2;
     const wLit = Math.min(1, litPx2 / LIT_PX2, d.litInView === undefined ? 1 : d.litInView / LIT_SHARE_FULL);
-    const ref = Math.max(d.sunWhite * wLit, d.shineWhite ?? 0, d.glow ?? 0);
+    const ref = Math.max(d.sunWhite * (d.gain ?? 1) * wLit, d.shineWhite ?? 0, d.glow ?? 0);
     best = Math.max(best, wSize * wView * ref);
   }
   return (KEY / WHITE) * best;

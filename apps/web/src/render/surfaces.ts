@@ -8,7 +8,7 @@ import type { BodyId } from "@khu/ephemeris";
 import type { Tier } from "./tier.ts";
 
 export type SurfaceTag = "real" | "model" | "illustration";
-export type SurfaceMap = { body: string; kind: "colour" | "night" | "water"; sizes: number[]; tag: "Real data" | "Model" | "Illustration"; why: string; mean: [number, number, number]; p99?: number; shown: boolean };
+export type SurfaceMap = { body: string; kind: "colour" | "night" | "water" | "clouds"; sizes: number[]; tag: "Real data" | "Model" | "Illustration"; why: string; mean: [number, number, number]; p99?: number; shown: boolean };
 export type SurfaceIndex = { format: "khu-surfaces-1"; maps: Record<string, SurfaceMap> };
 
 /** The colour map of each body that has one (data/build/textures.ts). */
@@ -55,6 +55,7 @@ export const SURFACE_WHY: Record<string, string> = {
   saturn: "surfaceArtist",
   uranus: "surfaceArtist",
   neptune: "surfaceArtist",
+  "earth-clouds": "surfaceClouds",
 };
 
 const lum = (c: readonly number[]) => 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
@@ -222,4 +223,46 @@ function dropUnseen(frame: number): void {
     (v.tex.image as { close?: () => void } | null)?.close?.();
     cache.delete(k);
   }
+}
+
+/**
+ * V3 (docs/V3-DESIGN.md D1): Saturn's ring profile, two 4096 × 1 PNGs (colour, and τ √-encoded), asked for once the
+ * rings are wide enough to show it; counted with the maps in `surfacesSettled`. Null until both have arrived.
+ */
+let ringFiles: { tau: Texture; colour: Texture } | null = null;
+const RING_KEY = "saturn-rings-profile";
+export function ringProfileFiles(invalidate: () => void): { tau: Texture; colour: Texture } | null {
+  if (ringFiles) return ringFiles;
+  onLoad = invalidate;
+  const failedAt = failed.get(RING_KEY);
+  const waiting = failedAt !== undefined && performance.now() - failedAt < RETRY_MS;
+  if (pending.has(RING_KEY) || waiting || typeof createImageBitmap === "undefined") return null;
+  pending.add(RING_KEY);
+  const one = (name: string, srgb: boolean) =>
+    fetch(`${import.meta.env.BASE_URL}data/textures/${name}.png`)
+      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
+      .then((b) => createImageBitmap(b, { colorSpaceConversion: "none", premultiplyAlpha: "none" }))
+      .then((bmp) => {
+        const tex = new Texture(bmp);
+        tex.colorSpace = srgb ? SRGBColorSpace : NoColorSpace;
+        tex.flipY = false;
+        // Mipmapped, so a small Saturn's rings average their structure instead of shimmering.
+        tex.generateMipmaps = true;
+        tex.minFilter = LinearMipmapLinearFilter;
+        tex.magFilter = LinearFilter;
+        tex.needsUpdate = true;
+        return tex;
+      });
+  void Promise.all([one("saturn-rings-tau", false), one("saturn-rings-colour", true)])
+    .then(([tau, colour]) => {
+      ringFiles = { tau, colour };
+      failed.delete(RING_KEY);
+      pending.delete(RING_KEY);
+      onLoad?.();
+    })
+    .catch(() => {
+      pending.delete(RING_KEY);
+      failed.set(RING_KEY, performance.now());
+    });
+  return null;
 }

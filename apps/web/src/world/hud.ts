@@ -330,6 +330,8 @@ export function honestyItems(s: Shown, quality: DataQuality): HonestyItem[] {
   if (s.asteroids) out.push({ id: "asteroids", tag: s.asteroids, why: s.asteroids === "approximate" ? "twoBodyBelt" : "beltFarEpoch" });
   // U5: the comets' heads on two-body orbits (drawn only near their elements' epoch); their tails and the Perseids'
   // stream are drawn to show the idea, an Illustration (world/comets.ts).
+  // V2-DESIGN D11: a brightness continued past its formula's published range is a Model (ARCHITECTURE 6.6).
+  for (const id of s.brightnessExtrapolated ?? []) if (onScreenIds.has(id)) out.push({ id, tag: "model", why: "brightnessExtrapolated" });
   if (s.comets?.heads) out.push({ id: "comets", tag: "approximate", why: "twoBodyComets" });
   // Only orbit lines (every comet far from its elements' date): the lines are no longer where the orbits are (audit S6a).
   else if (s.comets?.orbits) out.push({ id: "comets", tag: "illustration", why: "staleCometOrbits" });

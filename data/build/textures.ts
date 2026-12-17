@@ -40,6 +40,12 @@ type Src = {
   shown?: boolean;
   /** Single channel maps (night lights, water) are written grey. */
   grey?: boolean;
+  /**
+   * Source values at or below this (0–255) are set to black and the rest stretched to keep white: the clouds' clear
+   * sky is JPEG noise of a few levels, which reads as a faint veil when the map is used as cover and, reduced at
+   * different sizes, held 1.6 % more light at 2k than at 4k (textures-built.test.ts).
+   */
+  blackPoint?: number;
   /** Longitude at the map's centre, degrees east, and whether longitude grows to the right. Checked in V1 by a feature's place. */
   centreLonE: number;
   eastRight: boolean;
@@ -54,7 +60,7 @@ const SSS = (what: string) => ({
   credit: `${what}: Solar System Scope (www.solarsystemscope.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Resized, converted and, for the rings, reduced to one line, and for Neptune redrawn in one pale colour (after Irwin and others 2024), for this app.`,
   url: "https://www.solarsystemscope.com/textures/",
 });
-const sssSrc = SSS("Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, and the Earth's water mask");
+const sssSrc = SSS("Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, the Earth's water mask and the Earth's clouds");
 
 export const SOURCES: Src[] = [
   {
@@ -141,6 +147,14 @@ export const SOURCES: Src[] = [
     page: "https://www.solarsystemscope.com/textures/", sha256: "cb42ea82709741d28b0af44d8b283cbc6dbd0c521a7f0e1e1e010ade00977df6",
     tag: "Illustration", why: "Drawn by the map's author", source: sssSrc, centreLonE: 0, eastRight: true,
   },
+  {
+    // V3 (docs/V3-DESIGN.md D2): drawn on a shell over the Earth behind a switch, off by default (owner, V-A4).
+    map: "earth-clouds", body: "Earth", kind: "clouds", grey: true, blackPoint: 8,
+    url: "https://www.solarsystemscope.com/textures/download/8k_earth_clouds.jpg",
+    page: "https://www.solarsystemscope.com/textures/", sha256: "c792eca228989d36ebb45d3ea6ff1198be5e21a25d70d2fbcb2124ffd14ba7f5",
+    tag: "Illustration", why: "Clouds of one moment, frozen; not today's clouds", source: sssSrc, centreLonE: 0, eastRight: true,
+    lonNote: "Read 17 December 2026. Its coastlines are not in the file; placed like the Solar System Scope day map it was made with",
+  },
 ];
 
 export const RINGS = {
@@ -165,6 +179,10 @@ async function fetchPinned(url: string, expect: string): Promise<Buffer> {
   return raw;
 }
 
+/** `--only a,b`: build only these maps and keep every other row as it is (V3: one new map without rebuilding all). */
+const onlyArg = process.argv.indexOf("--only");
+const ONLY: string[] | null = onlyArg > 0 ? process.argv[onlyArg + 1]!.split(",") : null;
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) await build();
 
 async function build(): Promise<void> {
@@ -173,13 +191,16 @@ const entries: (TextureEntry & { path: string; bytes: number; sha256: string; de
 /** Per map, the 99th percentile of luminance by area (V1B-AUDIT B2), from the largest size, as the mean is. */
 const p99s = new Map<string, number>();
 for (const s of SOURCES) {
+  if (ONLY && !ONLY.includes(s.map)) continue;
   const raw = await fetchPinned(s.url, s.sha256);
   const meta = await sharp(raw, { limitInputPixels: false }).metadata();
   const sizes = sizesFor(meta.width!);
   const built: { size: number; out: Buffer }[] = [];
   for (const size of sizes) {
     // Reduce in linear light (V0-AUDIT S2): gamma() decodes before the resize and encodes after, so a small map holds the same light as a large one.
-    let img = sharp(raw, { limitInputPixels: false }).pipelineColourspace("rgb16").toColourspace("srgb").gamma(2.2).resize(size, size / 2, { fit: "fill", kernel: "lanczos3" });
+    const src = sharp(raw, { limitInputPixels: false });
+    if (s.blackPoint) src.linear(255 / (255 - s.blackPoint), (-s.blackPoint * 255) / (255 - s.blackPoint));
+    let img = src.pipelineColourspace("rgb16").toColourspace("srgb").gamma(2.2).resize(size, size / 2, { fit: "fill", kernel: "lanczos3" });
     if (s.grey) img = img.greyscale();
     built.push({ size, out: await img.webp({ quality: s.grey ? 80 : 86, effort: 6 }).toBuffer() });
   }
@@ -203,7 +224,7 @@ for (const s of SOURCES) {
 }
 
 // Saturn's rings: the source is 8192 × 500 with colour and alpha across the radius; collapse the rows to one strip.
-{
+if (!ONLY || ONLY.includes("saturn-rings")) {
   const raw = await fetchPinned(RINGS.url, RINGS.sha256);
   const out = await sharp(raw).resize(RINGS.width, 1, { fit: "fill", kernel: "lanczos3" }).png({ compressionLevel: 9 }).toBuffer();
   writeFileSync(join(OUT, "saturn-rings.png"), out);
@@ -228,11 +249,16 @@ for (const e of entries) {
   const m = (maps[e.map] ??= { body: e.body, kind: e.kind, sizes: [], tag: e.tag, why: e.why, mean: e.mean, p99: p99s.get(e.map)!, shown: e.shown });
   m.sizes.push(e.size);
 }
-writeFileSync(join(OUT, "..", "surfaces.json"), JSON.stringify({ format: "khu-surfaces-1", maps }) + "\n");
+const SURFACES = join(OUT, "..", "surfaces.json");
+const kept = ONLY ? (JSON.parse(readFileSync(SURFACES, "utf8")) as { maps: typeof maps }).maps : {};
+for (const k of ONLY ?? []) delete kept[k];
+writeFileSync(SURFACES, JSON.stringify({ format: "khu-surfaces-1", maps: { ...kept, ...maps } }) + "\n");
 
 const MANIFEST = join(OUT, "..", "manifest.json");
 const m = JSON.parse(readFileSync(MANIFEST, "utf8")) as { files: { path: string }[] };
-m.files = [...m.files.filter((f) => !f.path.startsWith("textures/")), ...entries];
+// Rows written by another build (data/build/rings.ts) are kept.
+const ours = (f: { path: string }) => f.path.startsWith("textures/") && (f as { builtBy?: string }).builtBy === "data/build/textures.ts";
+m.files = [...m.files.filter((f) => !ours(f) || (ONLY !== null && !ONLY.includes((f as { map?: string }).map ?? ""))), ...entries];
 writeFileSync(MANIFEST, JSON.stringify(m, null, 2) + "\n");
 const total = entries.reduce((a, e) => a + e.bytes, 0);
 console.log(`${entries.length} files, ${(total / 1e6).toFixed(1)} MB; sizes ${TEXTURE_SIZES.join(", ")}`);

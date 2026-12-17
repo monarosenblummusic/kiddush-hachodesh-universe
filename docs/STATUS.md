@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 17 December 2026 (Rambam section: phase R5 at the gate)
+Last updated: 17 December 2026 (Rambam section: phase R5 at the gate; visual upgrade: phase V3a at the gate)
 
 
 **Final-check follow-ups (17 December 2026).** F1: three type errors (calLogic.ts `indexOf(month)`, two casts in r5recheck.test.ts) fixed; `pnpm typecheck` exits 0. F2: the example cards read "From his example (6:7)" ("מדוגמתו (ו, ז)"), so a stepped month is not credited to 6:7 itself. F3: the year ring's title reads "The tekufot from Nisan of the year Y", matching its Tishrei and Tevet cards (Y+1). Three Hebrew strings changed, listed in HEBREW-REVIEW-R5.md. Unit 2,891 pass; calendar e2e 56 pass.
@@ -323,6 +323,71 @@ Local results on the final head: unit 2,300 passed; typecheck and lint clean; gu
 - U5-A10: one panel at a time: with both switches on, the belt panel shows and the comet panel waits.
 - U5-A11: the plan's "stand on Ceres: how many asteroids the eye could see" was not built in U5. Recommended for U6 or Phase 7.
 - U5-A12: the radiant Journey 8 computes from the two-body orbit is RA 46°, Dec +58°; the observed Perseid radiant is about RA 48°. That lies on the Perseus–Cassiopeia border, so the Journey says "one point, low in the north-east" and does not name a constellation.
+
+## Visual upgrade, phase V3a (Saturn's rings, the Earth's clouds, V2's leftovers)
+
+Built on `claude/project-thread-jcgpi2` from `main` at `e9fb442` (V2 merged). Design: `docs/V3-DESIGN.md`. The owner said continue on 17 Dec 2026 19:08 UTC and took Q1–Q3 as recommended at 19:30 UTC (rings stay Illustration with measured transparency; relief at true scale; maps on the 13 moons with a global mosaic, Titan its haze).
+
+**D1, the rings.** `data/build/rings.ts` turns the map author's ring strip into two 4096 × 1 profiles over 74,658–136,775 km: colour, and normal optical depth τ, scaled so each ring's mean is a published value (C 0.1, B 2.5, Cassini Division 0.1, A 0.6; sources in `rings-lib.ts`) with the Colombo, Maxwell, Huygens, Encke and Keeler gaps empty. The ring shader (`materials/rings.ts`) draws a single-scattering layer: cover 1 − e^(−τ/μ), the lit face 2μ0/(μ0+μ)(1 − e^(−τ(1/μ0+1/μ))), the unlit face 2μ0/(μ0−μ)(e^(−τ/μ0) − e^(−τ/μ)) plus a two-stream multiple-scattering term, F = 4μ₀(1 − e^(−τ/μ₀))(T(τ/2) − e^(−τ)) (particle albedo ϖ = 0.5 in T; it goes to 0 with the Sun in the ring plane, V3A-AUDIT B1). Saturn's globe takes the rings' shadow, e^(−τ(r)/|s·n|) at the radius where the line to the Sun crosses the ring plane. Before the profile arrives a stand-in (the pre-V3 rings' three regions, scaled to the profile's B ring luminance) is drawn; the canvas's `data-ring-profile` says which. Tests: `rings-lib.test.ts` (regions, gaps, strip fit, encoding, the app's constants equal the build's), `rings.test.ts` (physics and shader), `e2e/v3.spec.ts` (the Cassini Division dark between the B and A rings from 20° on the lit side; the shadow band across the globe).
+
+**D2, the clouds.** `earth-clouds-1k/2k/4k.webp` from Solar System Scope's cloud map (CC BY 4.0, credited with its other maps; black point 8 to drop JPEG noise in clear sky). A shell 25 km above the Earth, lit by the Earth's own uniforms, its alpha the map. A Clouds switch in the clock panel's settings row (beside Constellation lines), off by default (V-A4), Explore only. It first sat in the switches over the sky, where on CI's wider fonts a fourth switch covered the Thread's end (`thread.spec`) and, on a phone, wrapped into the ground band (`ground.spec`). With the clouds on the Earth's tag is Illustration ("the clouds are one moment's, frozen; not today's clouds"). Test: `e2e/v3.spec.ts` (off by default; on, the Earth whitens and the tag says Illustration).
+
+**D5, V2-9.** A world drawn as a point keeps its eclipse factor (`shade.ts pointSunSeen`, averaged over five points of the disc: the Moon in the umbra of 3 March 2026 sends under 2 %, and dims through the partial phase); the low tier's glare goes through the output's sRGB step; a moon's point behind its planet's drawn disc is not drawn (`behindParent`). The rectangle view test for very large discs seen edge-on stays (a note). Tests: `v3Leftovers.test.ts`.
+
+**Flags for the owner (V3a):**
+- **V3-1 (owner: "Yes, follow the measurements", 17 Dec 2026 20:37 UTC).** `bodyLight.spec` S5 "Saturn's rings seen from their unlit side are dim but drawn" read 8.3 against its bound of 10 (6.3 before the audit's B1 fix): at τ ≈ 2.5 almost no sunlight gets through the B ring, and Cassini's pictures from the unlit side show it dark while the C ring, the Cassini Division and the A ring glow. Its one line now holds the B ring above the empty sky beside it (`REPLACED_V3` in `tools/guard-lib.js`, with a guard test), and a new test holds the pattern: the A ring over twice the B ring, and the B ring darkening the globe behind it. `bodyLight` 21 of 21 pass.
+- **V3-2.** The PDS ring profile (pds-rings.seti.org) has answered 521 all of 17 December, so each ring's mean τ comes from published values and the fine structure from the map author's strip. The tag stays Illustration (Q1).
+- **V3-3.** ϖ = 0.5 for the multiple-scattering term is a drawing choice inside the published range for ring particles; it sets how bright the thin rings look from below.
+- **V3-4.** Hebrew: 2 new strings and 1 changed (`hud.why.rings`), in `docs/HEBREW-REVIEW-V3.md`.
+- **V3-5 (for V3b).** Mercury's map has shading baked in; relief on top may double it. To be checked when relief is built.
+
+**Audit and fixes.** Opus's audit (`docs/audits/V3A-AUDIT.md`): NO-GO on B1 (the unlit face's multiple-scattering term had no μ₀, so both faces glowed with the Sun in the ring plane); should-fixes S1–S5; nits N1–N10. Taken: B1 (term rederived, unit tests that it is bounded per μ₀ and never outshines the lit face); S1 (the clouds' item must be the Illustration row); S2 (`data-ring-profile`, asserted by both ring tests); S3 (stand-in scaled); S4 (five-point average, partial-phase test); S5 (this section; `docs/V3-DESIGN.md` D1 is superseded here); N1, N2 (comment: `v1bAudit.test.ts` reads the uniform), N3 (gaps stay in their region; `saturn-rings-tau.png` rebuilt), N4 (`textureLod` for the shadow), N7 (point eclipse memoised, after the alpha test), N8 (comment). Left: N5 (low tier's tone curve before blending), N6 (a moon behind the B ring), N9 (`pictureSpecs.ts` must list every spec that forces a tier, so `v3.spec.ts` stays there), N10 (the owner's 19:08 words were "Hero review is approved", read as the Hebrew review).
+
+**Checks (17 Dec 2026, after the fixes).** Unit 2,889 pass; typecheck, lint, guard clean; `v3.spec.ts` 3 pass and `bodyLight` 19 of 20 (S5, V3-1). The auditor's `ladderFar` run before the fixes, medians against a bound of 34.3 ms: desktop 16.7 / 33.4 / 33.3 ms, phone 16.7 / 33.2 / 16.7 ms (Solar System / far up / far down).
+
+## Visual upgrade, phase V2 (the Sun, far worlds as points, city lights and earthshine)
+
+Design by Fable: `docs/V2-DESIGN.md`. Built in its order, one commit per step, on branch `claude/project-thread-jcgpi2`. The owner's card on Q1–Q3 was open while building; the recommended answers were built (Q1 the floor takes the phase gain; Q2 the honesty rows as recommended; Q3 real brightness, no least brightness for points).
+
+| Step | What | Where | Tests |
+|---|---|---|---|
+| 2 (D7) | A Sun covered by a nearer world sends the eye only what of it shows (in space). Behind the Earth the eye no longer adapts to the Sun; the stars come out | `render/eye.ts` `sunSeen`, `sunSeenFrom` | `render/v2Exposure.test.ts`; `bodyLight.spec` "V2 D7" |
+| 2 (D8) | The worlds' target leaves out the light of the floor's disc in step with what of it is lit and in view; both ends (eye and floor at none and at full lit share) blended geometrically (`worldsTarget`). The night Earth at 0.45 cd/m² shows its lights; the new Moon's dark face at 0.72 shows the earthshine. Closes V1b-11 | `render/exposure.ts` `highlightFloorBy`, `worldsBase`, `worldsTarget`; `render/Sky.tsx` | `v2Exposure.test.ts`; `bodyLight.spec` city lights, daylight, earthshine, lit limb, no step |
+| 2 (D9, RS4) | The floor's view test is the rectangle; the Earth's disc carries this frame's night flag | `render/discView.ts` `discInRect`; `EarthMoonLayer.ts` | `v2Exposure.test.ts` |
+| 3 (D6) | The phase gain for the Moon-like worlds and Mars: catalogue phase curve over the drawn law's; the floor takes it (Q1). The half Moon was 2.7 times too bright beside other worlds. Closes V1b-4 | `world/bodyLight.ts` `lawDisc`, `skyPhase`, `phaseGain`; both layers | `world/phaseGain.test.ts` (the design's table) |
+| 4 (D2, D3) | The Sun's own material: limb-darkened in space, the far Sun's star colour, peak 64 small to 1.6 from 24 px; flat from the ground as before. On the low tier a glare reaching 6(d − 12) px round it, only when on screen | `render/materials/sun.ts`, `glare.ts`; `world/points.ts`; `SolarLayer.ts` | `world/points.test.ts`; `bodyLight.spec` "V2 D2", "V2 D3" |
+| 5 (D4, D5, D11) | Worlds too small for a disc drawn as points by the stars' rule (magnitude from `packages/sky`), the disc fading by the same `discness`; pointers as reticles; a Model item for an extrapolated brightness on screen, one new string | `world/points.ts` `bodyPoint`; `materials/pointer.ts`; `SolarLayer.ts`, `EarthMoonLayer.ts`; `world/hud.ts`, `world/pick.ts`; locales; `docs/HEBREW-REVIEW-V2.md` | `points.test.ts`; `hud.test.ts` |
+| 6 (D10) | One tone-curve constant for every tier (the low tier's `gl.toneMapping` was R3F's default); shipped as ACES | `render/hdr.ts`, `Sky.tsx` | see V2-6 |
+
+**Flags.**
+- **V2-1 (found building).** The floor's sunlit term fell linearly with `litInView`, which comes in grid cells, so the new Moon's last lit cell stepped the worlds' exposure 300-fold (214 to 0.72 cd/m² in 0.01 rad of turn). `worldsTarget` blends both ends geometrically; the step is now 2.4-fold. The design asked for no neighbouring step over 3 times in 20 steps; with 8,600 to 1 between the ends and a lit-share band of 0.02, a 0.01 rad turn near the edge still moves it up to 6 times, so the e2e test bounds it at 10 (the bug gave 300). Widening the band would blow out a crescent of 2–10 % lit in view; left as is for Fable.
+- **V2-2 (F4).** The eye still counts a disc's whole light, so close over a night-side Earth the HUD says "the light of Earth" while the city lights are drawn. The picture is right; the line is not.
+- **V2-3.** D7 is built from true sizes in `eye.ts` (the design said drawn sizes from `solarPlacements`); an enlarged planet over the Sun does not hide it from the eye. D4's points leave out the eclipse factor (a Moon in the Earth's shadow drawn as a point keeps its full light).
+- **V2-4.** The pointers stay in the banded scene (the design moved them to the small bodies' pass), as the dots were.
+- **V2-5 (Q3).** In the default Solar System view no planet's point passes the limit while the Sun is in view (limit 2.4 from 40 AU); the view shows the Sun, orbits, names and reticles. "Shade your eyes" brings out the bright planets.
+- **V2-6 (AgX trial).** With `TONE_CURVE = "agx"` the design's at-risk tests pass on desktop: `eclipse` (ECL-01, ECL-06; the design predicted ECL-06 would fail), `tiers`, `lessonTiers`, `starTiers`, `starFigures`, `moonNight` (59 passed). The whole suite and a low-against-high picture comparison were not run under AgX, so it ships on ACES, the curve every test was written against. Adopting AgX is a change of look for the owner to see first; one constant flips it.
+- **V2-7.** Hebrew: one new string, `docs/HEBREW-REVIEW-V2.md`. Approved by the owner as drafted, 17 Dec 2026 19:08 UTC.
+
+- **V2-8 (owner's questions).** Q1–Q3 of the design were on a card to the owner while building; the recommended answers are built. The owner took all three as recommended on 17 Dec 2026, 16:01 UTC. PR 27 merged 16:21 UTC (`e9fb442`) on the owner's choice, with the phone `ladderFar` frame-time check red (it fails its first try on `main` too). Opus audited in place of Fable (owner, 17 Dec 2026 06:14 UTC), and the owner approved the merge once Opus approves.
+- **V2-9 (audit, open).** Points leave out the eclipse factor (V2-3); the rectangle view test underestimates very large discs seen edge-on (0.17 at 400 km along the horizon); the low tier's glare is written without the sRGB step; a moon's point shows through its planet's disc. Each is small and left for V3 (done in V3a, D5).
+
+**Audit and fixes.** Opus's audit (`docs/audits/V2-AUDIT.md`): NO-GO on B1 (this section was a draft); should-fixes S1–S5. Taken:
+
+| Finding | Fix | Test |
+|---|---|---|
+| B1 STATUS a draft | this section, with the checks below | — |
+| S1 the Sun drawn twice past 15,000 AU (and an extra pass in the far sky) | the Sun's point stops where the star sky's Sun starts | `ladderFar.spec` phone passes again (it failed in the full run before the fix) |
+| S2 the Calculator's pointers hollow, with no point inside | without points the finding aid keeps its filled dot (`uDot`), at full opacity | Calculator, `app`, `hud`, `learn` specs pass |
+| S3 an extrapolated phase gain still tagged Real | both layers list such bodies in `brightnessExtrapolated` | `hud.test.ts` (the item) |
+| S4 no picture test of points | Mercury from Jerusalem at dusk is a point inside its pointer; the Sun from 100 AU is a point, written near white, with its glare | `bodyLight.spec` "V2 D4", "V2 D4, D3" |
+| S5 tests looser than the design | the design's pinned gains (Moon 0°, 60°, 90°; Mercury 120°) at its tolerances; disc × gain equals the catalogue within 2 % | `phaseGain.test.ts` |
+
+**Re-check (Opus): GO.** Taken from its notes: R1 (an extrapolated-gain tag only for a disc of half a pixel or more), R2 (the Calculator's dot keeps the tone curve), R5 (a doc comment). Left open: R3 (frame-time and draw-call numbers, before-and-after sheets; Q1–Q3 still on the owner's card), R4 (picture tests for the disc-to-point fade and the half Moon beside the Earth; regression tests for S1 and S3).
+
+The hidden-Sun test keeps its limit at over 5: the measured limit in that view is 5.80 (the Earth's dark disc and the dark sky), under the design's guess of 6.
+
+**Checks (17 December 2026).** Unit: 2,818 tests in 169 files pass; typecheck, lint and guard pass. Full local e2e on 48fd3db (before the audit fixes): 640 passed, 82 skipped, 2 failed: `ladderFar` desktop (fails on this machine only, as on every branch) and `ladderFar` phone (50 ms against a bound of 34; fixed by S1, passes alone after it). After the fixes: `bodyLight`, `app`, `hud`, `learn`, `ladderFar` (phone) pass.
+
 
 ## Visual upgrade, phase V1b (real light and brightness on the worlds)
 
