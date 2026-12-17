@@ -210,6 +210,33 @@ Local results on the final head: unit 2,300 passed; typecheck and lint clean; gu
 - U5-A11: the plan's "stand on Ceres: how many asteroids the eye could see" was not built in U5. Recommended for U6 or Phase 7.
 - U5-A12: the radiant Journey 8 computes from the two-body orbit is RA 46°, Dec +58°; the observed Perseid radiant is about RA 48°. That lies on the Perseus–Cassiopeia border, so the Journey says "one point, low in the north-east" and does not name a constellation.
 
+## Visual upgrade, phase V1b (real light and brightness on the worlds)
+
+Design by Fable: `docs/V1B-DESIGN.md`. The worlds are lit by their own sunlight on one computed exposure and coloured by their albedo, instead of a lamp and ambient light.
+
+| What | Where | Tests |
+|---|---|---|
+| `highlightFloor(discs)`, `WHITE` 1.2, `E_MAX`: the worlds' exposure never so low that a lit surface is written white; the Sun's disc and the eclipse factor left out | `render/exposure.ts` (additions only) | `render/highlightFloor.test.ts` (ARCHITECTURE 5.5's three tests and the function's own) |
+| Reflectance laws, albedos and tints, pure: lunar-Lambert (weight exp(−α/60°), McEwen 1991; the form in arXiv:2504.08252) for the Moon, Mercury and airless bodies, Minnaert k 0.7 for Mars, Lambert for the Earth, Venus, Titan and the giants; visual geometric albedo (NSSDC) carried by the full-phase disc; the Earth's map white as albedo 0.8 | `world/bodyLight.ts` | `world/bodyLight.test.ts` |
+| The body shader: each body gets `khuE` (its sunlight on the exposure) and its law; three's Lambert replaced, the eclipse factor and planetshine kept; no light object carries brightness | `render/materials/body.ts` | `render/materials/body.test.ts` |
+| No ambient light: night sides are black, lit only by planetshine (and on the Earth by city lights) | `SolarLayer.ts`, `EarthMoonLayer.ts` | `e2e/bodyLight.spec.ts` "a night side is black" |
+| The eye loop keeps a third value, the worlds' luminance, `max(adaptation, floor)` over the discs drawn; published as `data-body-cd`. Star limit, `data-eye-cd`, `data-star-cd`, the HUD line and "adapting" are untouched | `render/Sky.tsx` | `e2e/bodyLight.spec.ts`; eye and star specs unchanged |
+| Planetshine counts in the floor, so a dark moon with no sunlit ground in view shows what lights it | `render/shade.ts` `shineWhiteOf` | `render/shine.test.ts` |
+| City lights at their real luminance (3 cd/m² for the map's white), so they show only when little sunlit ground is in view | `EarthMoonLayer.ts` `NIGHT_PEAK_CD_M2` | — |
+| Ground view unchanged: from the Earth's ground the Moon keeps the sky's tested drawing scale and Lambert | `EarthMoonLayer.ts` | Lesson 3, `moonNight`, `crescentMid`, `lessonTiers`, `ground.spec`, unedited, pass |
+
+Measured on the low tier against 16 December's picture: the riskiest test, `eclipse.spec` ECL-06, passes unedited, as do ECL-01, `surfaces`, `app`, `v2`, `tiers`, `crescentMid`, `lessonTiers`, `moonNight`, `ground`, `eye`, `eyeSky`, `worlds`, `hud` and `stars`.
+
+**Flags.**
+- **V1b-1 (owner, card).** Fable's three questions: the floor does not hide stars (Q1); city lights at real brightness (Q2, closes V1-3); "brightest lit disc" read as an albedo-1 surface in its sunlight, so the full Moon is mid-grey (Q3). Built as recommended; the owner's answer is pending.
+- **V1b-2 (F1).** The Earth's map has no cloud, so it reflects about a quarter of the real planet's light; the 5.5 test "the Moon beside the Earth" is written against the Earth's snow. Clouds are V3.
+- **V1b-3 (F2).** Read at source: the lunar-Lambert weight in its exponential form (arXiv:2504.08252, after McEwen 1991). From memory still: Mars's Minnaert k (0.7, inside the literature's range near opposition) and the city lights' luminance (order of magnitude from VIIRS). The glint's roughness stays 0.35 (by eye).
+- **V1b-4 (F3).** Away from full phase the airless bodies carry too much light against their own full phase (the half Moon about twice). The fix is a gain per body from `packages/sky`'s magnitudes, with V2's points.
+- **V1b-5 (F4).** `mapTint`, `EARTH_HAZE`, `EARTH_SURFACE_LUM` and `spaceDisplayScale` remain exported for their tests and are used only where no exposure is given.
+- **V1b-6 (F5).** Off the exposure after V1b: the Sun's disc, markers, orbit lines, asteroids, comets, the ground of other worlds, the ground view's sky and Moon.
+- **V1b-7 (F6).** No honesty item is added; brightness from albedo and a fitted law is a Model in 6.6's sense, but 6.6 has no row for it. Left for the owner with V2's point brightness.
+- **V1b-8.** The floor reads the discs the layers drew in the frame before (one frame behind; the eye moves over several frames anyway).
+
 ## Visual upgrade, phase V1a (surface maps on the worlds)
 
 V1 is built in two pull requests (VISUAL-PLAN V1). This first one puts V0's maps on the worlds and keeps each world's old brightness; the second (V1b) changes the light: the highlight floor of ARCHITECTURE 5.5, no ambient light, and each world's reflectance law.
