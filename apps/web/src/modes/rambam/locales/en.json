@@ -411,7 +411,7 @@
         "name": "The western horizon",
         "text": "A sketch of the western sky after sunset at Jerusalem: the horizon, the Sun below it and the Sun's road rising from it. The Rambam draws no figure; the sketch only places his quantities.",
         "who": "The app's sketch; the quantities are the Rambam's (17:1–14)",
-        "sizes": "The slope of the Sun's road and the Sun's depth below the horizon are chosen for clarity. Distances along the road and across it are drawn at one scale. The third and fourth longitudes and the arc of vision are numbers in the Rambam, not places; the app marks them along the road only so that their lengths can be compared."
+        "sizes": "The slope of the Sun's road and the Sun's depth below the horizon are chosen for clarity. Distances along the road and across it are drawn at one scale. The third and fourth longitudes and the arc of vision are numbers in the Rambam, not places; the app marks them along the road only so that their lengths can be compared. The share of the land's latitude is drawn beside the road, from the fourth longitude to the arc, for the same reason."
       },
       "visSun": {
         "name": "The true Sun",
@@ -503,7 +503,7 @@
       "moonEnlarged": "the Moon's small circle drawn twice its size and the tilt three times: drawn for clarity, not to scale",
       "circles3d": "the circles of the 3D view, placed for this evening",
       "shells": "the shells of the 3D view, at sizes of the app's choice",
-      "visFigures": "the Rambam's figures for the sighting, from the calendar; the third and fourth longitudes and the arc of vision are marked along the Sun's road by the app, to compare their lengths",
+      "visFigures": "the Rambam's figures for the sighting, from the calendar; the third and fourth longitudes and the arc of vision are marked along the Sun's road by the app, to compare their lengths, and so is the share of the land's latitude",
       "visOutside": "the Rambam's figures; tonight his calculation does not reach the Moon's place",
       "limitsChart": "the region of the limits chart, drawn from the quick rules and limits of 17:3–4 and 17:15–21",
       "horizonSketch": "the western horizon, the slope of the Sun's road and the Sun's depth are a sketch, not a picture of the sky"

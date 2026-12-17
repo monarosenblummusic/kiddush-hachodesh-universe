@@ -32,7 +32,7 @@ The audit (`docs/audits/R4-AUDIT.md`, commit `e98c436`) found NO-GO on two block
 
 | Item | What was done |
 |---|---|
-| B1 | Beat f6 now says the arc of 1 Adar 5781 is "above 10° but not above 11°", so by the second limit (17:18) the first longitude must be 11° or more. A new check `calendar.limitBand` holds the band (k = 1) and that it is not met. |
+| B1 | Beat f6 now says the arc of 1 Adar 5781 is "above 10° but not above 11°", so by the second limit (17:18) the first longitude must be 12° or more. A new check `calendar.limitBand` holds the band (k = 1) and that it is not met. |
 | B2 | The line "Second latitude" takes the change of sight from `LATITUDE_PARALLAX` (`latitudeStep` in `logic.ts`) and writes directions: "0°10′ north − 0°12′ = 0°02′ south". A unit test sweeps all 400,000 days (the figure is the table's, the sign follows 17:7, 900+ evenings cross from north to south); e2e reads the line on days 324, 1209 and 29, and in Hebrew. |
 | S1 | Beat f7 quotes 17:22's "between ten and fourteen" and "more than ten" as the transcription's words and names the limit that applies: above 11°, not above 12°, so 11° or more (17:19). `l3` is gone from f7; `limitBand` holds k = 2 and met. |
 | S2 | The card for the change of sight in longitude shows "1°00′ → 10°27′". |
@@ -47,6 +47,16 @@ The audit (`docs/audits/R4-AUDIT.md`, commit `e98c436`) found NO-GO on two block
 Hebrew: 8 strings changed and 3 new, listed at the end of `docs/HEBREW-REVIEW-R4.md`.
 Checks: lint, typecheck, `pnpm test` (162 files, 2,788 tests), `pnpm guard` (no test deleted or loosened; frozen paths unchanged) and the build pass. E2e: `rambam*.spec.ts` and `app.spec.ts`, desktop and phone, 159 passed and 1 skipped (the existing wheel test on the phone).
 Bundle: main `index-*.js` 2,356.06 kB (was 2,355.48 kB at R4); `RambamMode-*.js` 388.2 kB (was 382.5 kB).
+
+### Re-check follow-ups (17 December 2026)
+
+The independent re-check (`docs/audits/R4-AUDIT.md`, addendum) gave GO on green CI with six notes, all taken:
+- N1: the B1 row above now says 12° (17:18).
+- N2: on day 59 the arc falls at the second longitude, and the second latitude's line lay along its mark. When a latitude line on the Moon's side lies along the arc's mark, the mark now reaches past that line and its Moon. Day 59 is added to the sketch tests.
+- N3: the horizon card and the tag's reason also say the share of the land's latitude is placed by the app (two changed Hebrew strings, end of `HEBREW-REVIEW-R4.md`).
+- N4: the Moon has a drag area at least 24 px across, drawn under every other part, so it takes only taps that reach nothing else. A new test drags from its edge.
+- N5: negative numbers on the chart's axes use the minus sign "−".
+- N6: the latitude check in `r4audit.test.ts` states the one signed rule; the assertion is unchanged.
 
 ## Rambam section, phase R3 (the Moon, chapters 14–16)
 

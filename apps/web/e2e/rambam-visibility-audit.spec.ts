@@ -170,7 +170,7 @@ function unreachable(page: Page) {
   });
 }
 
-const EVENINGS = [28, 29, 30, 58, 176, 324, 382, 441, 1209, 307855];
+const EVENINGS = [28, 29, 30, 58, 59, 176, 324, 382, 441, 1209, 307855];
 
 for (const lang of ["en", "he"] as const) {
   test(`R4 audit S5 (${lang}): on the horizon sketch no label lies over a mark or past the edge, and each mark's label has its leader`, async ({ page }) => {
@@ -220,4 +220,32 @@ test("R4 audit S8: the chart says whose bounds it draws, on an evening he comput
   await expect(page.getByTestId("vis-chart-half")).toContainText(/Gedi|Sartan/);
   await page.goto("/?mode=rambam&ru=f&rn=100&rs=5&lang=he");
   await expect(page.getByTestId("vis-chart-half")).toBeVisible();
+});
+
+test("R4 re-check N4: the Moon's drag area is at least 24 px across, and a drag from its edge chooses another evening", async ({ page }) => {
+  await page.goto("/?mode=rambam&ru=f&rn=29&rs=4&lang=en");
+  await expect(page.getByTestId("vis-diagram")).toHaveAttribute("data-n", "29");
+  await page.getByTestId("vis-diagram").scrollIntoViewIfNeeded();
+  const area = page.getByTestId("moon-drag-area");
+  await expect.poll(async () => (await area.boundingBox())!.width).toBeGreaterThanOrEqual(23.5);
+  const b = (await area.boundingBox())!;
+  const moon = (await page.getByTestId("part-moonTrue").locator(".pt").boundingBox())!;
+  const cy = moon.y + moon.height / 2;
+  // Start on the area's edge, beyond the Moon's own dot, where no other part is drawn.
+  const dx = b.x + b.width / 2 > moon.x + moon.width / 2 ? 1 : -1;
+  const start = { x: moon.x + moon.width / 2 + dx * (b.width / 2 - 2), y: cy };
+  const hit = await page.evaluate(({ x, y }) => {
+    const e = document.elementFromPoint(x, y);
+    return e?.getAttribute("data-testid") ?? e?.closest("[data-testid]")?.getAttribute("data-testid") ?? "";
+  }, start);
+  test.skip(hit !== "moon-drag-area" && hit !== "part-moonTrue", `another part is drawn at the area's edge (${hit})`);
+  // Away from the Sun along the road, as in the drag test of rambam-visibility.spec.ts.
+  const sun = (await page.getByTestId("part-visSun").locator("circle").first().boundingBox())!;
+  const ux = moon.x + moon.width / 2 - (sun.x + sun.width / 2);
+  const uy = cy - (sun.y + sun.height / 2);
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  for (let k = 1; k <= 10; k++) await page.mouse.move(start.x + (k / 10) * ux * 0.9, start.y + (k / 10) * uy * 0.9);
+  await page.mouse.up();
+  await expect(page.getByTestId("vis-diagram")).not.toHaveAttribute("data-n", "29");
 });

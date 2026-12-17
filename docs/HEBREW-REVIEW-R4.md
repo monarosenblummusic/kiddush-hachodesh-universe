@@ -159,3 +159,10 @@ Strings changed or added by the fixes for the R4 audit. Facts, numbers and tags 
 | `rambam.vis.chartHalf.north` | S8 | הכללים הקצרים מצוירים לירח מגדי עד תאומים: {{lo}}° ו־{{hi}}° (יז, ג) | Quick rules drawn for the Moon from Gedi to Te'omim: {{lo}}° and {{hi}}° (17:3) |
 | `rambam.vis.chartHalf.south` | S8 | הכללים הקצרים מצוירים לירח מסרטן עד קשת: {{lo}}° ו־{{hi}}° (יז, ד) | Quick rules drawn for the Moon from Sartan to Keshet: {{lo}}° and {{hi}}° (17:4) |
 | `rambam.line.long4None` | Remark: "left as it is" (day 1209) | האורך הרביעי: במזל {{sign}} האורך השלישי נשאר כמות שהוא: {{long4}} | Fourth longitude: in {{sign}} the third longitude is left as it is: {{long4}} |
+
+### Changed after the re-check (17 December 2026)
+
+| Key | Why | Hebrew | English |
+|---|---|---|---|
+| `rambam.card.horizon.sizes` | N3: the share of the land's latitude named as placed by the app | שיפוע דרך השמש ועומק השמש מתחת לאופק נבחרו לבהירות. מרחקים לאורך הדרך ולרוחבה מצוירים באותו קנה מידה. האורך השלישי והרביעי וקשת הראייה הם מספרים אצל הרמב״ם ולא מקומות; האפליקציה מסמנת אותם לאורך הדרך רק כדי להשוות את אורכם. מנת גובה המדינה מצוירת לצד הדרך, מן האורך הרביעי עד הקשת, מאותו טעם. | The slope of the Sun's road and the Sun's depth below the horizon are chosen for clarity. Distances along the road and across it are drawn at one scale. The third and fourth longitudes and the arc of vision are numbers in the Rambam, not places; the app marks them along the road only so that their lengths can be compared. The share of the land's latitude is drawn beside the road, from the fourth longitude to the arc, for the same reason. |
+| `rambam.why.visFigures` | N3: the same | המספרים של הרמב״ם לראייה, מן הלוח; האורך השלישי והרביעי וקשת הראייה מסומנים לאורך דרך השמש בידי האפליקציה, כדי להשוות את אורכם, וכך גם מנת גובה המדינה | the Rambam's figures for the sighting, from the calendar; the third and fourth longitudes and the arc of vision are marked along the Sun's road by the app, to compare their lengths, and so is the share of the land's latitude |

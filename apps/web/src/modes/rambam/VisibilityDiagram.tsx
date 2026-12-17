@@ -14,7 +14,7 @@
  * rules (17:3–4) and the limits (17:15–21), and tonight's point on it. Its region is the calendar's rule exactly
  * (logic.ts `verdictAt`, held against the calendar by unitF.test.ts).
  */
-import { useRef, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { DEG } from "@khu/calendar";
 import { formatAngle } from "../calculator/format.ts";
@@ -92,6 +92,20 @@ export function VisibilityDiagram({ view, layers, light, onPick, onDragN }: Prop
   const host = useRef<HTMLDivElement>(null);
   const chartHost = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
+  // Drawing units per screen pixel, so the Moon's drag area can be held to 24 px across on a phone (R4 re-check N4).
+  const [unitsPerPx, setUnitsPerPx] = useState(0);
+  useEffect(() => {
+    const el = svg.current;
+    if (!el) return;
+    const measure = () => {
+      const w = el.getBoundingClientRect().width;
+      setUnitsPerPx(w > 0 ? (2 * VIEW) / w : 0);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   // The points and marks stay uncovered: the other labels keep clear of them and of the marks' labels (R4 audit S5).
   useLabelsApart(host, ".vis-none", ".rambam-callout, .pt, .tick-mark");
   useLabelsApart(chartHost, ".chart-grip");
@@ -168,6 +182,16 @@ export function VisibilityDiagram({ view, layers, light, onPick, onDragN }: Prop
   };
   const K = fit(gapFor(staggered(fit(CALLOUT_GAP))));
   const reach = staggered(K);
+  // The arc's mark goes to the Moon's side. A latitude line there, drawn over it, can lie along it when the arc falls
+  // at the same place as a longitude; the mark then reaches past that line and its Moon, so its end stays reachable
+  // (R4 re-check N2, day 59).
+  const arcReach = (() => {
+    let len = STEP_TICK;
+    if (view.ok)
+      for (const [lon, lat, on] of [[long1, lat1, true], [long2, lat2, layers.steps]] as const)
+        if (on && Math.sign(lat) === -side && Math.abs(lon - arc) * K < 2.4) len = Math.max(len, Math.abs(lat) * K + moonHitAt(K) + STAGGER);
+    return len;
+  })();
   const lonEnd = lonMax;
   const clampLon = (x: number) => Math.max(lonMin, Math.min(lonEnd, x));
   const P = (lon: number, lat = 0): Vec2 => [SUN[0] + K * clampLon(lon) * u[0] + K * lat * nrm[0], SUN[1] + K * clampLon(lon) * u[1] + K * lat * nrm[1]];
@@ -323,6 +347,22 @@ export function VisibilityDiagram({ view, layers, light, onPick, onDragN }: Prop
             {seg([-VIEW, HORIZON_Y], [VIEW, HORIZON_Y], "horizon")}
             {seg(P(lonMin), P(lonEnd), "road")}
           </Tap>
+          {/* The Moon's drag area, 24 px across at least, under every other part so it takes only taps that reach
+              nothing else (R4 re-check N4). */}
+          {view.ok && (
+            <circle
+              data-testid="moon-drag-area"
+              cx={moonTrue[0]}
+              cy={sy(moonTrue[1])}
+              r={Math.max(moonHit, 12 * unitsPerPx)}
+              className="hit-fill moon-handle"
+              aria-hidden="true"
+              onPointerDown={down}
+              onPointerMove={move}
+              onPointerUp={up}
+              onPointerCancel={() => (drag.current = null)}
+            />
+          )}
           {/* The Sun under the marks: on an evening when the Moon is close to it the marks stay reachable. */}
           <Tap id="visSun" part="visSun" card="visSun">
             <circle cx={SUN[0]} cy={sy(SUN[1])} r={3.2} className="pt sun" />
@@ -348,7 +388,7 @@ export function VisibilityDiagram({ view, layers, light, onPick, onDragN }: Prop
                 </>
               )}
               <Tap id="arc" part="arc" card="arc">
-                {tick(arc, 0, -STEP_TICK, "arcmark")}
+                {tick(arc, 0, -arcReach, "arcmark")}
               </Tap>
               {layers.steps && (
                 // The share of the land's latitude: from the fourth longitude to the arc of vision, beside the road on
@@ -462,12 +502,12 @@ export function VisibilityDiagram({ view, layers, light, onPick, onDragN }: Prop
             <line x1={X(0)} y1={Y(CHART.yMin)} x2={X(0)} y2={Y(CHART.yMax)} className="ln axis zero" />
             {ticksX.map((x) => (
               <text key={`x${x}`} x={X(x)} y={Y(CHART.yMin) + 4} className="axis-num" textAnchor="middle">
-                {x}°
+                {x < 0 ? `\u2212${-x}` : x}°
               </text>
             ))}
             {ticksY.map((y) => (
               <text key={`y${y}`} x={X(CHART.xMin) - 1.5} y={Y(y) + 1} className="axis-num" textAnchor="end">
-                {y}°
+                {y < 0 ? `\u2212${-y}` : y}°
               </text>
             ))}
           </g>

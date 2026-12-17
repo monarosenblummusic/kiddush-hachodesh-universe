@@ -83,7 +83,8 @@ describe("R4 audit B2: the second latitude takes the change of sight of 17:8", (
       const lat2 = s.lat2Dir === "south" ? -s.lat2 : s.lat2;
       expect(lat1, `N ${n}`).toBe(v.lat1);
       expect(lat2, `N ${n}`).toBe(v.lat2);
-      expect(s.op === "+" ? lat1 - s.latp : lat1 - s.latp, `N ${n}`).toBe(lat2);
+      // Signed (north positive), both cases of 17:7 move the latitude south by the change of sight.
+      expect(lat1 - s.latp, `N ${n}`).toBe(lat2);
       if (v.lat1! > 0 && v.lat2! < 0) crossings++;
       ok++;
     }
@@ -140,6 +141,9 @@ describe("R4 audit S2–S4: cards and tags", () => {
   it("S4: the horizon card and the tag say the marks along the road are placed by the app", () => {
     for (const s of [E("rambam.card.horizon.sizes"), E("rambam.why.visFigures")]) expect(s).toMatch(/third and fourth longitudes and the arc of vision/);
     expect(E("rambam.why.visFigures")).not.toMatch(/each placed at its figure/);
+    // R4 re-check N3: the share of the land's latitude is placed by the app too, and both texts say so.
+    for (const s of [E("rambam.card.horizon.sizes"), E("rambam.why.visFigures")]) expect(s).toMatch(/share of the land's latitude/);
+    for (const s of [H("rambam.card.horizon.sizes"), H("rambam.why.visFigures")]) expect(s).toMatch(/מנת גובה המדינה/);
     for (const s of [H("rambam.card.horizon.sizes"), H("rambam.why.visFigures")]) expect(s).toMatch(/האורך השלישי והרביעי וקשת הראייה/);
   });
 });
