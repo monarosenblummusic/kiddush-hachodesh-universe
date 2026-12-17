@@ -521,7 +521,6 @@ export function Sky() {
     gl.domElement.dataset.glare = layers.solar.glareReachPx.toFixed(0);
     // For the tests: the worlds drawn as points (V2-DESIGN D4).
     gl.domElement.dataset.points = layers.solar.pointsShown.join(",");
-    if (layers.solar.brightnessExtrapolated.length > 0 || shown.current.brightnessExtrapolated) shown.current = { ...shown.current, brightnessExtrapolated: layers.solar.brightnessExtrapolated };
     // U5: the asteroids, when the learner has turned them on in Explore or a step shows them (U5-A4).
     const beltOn = (useUi.getState().mode === "explore" && useInstruments.getState().belt) || lessonShows.includes("asteroids");
     if (beltOn && !asteroidFile()) void loadAsteroids(() => world.invalidate());
@@ -533,7 +532,10 @@ export function Sky() {
     const cometsOn = (useUi.getState().mode === "explore" && useInstruments.getState().comets) || lessonShows.includes("comets");
     layers.solar.updateComets({ jd, on: cometsOn, stream: lessonShows.includes("meteor-stream"), pixelRatio: gl.getPixelRatio(), standing: standingOn !== null, onlySun: deep !== 0, view: { q: aim.quaternion, fovDeg: fov, aspect: width / height } });
     if (layers.solar.cometsShown) shown.current = { ...shown.current, comets: layers.solar.cometsShown };
-    const earthItems = layers.earth.update({ pixelRatio: gl.getPixelRatio(), jd, camera, weight: deep !== 0 ? 0 : weight, pixelsPerRadian, standingOnEarth, standingOnMoon: standingOn === "Moon", moonFactor, ...(lift ? { lift } : {}), airTint, ...(airTint ? { airScale: layers.ground.displayScale } : {}), surfaces, bodyExposure });
+    const earthItems = layers.earth.update({ pixelRatio: gl.getPixelRatio(), points: uiMode !== "calculator", jd, camera, weight: deep !== 0 ? 0 : weight, pixelsPerRadian, standingOnEarth, standingOnMoon: standingOn === "Moon", moonFactor, ...(lift ? { lift } : {}), airTint, ...(airTint ? { airScale: layers.ground.displayScale } : {}), surfaces, bodyExposure });
+    // V2-DESIGN D11: the bodies drawn on an extrapolated brightness, from both layers (the honesty tag filters to the screen).
+    const extrapolated = [...new Set([...layers.solar.brightnessExtrapolated, ...layers.earth.brightnessExtrapolated])];
+    if (extrapolated.length > 0 || shown.current.brightnessExtrapolated) shown.current = { ...shown.current, brightnessExtrapolated: extrapolated };
     // The surface items come from this frame's layers, after they have dressed the worlds: a map that arrives
     // wakes one frame only, so last frame's list would leave the tag behind (V1).
     shown.current = { ...shown.current, ...surfaceItems([...layers.solar.surfacesShown, ...(weight > 0.5 ? layers.earth.surfacesShown : [])], layers.earth.hazeShown && weight > 0.5) };

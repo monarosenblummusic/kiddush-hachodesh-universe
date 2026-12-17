@@ -139,6 +139,8 @@ export type SolarCtx = {
 
 /** Kilometres in an AU (the layer's unit), for packages/sky's brightness in km. */
 const KM_PER_AU_POINTS = 149_597_870.7;
+/** Where the star sky takes over the Sun (world/starSky.ts: 15,000 AU). */
+const SUN_AS_STAR_AU = 15_000;
 
 /** The Sun's disc in space: the colour the far Sun has as a star (B−V 0.656), largest channel 1 (V2-DESIGN D2). */
 const SUN_DISC_COLOUR: [number, number, number] = (() => {
@@ -441,6 +443,8 @@ export class SolarLayer {
     const p = ctx.points!;
     const d = vlen(trueRel);
     if (!(d > 0)) return;
+    // Past 15,000 AU the star sky draws the Sun as a star (world/starSky.ts SUN_AS_STAR_PC); one Sun, not two.
+    if (b === "Sun" && d > SUN_AS_STAR_AU) return;
     // The Earth and the Moon: the Earth–Moon layer draws them at true size as this layer's copies fade (solar.ts).
     const em = b === "Earth" || b === "Moon";
     const discPx = em && alpha < 0.5 ? (2 * (BODY_TABLE[b].radiusKm / KM_PER_AU_POINTS) / d) * ctx.pixelsPerRadian : drawnPx;
@@ -463,7 +467,7 @@ export class SolarLayer {
     this.pointSize[i] = pt.sizePx;
     this.pointAlpha[i] = a;
     this.pointsShown.push(b);
-    if (br.extrapolated) this.brightnessExtrapolated.push(b);
+    if (br.extrapolated && !this.brightnessExtrapolated.includes(b)) this.brightnessExtrapolated.push(b);
   }
 
   /**
@@ -583,7 +587,10 @@ export class SolarLayer {
       const phase = phaseAngleDeg([toSun.x, toSun.y, toSun.z], [toEye.x, toEye.y, toEye.z]);
       // V2-DESIGN D6: the disc follows the catalogue's phase curve (the Moon-like worlds and Mars); planetshine, the
       // rim and the rings keep the ungained light.
-      const gain = ctx.bodyExposure !== undefined && b !== "Sun" ? phaseGain(b, phase).gain : 1;
+      const pg = ctx.bodyExposure !== undefined && b !== "Sun" ? phaseGain(b, phase) : { gain: 1, extrapolated: false };
+      const gain = pg.gain;
+      // V2-DESIGN D11 (audit S3): a disc drawn with a gain from an extrapolated phase curve is a Model.
+      if (pg.extrapolated && mesh.visible && !this.brightnessExtrapolated.includes(b)) this.brightnessExtrapolated.push(b);
       if (u) {
         u.khuE.value = e * gain;
         u.khuSunDir.value.copy(sunRel).sub(mesh.position).normalize();
@@ -628,7 +635,7 @@ export class SolarLayer {
       const c = new Color(bodyColor(b));
       this.markerPos.set([v.x, v.y, v.z], i * 3);
       // V2-DESIGN D5: the pointer at 0.6 of the placement's opacity; none for the Sun.
-      this.markerCol.set([c.r, c.g, c.b, px < MARKER_PX && !(ctx.points && b === "Sun") ? 0.6 * alpha : 0], i * 4);
+      this.markerCol.set([c.r, c.g, c.b, px < MARKER_PX && !(ctx.points && b === "Sun") ? (ctx.points ? 0.6 : 1) * alpha : 0], i * 4);
       if (ctx.points) this.placePoint(ctx, b, i, trueRel, rel, sunTrue, 2 * px, alpha, mesh);
       // The Moon is labelled only by the Earth–Moon layer; out here it would sit on the Earth's label. Other moons
       // and small bodies are labelled when drawn (solar.ts hides a moon that would touch its planet).
@@ -655,6 +662,8 @@ export class SolarLayer {
     this.ghosts.geometry.getAttribute("position").needsUpdate = true;
     this.ghosts.geometry.getAttribute("color").needsUpdate = true;
     this.points.visible = this.pointsShown.length > 0;
+    // Without points (the Calculator) the finding aid keeps its filled dot, as there is no point of light inside it.
+    (this.markers.material as ShaderMaterial).uniforms.uDot!.value = ctx.points ? 0 : 1;
     if (ctx.pixelRatio !== undefined) {
       (this.points.material as ShaderMaterial).uniforms.uPixelRatio!.value = ctx.pixelRatio;
       (this.markers.material as ShaderMaterial).uniforms.uPixelRatio!.value = ctx.pixelRatio;

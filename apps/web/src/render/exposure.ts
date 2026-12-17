@@ -170,13 +170,6 @@ export type LitDisc = {
 /** The share of a disc's pixels, sunlit and in view, at which its sunlit part counts in full (V1B-AUDIT S3a). */
 export const LIT_SHARE_FULL = 0.02;
 
-/**
- * The adaptation luminance below which the worlds' exposure never goes (cd/m²; 0 when no disc counts): KEY ÷ WHITE of
- * the brightest lit disc's albedo-1 luminance, so an albedo-1 surface facing the Sun is drawn at WHITE and each world
- * as dark as its surface is. The Sun's own disc is left out; it may clip, as in any photograph. A point sets no floor;
- * a disc enters it smoothly with its size and as it comes into view. The eclipse factor is not in it: a shadow does
- * not raise the exposure.
- */
 /** V2-DESIGN D8: the floor and the disc that sets it (null when none counts). */
 export function highlightFloorBy(discs: readonly LitDisc[]): { floor: number; by: LitDisc | null } {
   let floor = 0;
@@ -218,6 +211,13 @@ export function worldsTarget(discs: readonly LitDisc[], by: LitDisc | null, with
   return Math.exp((1 - w) * Math.log(t0) + w * Math.log(t1));
 }
 
+/**
+ * The adaptation luminance below which the worlds' exposure never goes (cd/m²; 0 when no disc counts): KEY ÷ WHITE of
+ * the brightest lit disc's albedo-1 luminance, so an albedo-1 surface facing the Sun is drawn at WHITE and each world
+ * as dark as its surface is. The Sun's own disc is left out; it may clip, as in any photograph. A point sets no floor;
+ * a disc enters it smoothly with its size and as it comes into view. The eclipse factor is not in it: a shadow does
+ * not raise the exposure.
+ */
 export function highlightFloor(discs: readonly LitDisc[]): number {
   let best = 0;
   for (const d of discs) {

@@ -361,4 +361,49 @@ test.describe("the worlds' light on the low tier (V1b)", () => {
     await ready(page);
     expect(await page.locator("canvas").first().getAttribute("data-glare")).toBe("0");
   });
+
+  // V2 audit S4: the points the owner will notice, measured in the picture.
+  /** Where a label's point is on the canvas (CSS px), or null. */
+  const anchor = async (page: Page, id: string) => {
+    const l = page.locator(`[data-label="${id}"]`).first();
+    if (!(await l.count())) return null;
+    const box = (await page.locator(".labels").boundingBox())!;
+    const cv = (await page.locator("canvas").first().boundingBox())!;
+    const t = await l.evaluate((el) => (el as HTMLElement).style.transform);
+    const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(t);
+    return m ? { x: box.x + Number(m[1]) - cv.x, y: box.y + Number(m[2]) - cv.y } : null;
+  };
+  const brightest = (g: { w: number; h: number; v: number[] }, cssW: number, x: number, y: number, r: number) => {
+    const k = g.w / cssW;
+    let best = 0;
+    for (let j = Math.round((y - r) * k); j <= Math.round((y + r) * k); j++)
+      for (let i = Math.round((x - r) * k); i <= Math.round((x + r) * k); i++) if (i >= 0 && j >= 0 && i < g.w && j < g.h) best = Math.max(best, g.v[j * g.w + i]!);
+    return best;
+  };
+
+  test("V2 D4: from Jerusalem at dusk Mercury is a point of light inside its pointer", async ({ page }) => {
+    await page.goto(`/?jd=2461887.191&v=2&ctl=stand&focus=Earth&site=31.778,35.2354&look=285,2&lang=en`);
+    await page.waitForFunction(() => document.querySelector("canvas")?.dataset.textures === "ready", null, { timeout: 60_000 });
+    await page.waitForTimeout(2500);
+    expect((await page.locator("canvas").first().getAttribute("data-points"))?.split(",")).toContain("Mercury");
+    const p = await anchor(page, "Mercury");
+    expect(p).not.toBeNull();
+    const cssW = (await page.locator("canvas").first().boundingBox())!.width;
+    await page.addStyleTag({ content: ".topbar, .bottom, .labels, [data-label], .hud, .ladder, .globe-inset, .instruments { visibility: hidden !important; }" });
+    await page.waitForTimeout(300);
+    const g = await grey(page);
+    // The centre (inside the reticle's 3.5 px gap) is brighter than the sky 12 px away.
+    expect(brightest(g, cssW, p!.x, p!.y, 2) - brightest(g, cssW, p!.x + 12, p!.y + 12, 2)).toBeGreaterThan(20);
+  });
+
+  test("V2 D4, D3: from 100 AU the Sun is one bright point with its glare", async ({ page }) => {
+    await page.goto(`/?${JD}&v=2&focus=Sun&dist=1.5e13&lang=en`);
+    await ready(page);
+    const c = page.locator("canvas").first();
+    expect((await c.getAttribute("data-points"))?.split(",")).toContain("Sun");
+    expect(Number(await c.getAttribute("data-glare"))).toBeGreaterThan(20);
+    const g = await grey(page);
+    // The Sun, at the view's centre, is written near white (its warm colour keeps the mean of the channels near 240).
+    expect(brightest(g, 1280, 640, 400, 6)).toBeGreaterThan(225);
+  });
 });

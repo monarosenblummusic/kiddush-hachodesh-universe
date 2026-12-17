@@ -39,6 +39,19 @@ describe("phaseGain", () => {
     for (const [id, row] of Object.entries(table))
       phases.forEach((a, i) => expect(Math.abs(phaseGain(id as "Moon", a).gain - row[i]!)).toBeLessThan(0.075));
   });
+  it("the design's pinned values: the Moon 1 ± 0.01 at 0°, 0.47 ± 0.02 at 60°, 0.37 ± 0.02 at 90°; Mercury 0.26 ± 0.02 at 120°", () => {
+    expect(Math.abs(phaseGain("Moon", 0).gain - 1)).toBeLessThan(0.01);
+    expect(Math.abs(phaseGain("Moon", 60).gain - 0.47)).toBeLessThan(0.02);
+    expect(Math.abs(phaseGain("Moon", 90).gain - 0.37)).toBeLessThan(0.02);
+    expect(Math.abs(phaseGain("Mercury", 120).gain - 0.26)).toBeLessThan(0.02);
+  });
+  it("the drawn disc times the gain carries the catalogue's light: the Moon every 10° to 150° within 2 %", () => {
+    for (let a = 10; a <= 150; a += 10) {
+      const g = phaseGain("Moon", a).gain;
+      if (g <= 0.1 || g >= 1.5) continue;
+      expect(Math.abs((lawDisc(lawOf("Moon"), a) * g) / skyPhase("Moon", a).ratio - 1)).toBeLessThan(0.02);
+    }
+  });
   it("is 1 for the worlds drawn by Lambert and for the Sun", () => {
     for (const id of ["Venus", "Earth", "Titan", "Jupiter", "Saturn", "Uranus", "Neptune", "Sun"] as const) {
       expect(takesPhaseGain(id)).toBe(false);

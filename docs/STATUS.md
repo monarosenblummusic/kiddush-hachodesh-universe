@@ -230,10 +230,27 @@ Design by Fable: `docs/V2-DESIGN.md`. Built in its order, one commit per step, o
 - **V2-3.** D7 is built from true sizes in `eye.ts` (the design said drawn sizes from `solarPlacements`); an enlarged planet over the Sun does not hide it from the eye. D4's points leave out the eclipse factor (a Moon in the Earth's shadow drawn as a point keeps its full light).
 - **V2-4.** The pointers stay in the banded scene (the design moved them to the small bodies' pass), as the dots were.
 - **V2-5 (Q3).** In the default Solar System view no planet's point passes the limit while the Sun is in view (limit 2.4 from 40 AU); the view shows the Sun, orbits, names and reticles. "Shade your eyes" brings out the bright planets.
-- **V2-6 (AgX trial).** ECL-06 and ECL-01 pass under AgX on the low tier (Fable predicted a fail). RESULT_AGX
+- **V2-6 (AgX trial).** With `TONE_CURVE = "agx"` the design's at-risk tests pass on desktop: `eclipse` (ECL-01, ECL-06; the design predicted ECL-06 would fail), `tiers`, `lessonTiers`, `starTiers`, `starFigures`, `moonNight` (59 passed). The whole suite and a low-against-high picture comparison were not run under AgX, so it ships on ACES, the curve every test was written against. Adopting AgX is a change of look for the owner to see first; one constant flips it.
 - **V2-7.** Hebrew: one new string, `docs/HEBREW-REVIEW-V2.md`.
 
-**Checks.** CHECKS_V2
+- **V2-8 (owner's questions).** Q1–Q3 of the design were on a card to the owner while building; the recommended answers are built. Opus audited in place of Fable (owner, 17 Dec 2026 06:14 UTC), and the owner approved the merge once Opus approves.
+- **V2-9 (audit, open).** Points leave out the eclipse factor (V2-3); the rectangle view test underestimates very large discs seen edge-on (0.17 at 400 km along the horizon); the low tier's glare is written without the sRGB step; a moon's point is hidden behind its planet's disc. Each is small and left for V3.
+
+**Audit and fixes.** Opus's audit (`docs/audits/V2-AUDIT.md`): NO-GO on B1 (this section was a draft); should-fixes S1–S5. Taken:
+
+| Finding | Fix | Test |
+|---|---|---|
+| B1 STATUS a draft | this section, with the checks below | — |
+| S1 the Sun drawn twice past 15,000 AU (and an extra pass in the far sky) | the Sun's point stops where the star sky's Sun starts | `ladderFar.spec` phone passes again (it failed in the full run before the fix) |
+| S2 the Calculator's pointers hollow, with no point inside | without points the finding aid keeps its filled dot (`uDot`), at full opacity | Calculator, `app`, `hud`, `learn` specs pass |
+| S3 an extrapolated phase gain still tagged Real | both layers list such bodies in `brightnessExtrapolated` | `hud.test.ts` (the item) |
+| S4 no picture test of points | Mercury from Jerusalem at dusk is a point inside its pointer; the Sun from 100 AU is a point, written near white, with its glare | `bodyLight.spec` "V2 D4", "V2 D4, D3" |
+| S5 tests looser than the design | the design's pinned gains (Moon 0°, 60°, 90°; Mercury 120°) at its tolerances; disc × gain equals the catalogue within 2 % | `phaseGain.test.ts` |
+
+The hidden-Sun test keeps its limit at over 5: the measured limit in that view is 5.80 (the Earth's dark disc and the dark sky), under the design's guess of 6.
+
+**Checks (17 December 2026).** Unit: 2,818 tests in 169 files pass; typecheck, lint and guard pass. Full local e2e on 48fd3db (before the audit fixes): 640 passed, 82 skipped, 2 failed: `ladderFar` desktop (fails on this machine only, as on every branch) and `ladderFar` phone (50 ms against a bound of 34; fixed by S1, passes alone after it). After the fixes: `bodyLight`, `app`, `hud`, `learn`, `ladderFar` (phone) pass.
+
 
 ## Visual upgrade, phase V1b (real light and brightness on the worlds)
 

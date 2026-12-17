@@ -12,8 +12,8 @@ export const BLOOM_THRESHOLD = 0.9;
 export const BLOOM_SMOOTHING = 0.1;
 export const BLOOM_INTENSITY = 0.6;
 /**
- * V2-DESIGN D10: the tone curve, one constant for every tier. AgX was tried in V2 and not kept (docs/STATUS.md V2-6):
- * it lifts the darks, so the eclipse test's dark ocean (ECL-06) no longer reads dark.
+ * V2-DESIGN D10: the tone curve, one constant for every tier. AgX was tried in V2 and not adopted (docs/STATUS.md
+ * V2-6): ACES stays, the curve every picture test and lesson was written against.
  */
 export const TONE_CURVE: "aces" | "agx" = "aces";
 

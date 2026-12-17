@@ -10,7 +10,8 @@ export const POINTER_SPRITE_PX = 17;
 
 export function pointerMaterial(pixelRatio: number): ShaderMaterial {
   return new ShaderMaterial({
-    uniforms: { uPixelRatio: { value: pixelRatio } },
+    // uDot 1: the filled 6 px dot of before, where no point of light is drawn inside (the Calculator).
+    uniforms: { uPixelRatio: { value: pixelRatio }, uDot: { value: 0 } },
     vertexShader: /* glsl */ `
       attribute vec4 color;
       uniform float uPixelRatio;
@@ -21,8 +22,15 @@ export function pointerMaterial(pixelRatio: number): ShaderMaterial {
         gl_PointSize = ${POINTER_SPRITE_PX.toFixed(1)} * uPixelRatio;
       }`,
     fragmentShader: /* glsl */ `
+      uniform float uDot;
       varying vec4 vColor;
       void main() {
+        if (uDot > 0.5) {
+          if (length(gl_PointCoord - vec2(0.5)) * ${POINTER_SPRITE_PX.toFixed(1)} > 3.0 || vColor.a <= 0.0) discard;
+          gl_FragColor = vColor;
+          #include <colorspace_fragment>
+          return;
+        }
         vec2 p = abs((gl_PointCoord - vec2(0.5)) * ${POINTER_SPRITE_PX.toFixed(1)});
         float along = max(p.x, p.y);
         float across = min(p.x, p.y);
