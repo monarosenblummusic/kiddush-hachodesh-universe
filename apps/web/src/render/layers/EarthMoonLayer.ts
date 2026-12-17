@@ -52,6 +52,13 @@ export const EARTH_PLAIN = 0x1d4e89;
 export const EARTH_HAZE: readonly [number, number, number] = [0.03, 0.05, 0.1];
 /** The city lights' brightness on the night side, as a colour (a drawing decision until V1b's exposure). */
 const NIGHT_LIGHTS: readonly [number, number, number] = [1.0, 0.82, 0.55];
+const lumOf = (c: readonly number[]) => 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+/**
+ * V1b step 7: the luminance of the night map's white, a bright city core, cd/m². Order of magnitude from the VIIRS
+ * day/night band: city cores read some 100 to 1,000 nW cm⁻² sr⁻¹ (1 to 10 mW m⁻² sr⁻¹), about 1 to 3 cd/m² at the
+ * luminous efficacy of street lighting within the band. Uncertain by a factor of 3 (docs/V1B-DESIGN.md F2).
+ */
+export const NIGHT_PEAK_CD_M2 = 3;
 
 /** Points along the lit edge (R3). */
 const LIMB_POINTS = 49;
@@ -117,6 +124,8 @@ export class EarthMoonLayer {
   /** V1: the surface maps drawn this frame (the honesty tag reads them), and whether the low tier's haze is drawn. */
   surfacesShown: { id: "Earth" | "Moon"; map: string }[] = [];
   hazeShown = false;
+  /** Whether the city lights are drawn this frame (their own light counts in the highlight floor). */
+  private nightShown = false;
   /** V1b: the Earth and the Moon as discs for the highlight floor; rel and angR from the eye, km; weight its fade. */
   litDiscs: (Omit<LitDisc, "inView"> & { rel: Vec3; angR: number; weight: number })[] = [];
   /** The Earth's own shader additions: the Sun's direction (layer axes), the haze, and whether night lights are on. */
@@ -214,6 +223,7 @@ export class EarthMoonLayer {
   /** V1: the Earth's and the Moon's maps (render/surfaces.ts), as SolarLayer.dressSurface does for the planets. */
   private dress(ctx: EarthMoonCtx, earthPx: number, moonPx: number, moonColour: { r: number; g: number; b: number }): void {
     this.surfacesShown = [];
+    this.nightShown = false;
     const s = ctx.surfaces;
     const idx = s ? surfaceIndex(s.invalidate) : null;
     const get = (map: string, px: number, min = MAP_MIN_PX) => {
@@ -241,7 +251,11 @@ export class EarthMoonLayer {
       em.color.setRGB(k, k, k);
       this.surfacesShown.push({ id: "Earth", map: "earth-day" });
       if (em.emissiveMap) {
-        em.emissive.setRGB(...NIGHT_LIGHTS);
+        // V1b step 7: on the worlds' exposure the lights have their real luminance (NIGHT_PEAK_CD_M2 for the map's
+        // white), so they show only where little sunlit ground is in view, as in a photograph; before, a fixed colour.
+        const k = ctx.bodyExposure !== undefined && !ctx.standingOnEarth ? (NIGHT_PEAK_CD_M2 * ctx.bodyExposure) / lumOf(NIGHT_LIGHTS) : 1;
+        em.emissive.setRGB(NIGHT_LIGHTS[0] * k, NIGHT_LIGHTS[1] * k, NIGHT_LIGHTS[2] * k);
+        this.nightShown = true;
         this.earthExtra.khuNight.value = 1;
         this.surfacesShown.push({ id: "Earth", map: "earth-night" });
       } else this.earthExtra.khuNight.value = 0;
@@ -424,7 +438,7 @@ export class EarthMoonLayer {
         const a = phaseAngleDeg(toSunV, [toEye.x, toEye.y, toEye.z]);
         // V1b step 5: the Moon's lunar-Lambert law in space (the ground keeps Lambert, on the sky's tested scale).
         if (id === "Moon") this.moonEclipse.khuLaw.value.set(lawL(lawOf("Moon"), a), 1);
-        this.litDiscs.push({ id, sizePx: 2 * (rKm / Math.max(d, 1e-9)) * ctx.pixelsPerRadian, rel, angR: Math.asin(Math.min(1, rKm / Math.max(d, 1e-9))), sunWhite, litShare: (1 + Math.cos((a * Math.PI) / 180)) / 2, weight, ...(id === "Moon" && moonShine !== undefined ? { shineWhite: moonShine } : {}) });
+        this.litDiscs.push({ id, sizePx: 2 * (rKm / Math.max(d, 1e-9)) * ctx.pixelsPerRadian, rel, angR: Math.asin(Math.min(1, rKm / Math.max(d, 1e-9))), sunWhite, litShare: (1 + Math.cos((a * Math.PI) / 180)) / 2, weight, ...(id === "Moon" && moonShine !== undefined ? { shineWhite: moonShine } : {}), ...(id === "Earth" && this.nightShown ? { glow: NIGHT_PEAK_CD_M2 } : {}) });
       };
       disc("Earth", earthRel, BODY_RADIUS_KM.Earth);
       if (this.moon.visible) disc("Moon", moonRel, BODY_RADIUS_KM.Moon * moonFactor);
