@@ -3,17 +3,30 @@
  * centre in km and turned into three's axes, and a moon's planetshine.
  */
 import { Vector3 } from "three";
-import { length, type Vec3 } from "@khu/frames";
+import { length, vec3, type Vec3 } from "@khu/frames";
 import { BODY_TABLE, type BodyId } from "@khu/ephemeris";
 import { AU_KM, magnitudeToLux, sunMagnitude } from "@khu/sky";
 import { drawnPositionsAt, tree } from "../world/world.ts";
-import { occultersFor } from "../world/shadows.ts";
+import { occultersFor, sunVisible } from "../world/shadows.ts";
 import { luxAt } from "./eye.ts";
 import { toThree } from "./toThree.ts";
 import { E_MAX } from "./exposure.ts";
 import type { EclipseState } from "./materials/eclipse.ts";
 
 const t3 = (v: Vec3) => toThree(v, new Vector3());
+
+/**
+ * V3 D5 (V2-9): the share of the Sun seen from the centre of `id`, for a world drawn as a point. A point is smaller
+ * than a pixel, so its centre stands for the whole disc: a Moon in the Earth's umbra, or a Galilean moon in Jupiter's
+ * shadow, sends almost nothing.
+ */
+export function pointSunSeen(id: BodyId, jd: number): number {
+  if (id === "Sun") return 1;
+  const pos = drawnPositionsAt(jd).bodies;
+  const o = occultersFor(id, jd, (b) => pos.get(b));
+  if (!o || o.occulters.length === 0) return 1;
+  return sunVisible(vec3(0, 0, 0), o.sun, BODY_TABLE.Sun.radiusKm, o.occulters);
+}
 
 /**
  * `centre`: the mesh's centre in the layer; `drawScale`: layer units per true km; `sunIntensity`: the light's

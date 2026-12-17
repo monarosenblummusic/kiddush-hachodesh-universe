@@ -38,7 +38,7 @@ import { withBody, type BodyUniforms } from "../materials/body.ts";
 import { WHITE, discness, exposedOverThreshold, type LitDisc } from "../exposure.ts";
 import { EARTH_MAP_SCALE, lawK, lawL, lawOf, phaseGain, albedoColour, albedoLumaTint, albedoTint, bodyE, mapLuminance, phaseAngleDeg, reflectanceScale, sunLuxAt } from "../../world/bodyLight.ts";
 import { EARTH_PLAIN } from "./EarthMoonLayer.ts";
-import { eclipseState, shineWhiteOf } from "../shade.ts";
+import { eclipseState, pointSunSeen, shineWhiteOf } from "../shade.ts";
 
 /** V1b step 6: a moon's planetshine for the floor, when it has one. */
 const shineOf = (b: BodyId, jd: number): { shineWhite?: number } => {
@@ -100,6 +100,22 @@ const U2_COLOR: Record<string, string> = {
 export const bodyColor = (id: string): string => V1_COLOR[id] ?? U2_COLOR[id] ?? "#a8a39c";
 
 const ORBIT_SAMPLES = 256;
+
+/**
+ * V3 D5 (V2-9): a moon whose drawn place lies behind its planet's drawn disc, as seen from the eye. Its point is not
+ * drawn there: the points' pass has no depth test, so without this the point would show through the planet.
+ */
+export function behindParent(b: BodyId, rel: Vec3, placed: ReadonlyMap<string, { rel: Vec3; radius: number }>): boolean {
+  const parent = BODY_TABLE[b].parent;
+  if (!parent || parent === "Sun") return false;
+  const p = placed.get(parent);
+  if (!p) return false;
+  const dp = vlen(p.rel);
+  const dm = vlen(rel);
+  if (!(dm > dp) || !(dp > p.radius)) return false;
+  const cos = (rel.x * p.rel.x + rel.y * p.rel.y + rel.z * p.rel.z) / (dm * dp);
+  return cos > Math.cos(Math.asin(p.radius / dp));
+}
 const MARKER_PX = 3;
 
 export type SolarCtx = {
@@ -184,6 +200,8 @@ export class SolarLayer {
   private readonly points: Points;
   /** For the tests and the honesty tag: the worlds drawn as points this frame, and those whose brightness is extrapolated. */
   pointsShown: string[] = [];
+  /** This frame's placements, so a moon's point can be hidden behind its planet's drawn disc (V3 D5). */
+  private placedNow = new Map<string, { rel: Vec3; radius: number }>();
   brightnessExtrapolated: string[] = [];
   private readonly meshes = new Map<BodyId, Mesh>();
   private readonly eclipse = new Map<BodyId, BodyUniforms>();
@@ -469,7 +487,9 @@ export class SolarLayer {
     const k = KM_PER_AU_POINTS;
     const br = brightnessAt(b, { x: trueRel.x * k, y: trueRel.y * k, z: trueRel.z * k }, { x: sunTrue.x * k, y: sunTrue.y * k, z: sunTrue.z * k });
     if (!br) return;
-    const pt = bodyPoint(br.lux * (b === "Sun" ? p.sunSeen : 1), p.limitMag, discPx);
+    // V3 D5 (V2-9): a point keeps the eclipse factor its disc would draw.
+    if (behindParent(b, trueRel, this.placedNow)) return;
+    const pt = bodyPoint(br.lux * (b === "Sun" ? p.sunSeen : pointSunSeen(b, ctx.jd)), p.limitMag, discPx);
     const a = pt.alpha * (em ? 1 : alpha);
     if (!(a > 0.01)) return;
     const mc = (mesh.material as MeshStandardMaterial).color;
@@ -545,6 +565,7 @@ export class SolarLayer {
     this.litDiscs = [];
     const sunTrue = placed.find((p) => p.id === "Sun")?.rel ?? { x: 0, y: 0, z: 0 };
     const placedRel = new Map(placed.map((p) => [p.id as string, p.rel]));
+    this.placedNow = new Map(placed.map((p) => [p.id as string, p]));
     this.markerCol.fill(0);
     this.ghostCol.fill(0);
     const seen = drawn.seenFrom ? seenFrom(drawn.seenFrom, jd) : null;
