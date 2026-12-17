@@ -127,3 +127,47 @@ for (const lang of ["en", "he"] as const) {
     await expect(ring).not.toHaveAttribute("data-molad", "3-5-900");
   });
 }
+
+/** PR 28 CI (phone, wider fonts): Tammuz's label lay over its own tick, so the tick could not be tapped. Each tick of
+ * the tekufah ring is reached at its centre by a tap, in both languages and with the labels' type set wider. */
+for (const lang of ["en", "he"] as const) {
+  for (const wide of [false, true]) {
+    test(`PR 28 CI (${lang}${wide ? ", wide type" : ""}): a tap at each tekufah tick reaches that tick, not a label`, async ({ page }) => {
+      await page.goto(`/?mode=rambam&ru=c&rs=3&lang=${lang}`);
+      if (wide) await page.addStyleTag({ content: ".rambam-label { letter-spacing: 0.12em !important; }" });
+      for (const year of [4930, 5000, 5787]) {
+        await page.getByTestId("cal-year").fill(String(year));
+        await page.getByTestId("cal-year").press("Enter");
+        await expect(page.getByTestId("tek-diagram")).toHaveAttribute("data-year", String(year));
+        const missed = await page.getByTestId("tek-diagram").evaluate((d) => {
+          const out: string[] = [];
+          for (const g of d.querySelectorAll<SVGGElement>('[data-testid^="part-tShmuel"], [data-testid^="part-tAda"]')) {
+            g.scrollIntoView({ block: "center", inline: "center" });
+            const r = g.getBoundingClientRect();
+            const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+            if (!hit || !g.contains(hit)) out.push(`${g.dataset.testid} covered by ${hit?.closest("[data-testid]")?.getAttribute("data-testid") ?? hit?.tagName}`);
+          }
+          return out;
+        });
+        expect(missed, `${year}`).toEqual([]);
+      }
+    });
+  }
+}
+
+/** PR 28 CI: under load the 3D view opened with its picture below the window, so a drag at its centre missed it.
+ * Opened, the whole picture is in sight, and the turn buttons work as soon as they can be pressed. */
+test("PR 28 CI: the 3D view opens with its whole picture in sight, under a slowed processor too", async ({ page }) => {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+  await page.goto("/?mode=rambam&ru=e&rn=29&rs=0&lang=en");
+  await page.getByTestId("rambam-3d").click();
+  const view = page.getByTestId("spheres3d");
+  await expect(view).toHaveAttribute("data-ready", "1");
+  const box = (await view.locator("canvas").boundingBox())!;
+  const vh = page.viewportSize()!.height;
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height).toBeLessThanOrEqual(vh + 1);
+  await page.getByTestId("spheres3d-left").click();
+  await expect.poll(async () => Number(await view.getAttribute("data-azimuth"))).not.toBeCloseTo(0, 3);
+});

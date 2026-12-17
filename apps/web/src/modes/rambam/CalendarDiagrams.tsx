@@ -245,7 +245,9 @@ export function TekufahRing({ view, layers, light, hide, onPick }: { view: Tekuf
   const { t } = useTranslation();
   const { Tap, Labels } = useTap(light, onPick);
   const host = useRef<HTMLDivElement>(null);
-  useLabelsApart(host, ".cal-none", ".rambam-sign");
+  // The labels keep clear of the tekufot's ticks and tips too, so a tap on a tick reaches it (PR 28 CI: on the
+  // phone, with wider fonts, Tammuz's label lay over its own tick).
+  useLabelsApart(host, ".cal-none", ".rambam-sign, .tick-mark, .cal-shmuel-tip, .cal-ada-tip, .cal-true");
   const ada0 = view.ada.angles[0]!;
   const trueAngle = layers.trueTekufah ? view.trueAngle : null;
   // Rav Ada's Nisan relative to Shmuel's: negative when it is earlier.
