@@ -47,18 +47,32 @@ const R_SUN_PC = 695_700_000 / PC_M;
 
 const ramp = (x: number) => Math.min(1, Math.max(0, x));
 
-/** The light of one body at the eye, lux; null where no brightness rule applies (no albedo, a spacecraft). */
-export function luxAt(id: BodyId, toBody: Vec3, toSun: Vec3): number | null {
+/**
+ * The light of one body at the eye, lux, and whether packages/sky flags its formula as continued past its published
+ * range (V2-DESIGN D4, D11); null where no brightness rule applies (no albedo, a spacecraft).
+ */
+export function brightnessAt(id: BodyId, toBody: Vec3, toSun: Vec3): { lux: number; extrapolated: boolean } | null {
   const dKm = length(toBody);
-  if (id === "Sun") return magnitudeToLux(sunMagnitude(dKm / AU_KM));
+  if (id === "Sun") return { lux: magnitudeToLux(sunMagnitude(dKm / AU_KM)), extrapolated: false };
   const sunFromBody = sub(toSun, toBody);
   const rAu = length(sunFromBody) / AU_KM;
   const alphaDeg = (Math.acos(Math.max(-1, Math.min(1, dot(normalize(sunFromBody), normalize(vec3(-toBody.x, -toBody.y, -toBody.z)))))) / DEG);
-  if (PLANETS.has(id)) return magnitudeToLux(planetMagnitude(id as PlanetName, { rAu, dAu: dKm / AU_KM, alphaDeg }).v);
-  if (id === "Moon") return magnitudeToLux(moonMagnitude(rAu, dKm, alphaDeg).v);
+  if (PLANETS.has(id)) {
+    const b = planetMagnitude(id as PlanetName, { rAu, dAu: dKm / AU_KM, alphaDeg });
+    return { lux: magnitudeToLux(b.v), extrapolated: b.extrapolated };
+  }
+  if (id === "Moon") {
+    const b = moonMagnitude(rAu, dKm, alphaDeg);
+    return { lux: magnitudeToLux(b.v), extrapolated: b.extrapolated };
+  }
   const albedo = BODY_TABLE[id].albedo;
   if (albedo === null) return null;
-  return magnitudeToLux(bodyMagnitude(albedo, BODY_TABLE[id].radiusKm, rAu, dKm / AU_KM, alphaDeg));
+  return { lux: magnitudeToLux(bodyMagnitude(albedo, BODY_TABLE[id].radiusKm, rAu, dKm / AU_KM, alphaDeg)), extrapolated: false };
+}
+
+/** The light of one body at the eye, lux; null where no brightness rule applies (no albedo, a spacecraft). */
+export function luxAt(id: BodyId, toBody: Vec3, toSun: Vec3): number | null {
+  return brightnessAt(id, toBody, toSun)?.lux ?? null;
 }
 
 /**

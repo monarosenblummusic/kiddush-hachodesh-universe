@@ -36,6 +36,7 @@ import { MAP_MIN_PX, MOON_MAP_MIN_PX, surfaceIndex, surfaceTexture, wantedSize, 
 import type { SurfaceCtx } from "./SolarLayer.ts";
 import { AU_KM } from "@khu/sky";
 import type { LitDisc } from "../exposure.ts";
+import { pointerMaterial } from "../materials/pointer.ts";
 import { EARTH_HAZE_V1B, EARTH_MAP_SCALE, EARTH_SPEC, bodyE, lawL, lawOf, phaseAngleDeg, phaseGain, reflectanceScale, sunLuxAt } from "../../world/bodyLight.ts";
 
 /** V1b: the Moon's reflectance in space, its geometric albedo under the lunar law (world/bodyLight.ts). */
@@ -67,6 +68,8 @@ const SIDEREAL_MONTH = 27.321661;
 
 /** `standingOnEarth`: the observer stands on the Earth, so layer 2 does not draw the globe under it (ARCHITECTURE 4.3). */
 export type EarthMoonCtx = {
+  /** The canvas's pixel ratio, for the pointers (sized in CSS px). */
+  pixelRatio?: number;
   jd: number;
   camera: Position;
   weight: number;
@@ -162,7 +165,8 @@ export class EarthMoonLayer {
     const mg = new BufferGeometry();
     mg.setAttribute("position", new BufferAttribute(this.markerPos, 3));
     mg.setAttribute("color", new BufferAttribute(this.markerCol, 4));
-    this.markers = new Points(mg, new PointsMaterial({ size: 6, sizeAttenuation: false, vertexColors: true, transparent: true, depthTest: false, depthWrite: false }));
+    // V2-DESIGN D5: the finding aid is a reticle, as in the Solar System layer.
+    this.markers = new Points(mg, pointerMaterial(1));
     this.markers.frustumCulled = false;
     this.markers.renderOrder = 10;
     const gg = new BufferGeometry();
@@ -494,8 +498,11 @@ export class EarthMoonLayer {
     }
     this.earthExtra.khuSunDirW.value.copy(this.sun.position).normalize();
     this.markerPos.set([e.x, e.y, e.z, m.x, m.y, m.z]);
-    this.markerCol[3] = px(BODY_RADIUS_KM.Earth, length(earthRel)) < 3 ? weight : 0;
-    this.markerCol[7] = px(BODY_RADIUS_KM.Moon * moonFactor, length(moonRel)) < 3 ? weight : 0;
+    // V2-DESIGN D5: the pointer at 0.6 of the placement's opacity.
+    const pointer = 0.6;
+    if (ctx.pixelRatio !== undefined) (this.markers.material as ShaderMaterial).uniforms.uPixelRatio!.value = ctx.pixelRatio;
+    this.markerCol[3] = px(BODY_RADIUS_KM.Earth, length(earthRel)) < 3 ? pointer * weight : 0;
+    this.markerCol[7] = px(BODY_RADIUS_KM.Moon * moonFactor, length(moonRel)) < 3 ? pointer * weight : 0;
     this.markers.geometry.getAttribute("position").needsUpdate = true;
     this.markers.geometry.getAttribute("color").needsUpdate = true;
 
