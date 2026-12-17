@@ -426,6 +426,7 @@ Version 1 chose colours. Version 2 carries light.
 - **One number, `exposure`, multiplies everything before it is written.** A half-float buffer tops out near 65,000, and the Sun at 1 AU gives 2×10¹³ times the light of a magnitude 6.5 star (computed). Multiplying first keeps every value in range. It also lets the cheapest phones skip the float buffer altogether.
 - **One law for discs and points.** A body is a lit sphere when it is wider than 2 pixels and a point when it is narrower than half a pixel. In between the two are blended. The point's light is `sky.planetMagnitude`, `sky.moonMagnitude`, `sky.bodyMagnitude` or `sky.sunMagnitude`. That is how the Sun becomes a star without a seam.
 - Colours of stars come from `sky.starColour(bv)` (SPEC-SKY 3.5), in linear sRGB.
+- **As built (V2, docs/V2-DESIGN.md D4).** The blend is on the drawn diameter by `discness` (0 at 0.5 px, 1 at 2 px), the same weight the highlight floor uses. A point is drawn by the stars' rule (`starPoint(mag, limit)`), so a planet of magnitude m looks like a star of magnitude m beside it, with its small disc's colour; the far Sun's point is brightened up to 64 times. Points and stars sit on the eye's exposure, discs on the worlds' (5.5). An airless body's disc takes a phase gain, the ratio of its catalogue phase curve to its drawn law's, so disc and point agree at every phase.
 - Enlargement (section 4.5) makes a disc bigger, not brighter: its surface brightness is unchanged.
 
 ### 5.4 The passes of one frame
@@ -469,6 +470,12 @@ The constants (the key value, `L_dark`, the glare factor, the two time constants
 
 **The floor and the stars (V1b, 17 December 2026; docs/V1B-DESIGN.md D3, D4).** The floor sets the worlds' own exposure, `exposure(max(adaptation, highlightFloor))`, followed in real seconds like the eye. Which stars show stays on `adaptation()` alone: at 1 AU the floor is about 6,000 cd/m², which would hide every star in any view with a disc, and the eye holds a bright disc and faint stars in one view by adapting locally, which an 8-bit picture cannot. "The luminance of the brightest lit disc" is read as an albedo-1 surface in that disc's sunlight, so each world is drawn as dark as its surface is. The Sun's disc, markers, asteroids, comets and the ground view's own drawing scale stay off this exposure for now (V2).
 
+**V2 (17 December 2026; docs/V2-DESIGN.md D6–D9).**
+- A Sun covered by a nearer world sends the eye only what of it shows (`sunSeen`, the product of `1 − discOverlap` over the worlds in front; in space only). Behind the Earth the eye no longer adapts to the Sun and the stars come out.
+- The worlds' target leaves out the light of the disc that sets the floor in step with what of it is sunlit and in view (`w = litInView ÷ 0.02`), and blends the two ends, eye and floor at none and at full lit share, geometrically on w (`worldsTarget`). With no sunlit ground in view the night Earth sits at 0.45 cd/m² and shows its city lights; the new Moon's dark face at 0.72 shows the earthshine. A Sun in view still holds the exposure up.
+- The floor's reference for a disc with a phase gain is its sunlit white times that gain, so the disc that sets the floor is drawn as before and the others are right against it.
+- The floor's view test is the view's rectangle (`discInRect`), not the cone through its corners. The eye keeps its cone.
+
 ### 5.6 Atmospheres
 
 ```ts
@@ -505,7 +512,7 @@ No shadow maps. Shadows of round bodies are exact geometry.
 
 ### 5.8 Shaders
 
-**GLSL, all in `apps/web/src/render/materials/`:** star points (tile offsets, motion over deep time, light in lux, disc size from brightness); Milky Way particles; galaxy sprites; body (its sunlight `khuE` and reflectance law: lunar-Lambert, Minnaert or Lambert, V1b; texture; eclipse factor; planetshine; night lights for the Earth; a ring's unlit face by `khuRing`); the Sun's disc; rings; atmosphere sky; atmosphere limb; the twilight gradient; Moon with earthshine (version 1's, now a case of the body shader); the shared output chunk. Bloom and tone mapping come from `postprocessing`. Nothing else is custom.
+**GLSL, all in `apps/web/src/render/materials/`:** star points (tile offsets, motion over deep time, light in lux, disc size from brightness); Milky Way particles; galaxy sprites; body (its sunlight `khuE` and reflectance law: lunar-Lambert, Minnaert or Lambert, V1b; texture; eclipse factor; planetshine; night lights for the Earth; a ring's unlit face by `khuRing`); the Sun's disc (V2: limb-darkened 0.3 + 0.93μ − 0.23μ² in space, its peak 64 when small and 1.6 from 24 px; flat from the ground); the low tier's glare round the Sun (a quad reaching 6(d − 12) px, d the Sun's magnitudes over the star limit; bloom does this on mid and high); the pointer (a reticle of four ticks, so the point inside shows); rings; atmosphere sky; atmosphere limb; the twilight gradient; Moon with earthshine (version 1's, now a case of the body shader); the shared output chunk. Bloom and tone mapping come from `postprocessing`. Nothing else is custom.
 
 ## 6. The app
 
@@ -638,6 +645,8 @@ A surface map counts only once it has loaded and while its disc is at least `DIS
 | Rambam section: a mechanism he does not state (the moving centre and the far-side point behind the double elongation; the sphere's geometry behind chapter 17) | Model; chip: the Almagest or the commentary that states it, and "Not in the Rambam's text" |
 | Rambam section: the Moon by the full classical construction on an evening outside the Rambam's window | Model; chip: "The Rambam gives no rule for this evening (15:2)" |
 | Rambam section: any enlarged eccentricity, small sphere or tilt; shells with thickness; display radii; colours | Illustration; chip: "Drawn for clarity; not to scale" |
+
+V2 (Q2): a lit surface's brightness (a sourced albedo, sunlight by distance, a published reflectance law, the phase gain) carries the tag of its body and its map; where `packages/sky` flags that brightness as extrapolated it is a Model (the row above, built in V2 for a world drawn as a point). The glare, bloom, the Sun's own drawing scale and the pointers are how a picture shows light too bright for the display, in the class of the tone curve, and are not items.
 
 **The source chip (Rambam section).** The tag says how far a thing can be trusted. The chip says who states it. Every drawn item in the Rambam section carries both. A chip names a sefer only when `content/sources/` holds the passage, with its edition and page. Only authors who lived more than 100 years ago are named in the app (owner's rule, 16 December 2026). The weakest item on screen still sets the tag. The fits that back each Model chip, and their tolerances, are in SPEC-RAMBAM-MODEL section 10 and are tests.
 

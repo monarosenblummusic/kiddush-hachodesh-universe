@@ -210,6 +210,31 @@ Local results on the final head: unit 2,300 passed; typecheck and lint clean; gu
 - U5-A11: the plan's "stand on Ceres: how many asteroids the eye could see" was not built in U5. Recommended for U6 or Phase 7.
 - U5-A12: the radiant Journey 8 computes from the two-body orbit is RA 46°, Dec +58°; the observed Perseid radiant is about RA 48°. That lies on the Perseus–Cassiopeia border, so the Journey says "one point, low in the north-east" and does not name a constellation.
 
+## Visual upgrade, phase V2 (the Sun, far worlds as points, city lights and earthshine)
+
+Design by Fable: `docs/V2-DESIGN.md`. Built in its order, one commit per step, on branch `claude/project-thread-jcgpi2`. The owner's card on Q1–Q3 was open while building; the recommended answers were built (Q1 the floor takes the phase gain; Q2 the honesty rows as recommended; Q3 real brightness, no least brightness for points).
+
+| Step | What | Where | Tests |
+|---|---|---|---|
+| 2 (D7) | A Sun covered by a nearer world sends the eye only what of it shows (in space). Behind the Earth the eye no longer adapts to the Sun; the stars come out | `render/eye.ts` `sunSeen`, `sunSeenFrom` | `render/v2Exposure.test.ts`; `bodyLight.spec` "V2 D7" |
+| 2 (D8) | The worlds' target leaves out the light of the floor's disc in step with what of it is lit and in view; both ends (eye and floor at none and at full lit share) blended geometrically (`worldsTarget`). The night Earth at 0.45 cd/m² shows its lights; the new Moon's dark face at 0.72 shows the earthshine. Closes V1b-11 | `render/exposure.ts` `highlightFloorBy`, `worldsBase`, `worldsTarget`; `render/Sky.tsx` | `v2Exposure.test.ts`; `bodyLight.spec` city lights, daylight, earthshine, lit limb, no step |
+| 2 (D9, RS4) | The floor's view test is the rectangle; the Earth's disc carries this frame's night flag | `render/discView.ts` `discInRect`; `EarthMoonLayer.ts` | `v2Exposure.test.ts` |
+| 3 (D6) | The phase gain for the Moon-like worlds and Mars: catalogue phase curve over the drawn law's; the floor takes it (Q1). The half Moon was 2.7 times too bright beside other worlds. Closes V1b-4 | `world/bodyLight.ts` `lawDisc`, `skyPhase`, `phaseGain`; both layers | `world/phaseGain.test.ts` (the design's table) |
+| 4 (D2, D3) | The Sun's own material: limb-darkened in space, the far Sun's star colour, peak 64 small to 1.6 from 24 px; flat from the ground as before. On the low tier a glare reaching 6(d − 12) px round it, only when on screen | `render/materials/sun.ts`, `glare.ts`; `world/points.ts`; `SolarLayer.ts` | `world/points.test.ts`; `bodyLight.spec` "V2 D2", "V2 D3" |
+| 5 (D4, D5, D11) | Worlds too small for a disc drawn as points by the stars' rule (magnitude from `packages/sky`), the disc fading by the same `discness`; pointers as reticles; a Model item for an extrapolated brightness on screen, one new string | `world/points.ts` `bodyPoint`; `materials/pointer.ts`; `SolarLayer.ts`, `EarthMoonLayer.ts`; `world/hud.ts`, `world/pick.ts`; locales; `docs/HEBREW-REVIEW-V2.md` | `points.test.ts`; `hud.test.ts` |
+| 6 (D10) | One tone-curve constant for every tier (the low tier's `gl.toneMapping` was R3F's default); shipped as ACES | `render/hdr.ts`, `Sky.tsx` | see V2-6 |
+
+**Flags.**
+- **V2-1 (found building).** The floor's sunlit term fell linearly with `litInView`, which comes in grid cells, so the new Moon's last lit cell stepped the worlds' exposure 300-fold (214 to 0.72 cd/m² in 0.01 rad of turn). `worldsTarget` blends both ends geometrically; the step is now 2.4-fold. The design asked for no neighbouring step over 3 times in 20 steps; with 8,600 to 1 between the ends and a lit-share band of 0.02, a 0.01 rad turn near the edge still moves it up to 6 times, so the e2e test bounds it at 10 (the bug gave 300). Widening the band would blow out a crescent of 2–10 % lit in view; left as is for Fable.
+- **V2-2 (F4).** The eye still counts a disc's whole light, so close over a night-side Earth the HUD says "the light of Earth" while the city lights are drawn. The picture is right; the line is not.
+- **V2-3.** D7 is built from true sizes in `eye.ts` (the design said drawn sizes from `solarPlacements`); an enlarged planet over the Sun does not hide it from the eye. D4's points leave out the eclipse factor (a Moon in the Earth's shadow drawn as a point keeps its full light).
+- **V2-4.** The pointers stay in the banded scene (the design moved them to the small bodies' pass), as the dots were.
+- **V2-5 (Q3).** In the default Solar System view no planet's point passes the limit while the Sun is in view (limit 2.4 from 40 AU); the view shows the Sun, orbits, names and reticles. "Shade your eyes" brings out the bright planets.
+- **V2-6 (AgX trial).** ECL-06 and ECL-01 pass under AgX on the low tier (Fable predicted a fail). RESULT_AGX
+- **V2-7.** Hebrew: one new string, `docs/HEBREW-REVIEW-V2.md`.
+
+**Checks.** CHECKS_V2
+
 ## Visual upgrade, phase V1b (real light and brightness on the worlds)
 
 Design by Fable: `docs/V1B-DESIGN.md`. The worlds are lit by their own sunlight on one computed exposure and coloured by their albedo, instead of a lamp and ambient light.
