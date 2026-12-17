@@ -37,7 +37,7 @@ import { CometLayer, type View } from "./comets.ts";
 import { setEclipse } from "../materials/eclipse.ts";
 import { withBody, type BodyUniforms } from "../materials/body.ts";
 import { WHITE, type LitDisc } from "../exposure.ts";
-import { EARTH_MAP_SCALE, lawK, lawL, lawOf, albedoColour, albedoLumaTint, albedoTint, bodyE, mapLuminance, phaseAngleDeg, reflectanceScale, sunLuxAt } from "../../world/bodyLight.ts";
+import { EARTH_MAP_SCALE, lawK, lawL, lawOf, phaseGain, albedoColour, albedoLumaTint, albedoTint, bodyE, mapLuminance, phaseAngleDeg, reflectanceScale, sunLuxAt } from "../../world/bodyLight.ts";
 import { EARTH_PLAIN } from "./EarthMoonLayer.ts";
 import { eclipseState, shineWhiteOf } from "../shade.ts";
 
@@ -449,8 +449,11 @@ export class SolarLayer {
       const toSun = vnorm(sub(sunTrue, trueRel));
       const toEye = vnorm({ x: -trueRel.x, y: -trueRel.y, z: -trueRel.z });
       const phase = phaseAngleDeg([toSun.x, toSun.y, toSun.z], [toEye.x, toEye.y, toEye.z]);
+      // V2-DESIGN D6: the disc follows the catalogue's phase curve (the Moon-like worlds and Mars); planetshine, the
+      // rim and the rings keep the ungained light.
+      const gain = ctx.bodyExposure !== undefined && b !== "Sun" ? phaseGain(b, phase).gain : 1;
       if (u) {
-        u.khuE.value = e;
+        u.khuE.value = e * gain;
         u.khuSunDir.value.copy(sunRel).sub(mesh.position).normalize();
         u.khuClamp.value = ctx.bodyExposure !== undefined ? 1 : 1e4;
         u.khuSpec.value = 0;
@@ -461,7 +464,7 @@ export class SolarLayer {
       }
       if (b !== "Sun" && mesh.visible && ctx.bodyExposure !== undefined) {
         const d = vlen(trueRel);
-        this.litDiscs.push({ id: b, sizePx: 2 * px, rel: trueRel, sunDir: toSun, angR: Math.asin(Math.min(1, radius / Math.max(d, 1e-30))), sunWhite: sunLuxAt(rAu) / Math.PI, litShare: (1 + Math.cos((phase * Math.PI) / 180)) / 2, ...shineOf(b, jd) });
+        this.litDiscs.push({ id: b, sizePx: 2 * px, rel: trueRel, sunDir: toSun, angR: Math.asin(Math.min(1, radius / Math.max(d, 1e-30))), sunWhite: sunLuxAt(rAu) / Math.PI, litShare: (1 + Math.cos((phase * Math.PI) / 180)) / 2, ...(gain !== 1 ? { gain } : {}), ...shineOf(b, jd) });
       }
       if (u && mesh.visible && px >= ECLIPSE_MIN_PX) {
         const st = eclipseState(b, jd, mesh.position, radius / BODY_TABLE[b].radiusKm, this.sunE, ctx.bodyExposure);

@@ -158,6 +158,8 @@ export type LitDisc = {
   shineWhite?: number;
   /** Its own light, cd/m² (city lights, when drawn). */
   glow?: number;
+  /** V2-DESIGN D6: the disc's phase gain (default 1); the floor's reference is its sunlit white times it (Q1). */
+  gain?: number;
   /**
    * The share of the disc's pixels that are both sunlit and in view, 0..1, where the caller knows it. Without it the
    * whole disc's lit part counts, in view or not, and a large disc with a sliver lit off screen set the floor in full.
@@ -208,7 +210,7 @@ export function highlightFloor(discs: readonly LitDisc[]): number {
     const wView = Math.min(1, Math.max(0, 4 * d.inView));
     const litPx2 = Math.max(0, d.litShare) * Math.PI * (d.sizePx / 2) ** 2;
     const wLit = Math.min(1, litPx2 / LIT_PX2, d.litInView === undefined ? 1 : d.litInView / LIT_SHARE_FULL);
-    const ref = Math.max(d.sunWhite * wLit, d.shineWhite ?? 0, d.glow ?? 0);
+    const ref = Math.max(d.sunWhite * (d.gain ?? 1) * wLit, d.shineWhite ?? 0, d.glow ?? 0);
     best = Math.max(best, wSize * wView * ref);
   }
   return (KEY / WHITE) * best;

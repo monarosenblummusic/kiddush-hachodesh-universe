@@ -36,7 +36,7 @@ import { MAP_MIN_PX, MOON_MAP_MIN_PX, surfaceIndex, surfaceTexture, wantedSize, 
 import type { SurfaceCtx } from "./SolarLayer.ts";
 import { AU_KM } from "@khu/sky";
 import type { LitDisc } from "../exposure.ts";
-import { EARTH_HAZE_V1B, EARTH_MAP_SCALE, EARTH_SPEC, bodyE, lawL, lawOf, phaseAngleDeg, reflectanceScale, sunLuxAt } from "../../world/bodyLight.ts";
+import { EARTH_HAZE_V1B, EARTH_MAP_SCALE, EARTH_SPEC, bodyE, lawL, lawOf, phaseAngleDeg, phaseGain, reflectanceScale, sunLuxAt } from "../../world/bodyLight.ts";
 
 /** V1b: the Moon's reflectance in space, its geometric albedo under the lunar law (world/bodyLight.ts). */
 const MOON_A = reflectanceScale("Moon");
@@ -440,7 +440,10 @@ export class EarthMoonLayer {
         const a = phaseAngleDeg(toSunV, [toEye.x, toEye.y, toEye.z]);
         // V1b step 5: the Moon's lunar-Lambert law in space (the ground keeps Lambert, on the sky's tested scale).
         if (id === "Moon") this.moonEclipse.khuLaw.value.set(lawL(lawOf("Moon"), a), 1);
-        this.litDiscs.push({ id, sizePx: 2 * (rKm / Math.max(d, 1e-9)) * ctx.pixelsPerRadian, rel, sunDir: { x: toSunV[0]!, y: -toSunV[2]!, z: toSunV[1]! }, angR: Math.asin(Math.min(1, rKm / Math.max(d, 1e-9))), sunWhite, litShare: (1 + Math.cos((a * Math.PI) / 180)) / 2, weight, ...(id === "Moon" && moonShine !== undefined ? { shineWhite: moonShine } : {}), ...(id === "Earth" && this.nightShown ? { glow: NIGHT_PEAK_CD_M2 } : {}) });
+        // V2-DESIGN D6: the Moon's disc follows its catalogue phase curve; the floor takes the same gain (Q1).
+        const gain = id === "Moon" ? phaseGain("Moon", a).gain : 1;
+        if (id === "Moon") this.moonEclipse.khuE.value = this.sun.intensity * gain;
+        this.litDiscs.push({ id, sizePx: 2 * (rKm / Math.max(d, 1e-9)) * ctx.pixelsPerRadian, rel, sunDir: { x: toSunV[0]!, y: -toSunV[2]!, z: toSunV[1]! }, angR: Math.asin(Math.min(1, rKm / Math.max(d, 1e-9))), sunWhite, litShare: (1 + Math.cos((a * Math.PI) / 180)) / 2, weight, ...(gain !== 1 ? { gain } : {}), ...(id === "Moon" && moonShine !== undefined ? { shineWhite: moonShine } : {}), ...(id === "Earth" && this.nightShown ? { glow: NIGHT_PEAK_CD_M2 } : {}) });
       };
       disc("Earth", earthRel, BODY_RADIUS_KM.Earth);
       if (this.moon.visible) disc("Moon", moonRel, BODY_RADIUS_KM.Moon * moonFactor);
