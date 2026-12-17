@@ -27,7 +27,8 @@ import { BODY_RADIUS_KM, moonGeocentric, orientation } from "@khu/ephemeris";
 import type { LayerItem } from "../../world/camera.ts";
 import { drawnPositionsAt, tree } from "../../world/world.ts";
 import { quatToThree, toThree } from "../toThree.ts";
-import { setEclipse, withEclipse, type EclipseUniforms } from "../materials/eclipse.ts";
+import { setEclipse } from "../materials/eclipse.ts";
+import { withBody, type BodyUniforms } from "../materials/body.ts";
 import { eclipseState } from "../shade.ts";
 import type { LabelPoint } from "../labels.ts";
 import { setShellInside, shellMaterial, type AirLuts } from "../materials/atmosphere.ts";
@@ -79,8 +80,8 @@ export class EarthMoonLayer {
   private readonly earth: Mesh;
   private readonly moon: Mesh;
   private readonly sun = new DirectionalLight(0xffffff, 2.4);
-  private readonly earthEclipse: EclipseUniforms;
-  private readonly moonEclipse: EclipseUniforms;
+  private readonly earthEclipse: BodyUniforms;
+  private readonly moonEclipse: BodyUniforms;
   private readonly orbit: LineLoop;
   private readonly jerusalem: Points;
   /** Markers for the Earth and Moon when they are smaller than 3 pixels (ARCHITECTURE 4.5). */
@@ -131,8 +132,8 @@ export class EarthMoonLayer {
     this.moon = new Mesh(new SphereGeometry(BODY_RADIUS_KM.Moon, 96, 48), new MeshStandardMaterial({ color: 0xbdbdbd, roughness: 1, metalness: 0 }));
     this.moon.name = "Moon";
     // Eclipse shadows (ARCHITECTURE 5.7): the Moon's on the Earth, the Earth's on the Moon; earthshine is planetshine.
-    this.earthEclipse = withEclipse(this.earth.material as MeshStandardMaterial);
-    this.moonEclipse = withEclipse(this.moon.material as MeshStandardMaterial);
+    this.earthEclipse = withBody(this.earth.material as MeshStandardMaterial);
+    this.moonEclipse = withBody(this.moon.material as MeshStandardMaterial);
     this.earthShader(this.earth.material as MeshStandardMaterial);
     const og = new BufferGeometry();
     og.setAttribute("position", new BufferAttribute(new Float32Array(MOON_ORBIT_SAMPLES * 3), 3));
@@ -197,7 +198,8 @@ export class EarthMoonLayer {
   }`,
         );
     };
-    mat.customProgramCacheKey = () => "khu-eclipse-earth";
+    const key = mat.customProgramCacheKey.bind(mat);
+    mat.customProgramCacheKey = () => `${key()}-earth`;
     mat.needsUpdate = true;
   }
 
@@ -385,6 +387,11 @@ export class EarthMoonLayer {
       mat.opacity = weight;
     }
 
+    // The body shader's sunlight (materials/body.ts): the directional light's intensity, as it lit them before V1b.
+    for (const u of [this.earthEclipse, this.moonEclipse]) {
+      u.khuE.value = this.sun.intensity;
+      u.khuSunDir.value.copy(this.sun.position).normalize();
+    }
     const earthShade = eclipseState("Earth", jd, this.earth.position, 1, this.sun.intensity);
     if (earthShade) setEclipse(this.earthEclipse, earthShade);
     const moonShade = eclipseState("Moon", jd, this.moon.position, moonFactor, this.sun.intensity);
