@@ -39,6 +39,8 @@ Built on `claude/project-thread-umx8jk` from `main` at `e434336` (R4 merged). Ow
 | S9 b3's ring not his example | b3 draws his example, 1-17-107 to 3-5-900, until the ring is moved | unit and e2e S9 |
 | Remarks (7:7 reason in b7, `moladStep` outline, tGap two forms) | Not done in this pass | — |
 
+Checks after the fixes: lint 0, typecheck 0, 2,876 unit tests in 170 files, guard clean (219 test files on `main`, 223 here), build; e2e `rambam*`, `app`, `lesson*`: 270 passed, 12 skipped (the same phone skips as before), none failed.
+
 Hebrew: 8 new strings and 3 changed, appended to `docs/HEBREW-REVIEW-R5.md`.
 
 ## Rambam section, phase R4 (will the Moon be seen, chapter 17)
