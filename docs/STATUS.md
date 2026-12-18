@@ -1,6 +1,64 @@
 # STATUS
 
-Last updated: 18 December 2026 (visual upgrade: phase V3b at the gate)
+Last updated: 18 December 2026 (visual upgrade: phase V3b at the gate; Rambam section: phase R5 merged)
+
+
+**Final-check follow-ups (17 December 2026).** F1: three type errors (calLogic.ts `indexOf(month)`, two casts in r5recheck.test.ts) fixed; `pnpm typecheck` exits 0. F2: the example cards read "From his example (6:7)" ("מדוגמתו (ו, ז)"), so a stepped month is not credited to 6:7 itself. F3: the year ring's title reads "The tekufot from Nisan of the year Y", matching its Tishrei and Tevet cards (Y+1). Three Hebrew strings changed, listed in HEBREW-REVIEW-R5.md. Unit 2,891 pass; calendar e2e 56 pass.
+## Rambam section, phase R5 (the fixed calendar and the tekufot, chapters 6–10)
+
+Built on `claude/project-thread-umx8jk` from `main` at `e434336` (R4 merged). Owner's go: "Continue to r5", 17 December 2026, 16:03 UTC.
+
+**Unit B, the fixed calendar (chapters 6–8), and Unit C, the tekufot (chapters 9–10)** are active. Unit B has eight beats (b1–b8, 6:1 to 8:10), Unit C six (c1–c6, 9:1 to 10:7); every halacha of chapters 6–10 is shown once, in order, with the Hebrew and a fresh English rendering (`renderings.cal.en.json`, 48 renderings). One guess per unit: b7, Rosh Hashanah of year 3 (molad 3-22-876, molad zaken then ADU: Thursday); c3, the weekday of Shmuel's tekufah of Nisan 4930 (Thursday).
+- Every figure is from `packages/calendar` through the check runner (`calChecks.ts`, spread into the section's checks): `calendar.fixedVector` computes each SPEC-RAMBAM 8 vector from its inputs, and the beats hold the expected values. **The R5 gate holds**: every I, A, M, S and R vector plan section 6 names (I1–I9; A1–A5, A7, A9, A11; M1–M5; S1–S6; R1, R2) is a beat check, and `unitBC.test.ts` holds each check's expected value against the spec's table and `rambam-vectors.json`. Other checks: the named spans (`duration`), the cycle's leap years and months, the gates and weekdays of Rosh Hashanah over years 1–6000, the year kinds by weekday (8:10), the gaps by year length (8:7–8), the fixed month lengths (8:5–6), the tekufah hours (9:4), the 28-year return, his weekday and day-of-month rules for 4930, Rav Ada's 9 h 642 p in the first year of a cycle, and the gap between the two tekufot.
+- Drawings (`CalendarDiagrams.tsx`, `calLogic.ts`): the week ring (the molad at its weekday, hour and part; the previous molad and a month's step; step by month or year, play); the wheel of nineteen years (leap years shaded, a tap on a year moves to it); the gates panel; and the year ring of the tekufot (Shmuel's four tekufot with Nisan at the top, Rav Ada's beside them, the gap between, the new months, and the true Sun's tekufah of 10:7 as a layer). Every part opens a card with its halacha, source chip and tag; labels are kept apart (e2e). Everything drawn is placed at the calendar's exact figure, so both units carry only "The Rambam's calculation".
+- The gates panel is reused: its list is moved out of lesson 8's Rosh Hashanah machine into `overlays/GatesList.tsx`, which the machine now renders with the same markup, strings and behaviour.
+- Tests first (commit `e129354`): `unitBC.test.ts` and `e2e/rambam-calendar.spec.ts` (desktop and phone, English and Hebrew, by taps), and the guard test for `REPLACED_R5`.
+- Hebrew: 121 new strings, none changed, in `docs/HEBREW-REVIEW-R5.md`. Reading points in `docs/HALACHIC-REVIEW-R5.md`.
+- Bundle: main `index-*.js` 2,372.84 kB against 2,365.41 kB on `main` (+7.43 kB; gzip +2.80 kB): the new checks the check runner carries, `calLogic.ts` and the gates list. The section's lazy chunk `RambamMode-*.js` 460.2 kB against 389.2 kB (+71.0 kB: chapters 6–10's renderings, strings and the rings).
+
+**Flags for the owner (R5):**
+1. **`REPLACED_R5` awaits the owner's approval in so many words**: the list of built units grows from `["d", "e", "f"]` to `["b", "c", "d", "e", "f"]` (`units.test.ts`). One line only; the `rambam.spec.ts` line that holds Unit G as coming stays true. No test deleted or loosened (`pnpm guard` clean).
+2. 9:5: the printed "ליל ז'" for the tekufah of Tevet 4930; the arithmetic gives ליל ו' (HALACHIC-REVIEW-R5 point 1).
+3. 10:2: the sign lacks ז' for the seven hours (point 2). The English rendering now writes 91-[7]-519-31 and says the transcription's sign leaves the seven out.
+4. 9:6–8: his day-of-month rule. Counting from Adar II only in cycle years 3, 8, 11 and 19 (where the tekufah falls in Adar II) and from Nisan otherwise, every year in 4800–5100 lands on the right day with at most three days added, as 9:8 says. The earlier note that four days were needed came from counting from Adar II in every leap year. The owner rules on the reading (HALACHIC-REVIEW-R5 point 4).
+5. The rings' year is not kept in the link (the link keeps unit, day and beat); each beat sets its own year when it opens.
+6. M1–M4 and A7, A9, A11 are years of this century: checks only, not in the words or the default drawings (plan 5.4).
+7. 10:7: the true Sun's tekufah is marked only in the years 4884–4978 (cycles 258–262, about 4930), the app's reading of "בזמנים אלו" (his own time). The owner rules on the range (HALACHIC-REVIEW-R5 point 6; R5 re-check N4).
+
+**R5 audit and fixes** (`docs/audits/R5-AUDIT.md`, Claude Opus 5.5 standing in for Fable: NO-GO on two blockers, GO once they are fixed and CI is green). Tests first in their own commit (`r5audit.test.ts`, 20 tests, 14 failing before the fixes; `e2e/rambam-calendar-audit.spec.ts`, 20 runs on desktop and phone, 18 failing before), then the fixes.
+
+| Item | Fix | Test |
+|---|---|---|
+| B1 b3 "on Sunday in the afternoon" | b3 now says "on Sunday, five hours into the day", and that his own sign counts the hours from the morning while the calendar counts from the evening | `r5audit.test.ts` B1/S8: the weekday and part of day of each named moment held against the calendar |
+| B2 true Sun's tekufah in every year | Drawn only in cycles 258–262 (years 4884–4978, around his example 4930); outside them the layer draws nothing and a line says he gives it for his own time only (10:7) | unit: `TRUE_TEKUFAH_YEARS`, `tekufahView`, `calItems`; e2e: present in 4930, absent in 5787 with the line |
+| S1 9:6–8 reading | `calendar.tekufahDayRule` counts from Adar II only when the tekufah falls in it (cycle years 3, 8, 11, 19); HALACHIC point 4 and flag 4 rewritten for the owner | sweep 4800–5100: agrees every year, adds 0–3 days, all four counts occur |
+| S2 guess c3 card reveals the answer | Cards are hidden-aware: Shmuel's and Rav Ada's values show "?" during the guess | e2e S2, both languages |
+| S3 calendar cards say "This evening" | Calendar cards use `rambam.cal.cardValue` and name their figure ("Molad of Nisan, year 4930: …") | unit and e2e S3/S4 |
+| S4 cards showing another part's figure | Each quarter tick and label opens its own quarter's figure; "Previous molad" opens the previous molad | unit and e2e S3/S4 |
+| S5 "the printed text" of 9:5 | "The transcription" in both languages | unit S5 |
+| S6 10:2 sign corrected silently | "91-[7]-519-31", with a note that the transcription's sign leaves the seven out | unit S6 |
+| S7 labels leave the drawing | Both rings use `useLabelsApart` with their own box | e2e sweep: 12 months in four years, and ten years with every layer on, both languages and screens |
+| S8 beat words no test read | Checks for b3, b4, b7, c2, the c3 reveal, c5's seven days, and b8's alternation; b8 now states Adar I 30 and Adar II 29 in a leap year (8:5), which the alternation sweep showed | `r5audit.test.ts` |
+| S9 b3's ring not his example | b3 draws his example, 1-17-107 to 3-5-900, until the ring is moved | unit and e2e S9 |
+| Remarks (7:7 reason in b7, `moladStep` outline, tGap two forms) | Not done in this pass | — |
+
+Checks after the fixes: lint 0, typecheck 0 (corrected 17 Dec: it was 1 at 8f1bb96, fixed in the final-check follow-up), 2,876 unit tests in 170 files, guard clean (219 test files on `main`, 223 here), build; e2e `rambam*`, `app`, `lesson*`: 270 passed, 12 skipped (the same phone skips as before), none failed.
+
+**R5 re-check and follow-ups** (`docs/audits/R5-AUDIT.md`, "Re-check": NO-GO on N1, N2). Tests first in their own commit (`r5recheck.test.ts`, 15 tests, all failing before; `e2e/rambam-calendar-recheck.spec.ts`), then the fixes.
+
+| Item | Fix | Test |
+|---|---|---|
+| N1 the gates panel showed the ring's month's molad as Tishrei's | `CalView.tishrei` (the year's molad of Tishrei); the panel reads it, whatever month or example the ring shows | unit: b3 2-5-204, 5787 7-2-1063, b6, every month of 18 years; e2e N1 |
+| N2 b3's card named his example "Molad of Iyar, year 1" | `CalView.example`; `calName` names it "His example (6:7), molad of Iyar" and the molad before it, with no year | unit and e2e N2, both languages |
+| N3 "Next month steps it the same way" was not true | Next and Previous month (and Play) step his example itself by 1-12-793 (`stepExample`): 3-5-900 → 4-18-613 | unit (30 steps) and e2e N3 |
+| N4 the years of 10:7 not put to the owner | HALACHIC-REVIEW-R5 point 6 and R5 flag 7 | unit N4 |
+| Remarks | The true Sun's card closes when the year leaves 4884–4978; `calItems` takes the year as a required argument (the two calls in `unitBC.test.ts`, new in this PR, pass `TRUE_TEKUFAH_YEARS.from`) | e2e |
+| Sweep (new) | `calName` (cards.ts) says what each figure is the figure of; a sweep holds the figure to the name for every molad, previous molad and tekufah card. It found one more mislabel: tekufah cards took the year from the date of the tekufah, so a tekufah of Tishrei falling in Elul was named by the year before (4,129 of 79,976 cards over years 1–9997). They now name the year the calendar computes the quarter for (`TekHand.years`). The previous molad's card now names its month and year | `r5recheck.test.ts` sweep |
+
+Checks after the re-check fixes: lint 0, typecheck 0, 2,891 unit tests in 171 files, guard clean (219 test files on `main`, 225 here), build 0 (`index-*.js` 2,373.46 kB, `RambamMode-*.js` 464.63 kB). e2e `rambam*`, `app`, `lesson*` on desktop and phone: 284 passed, 12 skipped (the same phone skips), none failed.
+
+
+Hebrew: 8 new strings and 3 changed, appended to `docs/HEBREW-REVIEW-R5.md`.
 
 ## Rambam section, phase R4 (will the Moon be seen, chapter 17)
 
