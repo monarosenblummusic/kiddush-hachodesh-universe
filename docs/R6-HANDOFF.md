@@ -34,12 +34,15 @@ transcriptions made from the page images, so the build session can start from da
   kh.13.10/13.11 appear) — verify each ref against its page before filing it in
   content/sources/.
 
-## Not in this tranche (still to do for R6)
+## Tranche 2 (added 2026-12-18, same day)
 
-- Peirush/Ralbach for the rest of chapters 15–17 topics (double elongation is covered in
-  part; moon's equation, nodes and latitude in part; parallax 17:5–8, the Moon's circuit,
-  the fourth longitude, the worked example, the arc and limits of vision, whose science —
-  Warsaw cut file pages 29–38 per the scan map).
+- `r6-transcriptions-tranche2.json` — 43 more passages from the Warsaw cut, file pages
+  32–41: 29 Peirush, 14 Ralbach. Covers the rest of chapter 16, chapter 17 in depth
+  (parallax 17:5–8 among them), chapter 18, and the start of the chapter 19 worked
+  example. Same status: proofread: false, [?] kept, refs as read — verify against the page.
+
+## Not in these tranches (still to do for R6)
+
 - Units A and G themselves (chapters 1–5 and 18 as text units; chapter 19 in outline).
 - The shelf of seforim UI, with the Zacuto page.
 - The commentary tabs UI for Units D–F, wired to the passages once filed.
