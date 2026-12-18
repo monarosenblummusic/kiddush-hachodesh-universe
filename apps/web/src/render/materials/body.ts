@@ -26,6 +26,9 @@ export type BodyUniforms = EclipseUniforms & {
   khuRing: { value: number };
 };
 
+/** The line that sets μ0 in the direct term: materials/relief.ts adds the relief's μ0 after it. */
+export const BODY_MU0 = "float khuMu0 = khuRing > 0.0 ? abs(khuNS) * (khuNS > 0.0 ? 1.0 : khuRing) : max(khuNS, 0.0);";
+
 const BODY_GLSL = /* glsl */ `
 uniform float khuE;
 uniform vec3 khuSunDir;
@@ -65,7 +68,7 @@ export function withBody(mat: MeshStandardMaterial): BodyUniforms {
     const direct = `{
     vec3 khuS = normalize((viewMatrix * vec4(khuSunDir, 0.0)).xyz);
     float khuNS = dot(normal, khuS);
-    float khuMu0 = khuRing > 0.0 ? abs(khuNS) * (khuNS > 0.0 ? 1.0 : khuRing) : max(khuNS, 0.0);
+    ${BODY_MU0}
     float khuF = khuLawOf(khuMu0, max(dot(normal, geometryViewDir), 0.0));
     reflectedLight.directDiffuse = khuE * khuSeen * khuF * RECIPROCAL_PI * khuCap(diffuseColor.rgb, khuClamp);
   }`;

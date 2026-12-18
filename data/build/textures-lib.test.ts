@@ -1,6 +1,7 @@
 /** V0 (docs/VISUAL-PLAN.md): the tier sizes and the area-weighted mean colour of a map. */
 import { describe, expect, it } from "vitest";
-import { TEXTURE_SIZES, lumQuantileLinear, meanLinear, sizesFor, toLinear } from "./textures-lib.ts";
+import { TEXTURE_SIZES, lumQuantileLinear, meanLinear, sizesFor, toLinear, toSrgb } from "./textures-lib.ts";
+import { rollHalf } from "./textures.ts";
 
 describe("textures-lib", () => {
   it("gives 1k, 2k and 4k, never enlarging a source, and at least 1k", () => {
@@ -36,5 +37,17 @@ describe("textures-lib", () => {
     const grey = toLinear(64 / 255);
     expect(lumQuantileLinear(px, w, h, 3, 0.99)).toBeCloseTo(grey, 3);
     expect(lumQuantileLinear(px, w, h, 3, 1)).toBe(1);
+  });
+});
+
+describe("V3 D4: the moon maps' build helpers", () => {
+  it("toSrgb undoes toLinear on every 8-bit value", () => {
+    for (let i = 0; i < 256; i++) expect(Math.round(255 * toSrgb(toLinear(i / 255)))).toBe(i);
+  });
+  it("rollHalf turns each row by half its width, so the source's 180° lands on the edges and its 0° in the centre", () => {
+    // Two rows of four pixels, two channels: longitudes −180, −90, 0, 90 become 0, 90, −180, −90.
+    const src = Uint8Array.from([1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8]);
+    expect([...rollHalf(src, 4, 2, 2)]).toEqual([3, 3, 4, 4, 1, 1, 2, 2, 7, 7, 8, 8, 5, 5, 6, 6]);
+    expect([...rollHalf(rollHalf(src, 4, 2, 2), 4, 2, 2)]).toEqual([...src]);
   });
 });

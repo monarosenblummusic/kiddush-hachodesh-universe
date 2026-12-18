@@ -30,7 +30,9 @@ import i18n from "i18next";
 import { drawn, drawnPositionsAt, positionsAt, tree } from "../../world/world.ts";
 import { echoText, seenFrom } from "../../world/lightTime.ts";
 import { quatToThree, toThree } from "../toThree.ts";
-import { COLOUR_MAP, MAP_MIN_PX, MOON_MAP_MIN_PX, NEPTUNE_MEAN, lumaTint, mapTint, meanColour, ringProfileFiles, surfaceIndex, surfaceTexture, wantedSize, withLumaTint } from "../surfaces.ts";
+import { HEIGHT_MAP, dressRelief } from "../relief.ts";
+import { withRelief, type ReliefUniforms } from "../materials/relief.ts";
+import { COLOUR_MAP, MAP_MIN_PX, MOON_MAP_MIN_PX, isLumaMap, lumaTarget, lumaTinted, lumaTint, mapTint, meanColour, ringProfileFiles, surfaceIndex, surfaceTexture, wantedSize, withLumaTint } from "../surfaces.ts";
 import type { WebGLRenderer } from "three";
 import { CometLayer, type View } from "./comets.ts";
 import { setEclipse } from "../materials/eclipse.ts";
@@ -223,6 +225,7 @@ export class SolarLayer {
   litDiscs: (Omit<LitDisc, "inView"> & { rel: Vec3; angR: number; sunDir: Vec3 })[] = [];
   /** Worlds whose map is drawn by its brightness alone, in one colour (Neptune, V-A5). */
   private readonly lumaTint = new Map<BodyId, { khuTint: { value: Color } }>();
+  private readonly relief = new Map<BodyId, ReliefUniforms>();
   /** `rim` air glows (ARCHITECTURE 5.6), children of their world's mesh. */
   private readonly rims = new Map<BodyId, Mesh>();
   private readonly orbits = new Map<(typeof PLANETS)[number], Orbit>();
@@ -269,7 +272,10 @@ export class SolarLayer {
           : new MeshStandardMaterial({ color: bodyColor(b), roughness: 0.95, metalness: 0 });
       // Eclipse shadows and planetshine (ARCHITECTURE 5.7) on every lit body.
       if (mat instanceof MeshStandardMaterial) this.eclipse.set(b, withBody(mat));
-      if (b === "Neptune" && mat instanceof MeshStandardMaterial) this.lumaTint.set(b, withLumaTint(mat));
+      // V3 D3: relief on the Moon, Mars and Mercury (render/relief.ts).
+      if (HEIGHT_MAP[b] && mat instanceof MeshStandardMaterial) this.relief.set(b, withRelief(mat));
+      // Neptune and the grey moon maps: the map's brightness in one hue (render/surfaces.ts lumaTint).
+      if (isLumaMap(COLOUR_MAP[b]) && mat instanceof MeshStandardMaterial) this.lumaTint.set(b, withLumaTint(mat));
       const m = new Mesh(sphere, mat);
       m.name = b;
       this.meshes.set(b, m);
@@ -448,7 +454,7 @@ export class SolarLayer {
       const A = reflectanceScale(b);
       if (tex && entry && tint) {
         mat.color.setRGB(1, 1, 1);
-        tint.khuTint.value.set(...albedoLumaTint(entry.mean, NEPTUNE_MEAN, A, entry.p99));
+        tint.khuTint.value.set(...albedoLumaTint(entry.mean, lumaTarget(mapId!, plainLin), A, entry.p99));
         this.surfacesShown.push({ id: b, map: mapId! });
       } else if (tex && entry) {
         // The Earth's map has no cloud; its white (snow) is albedo EARTH_MAP_SCALE (docs/V1B-DESIGN.md D5).
@@ -457,6 +463,7 @@ export class SolarLayer {
         this.surfacesShown.push({ id: b, map: mapId! });
       } else if (b === "Earth") mat.color.set(EARTH_PLAIN);
       // Before the map arrives, its mean at the luminance the map will be drawn at, so nothing jumps when it does.
+      else if (entry && tint) mat.color.setRGB(...lumaTinted(entry.mean, albedoLumaTint(entry.mean, lumaTarget(mapId!, plainLin), A, entry.p99)));
       else if (entry) mat.color.setRGB(...albedoColour(entry.mean, mapLuminance(entry.mean, A, entry.p99)));
       else mat.color.setRGB(...albedoColour(plainLin, A));
       return;
@@ -464,7 +471,7 @@ export class SolarLayer {
     if (tex && entry && tint) {
       // Neptune: the map's brightness, in one colour (render/surfaces.ts lumaTint; V1A-AUDIT B2).
       mat.color.setRGB(1, 1, 1);
-      tint.khuTint.value.set(...lumaTint(entry.mean, NEPTUNE_MEAN, plainLin));
+      tint.khuTint.value.set(...lumaTint(entry.mean, lumaTarget(mapId!, plainLin), plainLin));
       this.surfacesShown.push({ id: b, map: mapId! });
     } else if (tex && entry) {
       mat.color.setRGB(...mapTint(mapId!, entry.mean, plainLin));
@@ -627,6 +634,8 @@ export class SolarLayer {
       const rAu = Math.max(1e-6, vlen(sub(lightAt, sunTrue)));
       const e = ctx.bodyExposure !== undefined ? bodyE(ctx.bodyExposure, rAu) : SOLAR_SUN_E;
       this.sunE = e;
+      const ru = this.relief.get(b);
+      if (ru) dressRelief(ru, b, mesh, mesh.visible ? px : 0, !!(mesh.material as MeshStandardMaterial).map, ctx.surfaces, rAu * KM_PER_AU_POINTS);
       const toSun = vnorm(sub(sunTrue, trueRel));
       const toEye = vnorm({ x: -trueRel.x, y: -trueRel.y, z: -trueRel.z });
       const phase = phaseAngleDeg([toSun.x, toSun.y, toSun.z], [toEye.x, toEye.y, toEye.z]);

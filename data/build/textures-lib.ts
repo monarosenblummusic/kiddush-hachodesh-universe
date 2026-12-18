@@ -14,6 +14,7 @@ export function sizesFor(sourceWidth: number): number[] {
 
 /** sRGB (0..1) to linear. */
 export const toLinear = (c: number): number => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+export const toSrgb = (l: number): number => (l <= 0.0031308 ? 12.92 * l : 1.055 * Math.pow(l, 1 / 2.4) - 0.055);
 
 /**
  * The mean of an equirectangular map in linear sRGB. Row y's centre lies at latitude 90° − (y + ½)·180°/h, and the

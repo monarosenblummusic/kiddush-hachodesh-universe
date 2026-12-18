@@ -140,3 +140,118 @@ test.describe("V3a: rings and clouds on the low tier", () => {
     await expect(page.getByTestId("honesty-list").locator("li", { hasText: "the clouds are one moment's, frozen" })).toContainText("Illustration");
   });
 });
+
+// V3b (docs/V3-DESIGN.md D3): relief at true scale. The half Moon from 6,000 km, 1280 × 800, the Sun to the left: the
+// terminator runs down the middle. With relief, crater rims and slopes break it into a ragged edge; without (the test
+// switch khu.relief = off), it is the smooth curve of a sphere. Measured on the low tier (slopes only; no shadow march):
+// 16 px of scatter about a smooth curve with relief, 4 px without.
+test.describe("V3b: relief at true scale on the low tier", () => {
+  test.beforeEach(async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "one viewport is enough for the pictures");
+    await page.addInitScript(() => localStorage.setItem("khu.tier", "low"));
+  });
+  const HALF_MOON = `/?jd=2461395.5&v=2&focus=Moon&dist=6e6&az=0&el=0&lang=en`;
+
+  /** Where, row by row, the lit Moon gives way to night: the first column from 150 px left of centre under a quarter of the lit ground's median. Returns the scatter about a fitted quadratic, px. */
+  async function terminatorScatter(page: Page): Promise<number> {
+    await page.goto(HALF_MOON);
+    await page.getByLabel("Constellation lines").uncheck();
+    await ready(page);
+    await hideOverlays(page);
+    await page.waitForTimeout(500);
+    const g = await grey(page);
+    const cx = g.w / 2;
+    const cy = g.h / 2;
+    const lit: number[] = [];
+    for (let y = cy - 150; y < cy - 100; y += 2) for (let x = cx - 200; x < cx - 100; x += 2) lit.push(at(g, x, y));
+    lit.sort((a, b) => a - b);
+    const med = lit[lit.length >> 1]!;
+    expect(med, "the lit ground is drawn").toBeGreaterThan(20);
+    const ys: number[] = [];
+    const xs: number[] = [];
+    for (let y = cy - 200; y <= cy + 200; y += 2) {
+      let x = cx - 150;
+      while (x < g.w - 1 && at(g, x, y) >= 0.25 * med) x++;
+      ys.push(y - cy);
+      xs.push(x);
+    }
+    // Least squares x = c0 + c1·y + c2·y².
+    const S = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
+    ys.forEach((y, i) => {
+      const p = [1, y, y * y];
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) S[r]![c]! += p[r]! * p[c]!;
+        S[r]![3]! += p[r]! * xs[i]!;
+      }
+    });
+    for (let i = 0; i < 3; i++)
+      for (let k = i + 1; k < 3; k++) {
+        const f = S[k]![i]! / S[i]![i]!;
+        for (let j = i; j < 4; j++) S[k]![j]! -= f * S[i]![j]!;
+      }
+    const c = [0, 0, 0];
+    for (let i = 2; i >= 0; i--) {
+      let s = S[i]![3]!;
+      for (let j = i + 1; j < 3; j++) s -= S[i]![j]! * c[j]!;
+      c[i] = s / S[i]![i]!;
+    }
+    const e2 = ys.reduce((a, y, i) => a + (xs[i]! - (c[0]! + c[1]! * y + c[2]! * y * y)) ** 2, 0);
+    return Math.sqrt(e2 / ys.length);
+  }
+
+  test("D3: the half Moon's terminator is ragged with relief and smooth without", async ({ page, context }) => {
+    const rough = await terminatorScatter(page);
+    const smoothPage = await context.newPage();
+    // Re-check R5: the same tier on both pages (beforeEach sets it on the first page only).
+    await smoothPage.addInitScript(() => {
+      localStorage.setItem("khu.tier", "low");
+      localStorage.setItem("khu.relief", "off");
+    });
+    const smooth = await terminatorScatter(smoothPage);
+    expect(smooth, "a sphere's terminator").toBeLessThan(7);
+    expect(rough, "with relief").toBeGreaterThan(Math.max(10, 2.5 * smooth));
+  });
+});
+
+// V3B-AUDIT S2, re-check R1: the shadow march (mid and high only), seen against the same tier's slopes alone
+// (khu.relief = slopes). Across the band from 60 px inside the half Moon's terminator to 30 px past it, where the march
+// changes pixels: measured with the march, 65.6 % of the band under 0.15 of the lit median and a mean of 0.158 of it;
+// slopes alone, 60.4 % and 0.179.
+test.describe("V3b: the shadow march on the mid tier", () => {
+  async function band(page: Page, relief: "on" | "slopes"): Promise<{ dark: number; mean: number }> {
+    await page.addInitScript((r) => {
+      localStorage.setItem("khu.tier", "mid");
+      if (r === "slopes") localStorage.setItem("khu.relief", "slopes");
+    }, relief);
+    await page.goto(`/?jd=2461395.5&v=2&focus=Moon&dist=6e6&az=0&el=0&lang=en`);
+    await page.getByLabel("Constellation lines").uncheck();
+    await ready(page);
+    await hideOverlays(page);
+    await page.waitForTimeout(500);
+    const g = await grey(page);
+    const cx = g.w / 2;
+    const cy = g.h / 2;
+    const lit: number[] = [];
+    for (let y = cy - 150; y < cy - 100; y += 2) for (let x = cx - 200; x < cx - 100; x += 2) lit.push(at(g, x, y));
+    lit.sort((a, b) => a - b);
+    const med = lit[lit.length >> 1]!;
+    expect(med, "the lit ground is drawn").toBeGreaterThan(20);
+    let dark = 0;
+    let sum = 0;
+    let n = 0;
+    for (let y = cy - 200; y <= cy + 200; y += 2)
+      for (let x = cx - 60; x < cx + 30; x++) {
+        n++;
+        sum += at(g, x, y);
+        if (at(g, x, y) < 0.15 * med) dark++;
+      }
+    return { dark: dark / n, mean: sum / n / med };
+  }
+  test("D3: near the terminator the march casts shadows the slopes alone do not", async ({ page, context }, info) => {
+    test.skip(info.project.name !== "desktop", "one viewport is enough for the pictures");
+    const march = await band(page, "on");
+    const slopes = await band(await context.newPage(), "slopes");
+    expect(march.dark, "share in shadow").toBeGreaterThan(slopes.dark + 0.025);
+    expect(march.mean, "light in the band").toBeLessThan(0.95 * slopes.mean);
+  });
+});

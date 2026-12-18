@@ -18,7 +18,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { TEXTURE_SIZES, lumQuantileLinear, meanLinear, sizesFor, type TextureEntry } from "./textures-lib.ts";
+import { TEXTURE_SIZES, lumQuantileLinear, meanLinear, sizesFor, toLinear, toSrgb, type TextureEntry } from "./textures-lib.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, "..", "..", "apps", "web", "public", "data", "textures");
@@ -50,6 +50,26 @@ type Src = {
   centreLonE: number;
   eastRight: boolean;
   lonNote?: string;
+  /**
+   * V3 D4: the largest size built. The moons get 1k only: the maps' download budget (12 MB, textures-built.test.ts)
+   * holds 1k for all thirteen but not 2k (STATUS V3b).
+   */
+  maxSize?: number;
+  /**
+   * V3 D4: source pixels of exactly 0 are no data (ground never seen, or in polar night at the flyby). They are left out
+   * of the reduction and filled with the mean of the seen ground, so no black patch is drawn and the mean is the seen one.
+   */
+  noData?: boolean;
+  /**
+   * V3 D4: the map turned half a turn about the sub-planet point (north for south, east for west). The app turns a moon
+   * other than the Moon about its orbit's pole (packages/ephemeris worlds.ts, "tidal"); Triton's orbit is retrograde, so
+   * that pole is the IAU south pole the mosaic is drawn to, and its longitudes run the other way.
+   */
+  turnOver?: boolean;
+  /** WebP quality, where the default would pass the 1k budget of 150 KB (the finest moon mosaics). */
+  quality?: number;
+  /** V3 D4: the source is centred on 180° (or −180°); the build turns it half round so every map is centred on 0°. */
+  roll?: boolean;
 };
 
 const NASA_PD = "NASA image, not subject to copyright in the United States (public domain); credit requested";
@@ -60,6 +80,16 @@ const SSS = (what: string) => ({
   credit: `${what}: Solar System Scope (www.solarsystemscope.com), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Resized, converted and, for the rings, reduced to one line, and for Neptune redrawn in one pale colour (after Irwin and others 2024), for this app.`,
   url: "https://www.solarsystemscope.com/textures/",
 });
+/** V3 D4: the USGS Astrogeology mosaics of the moons (asc-pds-services bucket, read 17 December 2026). */
+const USGS_MOSAIC = "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic";
+const USGS_MOSAIC_PAGE = "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/";
+const USGS_SRC = {
+  name: "USGS Astrogeology global mosaics",
+  version: "read 17 December 2026",
+  licence: "USGS and NASA: public domain",
+  credit: "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; drawn by their brightness, in a colour chosen for each body.",
+  url: USGS_MOSAIC_PAGE,
+};
 const sssSrc = SSS("Maps of Mercury, Venus's clouds, Saturn, its rings, Uranus and Neptune, the Earth's water mask and the Earth's clouds");
 
 export const SOURCES: Src[] = [
@@ -155,6 +185,110 @@ export const SOURCES: Src[] = [
     tag: "Illustration", why: "Clouds of one moment, frozen; not today's clouds", source: sssSrc, centreLonE: 0, eastRight: true,
     lonNote: "Read 17 December 2026. Its coastlines are not in the file; placed like the Solar System Scope day map it was made with",
   },
+  {
+    map: "io", body: "Io", kind: "colour", grey: true, maxSize: 1024,
+    url: `${USGS_MOSAIC}/Io_GalileoSSI-Voyager_Global_Mosaic_1km.tif`,
+    page: USGS_MOSAIC_PAGE, sha256: "cf65a0323aac9c4c9eb582aa7b7ce0d36be8e445316fa6dba49ab5647b63584c",
+    tag: "Model", why: "Galileo and Voyager mosaic in one filter, drawn grey and given a colour chosen for the body, not measured",
+    source: USGS_SRC, centreLonE: 0, eastRight: true,
+    lonNote: "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
+  },
+  {
+    noData: true, map: "europa", body: "Europa", kind: "colour", grey: true, maxSize: 1024, roll: true,
+    url: `${USGS_MOSAIC}/Europa_Voyager_GalileoSSI_global_mosaic_500m.tif`,
+    page: USGS_MOSAIC_PAGE, sha256: "a323f0c9ccb47d5af9902ea8297fe81f9a9708795645b80801f103c3f7c9a624",
+    tag: "Model", why: "Galileo and Voyager mosaic in one filter, drawn grey and given a colour chosen for the body, not measured",
+    source: USGS_SRC, centreLonE: 0, eastRight: true,
+    lonNote: "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong. The source is centred on 180°; the build turns it half round so 0° is at the centre.",
+  },
+  {
+    noData: true, map: "ganymede", body: "Ganymede", kind: "colour", grey: true, maxSize: 1024, roll: true,
+    url: `${USGS_MOSAIC}/Ganymede_Voyager_GalileoSSI_global_mosaic_1km.tif`,
+    page: USGS_MOSAIC_PAGE, sha256: "c2c8d9506b8cf8f7a0a90d823d9052e91c8d9885cf7267fdce8de8216f4df888",
+    tag: "Model", why: "Galileo and Voyager mosaic in one filter, drawn grey and given a colour chosen for the body, not measured",
+    source: USGS_SRC, centreLonE: 0, eastRight: true,
+    lonNote: "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong. The source is centred on 180°; the build turns it half round so 0° is at the centre.",
+  },
+  {
+    noData: true, map: "callisto", body: "Callisto", kind: "colour", grey: true, maxSize: 1024, roll: true,
+    url: `${USGS_MOSAIC}/Callisto_Voyager_GalileoSSI_global_mosaic_1km.tif`,
+    page: USGS_MOSAIC_PAGE, sha256: "e1f0bd2e0e05de605d067d6b5f5ededddaf31ca6c064562a1ca770f15a7dbaa3",
+    tag: "Model", why: "Galileo and Voyager mosaic in one filter, drawn grey and given a colour chosen for the body, not measured",
+    source: USGS_SRC, centreLonE: 0, eastRight: true,
+    lonNote: "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong. The source is centred on 180°; the build turns it half round so 0° is at the centre.",
+  },
+  {
+    map: "enceladus", body: "Enceladus", kind: "colour", grey: true, maxSize: 1024,
+    url: `${USGS_MOSAIC}/Enceladus_Cassini_mosaic_global_110m.tif`,
+    page: USGS_MOSAIC_PAGE, sha256: "c9d29292141dd986e52b2a24b692df34701d1dabaee69bcb9fb64ebc6baba335",
+    tag: "Model", why: "Cassini mosaic in one filter, drawn grey and given a colour chosen for the body, not measured",
+    source: USGS_SRC, centreLonE: 0, eastRight: true,
+    lonNote: "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
+  },
+  {
+    quality: 72, map: "tethys", body: "Tethys", kind: "colour", grey: true, maxSize: 1024,
+    url: `${USGS_MOSAIC}/Tethys_Cassini_mosaic_global_293m.tif`,
+    page: USGS_MOSAIC_PAGE, sha256: "40723c3ebfaaa52a657827b37309bc84234811db1cf26a21d086e26aba2b3640",
+    tag: "Model", why: "Cassini mosaic in one filter, drawn grey and given a colour chosen for the body, not measured",
+    source: USGS_SRC, centreLonE: 0, eastRight: true,
+    lonNote: "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
+  },
+  {
+    quality: 72, map: "dione", body: "Dione", kind: "colour", grey: true, maxSize: 1024,
+    url: `${USGS_MOSAIC}/Dione_Cassini_Voyager_mosaic_global_154m.tif`,
+    page: USGS_MOSAIC_PAGE, sha256: "5c5d796c02e3c99fde5dd034e01dd1f25905699a4885843aed445ded955e08b5",
+    tag: "Model", why: "Cassini and Voyager mosaic in one filter, drawn grey and given a colour chosen for the body, not measured",
+    source: USGS_SRC, centreLonE: 0, eastRight: true,
+    lonNote: "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
+  },
+  {
+    map: "rhea", body: "Rhea", kind: "colour", grey: true, maxSize: 1024,
+    url: `${USGS_MOSAIC}/Rhea_Cassini_Voyager_mosaic_global_417m.tif`,
+    page: USGS_MOSAIC_PAGE, sha256: "ce537c3c93670a0d4ea5a64b99bffb76ff308727eb3eabeee0a38cf9f6f1abc7",
+    tag: "Model", why: "Cassini and Voyager mosaic in one filter, drawn grey and given a colour chosen for the body, not measured",
+    source: USGS_SRC, centreLonE: 0, eastRight: true,
+    lonNote: "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
+  },
+  {
+    map: "iapetus", body: "Iapetus", kind: "colour", grey: true, maxSize: 1024,
+    url: `${USGS_MOSAIC}/Iapetus_Cassini_Voyager_mosaic_global_783m.tif`,
+    page: USGS_MOSAIC_PAGE, sha256: "eb8acdbed3af495102b6ec6d3efce1f03dc6bc39bb43323c23231ce590494d6e",
+    tag: "Model", why: "Cassini and Voyager mosaic in one filter, its brightness evened out by the mosaic's makers, drawn grey and given a colour chosen for the body, not measured",
+    source: USGS_SRC, centreLonE: 0, eastRight: true,
+    lonNote: "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
+  },
+  {
+    noData: true, turnOver: true, map: "triton", body: "Triton", kind: "colour", grey: true, maxSize: 1024,
+    url: `${USGS_MOSAIC}/Triton_Voyager2_ClrMosaic_GlobalFill_600m.tif`,
+    page: USGS_MOSAIC_PAGE, sha256: "f20ed332e85df469725629b81d3a73ad026897fe561ec59d6245d249a09507db",
+    tag: "Model", why: "Voyager 2 colour mosaic of one hemisphere, used for its brightness and given a colour chosen for the body, not measured; the rest, never seen, is filled with the mean",
+    source: USGS_SRC, centreLonE: 0, eastRight: true,
+    lonNote: "GeoTIFF simple cylindrical, longitude east-positive, centre from its tie point and ProjCenterLong. Turned half a turn for the app's frame, whose pole is Triton's orbit pole (IAU south): the map's north and east are that frame's",
+  },
+  {
+    noData: true, map: "pluto", body: "Pluto", kind: "colour", grey: true, maxSize: 1024, roll: true,
+    url: `${USGS_MOSAIC}/Pluto_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif`,
+    page: USGS_MOSAIC_PAGE, sha256: "592b7fb0f88cafa0bedf9f33bb71e983952a250ee8577edf2abfe814b473356b",
+    tag: "Model", why: "New Horizons mosaic in one filter, drawn grey and given a colour chosen for the body, not measured; the side away from the 2015 flyby is coarse, and the south, in polar night then, is filled with the mean",
+    source: USGS_SRC, centreLonE: 0, eastRight: true,
+    lonNote: "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong. The source is centred on 180°; the build turns it half round so 0° is at the centre.",
+  },
+  {
+    noData: true, map: "charon", body: "Charon", kind: "colour", grey: true, maxSize: 1024,
+    url: `${USGS_MOSAIC}/Charon_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif`,
+    page: USGS_MOSAIC_PAGE, sha256: "4a874809e0a33a851cd026b8e4647f5875ed15807e677d413812367509564b00",
+    tag: "Model", why: "New Horizons mosaic in one filter, drawn grey and given a colour chosen for the body, not measured; the side away from the 2015 flyby is coarse, and the south, in polar night then, is filled with the mean",
+    source: USGS_SRC, centreLonE: 0, eastRight: true,
+    lonNote: "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
+  },
+  {
+    map: "phobos", body: "Phobos", kind: "colour", grey: true, maxSize: 1024,
+    url: `${USGS_MOSAIC}/Phobos_Viking_Mosaic_40ppd_DLRcontrol.tif`,
+    page: USGS_MOSAIC_PAGE, sha256: "d7934d5b209e5f31ed26297e1e85a4713d8d0aa2906111ffe4b3d60d02ae0ccb",
+    tag: "Model", why: "Viking Orbiter mosaic in one filter on a round globe, drawn grey and given a colour chosen for the body, not measured; Phobos is not round",
+    source: USGS_SRC, centreLonE: 0, eastRight: true,
+    lonNote: "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
+  },
 ];
 
 export const RINGS = {
@@ -162,6 +296,47 @@ export const RINGS = {
   sha256: "f1f826933c9ff87d64ecf0518d6256b8ed990b003722794f67e96e3d2b876ae4",
   width: 4096,
 };
+
+/**
+ * The grey map `img` (already reduced in linear light, the unseen pixels counted as black) divided by the reduced
+ * share of seen pixels, so the seen ground keeps its brightness up to the gaps' edges; where under 5 % of a texel was
+ * seen it takes the mean of the seen ground, by area.
+ */
+async function fillNoData(raw: Buffer, img: sharp.Sharp, size: number): Promise<sharp.Sharp> {
+  const g = await img.raw().toBuffer({ resolveWithObject: true });
+  const m = await sharp(raw, { limitInputPixels: false }).greyscale().threshold(1).resize(size, size / 2, { fit: "fill", kernel: "cubic" }).raw().toBuffer({ resolveWithObject: true });
+  const n = g.info.width * g.info.height;
+  const lin = new Float64Array(n);
+  let sum = 0;
+  let cnt = 0;
+  const w = g.info.width;
+  for (let i = 0; i < n; i++) {
+    const share = m.data[i]! / 255;
+    if (share < 0.05) continue;
+    lin[i] = Math.min(1, toLinear(g.data[i * g.info.channels]! / 255) / share);
+    // Each texel by the area it covers (cos latitude), as the map's mean is taken.
+    const a = Math.cos(((Math.floor(i / w) + 0.5) / g.info.height - 0.5) * Math.PI);
+    sum += lin[i]! * a;
+    cnt += a;
+  }
+  const fill = cnt ? sum / cnt : 0;
+  const out = Buffer.alloc(n);
+  for (let i = 0; i < n; i++) out[i] = Math.round(255 * toSrgb(m.data[i]! / 255 < 0.05 ? fill : lin[i]!));
+  return sharp(out, { raw: { width: g.info.width, height: g.info.height, channels: 1 } });
+}
+
+/** Each row turned by half its width (an equirectangular map turned 180° in longitude). */
+export function rollHalf(data: Uint8Array, width: number, height: number, channels: number): Buffer {
+  const out = Buffer.alloc(data.length);
+  const row = width * channels;
+  const half = Math.floor(width / 2) * channels;
+  for (let y = 0; y < height; y++) {
+    const o = y * row;
+    out.set(data.subarray(o + half, o + row), o);
+    out.set(data.subarray(o, o + half), o + row - half);
+  }
+  return out;
+}
 
 const sha = (b: Uint8Array | string) => createHash("sha256").update(b).digest("hex");
 
@@ -194,7 +369,7 @@ for (const s of SOURCES) {
   if (ONLY && !ONLY.includes(s.map)) continue;
   const raw = await fetchPinned(s.url, s.sha256);
   const meta = await sharp(raw, { limitInputPixels: false }).metadata();
-  const sizes = sizesFor(meta.width!);
+  const sizes = sizesFor(meta.width!).filter((z) => z <= (s.maxSize ?? Infinity));
   const built: { size: number; out: Buffer }[] = [];
   for (const size of sizes) {
     // Reduce in linear light (V0-AUDIT S2): gamma() decodes before the resize and encodes after, so a small map holds the same light as a large one.
@@ -202,7 +377,15 @@ for (const s of SOURCES) {
     if (s.blackPoint) src.linear(255 / (255 - s.blackPoint), (-s.blackPoint * 255) / (255 - s.blackPoint));
     let img = src.pipelineColourspace("rgb16").toColourspace("srgb").gamma(2.2).resize(size, size / 2, { fit: "fill", kernel: "lanczos3" });
     if (s.grey) img = img.greyscale();
-    built.push({ size, out: await img.webp({ quality: s.grey ? 80 : 86, effort: 6 }).toBuffer() });
+    if (s.noData) img = await fillNoData(raw, img, size);
+    if (s.turnOver) img = sharp(await img.rotate(180).png().toBuffer());
+    if (s.roll) {
+      // Half a turn: the source's 180° goes to the edges and its 0° to the centre.
+      const { data, info } = await img.raw().toBuffer({ resolveWithObject: true });
+      const rolled = rollHalf(data, info.width, info.height, info.channels);
+      img = sharp(rolled, { raw: { width: info.width, height: info.height, channels: info.channels } });
+    }
+    built.push({ size, out: await img.webp({ quality: s.quality ?? (s.grey ? 80 : 86), effort: 6 }).toBuffer() });
   }
   // One mean per map, from its largest size (V0-AUDIT R1a).
   const big = built[built.length - 1]!.out;
