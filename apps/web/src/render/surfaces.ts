@@ -11,10 +11,10 @@ export type SurfaceTag = "real" | "model" | "illustration";
 export type SurfaceMap = { body: string; kind: "colour" | "night" | "water" | "clouds"; sizes: number[]; tag: "Real data" | "Model" | "Illustration"; why: string; mean: [number, number, number]; p99?: number; shown: boolean };
 export type SurfaceIndex = { format: "khu-surfaces-1"; maps: Record<string, SurfaceMap> };
 
-/** The colour map of each body that has one (data/build/textures.ts). */
+/** The colour map of each body that has one (data/build/textures.ts); the thirteen moons' maps are grey, tinted per body (lumaTarget). */
 export const COLOUR_MAP: Partial<Record<BodyId, string>> = {
   Mercury: "mercury", Venus: "venus-clouds", Earth: "earth-day", Moon: "moon", Mars: "mars", Jupiter: "jupiter", Saturn: "saturn", Uranus: "uranus", Neptune: "neptune",
-  // V3 D4: USGS global mosaics of thirteen moons, in one filter (grey), drawn in each moon's own colour (lumaTarget).
+  // V3 D4: USGS global mosaics of thirteen moons (and Pluto), used grey and drawn in the body's chosen colour (lumaTarget).
   Io: "io", Europa: "europa", Ganymede: "ganymede", Callisto: "callisto", Enceladus: "enceladus", Tethys: "tethys", Dione: "dione", Rhea: "rhea", Iapetus: "iapetus",
   Phobos: "phobos", Triton: "triton", Pluto: "pluto", Charon: "charon",
 };

@@ -202,19 +202,27 @@ test.describe("V3b: relief at true scale on the low tier", () => {
   test("D3: the half Moon's terminator is ragged with relief and smooth without", async ({ page, context }) => {
     const rough = await terminatorScatter(page);
     const smoothPage = await context.newPage();
-    await smoothPage.addInitScript(() => localStorage.setItem("khu.relief", "off"));
+    // Re-check R5: the same tier on both pages (beforeEach sets it on the first page only).
+    await smoothPage.addInitScript(() => {
+      localStorage.setItem("khu.tier", "low");
+      localStorage.setItem("khu.relief", "off");
+    });
     const smooth = await terminatorScatter(smoothPage);
     expect(smooth, "a sphere's terminator").toBeLessThan(7);
     expect(rough, "with relief").toBeGreaterThan(Math.max(10, 2.5 * smooth));
   });
 });
 
-// V3B-AUDIT S2: the shadow march (mid and high only). In the band 60 to 150 px inside the half Moon's terminator,
-// the share of ground darker than 0.15 of the lit median: measured 2.2 % on mid with relief, 0.5 % on low (slopes
-// alone), none without relief.
+// V3B-AUDIT S2, re-check R1: the shadow march (mid and high only), seen against the same tier's slopes alone
+// (khu.relief = slopes). Across the band from 60 px inside the half Moon's terminator to 30 px past it, where the march
+// changes pixels: measured with the march, 65.6 % of the band under 0.15 of the lit median and a mean of 0.158 of it;
+// slopes alone, 60.4 % and 0.179.
 test.describe("V3b: the shadow march on the mid tier", () => {
-  async function shadowShare(page: Page, tier: "low" | "mid"): Promise<number> {
-    await page.addInitScript((t) => localStorage.setItem("khu.tier", t), tier);
+  async function band(page: Page, relief: "on" | "slopes"): Promise<{ dark: number; mean: number }> {
+    await page.addInitScript((r) => {
+      localStorage.setItem("khu.tier", "mid");
+      if (r === "slopes") localStorage.setItem("khu.relief", "slopes");
+    }, relief);
     await page.goto(`/?jd=2461395.5&v=2&focus=Moon&dist=6e6&az=0&el=0&lang=en`);
     await page.getByLabel("Constellation lines").uncheck();
     await ready(page);
@@ -229,19 +237,21 @@ test.describe("V3b: the shadow march on the mid tier", () => {
     const med = lit[lit.length >> 1]!;
     expect(med, "the lit ground is drawn").toBeGreaterThan(20);
     let dark = 0;
+    let sum = 0;
     let n = 0;
     for (let y = cy - 200; y <= cy + 200; y += 2)
-      for (let x = cx - 150; x < cx - 60; x++) {
+      for (let x = cx - 60; x < cx + 30; x++) {
         n++;
+        sum += at(g, x, y);
         if (at(g, x, y) < 0.15 * med) dark++;
       }
-    return dark / n;
+    return { dark: dark / n, mean: sum / n / med };
   }
-  test("D3: near the terminator the mid tier casts shadows the low tier's slopes alone do not", async ({ page, context }, info) => {
+  test("D3: near the terminator the march casts shadows the slopes alone do not", async ({ page, context }, info) => {
     test.skip(info.project.name !== "desktop", "one viewport is enough for the pictures");
-    const mid = await shadowShare(page, "mid");
-    const low = await shadowShare(await context.newPage(), "low");
-    expect(mid, "shadowed share on mid").toBeGreaterThan(0.01);
-    expect(mid, "against the low tier").toBeGreaterThan(2.5 * low);
+    const march = await band(page, "on");
+    const slopes = await band(await context.newPage(), "slopes");
+    expect(march.dark, "share in shadow").toBeGreaterThan(slopes.dark + 0.025);
+    expect(march.mean, "light in the band").toBeLessThan(0.95 * slopes.mean);
   });
 });

@@ -177,3 +177,132 @@ Fix: add a line under D3, as was done for D1 ("D3 as built … is in STATUS §V3
 - **N6.** `data/build/relief-lib.ts:31`: the type-size table lacks RATIONAL (5) and DOUBLE (12). Those tags are never read, so nothing is wrong today. If 5 and 12 are added, a future read of a GeoTIFF tag will be safe.
 - **N7.** The relief adds no honesty row. The heights are Real data, so the tag cannot change. The low tier draws slopes without shadows, though, and a "slopes only, no shadows on this tier" note would match how the rings and clouds are explained.
 - **N8.** A few true-zero texels remain in maps without `noData` (Enceladus 0.47 % under 4/255, Dione 0.42 %, Tethys 0.26 %, Iapetus 0.24 %). They sit mostly at high latitudes and near the south pole. Most are probably shadowed crater floors in the source and are real. One look at Enceladus's south pole row would confirm it.
+
+## Re-check (18 December 2026)
+
+Re-checked `7154fdb` ("V3b audit fixes: honest moon sentences, Mercury relief off, march test") against `4a14160` (`git diff 4a14160..7154fdb`, 19 files), independently of the builder's account in STATUS. Nothing was committed and no app code was changed.
+
+What I ran:
+- `pnpm test`: 176 files, 2,908 tests, all pass. `pnpm typecheck` and `pnpm lint`: clean.
+- `node tools/guard.js`: "no test deleted or loosened; frozen paths unchanged" (225 test files on `3888942`, 228 here). The guard compares with `main`, so it does not see the two Mercury height assertions removed from `relief-built.test.ts`. Those were added in this PR, never reached `main`, and tested a map that no longer exists; an assertion that Mercury has no height map replaces them. I do not count this as loosening.
+- E2e: not run, by instruction.
+- Pictures and measurements from the build at `localhost:4199` (Playwright, SwiftShader, 1280 × 800), in `/tmp/recheck-v3b/`:
+  - the honesty lists of Iapetus, Phobos, Pluto and Mercury in English and Triton in Hebrew (`honesty-*.png`);
+  - the half Moon of the new e2e test on low, mid and high, mid with relief off, and mid with the shadow march switched off by rewriting `khuReliefMarch.value=…` to `0` in the served bundle (`moon-*.png`, `*-crop.png`).
+
+### Verdict
+
+**GO once two things are done:**
+1. S5: the full e2e and CI results replace `CHECKS_V3B_E2E` in STATUS. The line "`e2e/v3.spec.ts` 4 of 4" also needs updating; the file now holds five desktop tests.
+2. R1: either fix the march test, or state in STATUS that S2 is still open. Today STATUS says the test holds the shadow march, and it does not.
+
+B1 is fixed. S1 is fixed. S4 and S6 are properly recorded. S3 is partly fixed, and the rest is recorded, with one gap (R2). N1 and N2 are done. STATUS gives reasons for leaving N3–N8.
+
+### The original findings
+
+- **B1: fixed.**
+  - All four sentences on screen are now true of what is drawn. The light and dark come from the mosaic. The hue is `bodyColor`, which is not measured. Phobos says it is drawn on a sphere. Iapetus says its hemispheres were evened out and gives both ratios.
+  - No sentence says "moon", so Pluto is described correctly. Triton's sentence no longer says "one filter". It shares `surfaceMosaicFilled` instead of having its own key, which is acceptable because that sentence is now true for Triton.
+  - The manifest's `why` for every one of the thirteen maps, and the USGS credit row, were corrected to match. `apps/web/public/data/manifest.json` and `surfaces.json` agree with `data/build/textures.ts`.
+  - `surfaces.test.ts` now checks that Phobos and Iapetus map to their own keys. The test at line 61 checks that every key exists in both languages.
+  - Seen on screen: the Iapetus, Phobos and Pluto lists in English and the Triton list in Hebrew show the new sentences under Model, with no other change to the tags.
+- **S1: fixed.** Mercury's relief is gone in every place I checked:
+  - `RELIEF_SOURCES` no longer lists it. A comment gives the reason and the numbers.
+  - `apps/web/public/data/relief/` holds only the Moon's and Mars's 1k and 2k maps, and so does the served `/tmp/dist2`.
+  - `relief.json` has no `mercury-height` entry, and the manifest has no Mercury height rows.
+  - `HEIGHT_MAP` is `{ Moon, Mars }`, and `relief.test.ts` pins this.
+  - `relief-built.test.ts` asserts that the entry is absent. The USGS credit no longer names Mercury.
+  - Mercury's honesty list shows only `surfaceTint`, as before V3b.
+  - V3-5 records the correlation figures. The figures are mine and are quoted correctly.
+- **S2: not fixed** (R1).
+- **S3: partly fixed.** When a larger height map arrives, the smaller one of the same map is now disposed and dropped. The size prefix cannot match another map (`moon-height-` against `mars-height-`). Disposing a texture that a uniform still holds is safe here: `invalidate()` makes the next frame's `dressRelief` set the new texture before it draws. Still open, and recorded as V3-11:
+  - the main-thread decode;
+  - level 0 being converted to half floats twice (`heightTexture`);
+  - the CPU arrays kept after upload;
+  - no `dropUnseen` for height maps, so the Moon's and Mars's 2k maps both stay resident after a visit to each.
+
+  For the gap in the eviction itself, see R2.
+- **S4: recorded.** Flag V3-10 and the Iapetus sentence cover it. My original S4 was wrong on one point, which I correct here: the mean of the Iapetus map is not set to Iapetus's albedo. `BODY_TABLE.Iapetus.albedo` is null, so the map is drawn at `FALLBACK_ALBEDO` 0.12, which is the Moon's value (`world/bodyLight.ts:23`). See R4.
+- **S5: open.** The placeholder is still in STATUS (see the verdict).
+- **S6: recorded** in STATUS §V3b D3: 1k and 2k only, and the index in its own file. Unlike D1, `docs/V3-DESIGN.md` D3 has no line pointing to it (R6).
+
+### New findings
+
+**R1. The new mid-tier e2e test passes without the shadow march. It does not test what STATUS says it tests.**
+`apps/web/e2e/v3.spec.ts:211-247`.
+
+I reproduced the test's numbers at `localhost:4199`, measured over its own band (60 to 150 px left of centre, ±200 px vertically, below 0.15 of the lit median):
+
+| Run | Tier in use | Share of the band below 0.15 × median |
+|---|---|---|
+| mid, relief on | mid | 2.23 % |
+| high, relief on | high | 2.26 % |
+| low, relief on | low | 0.51 % |
+| mid, relief off | mid | 0.00 % |
+| **mid, relief on, march off** | mid | **2.01 %** |
+
+With the march switched off, the test's assertions still hold: 2.01 % > 1 %, and 2.01 % > 2.5 × 0.51 % = 1.28 %.
+
+So the test measures the difference between the tiers' map sizes, not the march. `TIER_MAX` gives low 1k maps and mid 2k maps, for both the colour map and the height map, and the sharper 2k slopes alone darken more of the band.
+
+The march does work: comparing mid with and without it, 2,909 pixels darken by more than 10 grey levels, up to 80. But they lie between 58 px left of centre and 32 px right of it (5th to 95th percentile). Only 68 of the band's 36,090 pixels change. The band sits just outside the zone the march affects.
+
+The test is otherwise well built:
+- the tier is forced through `khu.tier`, and the canvas reports it in use;
+- both pages wait for `data-textures = ready`, which includes the relief;
+- the second page's init script sets its own tier before load;
+- the numbers repeat exactly under SwiftShader.
+
+Fix, either:
+- a test switch for the march, like `khu.relief = off` (for example `khu.relief = noshadow`), and compare mid with and without it in a band that holds the zone the march affects (about 60 px left of centre to 30 px right of it, on lit ground only); or
+- compare mid against mid with the march off, in that band, with an assertion that holds the direction. For example, on a known crater just inside the terminator, the inner wall on the Sun's side must be darker with the march than without.
+
+Until then, STATUS should say that S2 remains open and that the test checks the tiers' map sizes.
+
+**R2. The eviction is undone by zooming out, and then both maps stay.**
+`apps/web/src/render/relief.ts:139-171`; `surfaces.ts:52` (`px < FULL_SIZE_PX` returns the smallest size).
+
+How it happens:
+1. A disc between 30 and 100 px in radius asks for the 1k map, even when the 2k map is already cached.
+2. The 1k key misses the cache (it was evicted), so the 1k map is fetched and decoded again on the main thread. The function returns the 2k map meanwhile.
+3. When the 1k map arrives, only smaller sizes are evicted. Both maps then stay resident, which was the state the fix meant to remove.
+
+STATUS V3-11 says "the 1k of the same body is freed then". That is true only until the first zoom-out.
+
+Fix:
+- in `reliefTexture`, if a larger size of the same map is already cached, return it and do not fetch the smaller size;
+- add a unit test with a stubbed `fetch`.
+
+**R3. Wording in the new sentences (for the owner's Hebrew review; no fact changes).**
+- "The light and dark of the surface" can be read as the lighting, which the app computes. The Hebrew "האור והצל" (light and shadow) makes this reading stronger. "The bright and dark areas of the surface" / "האזורים הבהירים והכהים" would say what is meant.
+- In `surfaceMosaicIapetus`, "השוו" reads first as "compared". "איזנו את הבהירות של" says "evened out".
+- "About 10 to 1 in reality": the albedos the original audit cited (0.03–0.05 against 0.5–0.6) give 10 to 20, so "10 to 1 or more" is closer.
+- "A colour chosen for the body" is loose for Enceladus, Tethys, Dione, Rhea, Iapetus and Phobos. They have no entry in `U2_COLOR` and take the default grey. STATUS says so; the sentence's point, that the colour is not measured, still holds.
+
+**R4. Iapetus's overall brightness is a stand-in, and nothing on screen says so.** This predates V3b, but V3b's sentence draws attention to it.
+- The map is drawn at a mean albedo of 0.12, the Moon's (`FALLBACK_ALBEDO`).
+- `packages/ephemeris/src/bodies.test.ts:64` says Iapetus's brightness "cannot be better than Illustration". Yet its honesty list shows only Model rows.
+- With the real albedos, the leading hemisphere is drawn about twice too bright and the trailing hemisphere about four times too dark.
+
+Fix: say it in `surfaceMosaicIapetus` (for example, "its mean brightness is the Moon's, as a stand-in"), or add it to V3-10 for the owner, with the question of whether the tag should be Illustration.
+
+**R5. A small gap in the earlier low-tier test, which I missed in the first pass.** `v3.spec.ts:202-209`.
+- `smoothPage` is a new page in the context. The `beforeEach` init script that forces `khu.tier = low` is on `page` only, so the smooth half of the comparison runs at the auto tier.
+- Under SwiftShader the auto tier is low, so CI is unaffected.
+- On a machine with a GPU the comparison would set mid against low.
+
+Fix: add the same `addInitScript` to `smoothPage`.
+
+**R6. Small items.**
+- `docs/V3-DESIGN.md` D3 has no "D3 as built … is in STATUS §V3b" line, as D1 has.
+- `surfaces.ts:17`, the comment on `COLOUR_MAP`, still says "drawn in each moon's own colour".
+- The new `MOON_MOSAICS` comment is correct.
+- Pluto's and Charon's honesty sentence leaves out the coarse far side that their manifest `why` mentions. It is not false; it is shorter.
+
+### CLAUDE.md rules
+- **i18n:** the four keys are in `en.json` and `he.json`, and the build serves them in both languages. No other user-facing string was added.
+- **Tone:** the sentences are plain and factual, with no exclamation marks.
+- **Hebrew review:** `docs/HEBREW-REVIEW-V3.md` lists all four changed Hebrew strings, and STATUS V3-9 counts them.
+- **Tests:** none deleted or loosened against `main` (guard). The in-PR Mercury change is explained above.
+- **Frozen paths and `packages/`:** untouched.
+- **Honesty:** no tag changed. The weakest item still wins on each moon's list.

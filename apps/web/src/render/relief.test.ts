@@ -90,3 +90,33 @@ describe("dressRelief (V3 D3)", () => {
     expect(u.khuReliefOn.value).toBe(0);
   });
 });
+
+describe("reliefTexture (V3B-AUDIT re-check R2)", () => {
+  it("serves a smaller disc from a larger map already held, without fetching the smaller one", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { vi } = await import("vitest");
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      asked.push(url);
+      const name = url.split("/").pop()!;
+      const b = readFileSync(new URL(`../../public/data/relief/${name}`, import.meta.url));
+      return { ok: true, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) };
+    });
+    try {
+      const { reliefTexture } = await import("./relief.ts");
+      const row = { sizes: [1024, 2048], stepM: 8, baseM: -10000 };
+      let woke = 0;
+      const wake = () => woke++;
+      expect(reliefTexture("moon-height", 2048, row, 1737.4e3, wake)).toBeNull();
+      for (let i = 0; i < 200 && woke === 0; i++) await new Promise((r) => setTimeout(r, 20));
+      const big = reliefTexture("moon-height", 2048, row, 1737.4e3, wake);
+      expect(big).not.toBeNull();
+      const n = asked.length;
+      const small = reliefTexture("moon-height", 1024, row, 1737.4e3, wake);
+      expect(small, "the 2k serves the smaller disc").toBe(big);
+      expect(asked.length, "the 1k is not fetched").toBe(n);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});

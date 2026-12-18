@@ -22,13 +22,16 @@ export const reliefStrength = (px: number): number => Math.min(1, Math.max(0, (p
  * localStorage khu.relief = "off" draws every body smooth, as before V3b: for the picture tests, which compare the
  * same view with relief and without (as khu.tier forces a tier).
  */
-const RELIEF_OFF = typeof localStorage !== "undefined" && (() => {
+const RELIEF_SWITCH = typeof localStorage !== "undefined" ? (() => {
   try {
-    return localStorage.getItem("khu.relief") === "off";
+    return localStorage.getItem("khu.relief");
   } catch {
-    return false;
+    return null;
   }
-})();
+})() : null;
+const RELIEF_OFF = RELIEF_SWITCH === "off";
+/** khu.relief = "slopes": relief without the shadow march, so a picture test can see what the march alone adds. */
+const MARCH_OFF = RELIEF_SWITCH === "slopes";
 /** The steps of the shadow march (mid and high tiers). */
 export const MARCH_STEPS = 12;
 
@@ -140,6 +143,8 @@ export function reliefTexture(map: string, size: number, row: Row, radiusM: numb
   const key = `${map}-${size / 1024}k`;
   const have = cache.get(key);
   if (have) return have;
+  // V3B re-check R2: a larger size already held serves a smaller disc; the smaller one is not fetched again.
+  for (const [k, v] of cache) if (k.startsWith(`${map}-`) && v.size > size) return v;
   const failedAt = failed.get(key);
   const waiting = failedAt !== undefined && performance.now() - failedAt < RETRY_MS;
   if (!pending.has(key) && !waiting && typeof fetch !== "undefined") {
@@ -191,7 +196,7 @@ export function dressRelief(
   u.khuRelief.value = got.tex;
   u.khuReliefMax.value = got.maxH;
   u.khuReliefOn.value = on;
-  u.khuReliefMarch.value = s.tier === "low" ? 0 : 1;
+  u.khuReliefMarch.value = s.tier === "low" || MARCH_OFF ? 0 : 1;
   mesh.getWorldQuaternion(Q);
   u.khuReliefPole.value.set(0, 1, 0).applyQuaternion(Q);
   u.khuSunRadius.value = BODY_TABLE.Sun.radiusKm / Math.max(sunDistKm, 1);
