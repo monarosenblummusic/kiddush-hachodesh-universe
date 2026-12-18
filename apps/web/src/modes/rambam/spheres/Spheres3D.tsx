@@ -10,7 +10,7 @@
  * renderer except its own small scene for the spheres view"). It imports nothing from the universe's world, renderer,
  * clock or ephemeris; logic.test.ts holds both rules.
  */
-import { useEffect, useMemo, useRef, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { Canvas, useThree } from "@react-three/fiber";
 import { BufferGeometry, Float32BufferAttribute, Quaternion, Spherical, Vector3 } from "three";
@@ -41,7 +41,8 @@ function ring(c: Vec3, r: number, normal: Vec3 = [0, 0, 1], segments = 96): Buff
 type Controls = { left: () => void; right: () => void; zoomIn: () => void; zoomOut: () => void };
 
 /** Orbit controls on the scene's camera, reporting the view to the wrapper's data attributes (for the tests). */
-function Orbit({ host, api }: { host: RefObject<HTMLDivElement | null>; api: RefObject<Controls | null> }) {
+/** `onReady` says when the controls exist: until then the turn and zoom buttons are disabled, so an early tap is not lost. */
+function Orbit({ host, api, onReady }: { host: RefObject<HTMLDivElement | null>; api: RefObject<Controls | null>; onReady: (ready: boolean) => void }) {
   const { camera, gl, invalidate } = useThree();
   useEffect(() => {
     const c = new OrbitControls(camera, gl.domElement);
@@ -74,12 +75,14 @@ function Orbit({ host, api }: { host: RefObject<HTMLDivElement | null>; api: Ref
       c.update();
     };
     api.current = { left: () => turn(-20), right: () => turn(20), zoomIn: () => zoom(0.8), zoomOut: () => zoom(1.25) };
+    onReady(true);
     return () => {
       c.removeEventListener("change", report);
       c.dispose();
       api.current = null;
+      onReady(false);
     };
-  }, [camera, gl, invalidate, host, api]);
+  }, [camera, gl, invalidate, host, api, onReady]);
   return null;
 }
 
@@ -149,34 +152,44 @@ function Scene({ n, enlarged }: { n: number; enlarged: boolean }) {
   );
 }
 
+/** One object for the life of the page: a new camera option on a re-render could make the canvas set the camera
+ * back to its first place, undoing a turn (PR 28 CI). */
+const CAMERA = { position: [0, 260, 520] as [number, number, number], fov: 40, near: 1, far: 4000 };
+
 export default function Spheres3D({ n, enlarged }: { n: number; enlarged: boolean }) {
   const { t } = useTranslation();
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<Controls | null>(null);
+  const [ready, setReady] = useState(false);
+  // Opened below the diagrams, the view may start under the bottom of the screen: bring all of it into sight, so the
+  // picture can be dragged at once (PR 28 CI: a drag at the canvas's centre fell below the window).
+  useEffect(() => {
+    host.current?.scrollIntoView({ block: "nearest" });
+  }, []);
   return (
-    <div className="rambam-3d" ref={host} data-testid="spheres3d" data-n={n} dir="ltr">
+    <div className="rambam-3d" ref={host} data-testid="spheres3d" data-n={n} data-ready={ready ? "1" : "0"} dir="ltr">
       <Canvas
         frameloop="demand"
         dpr={[1, 1.5]}
         gl={{ antialias: true, powerPreference: "low-power" }}
-        camera={{ position: [0, 260, 520], fov: 40, near: 1, far: 4000 }}
+        camera={CAMERA}
         onCreated={({ gl }) => gl.setClearColor("#0b1020")}
       >
-        <Orbit host={host} api={api} />
+        <Orbit host={host} api={api} onReady={setReady} />
         <Redraw k={`${n}-${enlarged}`} />
         <Scene n={n} enlarged={enlarged} />
       </Canvas>
       <div className="rambam-3d-buttons row">
-        <button type="button" data-testid="spheres3d-left" aria-label={t("rambam.spheres3d.left")} onClick={() => api.current?.left()}>
+        <button type="button" data-testid="spheres3d-left" disabled={!ready} aria-label={t("rambam.spheres3d.left")} onClick={() => api.current?.left()}>
           ⟲
         </button>
-        <button type="button" data-testid="spheres3d-right" aria-label={t("rambam.spheres3d.right")} onClick={() => api.current?.right()}>
+        <button type="button" data-testid="spheres3d-right" disabled={!ready} aria-label={t("rambam.spheres3d.right")} onClick={() => api.current?.right()}>
           ⟳
         </button>
-        <button type="button" data-testid="spheres3d-in" aria-label={t("rambam.spheres3d.in")} onClick={() => api.current?.zoomIn()}>
+        <button type="button" data-testid="spheres3d-in" disabled={!ready} aria-label={t("rambam.spheres3d.in")} onClick={() => api.current?.zoomIn()}>
           +
         </button>
-        <button type="button" data-testid="spheres3d-out" aria-label={t("rambam.spheres3d.out")} onClick={() => api.current?.zoomOut()}>
+        <button type="button" data-testid="spheres3d-out" disabled={!ready} aria-label={t("rambam.spheres3d.out")} onClick={() => api.current?.zoomOut()}>
           −
         </button>
       </div>

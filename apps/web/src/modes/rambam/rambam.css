@@ -179,3 +179,35 @@
   .rambam-sign { font-size: 0.6rem; }
   .rambam-card { inset-inline: 0.5rem; inline-size: auto; }
 }
+
+/* Units B and C: the week ring, the wheel of nineteen years, the gates and the year ring of the tekufot (R5). */
+.rambam-diagram .ln.cal-hand { stroke: #ffd76a; stroke-width: 0.35; stroke-dasharray: 1 1.5; }
+.rambam-diagram .ar.cal-step { stroke: #9ec5ff; stroke-width: 2.2; }
+.rambam-diagram .pt.cal-molad { fill: #ffd76a; stroke: #fff2c0; stroke-width: 0.4; }
+.rambam-diagram .pt.cal-prev { fill: none; stroke: #9ec5ff; stroke-width: 0.8; }
+.rambam-diagram.cal-wheel { inline-size: min(100%, 22rem); touch-action: auto; }
+.cal-wheel .cal-seg { cursor: pointer; }
+.cal-wheel .cal-seg-fill { fill: #2a3340; stroke: #3d4757; stroke-width: 0.4; }
+.cal-wheel .cal-seg.leap .cal-seg-fill { fill: #4d3f6e; }
+.cal-wheel .cal-seg.on .cal-seg-fill { stroke: var(--accent); stroke-width: 1.6; }
+.cal-wheel .cal-seg:focus-visible { outline: none; }
+.cal-wheel .cal-seg:focus-visible .cal-seg-fill { stroke: var(--accent); }
+.cal-wheel .cal-seg-num { font-size: 7px; fill: #d6dce6; pointer-events: none; }
+.cal-wheel .cal-wheel-centre { cursor: pointer; }
+.rambam-sign.cal-wheel-text { font-size: 0.8rem; color: #c3cbd8; white-space: normal; text-align: center; inline-size: 9rem; }
+.rambam-diagram.cal-ring, .rambam-diagram.tek-ring { touch-action: auto; }
+.rambam-diagram .ln.cal-shmuel { stroke: #ffd76a; stroke-width: 0.5; }
+.rambam-diagram .ln.cal-shmuel.first { stroke-width: 1.1; }
+.rambam-diagram .ln.cal-ada { stroke: #7fe0a8; stroke-width: 0.5; stroke-dasharray: 2 1.2; }
+.rambam-diagram .ln.cal-ada.first { stroke-width: 1; }
+.rambam-diagram .ar.cal-gap { stroke: #ff9d2e; stroke-width: 1.8; }
+.rambam-diagram .pt.cal-true { fill: #ff7a7a; }
+.rambam-diagram .ln.cal-month { stroke: #8794a8; stroke-width: 0.5; }
+.rambam-sign.cal-month-name { font-size: 0.6rem; }
+.cal-gates-panel { margin-block: 0.6rem; }
+.rambam-diagram .cal-hub, .rambam-diagram .cal-hand-line, .rambam-diagram .ln.cal-hand { pointer-events: none; }
+.rambam-diagram .pt.cal-hub { fill: #8794a8; }
+.rambam-diagram .ln.tick-mark { stroke-width: 1.4; }
+.rambam-diagram .ln.tick-mark.first { stroke-width: 2; }
+.rambam-diagram .pt.cal-shmuel-tip { fill: #ffd76a; }
+.rambam-diagram .pt.cal-ada-tip { fill: #7fe0a8; }

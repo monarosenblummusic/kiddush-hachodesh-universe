@@ -5,6 +5,7 @@
  */
 import { CIRCUIT_FRACTION, DEG, EPOCH_EDAY, FOURTH_FRACTION, FULL, LATITUDE_PARALLAX, LIMITS, LONGITUDE_PARALLAX, MOON_EQ, apogeeThirds, daysFromEpoch, hebrewToEday, meanPositions, mod, visibilityForN, type Fraction } from "@khu/calendar";
 import { formatAngle, formatThirds } from "../calculator/format.ts";
+import { CAL_SECTION_CHECKS } from "./calChecks.ts";
 import { ARC_RULE, MOON_FIELDS, apogeeRow, quickRuleOf, courseAddOf, latitudeOf, mazalOf, moonEquationOf, moonRow, seasonalOf, sunEquationOf, sunRow, trueSunTenDays, type MoonRow } from "./logic.ts";
 
 type Scalar = number | string | boolean;
@@ -240,4 +241,6 @@ export const RAMBAM_SECTION_CHECKS: Record<string, Fn> = {
     const l = LIMITS[k]!;
     return { k, arcAbove: l.arcAbove, notAbove: l.arcAbove + 1, long1AtLeast: l.long1AtLeast, meets: v.long1! >= l.long1AtLeast * DEG };
   },
+  /** Units B and C, chapters 6–10 (phase R5). */
+  ...CAL_SECTION_CHECKS,
 };

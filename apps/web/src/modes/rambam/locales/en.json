@@ -64,7 +64,10 @@
       "labels": "Labels",
       "full": "The full construction (Almagest)",
       "steps": "Each step in turn",
-      "region": "The region where it is seen"
+      "region": "The region where it is seen",
+      "months": "New months",
+      "ada": "Rav Ada's tekufot",
+      "trueTekufah": "The true Sun's tekufah (10:7)"
     },
     "scale": {
       "true": "True proportions",
@@ -477,6 +480,66 @@
         "name": "Will it be seen",
         "text": "The Rambam's verdict for this evening, by the quick rules, the arc alone or the limits (17:22).",
         "who": "The Rambam, 17:22"
+      },
+      "weekRing": {
+        "name": "The week",
+        "text": "The seven days of the week as a circle, each beginning at evening, Sunday at the top, with a tick every six hours. A molad stands at its weekday, hour and part.",
+        "who": "The Rambam, 6:2 and 6:9"
+      },
+      "molad": {
+        "name": "The molad",
+        "text": "The meeting of the Moon and the Sun by their mean motion (6:1), at its weekday, hours from the evening and parts.",
+        "who": "The Rambam, 6:3 and 6:6"
+      },
+      "moladStep": {
+        "name": "A month's remainder",
+        "text": "What one month adds to the molad once whole weeks are cast out: the step from one molad to the next.",
+        "who": "The Rambam, 6:5–6"
+      },
+      "baharad": {
+        "name": "BaHaRaD",
+        "text": "The first molad, of the year of the creation, on the night of Monday. Every reckoning of the molad begins from it.",
+        "who": "The Rambam, 6:8 and 6:13"
+      },
+      "cycleWheel": {
+        "name": "The cycle of nineteen years",
+        "text": "Nineteen years, seven of them leap years. The centre names the cycle and the year on the ring.",
+        "who": "The Rambam, 6:10–13"
+      },
+      "leapYear": {
+        "name": "A leap year",
+        "text": "A year of thirteen months. The wheel shades the seven leap years of the cycle.",
+        "who": "The Rambam, 6:11"
+      },
+      "gates": {
+        "name": "The gates",
+        "text": "The four rules that move Rosh Hashanah from the day of the molad of Tishrei.",
+        "who": "The Rambam, 7:1–6"
+      },
+      "monthTicks": {
+        "name": "The new months",
+        "text": "The first day of each Hebrew month in the year from Shmuel's tekufah of Nisan, on the same ring.",
+        "who": "The fixed calendar, 8:4–6"
+      },
+      "tShmuel": {
+        "name": "Shmuel's tekufah",
+        "text": "The tekufot by a year of a quarter day over its whole days: Nisan at the top of the ring, then Tammuz, Tishrei and Tevet a quarter of the year apart.",
+        "who": "Shmuel, as the Rambam gives it, 9:1–4"
+      },
+      "tAda": {
+        "name": "Rav Ada's tekufah",
+        "text": "The tekufot by the shorter year of 10:1, drawn on Shmuel's ring at their own moments.",
+        "who": "Rav Ada, as the Rambam gives it, 10:1–5"
+      },
+      "tGap": {
+        "name": "Between the two tekufot",
+        "text": "The days between Shmuel's tekufah of Nisan and Rav Ada's in this year. Rav Ada's year is the shorter, so his tekufah moves earlier against Shmuel's each year.",
+        "who": "The Rambam, 10:6"
+      },
+      "tTrue": {
+        "name": "The true Sun's tekufah",
+        "text": "Where the tekufah of Nisan falls by the Sun's true place: about two days before both reckoned tekufot, in the Rambam's time. Marked at two days before the earlier one; he gives no closer figure.",
+        "who": "The Rambam, 10:7"
       }
     },
     "tag": {
@@ -506,7 +569,11 @@
       "visFigures": "the Rambam's figures for the sighting, from the calendar; the third and fourth longitudes and the arc of vision are marked along the Sun's road by the app, to compare their lengths, and so is the share of the land's latitude",
       "visOutside": "the Rambam's figures; tonight his calculation does not reach the Moon's place",
       "limitsChart": "the region of the limits chart, drawn from the quick rules and limits of 17:3–4 and 17:15–21",
-      "horizonSketch": "the western horizon, the slope of the Sun's road and the Sun's depth are a sketch, not a picture of the sky"
+      "horizonSketch": "the western horizon, the slope of the Sun's road and the Sun's depth are a sketch, not a picture of the sky",
+      "calFigures": "the molad, the remainders and Rosh Hashanah of the fixed calendar, from the calendar, each molad placed at exactly its weekday, hour and part",
+      "tekFigures": "the tekufot of Shmuel and Rav Ada, from the calendar, each placed at exactly its moment in the year",
+      "monthTicks": "the new months of the fixed calendar, on the same ring",
+      "trueTekufah": "the true Sun's tekufah, which the Rambam puts about two days before both (10:7), marked at two days"
     },
     "moon": {
       "behind": "The Rambam computes the true Moon only for evenings near the start of a month (15:2). Tonight the mean Moon is more than half a circle past the mean Sun, so the Moon is placed by the full construction, a Model.",
@@ -644,6 +711,142 @@
         "north": "Quick rules drawn for the Moon from Gedi to Te'omim: {{lo}}° and {{hi}}° (17:3)",
         "south": "Quick rules drawn for the Moon from Sartan to Keshet: {{lo}}° and {{hi}}° (17:4)"
       }
+    },
+    "b": {
+      "b1": {
+        "title": "The hour, its parts, and the month",
+        "say": "The day has {{hours}} hours, and each hour {{parts}} parts. From one mean meeting of the Moon and the Sun to the next, the molad, is {{month}}: days, hours and parts, written as the Rambam writes such a span. The fixed calendar follows this mean month, not the true meeting."
+      },
+      "b2": {
+        "title": "The years of the Moon and their remainders",
+        "say": "Twelve months are {{twelve}} and thirteen are {{thirteen}}. A year of the Sun of a quarter day over its whole days is {{sunYear}}, longer than twelve months by {{over}}. With whole weeks cast out, a month leaves {{monthRem}}, an ordinary year {{regular}} and a leap year {{leap}}. Only these remainders are needed to move a molad round the week."
+      },
+      "b3": {
+        "title": "From one molad to the next",
+        "say": "Add the month's remainder, {{step}}, to a molad and the next molad follows. In his example a molad of Nisan at {{given}}, on Sunday, five hours into the day (the hours are counted from the evening; his own sign counts them from the morning), gives a molad of Iyar at {{next}}, on the night of Tuesday. The ring shows his example; Next month then steps it the same way."
+      },
+      "b4": {
+        "title": "BaHaRaD, the first molad",
+        "say": "The first molad, of the year of the creation, was at {{baharad}}, on the night of Monday; every reckoning starts there. Add an ordinary year's remainder, {{regular}}, and the molad of the second year is {{next}}. When parts make an hour or hours a day, carry them, and cast the days out in sevens."
+      },
+      "b5": {
+        "title": "The cycle of nineteen years",
+        "say": "Nineteen years of which seven are leap years hold {{months}} months. The leap years are years {{leaps}} of each cycle. The cycle's months then come to nineteen years of the Sun of a quarter day over whole days, less only {{excess}}. With whole weeks cast out, a cycle moves the molad by {{cycleRem}}. The wheel shades the leap years; a tap on a year moves the ring to it."
+      },
+      "b6": {
+        "title": "The molad of any year and month",
+        "say": "To find a molad, count the completed cycles and years since the creation, add the remainder of each to BaHaRaD and cast out the weeks. That gives the molad of Tishrei; each month after it adds one month's remainder. In the first year the molad of Marcheshvan is {{cheshvan}} and the molad of Nisan {{nisan}}. The calendar runs the same rule for every year."
+      },
+      "b7": {
+        "title": "The four gates of Rosh Hashanah",
+        "say": "Rosh Hashanah is on the day of the molad of Tishrei unless one of four gates moves it. It is never on Sunday, Wednesday or Friday (ADU). A molad at noon or later moves it a day, and if that day is one of ADU, a day more. GaTRaD and BeTU TaKPaT move it in the two narrower cases of 7:4–5. The panel shows each gate for the year on the ring."
+      },
+      "b8": {
+        "title": "Full, short and in order",
+        "say": "A month is a whole number of days. Tishrei is always {{tishrei}} days and Tevet always {{tevet}}; from Tevet on the months alternate, and in a leap year Adar I is {{adarI}} days and Adar II {{adarII}}; only Marcheshvan and Kislev vary. Count the days between one Rosh Hashanah and the next, counting neither. In an ordinary year {{g2}}, {{g3}} or {{g4}} days mean short, in order or complete; in a leap year {{l4}}, {{l5}} or {{l6}}. A year whose Rosh Hashanah is on Tuesday is always in order."
+      }
+    },
+    "c": {
+      "c1": {
+        "title": "Shmuel's year of the Sun",
+        "say": "Some sages hold the year of the Sun to be {{year}}, a quarter day over its whole days; this is the year of Shmuel. It is longer than twelve months of the Moon by {{over}}. Nineteen such years exceed the cycle's months by {{excess}}, and a tekufah, a quarter of the year, is {{quarter}}."
+      },
+      "c2": {
+        "title": "The tekufot and the first tekufah of Nisan",
+        "say": "The tekufah of Nisan is the moment the Sun enters Taleh; Tammuz, Tishrei and Tevet follow a quarter of the year apart. By Shmuel's year the first tekufah of Nisan came {{before}} before the molad of Nisan of the first year, which was at {{nisanMolad}}; so it fell at {{first}}, the start of the night of Wednesday. Every {{repeat}} years it returns to the same weekday and hour."
+      },
+      "c3": {
+        "title": "The tekufah of Nisan in a given year",
+        "say": "His example is the year {{year}}, year {{cycleYear}} of cycle {{cycle}}. For the weekday and hour: cast the completed years out in twenty-eights, take a day and six hours for each year left, add three days and count from the start of Sunday night. For the day of the month: take eleven days for each of the {{done}} completed years of the cycle and add seven, {{total}} in all; cast out thirties, leaving {{rem}}; count that from the new month of Nisan, then add days, here {{added}}, until the count reaches the tekufah's weekday."
+      },
+      "c4": {
+        "title": "Rav Ada's year",
+        "say": "Another view, Rav Ada's, makes the year {{year}}: days, hours, parts and moments, with {{regaim}} moments to a part. It is longer than twelve months by {{over}}, and nineteen such years equal the cycle's months exactly: the leftover is {{excess}}. A quarter of it is {{quarter}}. It is shorter than Shmuel's year by {{diff}}."
+      },
+      "c5": {
+        "title": "Rav Ada's tekufah of Nisan",
+        "say": "By Rav Ada's year the tekufah of Nisan of the first year of every cycle is {{before}} before the molad of Nisan. In the first year of the creation it fell at {{first}}, the same moment of the week as Shmuel's but a week later. In {{year}} it falls at {{ada4930}} and {{r}} moments, on {{day}} Adar."
+      },
+      "c6": {
+        "title": "Which tekufah is nearer the truth",
+        "say": "The two tekufot drift apart. In the first year Shmuel's tekufah of Nisan is the earlier, by {{gap1}}; in {{year}} Rav Ada's is the earlier, by {{gap}}. The Rambam holds Rav Ada's reckoning nearer the truth, and the one used for intercalation when the great court sat. Both follow the mean Sun; by the true Sun, he says, the tekufah of Nisan in his time came about two days before both."
+      }
+    },
+    "predictRh": {
+      "question": "In year {{year}} the molad of Tishrei is at {{molad}}, on Tuesday in the afternoon. On which day is Rosh Hashanah?",
+      "choice": {
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday"
+      },
+      "reveal": "Thursday. The molad is past noon, so Rosh Hashanah moves to Wednesday; Wednesday is one of ADU, so it moves again, to Thursday (7:3)."
+    },
+    "predictTekufah": {
+      "question": "On which weekday does Shmuel's tekufah of Nisan fall in the year {{year}}?",
+      "choice": {
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday"
+      },
+      "reveal": "Thursday. The tekufah of Nisan is at {{nisan}}, six hours into the night, on {{day}} Nisan. Each quarter adds seven and a half hours: Tammuz at {{tammuz}}, Tishrei at {{tishrei}}, Tevet at {{tevet}}, and the next Nisan at {{next}}. The transcription of 9:5 puts the tekufah of Tevet on the night of the seventh day; by the arithmetic it is the night of the sixth."
+    },
+    "cal": {
+      "weekTitle": "The molad on the week",
+      "wheelTitle": "The cycle of nineteen years",
+      "gatesTitle": "Rosh Hashanah of the year {{year}}",
+      "tekTitle": "The tekufot from Nisan of the year {{year}}",
+      "year": "Year",
+      "prevYear": "Previous year",
+      "nextYear": "Next year",
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month",
+      "playMonths": "Play by months",
+      "playYears": "Play by years",
+      "hintB": "The ring is the week, from Sunday evening at the top. Step by months or years, or tap a year on the wheel.",
+      "hintC": "The ring is Shmuel's year, from his tekufah of Nisan at the top. Change the year to see Rav Ada's tekufah move against it.",
+      "baharad": "BaHaRaD",
+      "moladOf": "Molad of {{month}}",
+      "prev": "Previous molad",
+      "step": "A month's step",
+      "cycleYear": "Cycle {{cycle}}, year {{year}}",
+      "wheelYear": "Year {{year}} of the cycle, {{kind}}",
+      "leap": "leap",
+      "regular": "ordinary",
+      "tishreiMolad": "Molad of Tishrei: {{weekday}}, {{h}} hours from the evening and {{p}} parts",
+      "rh": "Rosh Hashanah: {{weekday}}. The year has {{length}} days; its months are {{type}}.",
+      "type": {
+        "chaser": "short",
+        "kesidran": "in order",
+        "shalem": "complete"
+      },
+      "guessFirst": "Make a guess first; then the gates show what happens.",
+      "shmuelNisan": "Shmuel, Nisan",
+      "adaNisan": "Rav Ada, Nisan",
+      "q": {
+        "nisan": "Nisan",
+        "tammuz": "Tammuz",
+        "tishrei": "Tishrei",
+        "tevet": "Tevet"
+      },
+      "gap": "Between them, days",
+      "trueTekufah": "True Sun, about",
+      "gapValue": "{{days}} days; {{earlier}} is the earlier",
+      "earlier": {
+        "shmuel": "Shmuel's",
+        "ada": "Rav Ada's",
+        "none": "neither"
+      },
+      "go": "Show this year",
+      "cardValue": "{{what}}: {{value}}",
+      "cardMolad": "Molad of {{month}}, year {{year}}",
+      "cardPrevMolad": "The previous molad, of {{month}}, year {{year}}",
+      "cardExampleMolad": "From his example (6:7), molad of {{month}}",
+      "cardExamplePrev": "From his example (6:7), the molad before it, of {{month}}",
+      "cardTekufah": "{{who}}, tekufah of {{q}}, year {{year}}",
+      "cardShmuel": "Shmuel",
+      "cardAda": "Rav Ada",
+      "cardGap": "Between the tekufot of Nisan, year {{year}}",
+      "trueNone": "The Rambam gives the true Sun's tekufah for his own time only (10:7); the ring marks it in the years {{from}}–{{to}}."
     }
   }
 }

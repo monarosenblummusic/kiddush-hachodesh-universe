@@ -10,8 +10,8 @@ import type { RambamUnit } from "../../url.ts";
 export const RAMBAM_DEFAULT_N = 100;
 /** The Rambam's own example for the Moon, 2 Iyar 4938 (15:8, 16:19), is 29 days after the epoch (SPEC-RAMBAM 8.7). */
 export const RAMBAM_MOON_N = 29;
-/** Units that are built; the others show as coming (plan 8: R2 builds Unit D, R3 Unit E, R4 Unit F). */
-export const ACTIVE_UNITS: readonly RambamUnit[] = ["d", "e", "f"];
+/** Units that are built; the others show as coming (plan 8: R2 builds Unit D, R3 Unit E, R4 Unit F, R5 Units B and C). */
+export const ACTIVE_UNITS: readonly RambamUnit[] = ["b", "c", "d", "e", "f"];
 
 /** The evening a unit opens on when a link names none: the unit's own worked example (Unit F, the sighting, uses the Moon's, 17:13). */
 export const defaultNFor = (unit: RambamUnit | null | undefined): number => (unit === "e" || unit === "f" ? RAMBAM_MOON_N : RAMBAM_DEFAULT_N);

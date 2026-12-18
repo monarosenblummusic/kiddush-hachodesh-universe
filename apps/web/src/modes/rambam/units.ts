@@ -56,7 +56,20 @@ export type Part =
   | "arc"
   | "quick"
   | "limits"
-  | "tonight";
+  | "tonight"
+  // The fixed calendar and the tekufot (CalendarDiagrams.tsx).
+  | "weekRing"
+  | "molad"
+  | "moladStep"
+  | "baharad"
+  | "cycleWheel"
+  | "leapYear"
+  | "gates"
+  | "tShmuel"
+  | "tAda"
+  | "tGap"
+  | "tTrue"
+  | "monthTicks";
 /** Arithmetic lines for the evening on the dial (UnitPlayer.tsx). */
 export type LineId =
   | "mazal"
@@ -102,6 +115,9 @@ export type Beat = {
   quotes?: [string, string][];
   /** A beat whose words state no figure (plan 6: "Text only"). */
   textOnly?: true;
+  /** Units B and C: the year (and month from Tishrei) the rings move to when the beat opens. */
+  /** The rings' year and month; `example`, a molad the week ring shows with the one a month after (b3, 6:7). */
+  cal?: { year: number; k?: number; example?: { weekday: number; h: number; p: number } };
 };
 
 /** `example`: the evening a unit opens on when none other was chosen (Unit E: 2 Iyar 4938, 15:8). */
@@ -643,11 +659,424 @@ export const UNIT_F: Beat[] = [
   },
 ];
 
-/** Units A–G in the learner's order (plan 6). Unit D has beats since R2, Unit E since R3, Unit F since R4. */
+/* ---------- Unit B, the fixed calendar (chapters 6–8), and Unit C, the tekufot (chapters 9–10); phase R5 ---------- */
+
+/** Unit B opens on the first year, whose molad is BaHaRaD (6:8). */
+export const CAL_EXAMPLE_YEAR = 1;
+/** Unit C opens on 4930, the year of his examples (9:5, 9:7). */
+export const TEKUFAH_EXAMPLE_YEAR = 4930;
+
+const vec = (id: string, path: string, equals: number | string | boolean) => v("calendar.fixedVector", [id], equals, path);
+const vecEq = (id: string, path: string, equals: number | string | boolean) => eq("calendar.fixedVector", [id], equals, path);
+const span = (name: string, sign: string) => v("calendar.duration", [name], sign, "sign");
+
+export const UNIT_B: Beat[] = [
+  {
+    id: "b1",
+    ref: "6:1–3",
+    halachot: range(6, 1, 3),
+    light: ["weekRing", "molad"],
+    lines: [],
+    values: {
+      hours: v("calendar.duration", ["day"], 24, "hours"),
+      parts: v("calendar.duration", ["hour"], 1080, "parts"),
+      month: span("month", "29-12-793"),
+    },
+    checks: [vecEq("I1", "sign", "1-12-793"), eq("calendar.duration", ["month"], 765433, "parts")],
+    quotes: [
+      ["kh.6.2", "ארבע ועשרים שעות"],
+      ["kh.6.2", "לאלף ושמנים חלקים"],
+      ["kh.6.3", "תשעה ועשרים יום ושתים עשרה שעות"],
+      ["kh.6.3", "ושבע מאות ושלשה ותשעים חלקים"],
+    ],
+    cal: { year: CAL_EXAMPLE_YEAR, k: 0 },
+  },
+  {
+    id: "b2",
+    ref: "6:4–5",
+    halachot: range(6, 4, 5),
+    light: ["moladStep", "weekRing"],
+    lines: [],
+    values: {
+      twelve: vec("I2", "sign", "354-8-876"),
+      thirteen: vec("I3", "sign", "383-21-589"),
+      sunYear: span("shmuelYear", "365-6-0"),
+      over: vec("I5", "sign", "10-21-204"),
+      monthRem: vec("I1", "sign", "1-12-793"),
+      regular: span("regularWeeks", "4-8-876"),
+      leap: span("leapWeeks", "5-21-589"),
+    },
+    checks: [eq("calendar.duration", ["twelve"], "354-8-876", "sign"), eq("calendar.duration", ["thirteen"], "383-21-589", "sign")],
+    quotes: [
+      ["kh.6.4", "שלש מאות יום וארבעה וחמשים יום ושמנה שעות ושמנה מאות וששה ושבעים חלקים"],
+      ["kh.6.4", "עשרה ימים ואחת ועשרים שעות ומאתים וארבעה חלקים"],
+      ["kh.6.5", "סימן להם אי\"ב תשצ\"ג"],
+      ["kh.6.5", "סימן לה ד\"ח תתע\"ו"],
+      ["kh.6.5", "סימן להם הכ\"א תקפ\"ט"],
+    ],
+    cal: { year: CAL_EXAMPLE_YEAR, k: 0 },
+  },
+  {
+    id: "b3",
+    ref: "6:6–7",
+    halachot: range(6, 6, 7),
+    light: ["molad", "moladStep"],
+    lines: [],
+    values: {
+      given: v("calendar.moladAddMonth", [1, 17, 107], "1-17-107", "from"),
+      step: vec("I1", "sign", "1-12-793"),
+      next: v("calendar.moladAddMonth", [1, 17, 107], "3-5-900", "to"),
+    },
+    checks: [vecEq("I9", "sign", "3-5-900")],
+    quotes: [
+      ["kh.6.7", "סימן להם אהק\"ז"],
+      ["kh.6.7", "בליל שלישי חמש שעות בלילה ותשע מאות חלקים"],
+      ["kh.6.7", "סימן להם ג\"ה תת\"ק"],
+    ],
+    // His example, a molad of Nisan at 1-17-107 and Iyar's after it, not a year's molad (R5 audit S9).
+    cal: { year: CAL_EXAMPLE_YEAR, k: 7, example: { weekday: 1, h: 17, p: 107 } },
+  },
+  {
+    id: "b4",
+    ref: "6:8–9",
+    halachot: range(6, 8, 9),
+    light: ["baharad", "molad", "moladStep", "weekRing"],
+    lines: [],
+    values: {
+      baharad: vec("A1", "molad", "2-5-204"),
+      regular: span("regularWeeks", "4-8-876"),
+      next: vec("A2", "molad", "6-14-0"),
+    },
+    checks: [vecEq("A1", "t", 31524), vecEq("A2", "t", 9216720), vecEq("A1", "leap", false)],
+    quotes: [
+      ["kh.6.8", "בליל שני חמש שעות בלילה ומאתים וארבעה חלקים"],
+      ["kh.6.8", "סימן להם בהר\"ד"],
+      ["kh.6.9", "אלף ושמנים תשליך שעה אחת"],
+    ],
+    cal: { year: CAL_EXAMPLE_YEAR, k: 0 },
+  },
+  {
+    id: "b5",
+    ref: "6:10–13",
+    halachot: range(6, 10, 13),
+    light: ["cycleWheel", "leapYear"],
+    lines: [],
+    values: {
+      months: v("calendar.cycleMonthsCount", [], 235),
+      leaps: v("calendar.cycleLeaps", [], "3, 6, 8, 11, 14, 17, 19"),
+      excess: vec("I6", "sign", "0-1-485"),
+      cycleRem: vec("I4", "sign", "2-16-595"),
+    },
+    checks: [
+      eq("calendar.duration", ["cycleWeeks"], "2-16-595", "sign"),
+      eq("calendar.duration", ["shmuelCycleExcess"], "0-1-485", "sign"),
+      eq("calendar.rhYear", [3], true, "leap"),
+      eq("calendar.rhYear", [4], false, "leap"),
+      eq("calendar.rhYear", [19], true, "leap"),
+    ],
+    quotes: [
+      ["kh.6.10", "סימן להם אתפ\"ה"],
+      ["kh.6.11", "סימן להם גו\"ח י\"א י\"ד י\"ז י\"ט"],
+      ["kh.6.12", "סימן להם בי\"ו תקצ\"ה"],
+      ["kh.6.13", "שמולד תחלת המחזור הראשון היה לבהר\"ד"],
+    ],
+    cal: { year: CAL_EXAMPLE_YEAR, k: 0 },
+  },
+  {
+    id: "b6",
+    ref: "6:14–15",
+    halachot: range(6, 14, 15),
+    light: ["molad", "moladStep", "cycleWheel"],
+    lines: [],
+    values: {
+      cheshvan: v("calendar.moladOfYear", [1, 1], "3-17-997"),
+      nisan: vec("M5", "molad", "4-9-642"),
+    },
+    // Vectors M1–M4 (SPEC-RAMBAM 8.3) hold the same rule for years of this century; the words keep to year 1.
+    checks: [
+      vecEq("M1", "molad", "7-2-1063"),
+      vecEq("M1", "t", 54776713303),
+      vecEq("M2", "molad", "3-4-489"),
+      vecEq("M2", "t", 54778244169),
+      vecEq("M3", "molad", "3-20-134"),
+      vecEq("M3", "t", 54782071334),
+      vecEq("M4", "molad", "1-4-1010"),
+      vecEq("M4", "t", 54791256530),
+      vecEq("M5", "t", 4624122),
+    ],
+    quotes: [
+      ["kh.6.14", "ותקח לכל מחזור ומחזור בי\"ו תקצ\"ה"],
+      ["kh.6.15", "וכשתוסיף עליו אי\"ב תשצ\"ג יצא מולד מרחשון"],
+    ],
+    cal: { year: CAL_EXAMPLE_YEAR, k: 6 },
+  },
+  {
+    id: "b7",
+    ref: "7:1–8",
+    halachot: range(7, 1, 8),
+    light: ["gates", "molad", "weekRing"],
+    lines: [],
+    values: { year: v("calendar.rhYear", [3], 3, "year"), molad: vec("A3", "molad", "3-22-876") },
+    // The gates for vectors A2, A3, A7, A9 and A11, and the near misses A4 (two parts short of BeTU TaKPaT's
+    // hour) and A5 (Tuesday before GaTRaD's hour), SPEC-RAMBAM 8.2.
+    checks: [
+      vecEq("A2", "rules", "ADU"),
+      vecEq("A2", "rhWeekday", 7),
+      vecEq("A3", "rules", "ZAKEN,ADU"),
+      vecEq("A3", "rhWeekday", 5),
+      vecEq("A7", "molad", "3-17-976"),
+      vecEq("A7", "rules", "GATRAD,ADU"),
+      vecEq("A7", "rhWeekday", 5),
+      vecEq("A9", "molad", "2-16-876"),
+      vecEq("A9", "rules", "BETUTAKPAT"),
+      vecEq("A9", "rhWeekday", 3),
+      vecEq("A11", "molad", "2-18-187"),
+      vecEq("A11", "rules", "ZAKEN"),
+      vecEq("A11", "rhWeekday", 3),
+      vecEq("A4", "molad", "2-15-587"),
+      vecEq("A4", "rules", ""),
+      vecEq("A5", "molad", "3-9-136"),
+      vecEq("A5", "rules", ""),
+      eq("calendar.rhWeekdays", [], "2, 3, 5, 7"),
+    ],
+    predict: { choices: ["tue", "wed", "thu"], answer: "thu", key: "predictRh" },
+    quotes: [
+      ["kh.7.1", "וסימן להם אד\"ו"],
+      ["kh.7.3", "סימן זי\"ח"],
+      ["kh.7.4", "סימנה ג\"ט ר\"ד"],
+      ["kh.7.5", "סימנה בט\"ו תקפ\"ט"],
+      ["kh.7.6", "כגון שיצא סימנה ג\"ט ר\"ג"],
+    ],
+    cal: { year: 3, k: 0 },
+  },
+  {
+    id: "b8",
+    ref: "8:1–10",
+    halachot: range(8, 1, 10),
+    light: ["gates"],
+    lines: [],
+    values: {
+      tishrei: v("calendar.fixedMonths", [], "30", "tishrei"),
+      tevet: v("calendar.fixedMonths", [], "29", "tevet"),
+      adarI: v("calendar.fixedMonths", [], "30", "adarI"),
+      adarII: v("calendar.fixedMonths", [], "29", "adarII"),
+      g2: v("calendar.gapsByLength", [], 2, "353"),
+      g3: v("calendar.gapsByLength", [], 3, "354"),
+      g4: v("calendar.gapsByLength", [], 4, "355"),
+      l4: v("calendar.gapsByLength", [], 4, "383"),
+      l5: v("calendar.gapsByLength", [], 5, "384"),
+      l6: v("calendar.gapsByLength", [], 6, "385"),
+    },
+    checks: [
+      eq("calendar.fixedMonths", [], "30", "shevat"),
+      eq("calendar.fixedMonths", [], "29, 30", "cheshvan"),
+      eq("calendar.fixedMonths", [], "29, 30", "kislev"),
+      eq("calendar.fixedMonths", [], "30", "adarI"),
+      eq("calendar.fixedMonths", [], "29", "adarII"),
+      eq("calendar.typesByWeekday", [], "kesidran", "3.regular"),
+      eq("calendar.typesByWeekday", [], "kesidran", "3.leap"),
+      eq("calendar.typesByWeekday", [], "chaser, shalem", "2.regular"),
+      eq("calendar.typesByWeekday", [], "chaser, shalem", "2.leap"),
+      eq("calendar.typesByWeekday", [], "chaser, shalem", "7.regular"),
+      eq("calendar.typesByWeekday", [], "chaser, shalem", "7.leap"),
+      eq("calendar.typesByWeekday", [], "kesidran, shalem", "5.regular"),
+      eq("calendar.typesByWeekday", [], "chaser, shalem", "5.leap"),
+      vecEq("A1", "length", 355),
+      eq("calendar.rhYear", [1], "shalem", "type"),
+      eq("calendar.rhYear", [1], 4, "gap"),
+    ],
+    quotes: [
+      ["kh.8.5", "תשרי לעולם מלא"],
+      ["kh.8.5", "וטבת לעולם חסר"],
+      ["kh.8.7", "אם תמצא ביניהן שני ימים יהיו חדשי השנה חסרין"],
+      ["kh.8.10", "כל שנה שיהיה ראש השנה בה בשלישי תהיה לעולם כסדרן"],
+    ],
+    cal: { year: CAL_EXAMPLE_YEAR, k: 0 },
+  },
+];
+
+// A year is shown as written, 4930, not 4,930.
+const tek = (system: string, y: number, q: number, path: string, equals: number | string): Value => ({
+  ...v("calendar.tekufahAt", [system, y, q], equals, path),
+  ...(path === "y" ? { format: "fixed0" as const } : {}),
+});
+const T = TEKUFAH_EXAMPLE_YEAR;
+
+export const UNIT_C: Beat[] = [
+  {
+    id: "c1",
+    ref: "9:1–2",
+    halachot: range(9, 1, 2),
+    light: ["tShmuel"],
+    lines: [],
+    values: {
+      year: span("shmuelYear", "365-6-0"),
+      over: vec("I5", "sign", "10-21-204"),
+      excess: vec("I6", "sign", "0-1-485"),
+      quarter: span("shmuelQuarter", "91-7-540"),
+    },
+    checks: [eq("calendar.duration", ["shmuelOverTwelve"], "10-21-204", "sign")],
+    quotes: [
+      ["kh.9.1", "שס\"ה יום ורביע יום"],
+      ["kh.9.2", "שעה אחת ותפ\"ה חלקים"],
+      ["kh.9.2", "אחד ותשעים יום ושבע שעות וחצי שעה"],
+    ],
+    cal: { year: T },
+  },
+  {
+    id: "c2",
+    ref: "9:3–4",
+    halachot: range(9, 3, 4),
+    light: ["tShmuel", "monthTicks"],
+    lines: [],
+    values: {
+      first: vec("S1", "sign", "4-0-0"),
+      before: v("calendar.firstTekufahBefore", ["shmuel"], "7-9-642"),
+      nisanMolad: vec("M5", "molad", "4-9-642"),
+      repeat: v("calendar.tekufahRepeat", [], 28),
+    },
+    checks: [
+      vecEq("S1", "t", 4432320),
+      eq("calendar.duration", ["shmuelQuarter"], "91-7-540", "sign"),
+      eq("calendar.tekufahHours", [2], 0, "0"),
+      eq("calendar.tekufahHours", [2], 6, "1"),
+      eq("calendar.tekufahHours", [3], 1.5, "0"),
+      eq("calendar.tekufahHours", [3], 7.5, "1"),
+      eq("calendar.tekufahHours", [0], 3, "0"),
+      eq("calendar.tekufahHours", [0], 9, "1"),
+      eq("calendar.tekufahHours", [1], 4.5, "0"),
+      eq("calendar.tekufahHours", [1], 10.5, "1"),
+      eq("calendar.tekufahWeekdayRule", [T], 1, "rem"),
+      eq("calendar.tekufahWeekdayRule", [T], "5-6-0", "sign"),
+    ],
+    quotes: [
+      ["kh.9.3", "סימנה ז\"ט תרמ\"ב"],
+      ["kh.9.4", "אחד ותשעים ליום ושבע שעות ומחצה"],
+      ["kh.9.4", "והשלך הכל כ\"ח כ\"ח"],
+      ["kh.9.4", "שתקופה ראשונה של שנת יצירה היתה בתחלת ליל רביעי"],
+    ],
+    cal: { year: 1 },
+  },
+  {
+    id: "c3",
+    ref: "9:5–8",
+    halachot: range(9, 5, 8),
+    light: ["tShmuel", "monthTicks"],
+    lines: [],
+    values: {
+      year: tek("shmuel", T, 2, "y", T),
+      cycle: v("calendar.cycleOf", [T], 260, "cycle"),
+      cycleYear: v("calendar.cycleOf", [T], 9, "year"),
+      done: v("calendar.tekufahDayRule", [T], 8, "done"),
+      total: v("calendar.tekufahDayRule", [T], 95, "total"),
+      rem: v("calendar.tekufahDayRule", [T], 5, "rem"),
+      added: v("calendar.tekufahDayRule", [T], 3, "added"),
+      nisan: vec("S2", "sign", "5-6-0"),
+      tammuz: vec("S3", "sign", "5-13-540"),
+      tishrei: vec("S4", "sign", "5-21-0"),
+      tevet: vec("S5", "sign", "6-4-540"),
+      next: vec("S6", "sign", "6-12-0"),
+      day: tek("shmuel", T, 2, "d", 8),
+    },
+    // 9:5 prints the tekufah of Tevet "of the night of the seventh day"; the calendar's S5 is the night of the
+    // sixth (HALACHIC-REVIEW-R5 point 1). The quote holds the printed words; the check holds the calendar.
+    checks: [
+      vecEq("S2", "t", 46668655440),
+      vecEq("S3", "t", 46671022260),
+      vecEq("S4", "t", 46673389080),
+      vecEq("S5", "t", 46675755900),
+      vecEq("S5", "weekday", 6),
+      vecEq("S6", "t", 46678122720),
+      eq("calendar.tekufahAt", ["shmuel", T, 2], 1, "m"),
+      eq("calendar.tekufahDayRule", [T], true, "agrees"),
+    ],
+    predict: { choices: ["wed", "thu", "fri"], answer: "thu", key: "predictTekufah" },
+    quotes: [
+      ["kh.9.5", "תשע מאות ל' וארבעת אלפים"],
+      ["kh.9.5", "בד' שעות ומחצה מליל ז'"],
+      ["kh.9.5", "בתחלת יום ו'"],
+      ["kh.9.7", "שהיא שנה תשיעית ממחזור ר\"ס"],
+      ["kh.9.7", "ביום שמיני מחדש ניסן"],
+      ["kh.9.8", "ופלא גדול הוא שתהיה צריך להוסיף ארבעה ימים"],
+    ],
+    cal: { year: T },
+  },
+  {
+    id: "c4",
+    ref: "10:1–2",
+    halachot: range(10, 1, 2),
+    light: ["tAda", "tShmuel"],
+    lines: [],
+    values: {
+      year: span("adaYear", "365-5-997-48"),
+      regaim: v("calendar.regaimPerPart", [], 76),
+      over: vec("I8", "sign", "10-21-121-48"),
+      excess: vec("I7", "sign", "0-0-0"),
+      quarter: span("adaQuarter", "91-7-519-31"),
+      diff: span("shmuelOverAda", "0-0-82-28"),
+    },
+    checks: [eq("calendar.duration", ["adaYearOverTwelve"], "10-21-121-48", "sign"), eq("calendar.duration", ["adaCycleExcess"], "0-0-0", "sign")],
+    quotes: [
+      ["kh.10.1", "שס\"ה יום וחמש שעות ותתקצ\"ז חלקים ומ\"ח רגע"],
+      ["kh.10.1", "והרגע אחד מע\"ו בחלק"],
+      ["kh.10.1", "סימן להן יכ\"א קכ\"א מ\"ח"],
+      ["kh.10.2", "צ\"א יום וז' שעות ותקי\"ט חלקים ול\"א רגע"],
+    ],
+    cal: { year: T },
+  },
+  {
+    id: "c5",
+    ref: "10:3–5",
+    halachot: range(10, 3, 5),
+    light: ["tAda"],
+    lines: [],
+    values: {
+      before: v("calendar.firstTekufahBefore", ["ada"], "0-9-642"),
+      first: vec("R1", "sign", "4-0-0"),
+      year: tek("ada", T, 2, "y", T),
+      ada4930: vec("R2", "sign", "3-14-86"),
+      r: vec("R2", "r", 4),
+      day: tek("ada", T, 2, "d", 28),
+    },
+    checks: [
+      vecEq("R1", "t", 350645760),
+      vecEq("R2", "t", 3546800747340),
+      eq("calendar.tekufahAt", ["ada", T, 2], 12, "m"),
+      eq("calendar.adaFirstYearGap", [4922], "0-9-642"),
+      eq("calendar.adaFirstYearGap", [1901], "0-9-642"),
+    ],
+    quotes: [
+      ["kh.10.3", "סימן להם ט' תרמ\"ב"],
+      ["kh.10.3", "בכל שנה ראשונה של כל מחזור"],
+      ["kh.10.5", "ותגרע מן הכל ט' שעות ותרמ\"ב חלקים"],
+    ],
+    cal: { year: T },
+  },
+  {
+    id: "c6",
+    ref: "10:6–7",
+    halachot: range(10, 6, 7),
+    light: ["tGap", "tShmuel", "tAda", "tTrue"],
+    lines: [],
+    values: {
+      year: tek("shmuel", T, 2, "y", T),
+      gap: v("calendar.tekufahGap", [T], "8-15-993-72", "sign"),
+      gap1: v("calendar.tekufahGap", [1], "7-0-0", "sign"),
+    },
+    checks: [eq("calendar.tekufahGap", [T], "ada", "earlier"), eq("calendar.tekufahGap", [1], "shmuel", "earlier")],
+    quotes: [
+      ["kh.10.6", "לפי שחשבון זה הוא האמת יותר מן הראשון"],
+      ["kh.10.7", "בכמו שני ימים קודם שתי התקופות"],
+    ],
+    cal: { year: T },
+  },
+];
+
+/** Units A–G in the learner's order (plan 6). Unit D has beats since R2, Unit E since R3, Unit F since R4, Units B and C since R5. */
 export const UNITS: UnitInfo[] = [
   { id: "a", chapters: "1–5", beats: [] },
-  { id: "b", chapters: "6–8", beats: [] },
-  { id: "c", chapters: "9–10", beats: [] },
+  { id: "b", chapters: "6–8", beats: UNIT_B },
+  { id: "c", chapters: "9–10", beats: UNIT_C },
   { id: "d", chapters: "11–13", beats: UNIT_D },
   { id: "e", chapters: "14–16", beats: UNIT_E, example: MOON_EXAMPLE_N },
   { id: "f", chapters: "17", beats: UNIT_F, example: VIS_EXAMPLE_N },
