@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 17 December 2026 (visual upgrade: phase V3a at the gate)
+Last updated: 18 December 2026 (visual upgrade: phase V3b at the gate)
 
 ## Rambam section, phase R4 (will the Moon be seen, chapter 17)
 
@@ -265,6 +265,23 @@ Local results on the final head: unit 2,300 passed; typecheck and lint clean; gu
 - U5-A10: one panel at a time: with both switches on, the belt panel shows and the comet panel waits.
 - U5-A11: the plan's "stand on Ceres: how many asteroids the eye could see" was not built in U5. Recommended for U6 or Phase 7.
 - U5-A12: the radiant Journey 8 computes from the two-body orbit is RA 46°, Dec +58°; the observed Perseid radiant is about RA 48°. That lies on the Perseus–Cassiopeia border, so the Journey says "one point, low in the north-east" and does not name a constellation.
+
+## Visual upgrade, phase V3b (relief at true scale, maps on thirteen moons)
+
+Built on `claude/project-thread-jcgpi2` from `main` at `3888942` (V3a merged). Design: `docs/V3-DESIGN.md` D3, D4, with the owner's Q2 and Q3 answers of 17 Dec 2026 19:30 UTC (relief at true scale; the 13 moons with a global mosaic, Titan its haze).
+
+**D4, the moons.** Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Phobos, Triton, Pluto and Charon wear the USGS Astrogeology global mosaics (public domain; one credit row), each a single filter, drawn by its brightness in the moon's own plain colour (the luma tint Neptune already used, now per body: `surfaces.ts lumaTarget`). Tag Model. The orientation comes from each GeoTIFF's own tags (tie point, ProjCenterLong): Europa, Ganymede, Callisto and Pluto are centred on 180° and are turned half a turn. Ground never imaged, or in polar night at the flyby (Triton's north, Pluto's and Charon's south, small polar gaps on three Galilean moons), is filled with the area mean of the seen ground, and their honesty item says so (`hud.why.surfaceMosaicFilled`; the others `surfaceMosaicTint`). Triton's orbit is retrograde, so the app's tidal frame (z along the orbit's pole) is the IAU south: its map is turned over in the build, and Voyager's imaged hemisphere lies on the sunlit pole (pictures: `/mnt/project-files/audits/visual/v3b-*.png`). Tests: `textures-built.test.ts` (no black ground; Pluto's and Charon's south flat at the mean; Triton's imaged half north), `surfaces.test.ts` (rows, tags, honesty keys, the tint keeps the plain colour's hue and luminance), `textures-lib.test.ts` (`rollHalf`, `toSrgb`).
+
+**D3, the relief.** `data/build/relief.ts` reduces three height models by area to 1k and 2k: the Moon from LOLA (SVS CGI Moon Kit `ldem_16_uint`), Mars from MOLA (USGS, 463 m, 2.1 GB read a row at a time), Mercury from the USGS MESSENGER model (665 m, centred on 180°, turned). They are 16-bit grey PNGs in 8 m steps with their own index, `data/relief.json` (7.2 MB in all; their own budget test, apart from the colour maps' 12 MB). A browser would decode them to 8 bits, so `render/heightPng.ts` reads them (inflate and the PNG row filters). `render/relief.ts` turns heights into slopes at true scale and builds the mip levels on the CPU (half-float RGBA). In the body shader (`materials/relief.ts`) the slopes tilt the normal for the Sun's angle μ0 only; the view angle keeps the smooth sphere, so the limb and the reflectance laws are unchanged on flat ground. On mid and high, a 12-step march toward the Sun decides how much of the Sun's disc a point sees (the ray rises at the Sun's height while the sphere falls away; the edge is softened by the Sun's angular radius), starting one texel out so the half-float rounding is not read as shadow. Relief is off on a disc under 60 px across and full from 120 px. `localStorage khu.relief = off` draws the bodies smooth, for the picture tests. Tests: `relief-built.test.ts` (known heights: the Selenean summit above 8.5 km, South Pole–Aitken below −5 km, Olympus Mons above 17 km, Hellas below −5 km, Rachmaninoff below −4.5 km, which also checks Mercury's half turn), `relief-lib.test.ts` (area weights, the PNG round trip, steps), `relief.test.ts` (slopes, mips, strength, the shader takes μ0 only, off under 60 px), `e2e/v3.spec.ts` (the half Moon's terminator scatters 16 px about a smooth curve with relief, 4 px without).
+
+**Flags for the owner (V3b):**
+- **V3-5 (from V3a).** Mercury's map (Solar System Scope, built from MESSENGER images) has shading of its own. Side-lit with and without relief (`v3b-mercury-relief-on.png`, `-off.png`), the craters near the terminator are lit from the Sun's side and the shadows do not visibly double, so Mercury's relief stays on. A look by eye would settle it.
+- **V3-6.** The 13 moon maps are 1k only. The colour maps' download budget (12 MB, `textures-built.test.ts`, not loosened) holds 1k for all thirteen (1.1 MB) but not 2k (4.1 MB more). Close up, a moon is softer than the planets. Raising the budget is the owner's call.
+- **V3-7.** Fill: about a third of Pluto's source and half of Triton's is no data; those areas are drawn at the mean, flat, and said so in the honesty tag. On Triton the edge between seen and filled ground shows as a soft arc near the terminator.
+- **V3-8.** Height steps are 8 m (a slope of 0.09° across a 2k texel of the Moon); 2 m steps would cost a quarter more bytes for no visible change.
+- **V3-9.** Hebrew: 2 new strings (`hud.why.surfaceMosaicTint`, `surfaceMosaicFilled`) in `docs/HEBREW-REVIEW-V3.md`.
+
+**Checks (18 Dec 2026).** Unit 2,915 pass (25 new); typecheck, lint and guard clean; `e2e/v3.spec.ts` 4 of 4. Full local e2e: CHECKS_V3B_E2E.
 
 ## Visual upgrade, phase V3a (Saturn's rings, the Earth's clouds, V2's leftovers)
 
