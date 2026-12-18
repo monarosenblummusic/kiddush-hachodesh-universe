@@ -37,14 +37,14 @@ describe("relief (V3 D3)", () => {
     expect(f.levels[0]!.data[(4 * w + 3) * 4 + 1]!).toBeGreaterThan(0);
     expect(f.maxH).toBeCloseTo(0.8, 6);
   });
-  it("is off on a disc under 60 px across and full from 120 px; the Moon, Mars and Mercury carry it", () => {
+  it("is off on a disc under 60 px across and full from 120 px; the Moon and Mars carry it (not Mercury, V3B-AUDIT S1)", () => {
     expect(reliefStrength(RELIEF_MIN_PX - 0.01)).toBe(0);
     expect(reliefStrength(RELIEF_MIN_PX)).toBe(0);
     expect(reliefStrength(1.5 * RELIEF_MIN_PX)).toBeCloseTo(0.5, 12);
     expect(reliefStrength(2 * RELIEF_MIN_PX)).toBe(1);
     expect(reliefStrength(1e4)).toBe(1);
     expect(RELIEF_MIN_PX * 2).toBe(60);
-    expect(Object.keys(HEIGHT_MAP).sort()).toEqual(["Mars", "Mercury", "Moon"]);
+    expect(Object.keys(HEIGHT_MAP).sort()).toEqual(["Mars", "Moon"]);
     expect(MARCH_STEPS).toBe(12);
   });
   it("tilts only μ0 in the body shader: the view angle keeps the smooth sphere's normal", () => {

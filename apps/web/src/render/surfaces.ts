@@ -19,7 +19,7 @@ export const COLOUR_MAP: Partial<Record<BodyId, string>> = {
   Phobos: "phobos", Triton: "triton", Pluto: "pluto", Charon: "charon",
 };
 
-/** The grey moon maps of V3 D4 (one filter): drawn by their brightness alone, in the moon's plain colour. */
+/** The grey maps of V3 D4 (USGS mosaics): drawn by their brightness alone, in the colour chosen for the body (bodyColor), which is not measured. */
 export const MOON_MOSAICS: ReadonlySet<string> = new Set(["io", "europa", "ganymede", "callisto", "enceladus", "tethys", "dione", "rhea", "iapetus", "phobos", "triton", "pluto", "charon"]);
 /** Moon maps with ground never seen (or dark at the flyby) filled with the mean of the seen ground (data/build/textures.ts noData). */
 export const FILLED_MOSAICS: ReadonlySet<string> = new Set(["europa", "ganymede", "callisto", "triton", "pluto", "charon"]);
@@ -70,7 +70,10 @@ export const SURFACE_WHY: Record<string, string> = {
   uranus: "surfaceArtist",
   neptune: "surfaceArtist",
   "earth-clouds": "surfaceClouds",
+  // V3B-AUDIT B1: the light and dark are the mosaic's; the hue is a colour chosen for the body, not measured.
   ...Object.fromEntries([...MOON_MOSAICS].map((m) => [m, FILLED_MOSAICS.has(m) ? "surfaceMosaicFilled" : "surfaceMosaicTint"])),
+  phobos: "surfaceMosaicPhobos",
+  iapetus: "surfaceMosaicIapetus",
 };
 
 const lum = (c: readonly number[]) => 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;

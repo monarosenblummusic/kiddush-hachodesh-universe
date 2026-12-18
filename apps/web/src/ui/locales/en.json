@@ -442,9 +442,11 @@
       "surfaceOtherDate": "{{names}}: the surface is a spacecraft map of another date; the clouds have moved since",
       "surfaceTint": "{{names}}: the surface is built on spacecraft data, its colour set by the map's author",
       "surfaceArtist": "{{names}}: the surface is drawn by an artist from spacecraft images",
+      "surfaceMosaicTint": "{{names}}: the light and dark of the surface are from a spacecraft mosaic; its colour is one chosen for the body, not measured",
+      "surfaceMosaicFilled": "{{names}}: the light and dark of the surface are from a spacecraft mosaic; its colour is one chosen for the body, not measured; ground never imaged is filled with the mean",
+      "surfaceMosaicPhobos": "{{names}}: the light and dark of the surface are from a spacecraft mosaic, drawn on a sphere although the body is not round; its colour is one chosen for the body, not measured",
+      "surfaceMosaicIapetus": "{{names}}: the light and dark of the surface are from a spacecraft mosaic whose makers evened out the dark and bright hemispheres (about 1.7 to 1 here, about 10 to 1 in reality); its colour is one chosen for the body, not measured",
       "surfaceClouds": "{{names}}: the clouds are one moment's, frozen; not today's clouds",
-      "surfaceMosaicTint": "{{names}}: the surface is a spacecraft mosaic in one filter, drawn in the moon's mean colour",
-      "surfaceMosaicFilled": "{{names}}: the surface is a spacecraft mosaic in one filter, drawn in the moon's mean colour; ground never imaged is filled with the mean",
       "airHaze": "{{names}}: the blue haze of the air is drawn by eye"
     },
     "millionMi": "{{n}} million mi",

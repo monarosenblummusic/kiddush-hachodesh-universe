@@ -1477,461 +1477,6 @@
       "encoding": "linear"
     },
     {
-      "path": "textures/io-1k.webp",
-      "bytes": 34200,
-      "sha256": "32adba715cdf798d7bb839caaf979dfc0f45b6ced870510d61243db5a428f858",
-      "builtBy": "data/build/textures.ts",
-      "description": "Io, colour map, 1024 × 512, equirectangular. Galileo and Voyager mosaic in one filter, coloured with Io's mean colour.",
-      "map": "io",
-      "body": "Io",
-      "kind": "colour",
-      "size": 1024,
-      "tag": "Model",
-      "why": "Galileo and Voyager mosaic in one filter, coloured with Io's mean colour",
-      "mean": [
-        0.15091788528589936,
-        0.15089973164698556,
-        0.15091788528589936
-      ],
-      "shown": true,
-      "encoding": "sRGB",
-      "centreLonE": 0,
-      "eastRight": true,
-      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
-      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
-      "source": {
-        "name": "USGS Astrogeology global mosaics",
-        "version": "read 17 December 2026",
-        "licence": "USGS and NASA: public domain",
-        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; the one-filter mosaics are drawn in each moon's mean colour.",
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
-      },
-      "download": {
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Io_GalileoSSI-Voyager_Global_Mosaic_1km.tif",
-        "sha256": "cf65a0323aac9c4c9eb582aa7b7ce0d36be8e445316fa6dba49ab5647b63584c"
-      }
-    },
-    {
-      "path": "textures/enceladus-1k.webp",
-      "bytes": 149420,
-      "sha256": "f817bcc686537739a43a7092540c9ad452a66c6fa9e02f519a15b2d24a7f7814",
-      "builtBy": "data/build/textures.ts",
-      "description": "Enceladus, colour map, 1024 × 512, equirectangular. Cassini mosaic in one filter, coloured with Enceladus's mean colour.",
-      "map": "enceladus",
-      "body": "Enceladus",
-      "kind": "colour",
-      "size": 1024,
-      "tag": "Model",
-      "why": "Cassini mosaic in one filter, coloured with Enceladus's mean colour",
-      "mean": [
-        0.15161221440200093,
-        0.15159096450030018,
-        0.15161221440200093
-      ],
-      "shown": true,
-      "encoding": "sRGB",
-      "centreLonE": 0,
-      "eastRight": true,
-      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
-      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
-      "source": {
-        "name": "USGS Astrogeology global mosaics",
-        "version": "read 17 December 2026",
-        "licence": "USGS and NASA: public domain",
-        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; the one-filter mosaics are drawn in each moon's mean colour.",
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
-      },
-      "download": {
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Enceladus_Cassini_mosaic_global_110m.tif",
-        "sha256": "c9d29292141dd986e52b2a24b692df34701d1dabaee69bcb9fb64ebc6baba335"
-      }
-    },
-    {
-      "path": "textures/tethys-1k.webp",
-      "bytes": 135916,
-      "sha256": "89892708adb1996393356c9171b6900aea062e21a102a7e66241858b0b586976",
-      "builtBy": "data/build/textures.ts",
-      "description": "Tethys, colour map, 1024 × 512, equirectangular. Cassini mosaic in one filter, coloured with Tethys's mean colour.",
-      "map": "tethys",
-      "body": "Tethys",
-      "kind": "colour",
-      "size": 1024,
-      "tag": "Model",
-      "why": "Cassini mosaic in one filter, coloured with Tethys's mean colour",
-      "mean": [
-        0.20130327632992284,
-        0.20127568138779478,
-        0.20130327632992284
-      ],
-      "shown": true,
-      "encoding": "sRGB",
-      "centreLonE": 0,
-      "eastRight": true,
-      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
-      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
-      "source": {
-        "name": "USGS Astrogeology global mosaics",
-        "version": "read 17 December 2026",
-        "licence": "USGS and NASA: public domain",
-        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; the one-filter mosaics are drawn in each moon's mean colour.",
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
-      },
-      "download": {
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Tethys_Cassini_mosaic_global_293m.tif",
-        "sha256": "40723c3ebfaaa52a657827b37309bc84234811db1cf26a21d086e26aba2b3640"
-      }
-    },
-    {
-      "path": "textures/dione-1k.webp",
-      "bytes": 146718,
-      "sha256": "dfcb3ecfd9ef42aff9e46a4cd8552a4cc46770680aab12c225d57f7b12fdbbbb",
-      "builtBy": "data/build/textures.ts",
-      "description": "Dione, colour map, 1024 × 512, equirectangular. Cassini and Voyager mosaic in one filter, coloured with Dione's mean colour.",
-      "map": "dione",
-      "body": "Dione",
-      "kind": "colour",
-      "size": 1024,
-      "tag": "Model",
-      "why": "Cassini and Voyager mosaic in one filter, coloured with Dione's mean colour",
-      "mean": [
-        0.2321676879728704,
-        0.23213304516146377,
-        0.2321676879728704
-      ],
-      "shown": true,
-      "encoding": "sRGB",
-      "centreLonE": 0,
-      "eastRight": true,
-      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
-      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
-      "source": {
-        "name": "USGS Astrogeology global mosaics",
-        "version": "read 17 December 2026",
-        "licence": "USGS and NASA: public domain",
-        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; the one-filter mosaics are drawn in each moon's mean colour.",
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
-      },
-      "download": {
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Dione_Cassini_Voyager_mosaic_global_154m.tif",
-        "sha256": "5c5d796c02e3c99fde5dd034e01dd1f25905699a4885843aed445ded955e08b5"
-      }
-    },
-    {
-      "path": "textures/rhea-1k.webp",
-      "bytes": 102122,
-      "sha256": "78afa5ced20fae3e4f28627cd34b38f6d3cb532b93c2034664f64ac1e17b021a",
-      "builtBy": "data/build/textures.ts",
-      "description": "Rhea, colour map, 1024 × 512, equirectangular. Cassini and Voyager mosaic in one filter, coloured with Rhea's mean colour.",
-      "map": "rhea",
-      "body": "Rhea",
-      "kind": "colour",
-      "size": 1024,
-      "tag": "Model",
-      "why": "Cassini and Voyager mosaic in one filter, coloured with Rhea's mean colour",
-      "mean": [
-        0.15912679249853112,
-        0.1591097737572157,
-        0.15912679249853112
-      ],
-      "shown": true,
-      "encoding": "sRGB",
-      "centreLonE": 0,
-      "eastRight": true,
-      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
-      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
-      "source": {
-        "name": "USGS Astrogeology global mosaics",
-        "version": "read 17 December 2026",
-        "licence": "USGS and NASA: public domain",
-        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; the one-filter mosaics are drawn in each moon's mean colour.",
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
-      },
-      "download": {
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Rhea_Cassini_Voyager_mosaic_global_417m.tif",
-        "sha256": "ce537c3c93670a0d4ea5a64b99bffb76ff308727eb3eabeee0a38cf9f6f1abc7"
-      }
-    },
-    {
-      "path": "textures/iapetus-1k.webp",
-      "bytes": 134382,
-      "sha256": "5f3d43c88218166c284e8896a7a9fc50030040dc586af98dcd2cf49ffdc7dda5",
-      "builtBy": "data/build/textures.ts",
-      "description": "Iapetus, colour map, 1024 × 512, equirectangular. Cassini and Voyager mosaic in one filter, its brightness evened out by the mosaic's makers, coloured with Iapetus's mean colour.",
-      "map": "iapetus",
-      "body": "Iapetus",
-      "kind": "colour",
-      "size": 1024,
-      "tag": "Model",
-      "why": "Cassini and Voyager mosaic in one filter, its brightness evened out by the mosaic's makers, coloured with Iapetus's mean colour",
-      "mean": [
-        0.19415002068306564,
-        0.1941001426688857,
-        0.19415002068306564
-      ],
-      "shown": true,
-      "encoding": "sRGB",
-      "centreLonE": 0,
-      "eastRight": true,
-      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
-      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
-      "source": {
-        "name": "USGS Astrogeology global mosaics",
-        "version": "read 17 December 2026",
-        "licence": "USGS and NASA: public domain",
-        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; the one-filter mosaics are drawn in each moon's mean colour.",
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
-      },
-      "download": {
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Iapetus_Cassini_Voyager_mosaic_global_783m.tif",
-        "sha256": "eb8acdbed3af495102b6ec6d3efce1f03dc6bc39bb43323c23231ce590494d6e"
-      }
-    },
-    {
-      "path": "textures/phobos-1k.webp",
-      "bytes": 83578,
-      "sha256": "ef31b05056e6c1752e9dac07c2d5d353bc057f1c2fae121b4571fa1a19490e8a",
-      "builtBy": "data/build/textures.ts",
-      "description": "Phobos, colour map, 1024 × 512, equirectangular. Viking Orbiter mosaic in one filter on a round globe, coloured with Phobos's mean colour; Phobos is not round.",
-      "map": "phobos",
-      "body": "Phobos",
-      "kind": "colour",
-      "size": 1024,
-      "tag": "Model",
-      "why": "Viking Orbiter mosaic in one filter on a round globe, coloured with Phobos's mean colour; Phobos is not round",
-      "mean": [
-        0.2751179039753301,
-        0.27506762912076194,
-        0.2751179039753301
-      ],
-      "shown": true,
-      "encoding": "sRGB",
-      "centreLonE": 0,
-      "eastRight": true,
-      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
-      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
-      "source": {
-        "name": "USGS Astrogeology global mosaics",
-        "version": "read 17 December 2026",
-        "licence": "USGS and NASA: public domain",
-        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; the one-filter mosaics are drawn in each moon's mean colour.",
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
-      },
-      "download": {
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Phobos_Viking_Mosaic_40ppd_DLRcontrol.tif",
-        "sha256": "d7934d5b209e5f31ed26297e1e85a4713d8d0aa2906111ffe4b3d60d02ae0ccb"
-      }
-    },
-    {
-      "path": "textures/europa-1k.webp",
-      "bytes": 79482,
-      "sha256": "c396ab9977474df59b989646d7408e5306d0e5c5adee25ebee6baba81bf06577",
-      "builtBy": "data/build/textures.ts",
-      "description": "Europa, colour map, 1024 × 512, equirectangular. Galileo and Voyager mosaic in one filter, coloured with Europa's mean colour.",
-      "map": "europa",
-      "body": "Europa",
-      "kind": "colour",
-      "size": 1024,
-      "tag": "Model",
-      "why": "Galileo and Voyager mosaic in one filter, coloured with Europa's mean colour",
-      "mean": [
-        0.3124201654712806,
-        0.312325498647325,
-        0.3124201654712806
-      ],
-      "shown": true,
-      "encoding": "sRGB",
-      "centreLonE": 0,
-      "eastRight": true,
-      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong. The source is centred on 180°; the build turns it half round so 0° is at the centre.",
-      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
-      "source": {
-        "name": "USGS Astrogeology global mosaics",
-        "version": "read 17 December 2026",
-        "licence": "USGS and NASA: public domain",
-        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; the one-filter mosaics are drawn in each moon's mean colour.",
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
-      },
-      "download": {
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Europa_Voyager_GalileoSSI_global_mosaic_500m.tif",
-        "sha256": "a323f0c9ccb47d5af9902ea8297fe81f9a9708795645b80801f103c3f7c9a624"
-      }
-    },
-    {
-      "path": "textures/ganymede-1k.webp",
-      "bytes": 48724,
-      "sha256": "267dbe2959412bf982d2a45078ba0f1b2109012eecaa84227f8806f881b5e2c0",
-      "builtBy": "data/build/textures.ts",
-      "description": "Ganymede, colour map, 1024 × 512, equirectangular. Galileo and Voyager mosaic in one filter, coloured with Ganymede's mean colour.",
-      "map": "ganymede",
-      "body": "Ganymede",
-      "kind": "colour",
-      "size": 1024,
-      "tag": "Model",
-      "why": "Galileo and Voyager mosaic in one filter, coloured with Ganymede's mean colour",
-      "mean": [
-        0.07605404007326795,
-        0.0760167830550979,
-        0.07605404007326795
-      ],
-      "shown": true,
-      "encoding": "sRGB",
-      "centreLonE": 0,
-      "eastRight": true,
-      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong. The source is centred on 180°; the build turns it half round so 0° is at the centre.",
-      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
-      "source": {
-        "name": "USGS Astrogeology global mosaics",
-        "version": "read 17 December 2026",
-        "licence": "USGS and NASA: public domain",
-        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; the one-filter mosaics are drawn in each moon's mean colour.",
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
-      },
-      "download": {
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Ganymede_Voyager_GalileoSSI_global_mosaic_1km.tif",
-        "sha256": "c2c8d9506b8cf8f7a0a90d823d9052e91c8d9885cf7267fdce8de8216f4df888"
-      }
-    },
-    {
-      "path": "textures/callisto-1k.webp",
-      "bytes": 55092,
-      "sha256": "44e3fc7a14035481edc15fc5283d35146d38fb15d889aeb600d4663c358aebd1",
-      "builtBy": "data/build/textures.ts",
-      "description": "Callisto, colour map, 1024 × 512, equirectangular. Galileo and Voyager mosaic in one filter, coloured with Callisto's mean colour.",
-      "map": "callisto",
-      "body": "Callisto",
-      "kind": "colour",
-      "size": 1024,
-      "tag": "Model",
-      "why": "Galileo and Voyager mosaic in one filter, coloured with Callisto's mean colour",
-      "mean": [
-        0.04866459261839459,
-        0.04864938093771233,
-        0.04866459261839459
-      ],
-      "shown": true,
-      "encoding": "sRGB",
-      "centreLonE": 0,
-      "eastRight": true,
-      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong. The source is centred on 180°; the build turns it half round so 0° is at the centre.",
-      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
-      "source": {
-        "name": "USGS Astrogeology global mosaics",
-        "version": "read 17 December 2026",
-        "licence": "USGS and NASA: public domain",
-        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; the one-filter mosaics are drawn in each moon's mean colour.",
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
-      },
-      "download": {
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Callisto_Voyager_GalileoSSI_global_mosaic_1km.tif",
-        "sha256": "e1f0bd2e0e05de605d067d6b5f5ededddaf31ca6c064562a1ca770f15a7dbaa3"
-      }
-    },
-    {
-      "path": "textures/triton-1k.webp",
-      "bytes": 32532,
-      "sha256": "5ae27267d9b9ac266201b9e55b4eb9a98943b6f3a4247cd505680b55a5e5f50c",
-      "builtBy": "data/build/textures.ts",
-      "description": "Triton, colour map, 1024 × 512, equirectangular. Voyager 2 mosaic of one hemisphere, drawn in Triton's mean colour; the rest, never seen, is filled with the mean.",
-      "map": "triton",
-      "body": "Triton",
-      "kind": "colour",
-      "size": 1024,
-      "tag": "Model",
-      "why": "Voyager 2 mosaic of one hemisphere, drawn in Triton's mean colour; the rest, never seen, is filled with the mean",
-      "mean": [
-        0.33231538203814703,
-        0.33225365925600425,
-        0.33231538203814703
-      ],
-      "shown": true,
-      "encoding": "sRGB",
-      "centreLonE": 0,
-      "eastRight": true,
-      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive, centre from its tie point and ProjCenterLong. Turned half a turn for the app's frame, whose pole is Triton's orbit pole (IAU south): the map's north and east are that frame's",
-      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
-      "source": {
-        "name": "USGS Astrogeology global mosaics",
-        "version": "read 17 December 2026",
-        "licence": "USGS and NASA: public domain",
-        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; the one-filter mosaics are drawn in each moon's mean colour.",
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
-      },
-      "download": {
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Triton_Voyager2_ClrMosaic_GlobalFill_600m.tif",
-        "sha256": "f20ed332e85df469725629b81d3a73ad026897fe561ec59d6245d249a09507db"
-      }
-    },
-    {
-      "path": "textures/pluto-1k.webp",
-      "bytes": 59040,
-      "sha256": "40c5496375f7e219d6d117763d93c47cbb5c0a2a5e1acc7484bdc24543a196ca",
-      "builtBy": "data/build/textures.ts",
-      "description": "Pluto, colour map, 1024 × 512, equirectangular. New Horizons mosaic in one filter, coloured with Pluto's mean colour; the side away from the 2015 flyby is coarse, and the south, in polar night then, is filled with the mean.",
-      "map": "pluto",
-      "body": "Pluto",
-      "kind": "colour",
-      "size": 1024,
-      "tag": "Model",
-      "why": "New Horizons mosaic in one filter, coloured with Pluto's mean colour; the side away from the 2015 flyby is coarse, and the south, in polar night then, is filled with the mean",
-      "mean": [
-        0.16727530065127363,
-        0.16724919942152866,
-        0.16727530065127363
-      ],
-      "shown": true,
-      "encoding": "sRGB",
-      "centreLonE": 0,
-      "eastRight": true,
-      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong. The source is centred on 180°; the build turns it half round so 0° is at the centre.",
-      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
-      "source": {
-        "name": "USGS Astrogeology global mosaics",
-        "version": "read 17 December 2026",
-        "licence": "USGS and NASA: public domain",
-        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; the one-filter mosaics are drawn in each moon's mean colour.",
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
-      },
-      "download": {
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Pluto_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif",
-        "sha256": "592b7fb0f88cafa0bedf9f33bb71e983952a250ee8577edf2abfe814b473356b"
-      }
-    },
-    {
-      "path": "textures/charon-1k.webp",
-      "bytes": 49114,
-      "sha256": "daf85a0bba3284303b2e97c6ac376a45d47f9612141c75fdd0f59a26c2f941fd",
-      "builtBy": "data/build/textures.ts",
-      "description": "Charon, colour map, 1024 × 512, equirectangular. New Horizons mosaic in one filter, coloured with Charon's mean colour; the side away from the 2015 flyby is coarse, and the south, in polar night then, is filled with the mean.",
-      "map": "charon",
-      "body": "Charon",
-      "kind": "colour",
-      "size": 1024,
-      "tag": "Model",
-      "why": "New Horizons mosaic in one filter, coloured with Charon's mean colour; the side away from the 2015 flyby is coarse, and the south, in polar night then, is filled with the mean",
-      "mean": [
-        0.2582988445273807,
-        0.2582591555280644,
-        0.2582988445273807
-      ],
-      "shown": true,
-      "encoding": "sRGB",
-      "centreLonE": 0,
-      "eastRight": true,
-      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
-      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
-      "source": {
-        "name": "USGS Astrogeology global mosaics",
-        "version": "read 17 December 2026",
-        "licence": "USGS and NASA: public domain",
-        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; the one-filter mosaics are drawn in each moon's mean colour.",
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
-      },
-      "download": {
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Charon_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif",
-        "sha256": "4a874809e0a33a851cd026b8e4647f5875ed15807e677d413812367509564b00"
-      }
-    },
-    {
       "path": "relief/moon-height-1k.png",
       "bytes": 615424,
       "sha256": "a1110858ac20be330689410b63cdb0dbd9876ac2e49378c78e92e4f47944d023",
@@ -2028,7 +1573,7 @@
         "name": "USGS Astrogeology global height models",
         "version": "read 17 December 2026",
         "licence": "USGS and NASA: public domain",
-        "credit": "Heights of Mars and Mercury: USGS Astrogeology Science Center, from the Mars Global Surveyor laser altimeter (MOLA; Smith et al.) and MESSENGER images (USGS global DEM, Becker et al. 2016).",
+        "credit": "Heights of Mars: USGS Astrogeology Science Center, from the Mars Global Surveyor laser altimeter (MOLA; Smith et al.).",
         "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
       },
       "download": {
@@ -2063,7 +1608,7 @@
         "name": "USGS Astrogeology global height models",
         "version": "read 17 December 2026",
         "licence": "USGS and NASA: public domain",
-        "credit": "Heights of Mars and Mercury: USGS Astrogeology Science Center, from the Mars Global Surveyor laser altimeter (MOLA; Smith et al.) and MESSENGER images (USGS global DEM, Becker et al. 2016).",
+        "credit": "Heights of Mars: USGS Astrogeology Science Center, from the Mars Global Surveyor laser altimeter (MOLA; Smith et al.).",
         "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
       },
       "download": {
@@ -2072,73 +1617,458 @@
       }
     },
     {
-      "path": "relief/mercury-height-1k.png",
-      "bytes": 551921,
-      "sha256": "a8e697a85fd5fbc73134c1920c7df3c5adc4b83b143b3be9c09810d0c63d5ed7",
-      "builtBy": "data/build/relief.ts",
-      "description": "Mercury, heights, 1024 × 512, equirectangular, 16-bit grey PNG: metres above the sphere of 2,439.4 km = -5360 + value × 8. heights from MESSENGER stereo images, at true scale.",
-      "map": "mercury-height",
-      "body": "Mercury",
-      "kind": "height",
+      "path": "textures/io-1k.webp",
+      "bytes": 34200,
+      "sha256": "32adba715cdf798d7bb839caaf979dfc0f45b6ced870510d61243db5a428f858",
+      "builtBy": "data/build/textures.ts",
+      "description": "Io, colour map, 1024 × 512, equirectangular. Galileo and Voyager mosaic in one filter, drawn grey and given a colour chosen for the body, not measured.",
+      "map": "io",
+      "body": "Io",
+      "kind": "colour",
       "size": 1024,
-      "tag": "Real data",
-      "why": "heights from MESSENGER stereo images, at true scale",
-      "stepM": 8,
-      "baseM": -5360,
-      "rangeM": [
-        -5357,
-        4435
+      "tag": "Model",
+      "why": "Galileo and Voyager mosaic in one filter, drawn grey and given a colour chosen for the body, not measured",
+      "mean": [
+        0.15091788528589936,
+        0.15089973164698556,
+        0.15091788528589936
       ],
       "shown": true,
-      "encoding": "linear",
+      "encoding": "sRGB",
       "centreLonE": 0,
       "eastRight": true,
+      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
       "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
       "source": {
-        "name": "USGS Astrogeology global height models",
+        "name": "USGS Astrogeology global mosaics",
         "version": "read 17 December 2026",
         "licence": "USGS and NASA: public domain",
-        "credit": "Heights of Mars and Mercury: USGS Astrogeology Science Center, from the Mars Global Surveyor laser altimeter (MOLA; Smith et al.) and MESSENGER images (USGS global DEM, Becker et al. 2016).",
+        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; drawn by their brightness, in a colour chosen for each body.",
         "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
       },
       "download": {
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Mercury_Messenger_USGS_DEM_Global_665m_v2.tif",
-        "sha256": "defce776241dcaf44cb0f081ee508c17dbea28aa5a22880bf7a5e8c25f96cbea"
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Io_GalileoSSI-Voyager_Global_Mosaic_1km.tif",
+        "sha256": "cf65a0323aac9c4c9eb582aa7b7ce0d36be8e445316fa6dba49ab5647b63584c"
       }
     },
     {
-      "path": "relief/mercury-height-2k.png",
-      "bytes": 1909455,
-      "sha256": "1cc9f58be8cebce936976ac265c65f7820c7cde623f03ac40628c77fd69236ca",
-      "builtBy": "data/build/relief.ts",
-      "description": "Mercury, heights, 2048 × 1024, equirectangular, 16-bit grey PNG: metres above the sphere of 2,439.4 km = -5360 + value × 8. heights from MESSENGER stereo images, at true scale.",
-      "map": "mercury-height",
-      "body": "Mercury",
-      "kind": "height",
-      "size": 2048,
-      "tag": "Real data",
-      "why": "heights from MESSENGER stereo images, at true scale",
-      "stepM": 8,
-      "baseM": -5360,
-      "rangeM": [
-        -5357,
-        4435
+      "path": "textures/europa-1k.webp",
+      "bytes": 79482,
+      "sha256": "c396ab9977474df59b989646d7408e5306d0e5c5adee25ebee6baba81bf06577",
+      "builtBy": "data/build/textures.ts",
+      "description": "Europa, colour map, 1024 × 512, equirectangular. Galileo and Voyager mosaic in one filter, drawn grey and given a colour chosen for the body, not measured.",
+      "map": "europa",
+      "body": "Europa",
+      "kind": "colour",
+      "size": 1024,
+      "tag": "Model",
+      "why": "Galileo and Voyager mosaic in one filter, drawn grey and given a colour chosen for the body, not measured",
+      "mean": [
+        0.3124201654712806,
+        0.312325498647325,
+        0.3124201654712806
       ],
       "shown": true,
-      "encoding": "linear",
+      "encoding": "sRGB",
       "centreLonE": 0,
       "eastRight": true,
+      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong. The source is centred on 180°; the build turns it half round so 0° is at the centre.",
       "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
       "source": {
-        "name": "USGS Astrogeology global height models",
+        "name": "USGS Astrogeology global mosaics",
         "version": "read 17 December 2026",
         "licence": "USGS and NASA: public domain",
-        "credit": "Heights of Mars and Mercury: USGS Astrogeology Science Center, from the Mars Global Surveyor laser altimeter (MOLA; Smith et al.) and MESSENGER images (USGS global DEM, Becker et al. 2016).",
+        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; drawn by their brightness, in a colour chosen for each body.",
         "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
       },
       "download": {
-        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Mercury_Messenger_USGS_DEM_Global_665m_v2.tif",
-        "sha256": "defce776241dcaf44cb0f081ee508c17dbea28aa5a22880bf7a5e8c25f96cbea"
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Europa_Voyager_GalileoSSI_global_mosaic_500m.tif",
+        "sha256": "a323f0c9ccb47d5af9902ea8297fe81f9a9708795645b80801f103c3f7c9a624"
+      }
+    },
+    {
+      "path": "textures/ganymede-1k.webp",
+      "bytes": 48724,
+      "sha256": "267dbe2959412bf982d2a45078ba0f1b2109012eecaa84227f8806f881b5e2c0",
+      "builtBy": "data/build/textures.ts",
+      "description": "Ganymede, colour map, 1024 × 512, equirectangular. Galileo and Voyager mosaic in one filter, drawn grey and given a colour chosen for the body, not measured.",
+      "map": "ganymede",
+      "body": "Ganymede",
+      "kind": "colour",
+      "size": 1024,
+      "tag": "Model",
+      "why": "Galileo and Voyager mosaic in one filter, drawn grey and given a colour chosen for the body, not measured",
+      "mean": [
+        0.07605404007326795,
+        0.0760167830550979,
+        0.07605404007326795
+      ],
+      "shown": true,
+      "encoding": "sRGB",
+      "centreLonE": 0,
+      "eastRight": true,
+      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong. The source is centred on 180°; the build turns it half round so 0° is at the centre.",
+      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
+      "source": {
+        "name": "USGS Astrogeology global mosaics",
+        "version": "read 17 December 2026",
+        "licence": "USGS and NASA: public domain",
+        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; drawn by their brightness, in a colour chosen for each body.",
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
+      },
+      "download": {
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Ganymede_Voyager_GalileoSSI_global_mosaic_1km.tif",
+        "sha256": "c2c8d9506b8cf8f7a0a90d823d9052e91c8d9885cf7267fdce8de8216f4df888"
+      }
+    },
+    {
+      "path": "textures/callisto-1k.webp",
+      "bytes": 55092,
+      "sha256": "44e3fc7a14035481edc15fc5283d35146d38fb15d889aeb600d4663c358aebd1",
+      "builtBy": "data/build/textures.ts",
+      "description": "Callisto, colour map, 1024 × 512, equirectangular. Galileo and Voyager mosaic in one filter, drawn grey and given a colour chosen for the body, not measured.",
+      "map": "callisto",
+      "body": "Callisto",
+      "kind": "colour",
+      "size": 1024,
+      "tag": "Model",
+      "why": "Galileo and Voyager mosaic in one filter, drawn grey and given a colour chosen for the body, not measured",
+      "mean": [
+        0.04866459261839459,
+        0.04864938093771233,
+        0.04866459261839459
+      ],
+      "shown": true,
+      "encoding": "sRGB",
+      "centreLonE": 0,
+      "eastRight": true,
+      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong. The source is centred on 180°; the build turns it half round so 0° is at the centre.",
+      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
+      "source": {
+        "name": "USGS Astrogeology global mosaics",
+        "version": "read 17 December 2026",
+        "licence": "USGS and NASA: public domain",
+        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; drawn by their brightness, in a colour chosen for each body.",
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
+      },
+      "download": {
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Callisto_Voyager_GalileoSSI_global_mosaic_1km.tif",
+        "sha256": "e1f0bd2e0e05de605d067d6b5f5ededddaf31ca6c064562a1ca770f15a7dbaa3"
+      }
+    },
+    {
+      "path": "textures/enceladus-1k.webp",
+      "bytes": 149420,
+      "sha256": "f817bcc686537739a43a7092540c9ad452a66c6fa9e02f519a15b2d24a7f7814",
+      "builtBy": "data/build/textures.ts",
+      "description": "Enceladus, colour map, 1024 × 512, equirectangular. Cassini mosaic in one filter, drawn grey and given a colour chosen for the body, not measured.",
+      "map": "enceladus",
+      "body": "Enceladus",
+      "kind": "colour",
+      "size": 1024,
+      "tag": "Model",
+      "why": "Cassini mosaic in one filter, drawn grey and given a colour chosen for the body, not measured",
+      "mean": [
+        0.15161221440200093,
+        0.15159096450030018,
+        0.15161221440200093
+      ],
+      "shown": true,
+      "encoding": "sRGB",
+      "centreLonE": 0,
+      "eastRight": true,
+      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
+      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
+      "source": {
+        "name": "USGS Astrogeology global mosaics",
+        "version": "read 17 December 2026",
+        "licence": "USGS and NASA: public domain",
+        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; drawn by their brightness, in a colour chosen for each body.",
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
+      },
+      "download": {
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Enceladus_Cassini_mosaic_global_110m.tif",
+        "sha256": "c9d29292141dd986e52b2a24b692df34701d1dabaee69bcb9fb64ebc6baba335"
+      }
+    },
+    {
+      "path": "textures/tethys-1k.webp",
+      "bytes": 135916,
+      "sha256": "89892708adb1996393356c9171b6900aea062e21a102a7e66241858b0b586976",
+      "builtBy": "data/build/textures.ts",
+      "description": "Tethys, colour map, 1024 × 512, equirectangular. Cassini mosaic in one filter, drawn grey and given a colour chosen for the body, not measured.",
+      "map": "tethys",
+      "body": "Tethys",
+      "kind": "colour",
+      "size": 1024,
+      "tag": "Model",
+      "why": "Cassini mosaic in one filter, drawn grey and given a colour chosen for the body, not measured",
+      "mean": [
+        0.20130327632992284,
+        0.20127568138779478,
+        0.20130327632992284
+      ],
+      "shown": true,
+      "encoding": "sRGB",
+      "centreLonE": 0,
+      "eastRight": true,
+      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
+      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
+      "source": {
+        "name": "USGS Astrogeology global mosaics",
+        "version": "read 17 December 2026",
+        "licence": "USGS and NASA: public domain",
+        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; drawn by their brightness, in a colour chosen for each body.",
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
+      },
+      "download": {
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Tethys_Cassini_mosaic_global_293m.tif",
+        "sha256": "40723c3ebfaaa52a657827b37309bc84234811db1cf26a21d086e26aba2b3640"
+      }
+    },
+    {
+      "path": "textures/dione-1k.webp",
+      "bytes": 146718,
+      "sha256": "dfcb3ecfd9ef42aff9e46a4cd8552a4cc46770680aab12c225d57f7b12fdbbbb",
+      "builtBy": "data/build/textures.ts",
+      "description": "Dione, colour map, 1024 × 512, equirectangular. Cassini and Voyager mosaic in one filter, drawn grey and given a colour chosen for the body, not measured.",
+      "map": "dione",
+      "body": "Dione",
+      "kind": "colour",
+      "size": 1024,
+      "tag": "Model",
+      "why": "Cassini and Voyager mosaic in one filter, drawn grey and given a colour chosen for the body, not measured",
+      "mean": [
+        0.2321676879728704,
+        0.23213304516146377,
+        0.2321676879728704
+      ],
+      "shown": true,
+      "encoding": "sRGB",
+      "centreLonE": 0,
+      "eastRight": true,
+      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
+      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
+      "source": {
+        "name": "USGS Astrogeology global mosaics",
+        "version": "read 17 December 2026",
+        "licence": "USGS and NASA: public domain",
+        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; drawn by their brightness, in a colour chosen for each body.",
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
+      },
+      "download": {
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Dione_Cassini_Voyager_mosaic_global_154m.tif",
+        "sha256": "5c5d796c02e3c99fde5dd034e01dd1f25905699a4885843aed445ded955e08b5"
+      }
+    },
+    {
+      "path": "textures/rhea-1k.webp",
+      "bytes": 102122,
+      "sha256": "78afa5ced20fae3e4f28627cd34b38f6d3cb532b93c2034664f64ac1e17b021a",
+      "builtBy": "data/build/textures.ts",
+      "description": "Rhea, colour map, 1024 × 512, equirectangular. Cassini and Voyager mosaic in one filter, drawn grey and given a colour chosen for the body, not measured.",
+      "map": "rhea",
+      "body": "Rhea",
+      "kind": "colour",
+      "size": 1024,
+      "tag": "Model",
+      "why": "Cassini and Voyager mosaic in one filter, drawn grey and given a colour chosen for the body, not measured",
+      "mean": [
+        0.15912679249853112,
+        0.1591097737572157,
+        0.15912679249853112
+      ],
+      "shown": true,
+      "encoding": "sRGB",
+      "centreLonE": 0,
+      "eastRight": true,
+      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
+      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
+      "source": {
+        "name": "USGS Astrogeology global mosaics",
+        "version": "read 17 December 2026",
+        "licence": "USGS and NASA: public domain",
+        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; drawn by their brightness, in a colour chosen for each body.",
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
+      },
+      "download": {
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Rhea_Cassini_Voyager_mosaic_global_417m.tif",
+        "sha256": "ce537c3c93670a0d4ea5a64b99bffb76ff308727eb3eabeee0a38cf9f6f1abc7"
+      }
+    },
+    {
+      "path": "textures/iapetus-1k.webp",
+      "bytes": 134382,
+      "sha256": "5f3d43c88218166c284e8896a7a9fc50030040dc586af98dcd2cf49ffdc7dda5",
+      "builtBy": "data/build/textures.ts",
+      "description": "Iapetus, colour map, 1024 × 512, equirectangular. Cassini and Voyager mosaic in one filter, its brightness evened out by the mosaic's makers, drawn grey and given a colour chosen for the body, not measured.",
+      "map": "iapetus",
+      "body": "Iapetus",
+      "kind": "colour",
+      "size": 1024,
+      "tag": "Model",
+      "why": "Cassini and Voyager mosaic in one filter, its brightness evened out by the mosaic's makers, drawn grey and given a colour chosen for the body, not measured",
+      "mean": [
+        0.19415002068306564,
+        0.1941001426688857,
+        0.19415002068306564
+      ],
+      "shown": true,
+      "encoding": "sRGB",
+      "centreLonE": 0,
+      "eastRight": true,
+      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
+      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
+      "source": {
+        "name": "USGS Astrogeology global mosaics",
+        "version": "read 17 December 2026",
+        "licence": "USGS and NASA: public domain",
+        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; drawn by their brightness, in a colour chosen for each body.",
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
+      },
+      "download": {
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Iapetus_Cassini_Voyager_mosaic_global_783m.tif",
+        "sha256": "eb8acdbed3af495102b6ec6d3efce1f03dc6bc39bb43323c23231ce590494d6e"
+      }
+    },
+    {
+      "path": "textures/triton-1k.webp",
+      "bytes": 32532,
+      "sha256": "5ae27267d9b9ac266201b9e55b4eb9a98943b6f3a4247cd505680b55a5e5f50c",
+      "builtBy": "data/build/textures.ts",
+      "description": "Triton, colour map, 1024 × 512, equirectangular. Voyager 2 colour mosaic of one hemisphere, used for its brightness and given a colour chosen for the body, not measured; the rest, never seen, is filled with the mean.",
+      "map": "triton",
+      "body": "Triton",
+      "kind": "colour",
+      "size": 1024,
+      "tag": "Model",
+      "why": "Voyager 2 colour mosaic of one hemisphere, used for its brightness and given a colour chosen for the body, not measured; the rest, never seen, is filled with the mean",
+      "mean": [
+        0.33231538203814703,
+        0.33225365925600425,
+        0.33231538203814703
+      ],
+      "shown": true,
+      "encoding": "sRGB",
+      "centreLonE": 0,
+      "eastRight": true,
+      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive, centre from its tie point and ProjCenterLong. Turned half a turn for the app's frame, whose pole is Triton's orbit pole (IAU south): the map's north and east are that frame's",
+      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
+      "source": {
+        "name": "USGS Astrogeology global mosaics",
+        "version": "read 17 December 2026",
+        "licence": "USGS and NASA: public domain",
+        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; drawn by their brightness, in a colour chosen for each body.",
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
+      },
+      "download": {
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Triton_Voyager2_ClrMosaic_GlobalFill_600m.tif",
+        "sha256": "f20ed332e85df469725629b81d3a73ad026897fe561ec59d6245d249a09507db"
+      }
+    },
+    {
+      "path": "textures/pluto-1k.webp",
+      "bytes": 59040,
+      "sha256": "40c5496375f7e219d6d117763d93c47cbb5c0a2a5e1acc7484bdc24543a196ca",
+      "builtBy": "data/build/textures.ts",
+      "description": "Pluto, colour map, 1024 × 512, equirectangular. New Horizons mosaic in one filter, drawn grey and given a colour chosen for the body, not measured; the side away from the 2015 flyby is coarse, and the south, in polar night then, is filled with the mean.",
+      "map": "pluto",
+      "body": "Pluto",
+      "kind": "colour",
+      "size": 1024,
+      "tag": "Model",
+      "why": "New Horizons mosaic in one filter, drawn grey and given a colour chosen for the body, not measured; the side away from the 2015 flyby is coarse, and the south, in polar night then, is filled with the mean",
+      "mean": [
+        0.16727530065127363,
+        0.16724919942152866,
+        0.16727530065127363
+      ],
+      "shown": true,
+      "encoding": "sRGB",
+      "centreLonE": 0,
+      "eastRight": true,
+      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong. The source is centred on 180°; the build turns it half round so 0° is at the centre.",
+      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
+      "source": {
+        "name": "USGS Astrogeology global mosaics",
+        "version": "read 17 December 2026",
+        "licence": "USGS and NASA: public domain",
+        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; drawn by their brightness, in a colour chosen for each body.",
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
+      },
+      "download": {
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Pluto_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif",
+        "sha256": "592b7fb0f88cafa0bedf9f33bb71e983952a250ee8577edf2abfe814b473356b"
+      }
+    },
+    {
+      "path": "textures/charon-1k.webp",
+      "bytes": 49114,
+      "sha256": "daf85a0bba3284303b2e97c6ac376a45d47f9612141c75fdd0f59a26c2f941fd",
+      "builtBy": "data/build/textures.ts",
+      "description": "Charon, colour map, 1024 × 512, equirectangular. New Horizons mosaic in one filter, drawn grey and given a colour chosen for the body, not measured; the side away from the 2015 flyby is coarse, and the south, in polar night then, is filled with the mean.",
+      "map": "charon",
+      "body": "Charon",
+      "kind": "colour",
+      "size": 1024,
+      "tag": "Model",
+      "why": "New Horizons mosaic in one filter, drawn grey and given a colour chosen for the body, not measured; the side away from the 2015 flyby is coarse, and the south, in polar night then, is filled with the mean",
+      "mean": [
+        0.2582988445273807,
+        0.2582591555280644,
+        0.2582988445273807
+      ],
+      "shown": true,
+      "encoding": "sRGB",
+      "centreLonE": 0,
+      "eastRight": true,
+      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
+      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
+      "source": {
+        "name": "USGS Astrogeology global mosaics",
+        "version": "read 17 December 2026",
+        "licence": "USGS and NASA: public domain",
+        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; drawn by their brightness, in a colour chosen for each body.",
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
+      },
+      "download": {
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Charon_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif",
+        "sha256": "4a874809e0a33a851cd026b8e4647f5875ed15807e677d413812367509564b00"
+      }
+    },
+    {
+      "path": "textures/phobos-1k.webp",
+      "bytes": 83578,
+      "sha256": "ef31b05056e6c1752e9dac07c2d5d353bc057f1c2fae121b4571fa1a19490e8a",
+      "builtBy": "data/build/textures.ts",
+      "description": "Phobos, colour map, 1024 × 512, equirectangular. Viking Orbiter mosaic in one filter on a round globe, drawn grey and given a colour chosen for the body, not measured; Phobos is not round.",
+      "map": "phobos",
+      "body": "Phobos",
+      "kind": "colour",
+      "size": 1024,
+      "tag": "Model",
+      "why": "Viking Orbiter mosaic in one filter on a round globe, drawn grey and given a colour chosen for the body, not measured; Phobos is not round",
+      "mean": [
+        0.2751179039753301,
+        0.27506762912076194,
+        0.2751179039753301
+      ],
+      "shown": true,
+      "encoding": "sRGB",
+      "centreLonE": 0,
+      "eastRight": true,
+      "lonNote": "GeoTIFF simple cylindrical, longitude east-positive as GeoTIFF defines it; centre from its tie point and ProjCenterLong.",
+      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
+      "source": {
+        "name": "USGS Astrogeology global mosaics",
+        "version": "read 17 December 2026",
+        "licence": "USGS and NASA: public domain",
+        "credit": "The maps of Io, Europa, Ganymede, Callisto, Enceladus, Tethys, Dione, Rhea, Iapetus, Triton, Pluto, Charon and Phobos: USGS Astrogeology Science Center global mosaics from Voyager, Galileo, Cassini, New Horizons and the Viking Orbiters (NASA/JPL/Space Science Institute/JHUAPL/SwRI/DLR/USGS). Resized and converted for this app; drawn by their brightness, in a colour chosen for each body.",
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
+      },
+      "download": {
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Phobos_Viking_Mosaic_40ppd_DLRcontrol.tif",
+        "sha256": "d7934d5b209e5f31ed26297e1e85a4713d8d0aa2906111ffe4b3d60d02ae0ccb"
       }
     }
   ],

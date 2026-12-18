@@ -208,3 +208,40 @@ test.describe("V3b: relief at true scale on the low tier", () => {
     expect(rough, "with relief").toBeGreaterThan(Math.max(10, 2.5 * smooth));
   });
 });
+
+// V3B-AUDIT S2: the shadow march (mid and high only). In the band 60 to 150 px inside the half Moon's terminator,
+// the share of ground darker than 0.15 of the lit median: measured 2.2 % on mid with relief, 0.5 % on low (slopes
+// alone), none without relief.
+test.describe("V3b: the shadow march on the mid tier", () => {
+  async function shadowShare(page: Page, tier: "low" | "mid"): Promise<number> {
+    await page.addInitScript((t) => localStorage.setItem("khu.tier", t), tier);
+    await page.goto(`/?jd=2461395.5&v=2&focus=Moon&dist=6e6&az=0&el=0&lang=en`);
+    await page.getByLabel("Constellation lines").uncheck();
+    await ready(page);
+    await hideOverlays(page);
+    await page.waitForTimeout(500);
+    const g = await grey(page);
+    const cx = g.w / 2;
+    const cy = g.h / 2;
+    const lit: number[] = [];
+    for (let y = cy - 150; y < cy - 100; y += 2) for (let x = cx - 200; x < cx - 100; x += 2) lit.push(at(g, x, y));
+    lit.sort((a, b) => a - b);
+    const med = lit[lit.length >> 1]!;
+    expect(med, "the lit ground is drawn").toBeGreaterThan(20);
+    let dark = 0;
+    let n = 0;
+    for (let y = cy - 200; y <= cy + 200; y += 2)
+      for (let x = cx - 150; x < cx - 60; x++) {
+        n++;
+        if (at(g, x, y) < 0.15 * med) dark++;
+      }
+    return dark / n;
+  }
+  test("D3: near the terminator the mid tier casts shadows the low tier's slopes alone do not", async ({ page, context }, info) => {
+    test.skip(info.project.name !== "desktop", "one viewport is enough for the pictures");
+    const mid = await shadowShare(page, "mid");
+    const low = await shadowShare(await context.newPage(), "low");
+    expect(mid, "shadowed share on mid").toBeGreaterThan(0.01);
+    expect(mid, "against the low tier").toBeGreaterThan(2.5 * low);
+  });
+});

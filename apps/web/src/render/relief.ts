@@ -1,5 +1,5 @@
 /**
- * V3 D3 (docs/V3-DESIGN.md): the height maps of the Moon, Mars and Mercury, as the shader reads them. Each texel holds
+ * V3 D3 (docs/V3-DESIGN.md): the height maps of the Moon and Mars, as the shader reads them. Each texel holds
  * the slope east and the slope north (metres a metre) and the height over the radius, computed here from the 16-bit
  * heights of data/build/relief.ts at true scale. The texture is half-float RGBA with its mip levels built here too
  * (a half-float texture cannot have them built on every GPU), so a small disc averages its slopes instead of shimmering.
@@ -12,7 +12,8 @@ import type { Tier } from "./tier.ts";
 import type { ReliefUniforms } from "./materials/relief.ts";
 
 /** The bodies with a height map, and its id in surfaces.json. */
-export const HEIGHT_MAP: Partial<Record<BodyId, string>> = { Moon: "moon-height", Mars: "mars-height", Mercury: "mercury-height" };
+// Not Mercury: its colour map has its own baked shading (V3B-AUDIT S1; data/build/relief.ts).
+export const HEIGHT_MAP: Partial<Record<BodyId, string>> = { Moon: "moon-height", Mars: "mars-height" };
 /** Relief is drawn from this disc radius, pixels (60 px across), at full strength from twice it. */
 export const RELIEF_MIN_PX = 30;
 /** The relief's strength on a disc of radius `px`: 0 under RELIEF_MIN_PX, rising to 1 at twice it (V3-DESIGN D3). */
@@ -133,7 +134,7 @@ export const reliefSettled = (): boolean => (!indexAsked || indexDone) && pendin
 
 /**
  * The height map `map` at `size` for a body of radius `radiusM`, if it has arrived; asks for it otherwise and returns
- * the largest already held. `row` is the map's entry in surfaces.json.
+ * the largest already held. `row` is the map's entry in relief.json.
  */
 export function reliefTexture(map: string, size: number, row: Row, radiusM: number, invalidate: () => void, inflate?: Inflate): { tex: Texture; maxH: number } | null {
   const key = `${map}-${size / 1024}k`;
@@ -149,6 +150,12 @@ export function reliefTexture(map: string, size: number, row: Row, radiusM: numb
       .then(({ data, width, height }) => {
         const f = heightField(data, width, height, row.baseM, row.stepM, radiusM);
         cache.set(key, { tex: heightTexture(f), maxH: f.maxH, size });
+        // V3B-AUDIT S3: a larger size replaces the smaller ones of the same map (about 5 MB at 1k on the GPU, and its arrays).
+        for (const [k, v] of cache)
+          if (k.startsWith(`${map}-`) && v.size < size) {
+            v.tex.dispose();
+            cache.delete(k);
+          }
         failed.delete(key);
         pending.delete(key);
         invalidate();

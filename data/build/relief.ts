@@ -1,5 +1,5 @@
 /**
- * V3 D3 (docs/V3-DESIGN.md): height maps for the Moon, Mars and Mercury, drawn at true scale.
+ * V3 D3 (docs/V3-DESIGN.md): height maps for the Moon and Mars, drawn at true scale.
  *
  *   node data/build/relief.ts
  *
@@ -48,10 +48,16 @@ const USGS_DEM = {
   name: "USGS Astrogeology global height models",
   version: "read 17 December 2026",
   licence: "USGS and NASA: public domain",
-  credit: "Heights of Mars and Mercury: USGS Astrogeology Science Center, from the Mars Global Surveyor laser altimeter (MOLA; Smith et al.) and MESSENGER images (USGS global DEM, Becker et al. 2016).",
+  credit: "Heights of Mars: USGS Astrogeology Science Center, from the Mars Global Surveyor laser altimeter (MOLA; Smith et al.).",
   url: USGS_PAGE,
 };
 
+/**
+ * Mercury is not built (V3B-AUDIT S1; V3-DESIGN D3's rule): its colour map has shading baked in, lit from the east (its
+ * brightness correlates −0.20 with the east slope, the Moon's and Mars's +0.015), so relief would double the shading at
+ * one terminator and fight it at the other. The USGS MESSENGER model (Mercury_Messenger_USGS_DEM_Global_665m_v2.tif,
+ * SignedWord × 0.5 m, centred on 180°) is ready for a map without baked light.
+ */
 export const RELIEF_SOURCES: Source[] = [
   {
     map: "moon-height", body: "Moon",
@@ -72,15 +78,6 @@ export const RELIEF_SOURCES: Source[] = [
     sha256: "38a4eb0b4452855b8dabfac40a367b458555ab4c01b31235807ad0a53c031f4c", page: USGS_PAGE,
     toMetres: (v) => v, reference: "the areoid (Mars's mean sea level)", noData: -32768,
     why: "MOLA laser altimeter heights, at true scale",
-    source: USGS_DEM,
-  },
-  {
-    map: "mercury-height", body: "Mercury",
-    url: "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Mercury_Messenger_USGS_DEM_Global_665m_v2.tif",
-    sha256: "defce776241dcaf44cb0f081ee508c17dbea28aa5a22880bf7a5e8c25f96cbea", page: USGS_PAGE,
-    // ISIS label: SignedWord, multiplier 0.5, centre longitude 180, east positive.
-    toMetres: (v) => v / 2, reference: "the sphere of 2,439.4 km", noData: -32768, roll: true,
-    why: "heights from MESSENGER stereo images, at true scale",
     source: USGS_DEM,
   },
 ];

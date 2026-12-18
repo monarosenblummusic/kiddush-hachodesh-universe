@@ -23,7 +23,7 @@ async function heightAt(map: string, latDeg: number, lonEDeg: number): Promise<n
 }
 
 describe("height maps (V3 D3)", () => {
-  it("every file on disk is in the manifest with its hash, and each of the Moon, Mars and Mercury has 1k and 2k", () => {
+  it("every file on disk is in the manifest with its hash, and each of the Moon and Mars has 1k and 2k, and Mercury none (V3B-AUDIT S1)", () => {
     expect(rows.map((r) => r.path.slice("relief/".length)).sort()).toEqual(readdirSync(join(DATA, "relief")).sort());
     for (const r of rows) {
       const b = readFileSync(join(DATA, r.path));
@@ -34,13 +34,14 @@ describe("height maps (V3 D3)", () => {
       expect(r.source.licence, r.path).toMatch(/public domain/);
       expect(r.source.credit.length, r.path).toBeGreaterThan(20);
     }
-    for (const m of ["moon-height", "mars-height", "mercury-height"]) {
+    for (const m of ["moon-height", "mars-height"]) {
       expect(index.format).toBe("khu-relief-1");
-      expect(index.maps[m]!.body).toBe(m === "moon-height" ? "Moon" : m === "mars-height" ? "Mars" : "Mercury");
+      expect(index.maps[m]!.body).toBe(m === "moon-height" ? "Moon" : "Mars");
       for (const r of rows.filter((r) => r.map === m)) expect([r.stepM, r.baseM]).toEqual([index.maps[m]!.stepM, index.maps[m]!.baseM]);
       expect(index.maps[m]!.sizes).toEqual([1024, 2048]);
       expect(rows.filter((r) => r.map === m).map((r) => r.size).sort()).toEqual([1024, 2048]);
     }
+    expect(index.maps["mercury-height"]).toBeUndefined();
   });
   it("stays within its own budget: 1k under 700 KB each, all under 8 MB", () => {
     for (const r of rows) if (r.size === 1024) expect(r.bytes, r.path).toBeLessThan(700 * 1024);
@@ -53,9 +54,5 @@ describe("height maps (V3 D3)", () => {
     // Mars (MOLA, above the areoid): Olympus Mons 18.65° N 226.2° E, 21.9 km at its summit; Hellas's floor 42.4° S 70.5° E, about −7 km.
     expect(await heightAt("mars-height", 18.65, -133.8)).toBeGreaterThan(17000);
     expect(await heightAt("mars-height", -42.4, 70.5)).toBeLessThan(-5000);
-    // Mercury (MESSENGER, above 2,439.4 km; the source is centred on 180°): Rachmaninoff basin 27.6° N 57.6° E holds its
-    // lowest ground, about −5.4 km. Read at 57.6° W it would be 0 to 2 km; so this checks the half turn too.
-    expect(await heightAt("mercury-height", 27.6, 57.6)).toBeLessThan(-4500);
-    expect(await heightAt("mercury-height", 27.6, -57.6)).toBeGreaterThan(-3000);
   });
 });

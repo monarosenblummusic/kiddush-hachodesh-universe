@@ -98,7 +98,7 @@ describe("V3 D4: maps on thirteen moons", () => {
       expect(m.tag, b).toBe("Model");
       expect(m.mean[0]).toBeCloseTo(m.mean[1]!, 2);
       expect(m.mean[2]).toBeCloseTo(m.mean[1]!, 2);
-      expect(SURFACE_WHY[id], b).toBe(FILLED_MOSAICS.has(id) ? "surfaceMosaicFilled" : "surfaceMosaicTint");
+      expect(SURFACE_WHY[id], b).toBe(id === "phobos" ? "surfaceMosaicPhobos" : id === "iapetus" ? "surfaceMosaicIapetus" : FILLED_MOSAICS.has(id) ? "surfaceMosaicFilled" : "surfaceMosaicTint");
       expect(isLumaMap(id), b).toBe(true);
     }
     expect(COLOUR_MAP.Titan).toBeUndefined();
