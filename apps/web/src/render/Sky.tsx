@@ -27,6 +27,7 @@ import { attachControls } from "./controls.ts";
 import { EarthMoonLayer } from "./layers/EarthMoonLayer.ts";
 import { SolarLayer, bodyColor, type SurfaceCtx } from "./layers/SolarLayer.ts";
 import { SURFACE_WHY, surfaceIndex, surfaceTag, surfacesSettled } from "./surfaces.ts";
+import { reliefSettled } from "./relief.ts";
 import { SYS_RADIUS_AU } from "../world/nearStars.ts";
 import { GalaxyLayer } from "./layers/GalaxyLayer.ts";
 import { CosmicLayer } from "./layers/CosmicLayer.ts";
@@ -540,7 +541,7 @@ export function Sky() {
     // wakes one frame only, so last frame's list would leave the tag behind (V1).
     shown.current = { ...shown.current, ...surfaceItems([...layers.solar.surfacesShown, ...(weight > 0.5 ? layers.earth.surfacesShown : [])], layers.earth.hazeShown && weight > 0.5) };
     // For the picture tests (V1): whether every surface map asked for has arrived.
-    gl.domElement.dataset.textures = surfacesSettled() ? "ready" : "loading";
+    gl.domElement.dataset.textures = surfacesSettled() && reliefSettled() ? "ready" : "loading";
     // V3A-AUDIT S2: whether the rings' measured profile, not the stand-in, is on their face.
     gl.domElement.dataset.ringProfile = layers.solar.ringProfileShown ? "1" : "0";
 

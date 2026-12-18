@@ -1,0 +1,1 @@
+{"format":"khu-relief-1","maps":{"moon-height":{"body":"Moon","sizes":[1024,2048],"stepM":8,"baseM":-8704,"rangeM":[-8698,10513]},"mars-height":{"body":"Mars","sizes":[1024,2048],"stepM":8,"baseM":-8128,"rangeM":[-8124,21143]},"mercury-height":{"body":"Mercury","sizes":[1024,2048],"stepM":8,"baseM":-5360,"rangeM":[-5357,4435]}}}

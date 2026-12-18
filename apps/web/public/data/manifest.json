@@ -1930,6 +1930,216 @@
         "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Charon_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif",
         "sha256": "4a874809e0a33a851cd026b8e4647f5875ed15807e677d413812367509564b00"
       }
+    },
+    {
+      "path": "relief/moon-height-1k.png",
+      "bytes": 615424,
+      "sha256": "a1110858ac20be330689410b63cdb0dbd9876ac2e49378c78e92e4f47944d023",
+      "builtBy": "data/build/relief.ts",
+      "description": "Moon, heights, 1024 × 512, equirectangular, 16-bit grey PNG: metres above the sphere of 1,737.4 km = -8704 + value × 8. LOLA laser altimeter heights (LDEM 2015), at true scale.",
+      "map": "moon-height",
+      "body": "Moon",
+      "kind": "height",
+      "size": 1024,
+      "tag": "Real data",
+      "why": "LOLA laser altimeter heights (LDEM 2015), at true scale",
+      "stepM": 8,
+      "baseM": -8704,
+      "rangeM": [
+        -8698,
+        10513
+      ],
+      "shown": true,
+      "encoding": "linear",
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://svs.gsfc.nasa.gov/4720",
+      "source": {
+        "name": "NASA SVS CGI Moon Kit",
+        "version": "ID 4720, read 16 December 2026",
+        "licence": "NASA Scientific Visualization Studio: public domain",
+        "credit": "The Moon: NASA's Scientific Visualization Studio, CGI Moon Kit (Ernie Wright, Noah Petro), from the LRO Camera (LROC WAC) colour mosaic and LOLA.",
+        "url": "https://svs.gsfc.nasa.gov/4720"
+      },
+      "download": {
+        "url": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/ldem_16_uint.tif",
+        "sha256": "45a2b32d56e81ed30db07fead8abc842b249b6511219d9ca2c53f81bc2dc5d62"
+      }
+    },
+    {
+      "path": "relief/moon-height-2k.png",
+      "bytes": 2185418,
+      "sha256": "8da2e7c5b14363ec1509c7fb4127489182abdbd43d77a80c05b81a55b01a9fdb",
+      "builtBy": "data/build/relief.ts",
+      "description": "Moon, heights, 2048 × 1024, equirectangular, 16-bit grey PNG: metres above the sphere of 1,737.4 km = -8704 + value × 8. LOLA laser altimeter heights (LDEM 2015), at true scale.",
+      "map": "moon-height",
+      "body": "Moon",
+      "kind": "height",
+      "size": 2048,
+      "tag": "Real data",
+      "why": "LOLA laser altimeter heights (LDEM 2015), at true scale",
+      "stepM": 8,
+      "baseM": -8704,
+      "rangeM": [
+        -8698,
+        10513
+      ],
+      "shown": true,
+      "encoding": "linear",
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://svs.gsfc.nasa.gov/4720",
+      "source": {
+        "name": "NASA SVS CGI Moon Kit",
+        "version": "ID 4720, read 16 December 2026",
+        "licence": "NASA Scientific Visualization Studio: public domain",
+        "credit": "The Moon: NASA's Scientific Visualization Studio, CGI Moon Kit (Ernie Wright, Noah Petro), from the LRO Camera (LROC WAC) colour mosaic and LOLA.",
+        "url": "https://svs.gsfc.nasa.gov/4720"
+      },
+      "download": {
+        "url": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/ldem_16_uint.tif",
+        "sha256": "45a2b32d56e81ed30db07fead8abc842b249b6511219d9ca2c53f81bc2dc5d62"
+      }
+    },
+    {
+      "path": "relief/mars-height-1k.png",
+      "bytes": 464086,
+      "sha256": "19211dfb65704a58e65bd24f03f02aee2415377699da61b984f6606bc29ad9a8",
+      "builtBy": "data/build/relief.ts",
+      "description": "Mars, heights, 1024 × 512, equirectangular, 16-bit grey PNG: metres above the areoid (Mars's mean sea level) = -8128 + value × 8. MOLA laser altimeter heights, at true scale.",
+      "map": "mars-height",
+      "body": "Mars",
+      "kind": "height",
+      "size": 1024,
+      "tag": "Real data",
+      "why": "MOLA laser altimeter heights, at true scale",
+      "stepM": 8,
+      "baseM": -8128,
+      "rangeM": [
+        -8124,
+        21143
+      ],
+      "shown": true,
+      "encoding": "linear",
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
+      "source": {
+        "name": "USGS Astrogeology global height models",
+        "version": "read 17 December 2026",
+        "licence": "USGS and NASA: public domain",
+        "credit": "Heights of Mars and Mercury: USGS Astrogeology Science Center, from the Mars Global Surveyor laser altimeter (MOLA; Smith et al.) and MESSENGER images (USGS global DEM, Becker et al. 2016).",
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
+      },
+      "download": {
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Mars_MGS_MOLA_DEM_mosaic_global_463m.tif",
+        "sha256": "38a4eb0b4452855b8dabfac40a367b458555ab4c01b31235807ad0a53c031f4c"
+      }
+    },
+    {
+      "path": "relief/mars-height-2k.png",
+      "bytes": 1631671,
+      "sha256": "7c956506a3e5a73d682033e2006f4fefe97d1050478a0b3fa5cfcfb615074056",
+      "builtBy": "data/build/relief.ts",
+      "description": "Mars, heights, 2048 × 1024, equirectangular, 16-bit grey PNG: metres above the areoid (Mars's mean sea level) = -8128 + value × 8. MOLA laser altimeter heights, at true scale.",
+      "map": "mars-height",
+      "body": "Mars",
+      "kind": "height",
+      "size": 2048,
+      "tag": "Real data",
+      "why": "MOLA laser altimeter heights, at true scale",
+      "stepM": 8,
+      "baseM": -8128,
+      "rangeM": [
+        -8124,
+        21143
+      ],
+      "shown": true,
+      "encoding": "linear",
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
+      "source": {
+        "name": "USGS Astrogeology global height models",
+        "version": "read 17 December 2026",
+        "licence": "USGS and NASA: public domain",
+        "credit": "Heights of Mars and Mercury: USGS Astrogeology Science Center, from the Mars Global Surveyor laser altimeter (MOLA; Smith et al.) and MESSENGER images (USGS global DEM, Becker et al. 2016).",
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
+      },
+      "download": {
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Mars_MGS_MOLA_DEM_mosaic_global_463m.tif",
+        "sha256": "38a4eb0b4452855b8dabfac40a367b458555ab4c01b31235807ad0a53c031f4c"
+      }
+    },
+    {
+      "path": "relief/mercury-height-1k.png",
+      "bytes": 551921,
+      "sha256": "a8e697a85fd5fbc73134c1920c7df3c5adc4b83b143b3be9c09810d0c63d5ed7",
+      "builtBy": "data/build/relief.ts",
+      "description": "Mercury, heights, 1024 × 512, equirectangular, 16-bit grey PNG: metres above the sphere of 2,439.4 km = -5360 + value × 8. heights from MESSENGER stereo images, at true scale.",
+      "map": "mercury-height",
+      "body": "Mercury",
+      "kind": "height",
+      "size": 1024,
+      "tag": "Real data",
+      "why": "heights from MESSENGER stereo images, at true scale",
+      "stepM": 8,
+      "baseM": -5360,
+      "rangeM": [
+        -5357,
+        4435
+      ],
+      "shown": true,
+      "encoding": "linear",
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
+      "source": {
+        "name": "USGS Astrogeology global height models",
+        "version": "read 17 December 2026",
+        "licence": "USGS and NASA: public domain",
+        "credit": "Heights of Mars and Mercury: USGS Astrogeology Science Center, from the Mars Global Surveyor laser altimeter (MOLA; Smith et al.) and MESSENGER images (USGS global DEM, Becker et al. 2016).",
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
+      },
+      "download": {
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Mercury_Messenger_USGS_DEM_Global_665m_v2.tif",
+        "sha256": "defce776241dcaf44cb0f081ee508c17dbea28aa5a22880bf7a5e8c25f96cbea"
+      }
+    },
+    {
+      "path": "relief/mercury-height-2k.png",
+      "bytes": 1909455,
+      "sha256": "1cc9f58be8cebce936976ac265c65f7820c7cde623f03ac40628c77fd69236ca",
+      "builtBy": "data/build/relief.ts",
+      "description": "Mercury, heights, 2048 × 1024, equirectangular, 16-bit grey PNG: metres above the sphere of 2,439.4 km = -5360 + value × 8. heights from MESSENGER stereo images, at true scale.",
+      "map": "mercury-height",
+      "body": "Mercury",
+      "kind": "height",
+      "size": 2048,
+      "tag": "Real data",
+      "why": "heights from MESSENGER stereo images, at true scale",
+      "stepM": 8,
+      "baseM": -5360,
+      "rangeM": [
+        -5357,
+        4435
+      ],
+      "shown": true,
+      "encoding": "linear",
+      "centreLonE": 0,
+      "eastRight": true,
+      "page": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/",
+      "source": {
+        "name": "USGS Astrogeology global height models",
+        "version": "read 17 December 2026",
+        "licence": "USGS and NASA: public domain",
+        "credit": "Heights of Mars and Mercury: USGS Astrogeology Science Center, from the Mars Global Surveyor laser altimeter (MOLA; Smith et al.) and MESSENGER images (USGS global DEM, Becker et al. 2016).",
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/?list-type=2&prefix=mosaic/"
+      },
+      "download": {
+        "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Mercury_Messenger_USGS_DEM_Global_665m_v2.tif",
+        "sha256": "defce776241dcaf44cb0f081ee508c17dbea28aa5a22880bf7a5e8c25f96cbea"
+      }
     }
   ],
   "models": [

@@ -28,6 +28,8 @@ import { drawnPositionsAt, tree } from "../../world/world.ts";
 import { quatToThree, toThree } from "../toThree.ts";
 import { setEclipse } from "../materials/eclipse.ts";
 import { withBody, type BodyUniforms } from "../materials/body.ts";
+import { withRelief, type ReliefUniforms } from "../materials/relief.ts";
+import { dressRelief } from "../relief.ts";
 import { eclipseState, shineWhiteOf } from "../shade.ts";
 import type { LabelPoint } from "../labels.ts";
 import { setShellInside, shellMaterial, type AirLuts } from "../materials/atmosphere.ts";
@@ -110,6 +112,7 @@ export class EarthMoonLayer {
   private readonly sun = new DirectionalLight(0xffffff, 2.4);
   private readonly earthEclipse: BodyUniforms;
   private readonly moonEclipse: BodyUniforms;
+  private readonly moonRelief: ReliefUniforms;
   private readonly orbit: LineLoop;
   private readonly jerusalem: Points;
   /** Markers for the Earth and Moon when they are smaller than 3 pixels (ARCHITECTURE 4.5). */
@@ -169,6 +172,8 @@ export class EarthMoonLayer {
     // Eclipse shadows (ARCHITECTURE 5.7): the Moon's on the Earth, the Earth's on the Moon; earthshine is planetshine.
     this.earthEclipse = withBody(this.earth.material as MeshStandardMaterial);
     this.moonEclipse = withBody(this.moon.material as MeshStandardMaterial);
+    // V3 D3: the Moon's relief at true scale (render/relief.ts).
+    this.moonRelief = withRelief(this.moon.material as MeshStandardMaterial);
     this.earthShader(this.earth.material as MeshStandardMaterial);
     const og = new BufferGeometry();
     og.setAttribute("position", new BufferAttribute(new Float32Array(MOON_ORBIT_SAMPLES * 3), 3));
@@ -325,6 +330,8 @@ export class EarthMoonLayer {
     const moon = idx?.maps["moon"];
     const moonTex = get("moon", moonPx, MOON_MAP_MIN_PX);
     set(mm, "map", moonTex);
+    // The Sun is 1 AU away within a per cent and a half; its angular radius sets how soft the shadows' edges are.
+    dressRelief(this.moonRelief, "Moon", this.moon, moonPx, !!moonTex, s, 149_597_870.7);
     if (moon && moonTex) {
       const k = 1 / Math.max(lum(moon.mean), 1e-6);
       mm.color.setRGB(moonColour.r * k, moonColour.g * k, moonColour.b * k);
