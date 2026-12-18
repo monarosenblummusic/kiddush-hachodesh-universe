@@ -281,7 +281,7 @@ Built on `claude/project-thread-jcgpi2` from `main` at `3888942` (V3a merged). D
 - **V3-8.** Height steps are 8 m (a slope of 0.09° across a 2k texel of the Moon); 2 m steps would cost a quarter more bytes for no visible change.
 - **V3-9.** Hebrew: 2 new strings (`hud.why.surfaceMosaicTint`, `surfaceMosaicFilled`) in `docs/HEBREW-REVIEW-V3.md`.
 
-**Checks (18 Dec 2026).** Unit 2,915 pass (25 new); typecheck, lint and guard clean; `e2e/v3.spec.ts` 4 of 4. Full local e2e: CHECKS_V3B_E2E.
+**Checks (18 Dec 2026).** Unit 2,908 pass (19 new); typecheck, lint and guard clean; `e2e/v3.spec.ts` 4 of 4. Full local e2e: CHECKS_V3B_E2E.
 
 ## Visual upgrade, phase V3a (Saturn's rings, the Earth's clouds, V2's leftovers)
 
